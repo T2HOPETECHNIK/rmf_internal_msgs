@@ -24,7 +24,7 @@ levels:
     fiducials:
       - [1622.3610000000001, 476.17700000000002, col_north]
       - [2795.2869999999998, 476.72699999999998, col_ne]
-      - [449.80000000000001, 138.72900000000001, drawing_top_left]
+      - [449.50599999999997, 166.24600000000001, drawing_top_left]
     floors:
       - parameters: {ceiling_scale: [3, 1], ceiling_texture: [1, blue_linoleum], indoor: [2, 0], texture_name: [1, blue_linoleum], texture_rotation: [3, 0], texture_scale: [3, 1]}
         vertices: [291, 302, 755, 756, 757, 758, 289]
