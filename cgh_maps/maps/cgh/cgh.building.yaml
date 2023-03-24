@@ -53,6 +53,9 @@ levels:
       - [780, 781, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [780, 782, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [781, 783, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [785, 763, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [771, 784, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [786, 780, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       {}
     measurements:
@@ -842,6 +845,9 @@ levels:
       - [1688.337, 748.13199999999995, 0, ""]
       - [1634.3150000000001, 782, 0, B1_trolley_holding_dropoff_6, {spawn_robot_name: [1, trolley_6_dispensable], spawn_robot_type: [1, MIRCart]}]
       - [1633.2850000000001, 748, 0, B1_trolley_holding_dropoff_7, {spawn_robot_name: [1, trolley_7_dispensable], spawn_robot_type: [1, MIRCart]}]
+      - [1732.778, 860.947, 0, ""]
+      - [1780.6700000000001, 861.61800000000005, 0, ""]
+      - [1755.4929999999999, 781.94600000000003, 0, ""]
     walls:
       - [2, 3, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [4, 5, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
