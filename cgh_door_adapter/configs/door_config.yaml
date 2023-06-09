@@ -1,0 +1,21 @@
+ 
+# RMF door parameters
+
+door:
+  name: "coe_door"
+  mqtt:
+    id: "coe_door"
+    server_url: "localhost"
+    user: "orio"
+    password: "oriopw"
+    door_request_topic: "cgh/coe_door/door_request_topic"
+    door_response_topic: "cgh/coe_door/door_response_topic"
+  door_signal_period: 3.0 # Seconds
+  door_close_feature: True 
+
+door_subscriber:
+  topic_name: "adapter_door_requests"
+
+door_publisher:
+  topic_name: "door_states"
+  door_state_publish_period: 1.0 # Seconds
