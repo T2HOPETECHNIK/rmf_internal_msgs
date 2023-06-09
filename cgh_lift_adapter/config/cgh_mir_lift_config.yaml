@@ -1,0 +1,24 @@
+fleet:
+  name: "mir"
+hal:
+  user: "rmf"
+  password: "rmfpassword"
+  prefix: "https://dev-orio.cghproduction:8080"
+  expiry: 15 # token expiry in minutes
+  refresh: 2 # refresh x minutes before expiry
+mqtt:
+  connect:
+    username: "orio"
+    password: "oriopw"
+    server_url: "localhost"
+  topic:
+    state_machine_request: "orio/lift_1/sm_request"
+    state_machine_response: "orio/lift_1/sm_response"
+    bridge_response: "orio/lift_1/bridge_response"
+    fleet_manager: "orio/lift_1/fleet_manager"
+lift:
+  name: "lift_1"
+  base_url: "http://127.0.0.1:2211"
+  user: "some_user"
+  password: "some_password"
+  lift_guid: "7e42b6f5-f17c-11ec-9e1e-94c6911cef3b"
