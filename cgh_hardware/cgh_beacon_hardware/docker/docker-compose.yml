@@ -1,12 +1,12 @@
 version: '3'
 
 services:
-  beacon-server-app:
+  beacon-hardware-app:
     image: cgh-beacon:latest
     ports:
       - '8080:8080'
     network_mode: "host"
     privileged: true
     volumes:
-      - ${PWD}/../configs/beacon_config.yaml:/root/cgh_beacon/configs/beacon_config.yaml
+      - ${PWD}/../../configs/beacon_config.yaml:/root/cgh_beacon/configs/beacon_config.yaml
     restart: always

@@ -22,3 +22,6 @@ lift:
   user: "some_user"
   password: "some_password"
   lift_guid: "7e42b6f5-f17c-11ec-9e1e-94c6911cef3b"
+rest:
+  ip: "127.0.0.1"
+  port: 2211

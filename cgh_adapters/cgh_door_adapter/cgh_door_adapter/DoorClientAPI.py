@@ -1,5 +1,3 @@
-import requests
-from urllib.error import HTTPError
 import json
 import time
 import enum

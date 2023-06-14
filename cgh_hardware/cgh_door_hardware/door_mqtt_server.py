@@ -4,7 +4,6 @@ import argparse
 import json
 import yaml
 import time
-import threading
 import paho.mqtt.client as mqtt
 
 # GPIO chip and offset values
