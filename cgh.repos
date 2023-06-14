@@ -1,0 +1,9 @@
+repositories:
+  orio:
+    type: git
+    url: https://github.com/osrf/orio.git
+    version: xiyu/state-machine
+  romih-production-cgh/cgh_adapters/fleet_adapter_mir:
+    type: git
+    url: https://github.com/osrf/fleet_adapter_mir.git
+    version: xiyu/reduce_overlap
