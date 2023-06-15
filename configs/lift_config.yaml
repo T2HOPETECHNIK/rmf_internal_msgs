@@ -1,9 +1,10 @@
+name: "lift_1"
 fleet:
   name: "mir"
 hal:
   user: "rmf"
   password: "rmfpassword"
-  prefix: "https://dev-orio.cghproduction:8080"
+  prefix: "https://10.2.13.102:8080"
   expiry: 15 # token expiry in minutes
   refresh: 2 # refresh x minutes before expiry
 mqtt:
@@ -12,10 +13,10 @@ mqtt:
     password: "oriopw"
     server_url: "localhost"
   topic:
-    state_machine_request: "orio/lift_1/sm_request"
-    state_machine_response: "orio/lift_1/sm_response"
-    bridge_response: "orio/lift_1/bridge_response"
-    fleet_manager: "orio/lift_1/fleet_manager"
+    state_machine_request: "orio/lift_1/sm_request_topic"
+    state_machine_response: "orio/lift_1/sm_response_topic"
+    bridge_response: "orio/lift_1/bridge_response_topic"
+    fleet_manager: "orio/lift_1/fleet_manager_topic"
 lift:
   name: "lift_1"
   base_url: "http://127.0.0.1:2211"

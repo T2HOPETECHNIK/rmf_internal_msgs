@@ -5,16 +5,33 @@ services:
   # Comment away the containers you would like to exclude
 
   # --------------------------------------
+  # MQTT BROKER
+  # --------------------------------------
+
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    ports:
+        - 1883:1883
+        - 8883:8883
+        - 9001:9001
+    volumes:
+        - ${PWD}/../../configs/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+        - ${PWD}/../../configs/mosquitto/password.txt:/mosquitto/password.txt
+    networks:
+        - mosquitto
+    restart: always
+
+  # --------------------------------------
   # ADAPTERS
   # --------------------------------------
 
-  cgh-fleet-adapter-app:
-    image: cgh-fleet-adapter:latest
-    network_mode: "host"
-    volumes:
-      - ${PWD}/../../configs/mir_config.yaml:/root/cgh_ws/src/configs/mir_config.yaml
-      - ${PWD}/../../configs/mir_nav.yaml:/root/cgh_ws/src/configs/mir_nav.yaml
-    restart: always
+  # cgh-fleet-adapter-app:
+  #   image: cgh-fleet-adapter:latest
+  #   network_mode: "host"
+  #   volumes:
+  #     - ${PWD}/../../configs/mir_config.yaml:/root/cgh_ws/src/configs/mir_config.yaml
+  #     - ${PWD}/../../configs/mir_nav.yaml:/root/cgh_ws/src/configs/mir_nav.yaml
+  #   restart: always
 
   cgh-door-adapter-app:
     image: cgh-door-adapter:latest
@@ -34,42 +51,25 @@ services:
   # ORIO LIFT
   # --------------------------------------
 
-  orio-http-plc-app:
-    image: orio-http-plc:latest
-    network_mode: "host"
-    volumes:
-      - ${PWD}/../configs/credentials.yaml:/root/orio/configs/credentials.yaml \
-    restart: always
+#   orio-http-plc-app:
+#     image: orio-http-plc:latest
+#     network_mode: "host"
+#     volumes:
+#       - ${PWD}/../configs/credentials.yaml:/root/orio/configs/credentials.yaml
+#     restart: always
 
   orio-state-machine-app:
     image: orio-state-machine:latest
     network_mode: "host"
     volumes:
-      - ${PWD}/../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
+      - ${PWD}/../../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
     restart: always
 
   orio-translator-app:
     image: orio-translator:latest
     network_mode: "host"
     volumes:
-      - ${PWD}/../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
-    restart: always
-
-  # --------------------------------------
-  # MQTT BROKER
-  # --------------------------------------
-
-  mosquitto:
-    image: eclipse-mosquitto:2
-    ports:
-        - 1883:1883
-        - 8883:8883
-        - 9001:9001
-    volumes:
-        - ${PWD}/../configs/mosquitto/mosquitto.conf:/etc/mosquitto/conf.d/orio_mqtt.conf \
-        - ${PWD}/../configs/mosquitto/password.txt:/etc/mosquitto/password.txt \
-    networks:
-        - mosquitto
+      - ${PWD}/../../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
     restart: always
 
 networks:
