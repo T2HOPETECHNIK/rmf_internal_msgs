@@ -2,7 +2,10 @@ version: '3'
 
 services:
   door-hardware-app:
-    image: cgh-door:latest
+    image: cgh-door:20230622
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
     ports:
       - '8080:8080'
     network_mode: "host"

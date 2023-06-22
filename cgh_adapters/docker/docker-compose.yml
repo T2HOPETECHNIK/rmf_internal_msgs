@@ -25,23 +25,32 @@ services:
   # ADAPTERS
   # --------------------------------------
 
-  # cgh-fleet-adapter-app:
-  #   image: cgh-fleet-adapter:latest
-  #   network_mode: "host"
-  #   volumes:
-  #     - ${PWD}/../../configs/mir_config.yaml:/root/cgh_ws/src/configs/mir_config.yaml
-  #     - ${PWD}/../../configs/mir_nav.yaml:/root/cgh_ws/src/configs/mir_nav.yaml
-  #   restart: always
+  cgh-fleet-adapter-app:
+    image: cgh-fleet-adapter:20230622
+    build:
+      context: ../
+      dockerfile: docker/fleet_adapter.Dockerfile
+    network_mode: "host"
+    volumes:
+      - ${PWD}/../../configs/mir_config.yaml:/root/cgh_ws/src/configs/mir_config.yaml
+      - ${PWD}/../../configs/mir_nav.yaml:/root/cgh_ws/src/configs/mir_nav.yaml
+    restart: always
 
   cgh-door-adapter-app:
-    image: cgh-door-adapter:latest
+    image: cgh-door-adapter:20230622
+    build:
+      context: ../
+      dockerfile: docker/door_adapter.Dockerfile
     network_mode: "host"
     volumes:
       - ${PWD}/../../configs/door_config.yaml:/root/cgh_ws/src/configs/door_config.yaml
     restart: always
 
   cgh-lift-adapter-app:
-    image: cgh-lift-adapter:latest
+    image: cgh-lift-adapter:20230622
+    build:
+      context: ../
+      dockerfile: docker/lift_adapter.Dockerfile
     network_mode: "host"
     volumes:
       - ${PWD}/../../configs/lift_config.yaml:/root/cgh_ws/src/configs/lift_config.yaml
@@ -51,22 +60,31 @@ services:
   # ORIO LIFT
   # --------------------------------------
 
-#   orio-http-plc-app:
-#     image: orio-http-plc:latest
-#     network_mode: "host"
-#     volumes:
-#       - ${PWD}/../configs/credentials.yaml:/root/orio/configs/credentials.yaml
-#     restart: always
+  orio-http-plc-app:
+    image: orio-http-plc:20230622
+    build:
+      context: ../../../orio/
+      dockerfile: ../../../orio/docker/http_plc.Dockerfile
+    network_mode: "host"
+    volumes:
+      - ${PWD}/../configs/credentials.yaml:/root/orio/configs/credentials.yaml
+    restart: always
 
   orio-state-machine-app:
-    image: orio-state-machine:latest
+    image: orio-state-machine:20230622
+    build:
+      context: ../../../orio/
+      dockerfile: ../../../orio/docker/orio_state_machine.Dockerfile
     network_mode: "host"
     volumes:
       - ${PWD}/../../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
     restart: always
 
   orio-translator-app:
-    image: orio-translator:latest
+    image: orio-translator:20230622
+    build:
+      context: ../../../orio/
+      dockerfile: ../../../orio/docker/translator.Dockerfile
     network_mode: "host"
     volumes:
       - ${PWD}/../../configs/lift_config.yaml:/root/orio/configs/client_config.yaml

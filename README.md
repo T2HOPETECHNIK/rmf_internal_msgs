@@ -30,19 +30,34 @@ All of the components can be run as Docker containers. The adapters and hardware
 
 ### Adapters
 
-The adapters (fleet, lift, door) exist as standalone containers. To build each component's Docker image, follow the instructions [here](cgh_adapters/README.md).
-
-You can then run the adapter containers at one go, together with an MQTT broker, using this `docker-compose.yml`:
+You can build and run the adapter containers at one go, together with an MQTT broker, using this `docker-compose.yml`:
 ```bash
 cd ~/cgh_ws/src/romih-production-cgh/docker/
 docker-compose -f docker-compose.yml up
 ```
 
+The images are currently tagged with the date of the last update. Do remember to modify this date accordingly when you build your Docker images at a later time.
+
 ### Hardware
 
-Each door and beacon will be assigned their own config file. After updating the configs accordingly, you may follow the instructions [here](cgh_hardware/README.md) to build the Docker image for either the door or beacon MQTT server. This will allow the hardware components to receive commands from the adapters to switch its pins on or off.
+Upload the corresponding folders to the hardware.
+- `cgh_beacon/` to beacons
+- `cgh_door/` to doors
+- `configs/` to both (you can selectively add/remove the relevant config files)
 
-The linked instructions should also provide steps to launch the containers using their respective `docker-compose` files.
+Each door and beacon will be assigned their own config file. You will have to update the configs and upload them to the hardware in the appropriate directory. You may then launch the `docker-compose` file found in the respective folders. This spins up a door/beacon MQTT server that allows the hardware components to receive commands from the adapters to switch its pins on or off.
+
+Beacon MQTT server
+```bash
+cd cgh_beacon_hardware/docker/
+docker-compose -f docker-compose.yml up
+```
+
+Door MQTT server
+```bash
+cd cgh_door_hardware/docker/
+docker-compose -f docker-compose.yml up
+```
 
 
 ## Build

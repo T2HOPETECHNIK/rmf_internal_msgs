@@ -2,7 +2,10 @@ version: '3'
 
 services:
   beacon-hardware-app:
-    image: cgh-beacon:latest
+    image: cgh-beacon:20230622
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
     ports:
       - '8080:8080'
     network_mode: "host"
