@@ -20,20 +20,29 @@ RoMi-H deployment at Changi General Hospital (RoMi-H = Production RMF + Specific
     vcs import . < romih-production-cgh/cgh.repos
     ```
 
-Ensure that you have RMF installed and sourced in your workspace.
+Ensure that you have [RMF](https://github.com/open-rmf/rmf) installed and sourced in your workspace. Make sure to follow the [Setup](https://github.com/open-rmf/rmf#setup) section to ensure that you have all dependencies before proceeding to install RMF.
 
 
 ## Docker and Run
 
-Most of these components can be run simultaneously as containers. Follow the linked instructions to build the Docker images for the [adapters](cgh_adapters/README.md) or the [hardware](cgh_hardware/README.md).
+All of the components can be run as Docker containers. The adapters and hardware components should be built and run separately:
 
-### Run all containers
 
-The `docker-compose.yml` provided runs all containers (excluding hardware) at one go.
+### Adapters
+
+The adapters (fleet, lift, door) exist as standalone containers. To build each component's Docker image, follow the instructions [here](cgh_adapters/README.md).
+
+You can then run the adapter containers at one go, together with an MQTT broker, using this `docker-compose.yml`:
 ```bash
 cd ~/cgh_ws/src/romih-production-cgh/docker/
 docker-compose -f docker-compose.yml up
 ```
+
+### Hardware
+
+Each door and beacon will be assigned their own config file. After updating the configs accordingly, you may follow the instructions [here](cgh_hardware/README.md) to build the Docker image for either the door or beacon MQTT server. This will allow the hardware components to receive commands from the adapters to switch its pins on or off.
+
+The linked instructions should also provide steps to launch the containers using their respective `docker-compose` files.
 
 
 ## Build
@@ -45,11 +54,18 @@ cd ~/cgh_ws
 # Install dependencies
 rosdep install --from-paths src --ignore-src --rosdistro humble -y
 
+# Compile with clang as compiler and lld as linker
+sudo apt update
+sudo apt install clang clang-tools lldb lld libstdc++-12-dev
+
 # Build
+source /opt/ros/humble/setup.bash
+export CXX=clang++
+export CC=clang
 colcon build --mixin release lld
 ```
 
-Note: The hardware components should only be run as Docker containers on the hardware/simulators themselves.
+**Note:** The hardware components should only be run as Docker containers on the hardware/simulators themselves.
 
 ## Test
 
@@ -82,11 +98,14 @@ Publish MQTT messages with parameters from your `door_config.yaml`. For example,
 mosquitto_pub -h localhost -t cgh/coe_door/door_request_topic -m '{"id": "coe_door", "request": "open"}' -u orio -P oriopw
 ```
 
-Note: Accepted fields for `request` include: `open`, `close`, or `read`
+**Note:** Accepted fields for `request` include: `open`, `close`, or `read`
 
 **Test with RMF Demos**
 
 Door MQTT server can also be tested with `rmf_demos` Office world to observe how it works with RMF and the CGH door adapter.
+
+**Note:** we are **not** driving the simulation doors with these commands, but mirroring the simulation and demonstrating how the door adapter can receive messages from RMF and translate them to the hardware.
+
 1. Launch the Office demo world.
     ```bash
     # Make sure to have RMF and RMF Demos built and sourced
@@ -126,23 +145,15 @@ The various adapters help RMF to communicate with both the robot fleets and hard
 
 The fleet adapter enables RMF to send navigation, docking and custom action requests to the mobile robot fleets, and also retrieve robot states to keep updated about the robot's whereabouts, battery level, etc. for task optimization.
 
-**Simulation**
-
-To run the fleet adapter in simulation, we have prepared a launch file that launches both the simulation and the fleet adapter with a single command:
-```bash
-source ~/cgh_ws/install/setup.bash
-TODO: Add instructions for simulation launch here
-```
-
 **With hardware**
+
+Ensure that the `mir_config.yaml` is updated accordingly.
 
 To run the fleet adapter with actual MiR Fleet, you can launch it independently:
 ```bash
 source ~/cgh_ws/install/setup.bash
 ros2 run cgh_fleet_adapter fleet_adapter_mirfm -c <path_to_mir_config> -n <path_to_mir_nav>
 ```
-
-**Note:** For both simulation and actual robot, ensure that the `mir_config.yaml` is updated accordingly.
 
 ### Door Adapter
 ```bash
