@@ -1,3 +1,3 @@
 #! /bin/bash
 
-python3 beacon_mqtt_server.py -c /root/cgh_beacon/configs/beacon_config.yaml
+exec python3 beacon_mqtt_server.py -c /root/cgh_beacon/configs/beacon_config.yaml

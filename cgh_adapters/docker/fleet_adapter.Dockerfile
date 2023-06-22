@@ -7,13 +7,13 @@ COPY fleet_adapter_mir /root/cgh_ws/src/fleet_adapter_mir
 
 SHELL ["bash", "-c"]
 
-RUN apt-get update && apt-get install -y python3-dev python3-pip libffi-dev libssl-dev cargo mosquitto mosquitto-clients apt-utils
-RUN apt-get install -y ros-humble-rmf-fleet-adapter-python ros-humble-rmf-fleet-msgs ros-humble-rmf-task-msgs
+RUN apt-get update && apt-get install -y python3-dev python3-pip libffi-dev libssl-dev cargo mosquitto mosquitto-clients apt-utils ros-humble-rmf-fleet-adapter-python ros-humble-rmf-fleet-msgs ros-humble-rmf-task-msgs
 
 RUN pip3 install nudged urllib3 requests paho-mqtt
 
 RUN cd /root/cgh_ws && sudo rosdep update --rosdistro $ROS_DISTRO && sudo rosdep install --from-paths src --ignore-src --rosdistro $ROS_DISTRO -y
-RUN cd /root/cgh_ws && colcon build
+RUN colcon mixin update default
+RUN cd /root/cgh_ws && colcon build --mixin release lld --packages-up-to cgh_fleet_adapter
 
 RUN cd /root/cgh_ws/
 RUN ["chmod", "+x", "/root/cgh_ws/src/scripts/fleet_adapter_entrypoint.sh"]
