@@ -63,18 +63,18 @@ services:
   orio-http-plc-app:
     image: orio-http-plc:20230622
     build:
-      context: ../../../orio/
-      dockerfile: ../../../orio/docker/http_plc.Dockerfile
+      context: ../../../orio
+      dockerfile: docker/http_plc.Dockerfile
     network_mode: "host"
     volumes:
-      - ${PWD}/../configs/credentials.yaml:/root/orio/configs/credentials.yaml
+      - ${PWD}/../../configs/credentials.yaml:/root/orio/configs/credentials.yaml
     restart: always
 
   orio-state-machine-app:
     image: orio-state-machine:20230622
     build:
       context: ../../../orio/
-      dockerfile: ../../../orio/docker/orio_state_machine.Dockerfile
+      dockerfile: docker/orio_state_machine.Dockerfile
     network_mode: "host"
     volumes:
       - ${PWD}/../../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
@@ -84,7 +84,7 @@ services:
     image: orio-translator:20230622
     build:
       context: ../../../orio/
-      dockerfile: ../../../orio/docker/translator.Dockerfile
+      dockerfile: docker/translator.Dockerfile
     network_mode: "host"
     volumes:
       - ${PWD}/../../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
