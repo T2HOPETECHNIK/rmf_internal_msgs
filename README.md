@@ -25,7 +25,9 @@ Ensure that you have [RMF](https://github.com/open-rmf/rmf) installed and source
 
 ## Docker and Run
 
-All of the components can be run as Docker containers. The adapters and hardware components should be built and run separately:
+All of the components can be run as Docker containers. The adapters and hardware components should be built and run separately.
+
+**Note:** The images are currently tagged with the date of the last update. Do remember to modify this date accordingly when you build your Docker images at a later time.
 
 
 ### Adapters
@@ -35,8 +37,6 @@ You can build and run the adapter containers at one go, together with an MQTT br
 cd ~/cgh_ws/src/romih-production-cgh/docker/
 docker-compose -f docker-compose.yml up
 ```
-
-The images are currently tagged with the date of the last update. Do remember to modify this date accordingly when you build your Docker images at a later time.
 
 ### Hardware
 
