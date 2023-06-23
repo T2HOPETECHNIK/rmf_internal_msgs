@@ -47,6 +47,8 @@ Upload the corresponding folders to the hardware.
 
 Each door and beacon will be assigned their own config file. You will have to update the configs and upload them to the hardware in the appropriate directory. You may then launch the `docker-compose` file found in the respective folders. This spins up a door/beacon MQTT server that allows the hardware components to receive commands from the adapters to switch its pins on or off.
 
+Run the following on the appropriate hardware:
+
 Beacon MQTT server
 ```bash
 cd cgh_beacon_hardware/docker/
