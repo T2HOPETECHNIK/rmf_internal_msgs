@@ -64,9 +64,10 @@ docker-compose -f docker-compose.yml up
 ```
 
 **ORio Lift**
-For lift hardware integration, the relevant code can be found in the `orio` repository (which should be imported during Setup). Navigate to its `docker/` folder and launch the `docker-compose` file found there.
 
-Like before, make sure to upload to corresponding lift configs in the appropriate directory.
+For lift hardware integration, the relevant code can be found in the `orio` repository (which should be imported during Setup). Upload the codebase to the lift hardware, then navigate to its `docker/` folder and launch the `docker-compose` file found.
+
+Like before, make sure to update the corresponding lift configs in the appropriate directory.
 
 ```bash
 cd ~/cgh_ws/src/orio/docker/
@@ -164,7 +165,7 @@ The integration between Orio and the lift adapter can be tested by publishing RO
     ```bash
     ros2 topic pub /lift_requests rmf_lift_msgs/msg/LiftRequest '{lift_name: lift_1, request_type: 0, door_state: 0}' --once
     ```
-Make sure to have your ROS_DOMAIN_ID match that of the lift adapter container.
+Make sure to have your `ROS_DOMAIN_ID` match that of the lift adapter container.
 
 ## Run
 
