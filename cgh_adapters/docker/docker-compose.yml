@@ -56,40 +56,6 @@ services:
       - ${PWD}/../../configs/lift_config.yaml:/root/cgh_ws/src/configs/lift_config.yaml
     restart: always
 
-  # --------------------------------------
-  # ORIO LIFT
-  # --------------------------------------
-
-  orio-http-plc-app:
-    image: orio-http-plc:20230622
-    build:
-      context: ../../../orio
-      dockerfile: docker/http_plc.Dockerfile
-    network_mode: "host"
-    volumes:
-      - ${PWD}/../../configs/credentials.yaml:/root/orio/configs/credentials.yaml
-    restart: always
-
-  orio-state-machine-app:
-    image: orio-state-machine:20230622
-    build:
-      context: ../../../orio/
-      dockerfile: docker/orio_state_machine.Dockerfile
-    network_mode: "host"
-    volumes:
-      - ${PWD}/../../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
-    restart: always
-
-  orio-translator-app:
-    image: orio-translator:20230622
-    build:
-      context: ../../../orio/
-      dockerfile: docker/translator.Dockerfile
-    network_mode: "host"
-    volumes:
-      - ${PWD}/../../configs/lift_config.yaml:/root/orio/configs/client_config.yaml
-    restart: always
-
 networks:
     mosquitto:
         name: mosquitto

@@ -25,6 +25,8 @@ Ensure that you have [RMF](https://github.com/open-rmf/rmf) installed and source
 
 ## Docker and Run
 
+<img src="./cgh_internal_testing.png">
+
 All of the components can be run as Docker containers. The adapters and hardware components should be built and run separately.
 
 **Note:** The images are currently tagged with the date of the last update. Do remember to modify this date accordingly when you build your Docker images at a later time.
@@ -49,15 +51,25 @@ Each door and beacon will be assigned their own config file. You will have to up
 
 Run the following on the appropriate hardware:
 
-Beacon MQTT server
+**Beacon MQTT server**
 ```bash
 cd cgh_beacon_hardware/docker/
 docker-compose -f docker-compose.yml up
 ```
 
-Door MQTT server
+**Door MQTT server**
 ```bash
 cd cgh_door_hardware/docker/
+docker-compose -f docker-compose.yml up
+```
+
+**ORio Lift**
+For lift hardware integration, the relevant code can be found in the `orio` repository (which should be imported during Setup). Navigate to its `docker/` folder and launch the `docker-compose` file found there.
+
+Like before, make sure to upload to corresponding lift configs in the appropriate directory.
+
+```bash
+cd ~/cgh_ws/src/orio/docker/
 docker-compose -f docker-compose.yml up
 ```
 
