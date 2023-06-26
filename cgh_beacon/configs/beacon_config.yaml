@@ -1,0 +1,6 @@
+beacon:
+  name: "beacon_1"
+  mqtt_server_url: "localhost"
+  mqtt_user: "orio"
+  mqtt_password: "oriopw"
+  mqtt_request_topic: "cgh/beacon_1/toggle_beacon_topic"

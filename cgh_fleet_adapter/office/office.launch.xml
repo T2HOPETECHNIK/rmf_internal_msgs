@@ -1,0 +1,35 @@
+<?xml version='1.0' ?>
+
+<launch>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="ignition_version" default='6'/>
+
+  <!-- FIXME(koonpeng): This needs to be before any `include` due to a context contamination bug https://github.com/ros2/launch/issues/618 -->
+  <!-- <group scoped="true">
+    <executable cmd="$(exec-in-pkg fleet_adapter_mirfm cgh_fleet_adapter) -c $(dirname)/mir_config.yaml -n $(dirname)/nav_graphs/0.yaml" output="both" />
+  </group> -->
+
+  <!-- Common launch -->
+  <group scoped="true">
+    <include file="$(dirname)/common.launch.xml">
+      <arg name="use_sim_time" value="$(var use_sim_time)"/>
+      <arg name="viz_config_file" value ="$(dirname)/office.rviz"/>
+      <arg name="config_file" value="$(dirname)/office.building.yaml"/>
+      <arg name="dashboard_config_file" value="$(find-pkg-share rmf_demos_dashboard_resources)/office/dashboard_config.json"/>
+    </include>
+  </group>
+
+  <!-- <group>
+    <include file="$(find-pkg-share rmf_demos_fleet_adapter)/launch/fleet_adapter.launch.xml">
+      <arg name="use_sim_time" value="$(var use_sim_time)"/>
+      <arg name="nav_graph_file" value="office/nav_graphs/0.yaml" />
+      <arg name="config_file" value="office/tinyRobot_config.yaml"/>
+    </include>
+  </group> -->
+
+  <!-- <include file="$(find-pkg-share rmf_demos_gz)/simulation.launch.xml">
+    <arg name="map_name" value="office" />
+    <arg name="ignition_version" value="$(var ignition_version)" />
+  </include> -->
+
+</launch>
