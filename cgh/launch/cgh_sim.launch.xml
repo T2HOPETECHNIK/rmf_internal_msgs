@@ -1,7 +1,7 @@
 <?xml version='1.0' ?>
 
 <launch>
-  <arg name="gazebo_version" default="11"/>
+  <arg name="gz_version" default="6"/>
   <arg name="use_sim_time" default="true"/>
   <arg name="failover_mode" default="false"/>
 
@@ -12,9 +12,9 @@
   </include>
 
   <!-- Simulation launch -->
-  <include file="$(find-pkg-share cgh)/simulation_ign.launch.xml">
+  <include file="$(find-pkg-share cgh)/simulation_gz.launch.xml">
     <arg name="map_name" value="cgh" />
-    <arg name="gazebo_version" value="$(var gazebo_version)" />
+    <arg name="gz_version" value="$(var gz_version)" />
   </include>
 
 </launch>

@@ -3,9 +3,9 @@
 <package format="3">
   <name>cgh</name>
   <version>1.4.0</version>
-  <description>Common launch files for RMF demos</description>
-  <maintainer email="yadunund@openrobotics.org">Yadunund</maintainer>
-  <maintainer email="marco@openrobotics.org">Marco A. Gutiérrez</maintainer>
+  <description>Common launch files for CGH deployment</description>
+  <maintainer email="xiyu@openrobotics.org">Xiyu Oh</maintainer>
+  <maintainer email="luca@openrobotics.org">Luca Della Vedova</maintainer>
   <license>Apache License 2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
