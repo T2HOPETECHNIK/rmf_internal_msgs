@@ -196,3 +196,18 @@ ros2 run cgh_door_adapter cgh_door_adapter -c <path_to_door_config>
 source ~/cgh_ws/install/setup.bash
 ros2 run cgh_lift_adapter cgh_lift_adapter -c <path_to_lift_config>
 ```
+
+
+## Simulation
+
+To run the simulation (gz fortress) use the launch file:
+
+```
+# source workspace
+source ~/cgh_ws/install/setup.bash
+
+# launch simulation
+ros2 launch cgh cgh_sim.launch.xml
+```
+
+You can use the `deliver_all.sh` script to submit a series of tasks to pickup and dropoff trolleys

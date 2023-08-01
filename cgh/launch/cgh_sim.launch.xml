@@ -1,0 +1,20 @@
+<?xml version='1.0' ?>
+
+<launch>
+  <arg name="gz_version" default="6"/>
+  <arg name="use_sim_time" default="true"/>
+  <arg name="failover_mode" default="false"/>
+
+  <!-- Common launch -->
+  <include file="$(find-pkg-share cgh)/cgh.launch.xml">
+    <arg name="use_sim_time" value="$(var use_sim_time)"/>
+    <arg name="failover_mode" value="$(var failover_mode)"/>
+  </include>
+
+  <!-- Simulation launch -->
+  <include file="$(find-pkg-share cgh)/simulation_gz.launch.xml">
+    <arg name="map_name" value="cgh" />
+    <arg name="gz_version" value="$(var gz_version)" />
+  </include>
+
+</launch>
