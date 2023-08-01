@@ -1,0 +1,62 @@
+version: '3'
+
+services:
+
+  # Comment away the containers you would like to exclude
+
+  # --------------------------------------
+  # MQTT BROKER
+  # --------------------------------------
+
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    ports:
+        - 1883:1883
+        - 8883:8883
+        - 9001:9001
+    volumes:
+        - ${PWD}/../../configs/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+        - ${PWD}/../../configs/mosquitto/password.txt:/mosquitto/password.txt
+    networks:
+        - mosquitto
+    restart: always
+
+  # --------------------------------------
+  # ADAPTERS
+  # --------------------------------------
+
+  cgh-fleet-adapter-app:
+    image: cgh-fleet-adapter:20230622
+    build:
+      context: ../
+      dockerfile: docker/fleet_adapter.Dockerfile
+    network_mode: "host"
+    volumes:
+      - ${PWD}/../../configs/mir_config.yaml:/root/cgh_ws/src/configs/mir_config.yaml
+      - ${PWD}/../../configs/mir_nav.yaml:/root/cgh_ws/src/configs/mir_nav.yaml
+    restart: always
+
+  cgh-door-adapter-app:
+    image: cgh-door-adapter:20230622
+    build:
+      context: ../
+      dockerfile: docker/door_adapter.Dockerfile
+    network_mode: "host"
+    volumes:
+      - ${PWD}/../../configs/door_config.yaml:/root/cgh_ws/src/configs/door_config.yaml
+    restart: always
+
+  cgh-lift-adapter-app:
+    image: cgh-lift-adapter:20230622
+    build:
+      context: ../
+      dockerfile: docker/lift_adapter.Dockerfile
+    network_mode: "host"
+    volumes:
+      - ${PWD}/../../configs/lift_config.yaml:/root/cgh_ws/src/configs/lift_config.yaml
+    restart: always
+
+networks:
+    mosquitto:
+        name: mosquitto
+        driver: bridge

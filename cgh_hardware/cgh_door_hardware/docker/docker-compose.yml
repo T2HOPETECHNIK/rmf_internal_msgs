@@ -1,0 +1,15 @@
+version: '3'
+
+services:
+  door-hardware-app:
+    image: cgh-door:20230622
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    ports:
+      - '8080:8080'
+    network_mode: "host"
+    privileged: true
+    volumes:
+      - ${PWD}/../../configs/door_config.yaml:/root/cgh_door/configs/door_config.yaml
+    restart: always

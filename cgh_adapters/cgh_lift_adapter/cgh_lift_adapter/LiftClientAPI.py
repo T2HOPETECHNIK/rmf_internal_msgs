@@ -17,7 +17,6 @@
 from __future__ import annotations
 
 import sys
-import enum
 from yaml import YAMLObject
 from typing import Optional
 from rmf_lift_msgs.msg import LiftState
