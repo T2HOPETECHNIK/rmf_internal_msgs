@@ -4,3 +4,6 @@ beacon:
   mqtt_user: "orio"
   mqtt_password: "oriopw"
   mqtt_request_topic: "cgh/beacon_1/toggle_beacon_topic"
+  level: "L3"  # level on which the beacon is installed
+  web_ip: "localhost"  # to update frontend on beacon status
+  web_port: 8000 # to update frontend on beacon status
