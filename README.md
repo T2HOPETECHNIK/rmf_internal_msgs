@@ -202,6 +202,8 @@ ros2 run cgh_lift_adapter cgh_lift_adapter -c <path_to_lift_config>
 
 ## Simulation
 
+**Note** This requires an active MQTT broker with configured authentication to work, as the fleet adapter helps to send signals to the beacon hardware via MQTT. You may wish to use the `docker-compose-mqtt.yml` in `cgh_adapters/docker/`.
+
 To run the simulation (gz fortress) use the launch file:
 
 ```
