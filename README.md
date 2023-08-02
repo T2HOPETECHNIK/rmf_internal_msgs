@@ -12,15 +12,15 @@ RoMi-H deployment at Changi General Hospital (RoMi-H = Production RMF + Specific
 2. Clone the codebase
     ```bash
     cd ~/cgh_ws/src
-    git clone https://github.com/OpenSourceRobotics/romih-production-cgh.git
+    git clone https://github.com/OpenSourceRobotics/romih-production-cgh.git -b xiyu/deploy
     ```
 
-3. Import additional repos listed in rmf.repos
+3. Import additional repos listed in cgh.repos
     ```bash
     vcs import . < romih-production-cgh/cgh.repos
     ```
 
-Ensure that you have [RMF](https://github.com/open-rmf/rmf) installed and sourced in your workspace. Make sure to follow the [Setup](https://github.com/open-rmf/rmf#setup) section to ensure that you have all dependencies before proceeding to install RMF.
+Importing these repos ensures that you have [RMF](https://github.com/open-rmf/rmf) and [Orio](https://github.com/osrf/orio/tree/xiyu/state-machine) installed and sourced in your workspace. Make sure to follow the [Setup](https://github.com/open-rmf/rmf#setup) section to ensure that you have all dependencies before proceeding to install RMF.
 
 
 ## Docker and Run
@@ -43,11 +43,11 @@ docker-compose -f docker-compose.yml up
 ### Hardware
 
 Upload the corresponding folders to the hardware.
-- `cgh_beacon/` to beacons
-- `cgh_door/` to doors
+- `cgh_beacon_hardware/` to beacons
+- `cgh_door_hardware/` to doors
 - `configs/` to both (you can selectively add/remove the relevant config files)
 
-Each door and beacon will be assigned their own config file. You will have to update the configs and upload them to the hardware in the appropriate directory. You may then launch the `docker-compose` file found in the respective folders. This spins up a door/beacon MQTT server that allows the hardware components to receive commands from the adapters to switch its pins on or off.
+Each door and beacon will be assigned their own config file. **You will have to update the configs and upload them to the hardware in the appropriate directory, or modify the `docker-compose` file to set the correct file location.** You may then launch the `docker-compose` file found in the respective folders. This spins up a door/beacon MQTT server that allows the hardware components to receive commands from the adapters to switch its pins on or off.
 
 Run the following on the appropriate hardware:
 
@@ -70,7 +70,7 @@ For lift hardware integration, the relevant code can be found in the `orio` repo
 Like before, make sure to update the corresponding lift configs in the appropriate directory.
 
 ```bash
-cd ~/cgh_ws/src/orio/docker/
+cd orio/docker/
 docker-compose -f docker-compose.yml up
 ```
 
@@ -196,7 +196,6 @@ ros2 run cgh_door_adapter cgh_door_adapter -c <path_to_door_config>
 source ~/cgh_ws/install/setup.bash
 ros2 run cgh_lift_adapter cgh_lift_adapter -c <path_to_lift_config>
 ```
-
 
 ## Simulation
 
