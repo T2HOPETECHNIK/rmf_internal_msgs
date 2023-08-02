@@ -1,0 +1,38 @@
+<sdf version="1.6">
+    <model name="mircart">
+        <static>true</static>
+        <link name="body">
+            <pose>0 0 0 0 0 0</pose>
+            <inertial>
+                <mass>2.0</mass>
+                <inertia>
+                    <ixx>0.072</ixx>
+                    <iyy>0.072</iyy>
+                    <izz>0.072</izz>
+                </inertia>
+            </inertial>
+            <visual name="visual">
+                <geometry>
+                    <mesh>
+                        <uri>https://fuel.ignitionrobotics.org/1.0/openrobotics/models/mircart/1/files/meshes/cart.obj</uri>
+                    </mesh>
+                </geometry>
+            </visual>
+            <collision name="collision">
+                <geometry>
+                    <mesh>
+                        <uri>https://fuel.ignitionrobotics.org/1.0/openrobotics/models/mircart/1/files/meshes/cart.obj</uri>
+                    </mesh>
+                </geometry>
+            </collision>
+            <collision name="mount_collision">
+                <pose>0 0 0.35 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.3 0.3 0.1</size>
+                    </box>
+                </geometry>
+            </collision>
+        </link>
+    </model>
+</sdf>
