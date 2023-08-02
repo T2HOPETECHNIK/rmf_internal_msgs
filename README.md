@@ -29,7 +29,10 @@ Importing these repos ensures that you have [RMF](https://github.com/open-rmf/rm
 
 All of the components can be run as Docker containers. The adapters and hardware components should be built and run separately.
 
+### Important
 **Note:** The images are currently tagged with the date of the last update. Do remember to modify this date accordingly when you build your Docker images at a later time.
+
+**Note** Remember to update the config files for all adapters and hardware. Sample files can be found under the `configs/` folder.
 
 
 ### Adapters
