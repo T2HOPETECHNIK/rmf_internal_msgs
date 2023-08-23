@@ -1,0 +1,25 @@
+# ---------------------------------
+# TO BE UPLOADED TO BEACON ADAPTER
+# ---------------------------------
+beacon_adapter:
+  # For updating RMF Web with beacon statuses
+  web:
+    ip: "localhost"
+    port: 8000
+  mqtt:
+    server_url: "localhost"
+    user: "orio"
+    password: "oriopw"
+    beacon_request_topic: "toggle_beacon_topic"
+    beacon_response_topic: "beacon_status_topic"
+  robot_pos_sub:
+    topic: 'fleet_states'
+  # For adapter to detect robot within radius
+  alert_radius: 5.0 # metres
+  # Locations of all beacons for adapter consolidation
+  beacons:
+    beacon_1: [51.3094, -61.4353]
+    beacon_2: [51.3094, -39.6449] # near lift
+    beacon_3: [76.2127, -40.7541]
+    beacon_4: [76.2127, -18.7490] # in front of door
+    beacon_5: [97.2875, -18.7490] # inside room
