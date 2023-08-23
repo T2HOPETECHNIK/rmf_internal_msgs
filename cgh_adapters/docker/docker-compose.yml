@@ -14,13 +14,13 @@ services:
     restart: always
 
   cgh-door-adapter-app:
-    image: cgh-door-adapter:20230622
+    image: cgh-door-adapter:20230823
     build:
       context: ../
       dockerfile: docker/door_adapter.Dockerfile
     network_mode: "host"
     volumes:
-      - ${PWD}/../../configs/door_config.yaml:/root/cgh_ws/src/configs/door_config.yaml
+      - ${PWD}/../../configs/door_adapter_config.yaml:/root/cgh_ws/src/configs/door_adapter_config.yaml
     restart: always
 
   cgh-beacon-adapter-app:
