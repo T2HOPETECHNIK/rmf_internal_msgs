@@ -10,16 +10,29 @@ beacon_adapter:
     server_url: "localhost"
     user: "orio"
     password: "oriopw"
-    beacon_request_topic: "toggle_beacon_topic"
-    beacon_response_topic: "beacon_status_topic"
   robot_pos_sub:
     topic: 'fleet_states'
   # For adapter to detect robot within radius
   alert_radius: 5.0 # metres
   # Locations of all beacons for adapter consolidation
   beacons:
-    beacon_1: [51.3094, -61.4353]
-    beacon_2: [51.3094, -39.6449] # near lift
-    beacon_3: [76.2127, -40.7541]
-    beacon_4: [76.2127, -18.7490] # in front of door
-    beacon_5: [97.2875, -18.7490] # inside room
+    beacon_1:
+      beacon_request_topic: "cgh/beacon_1/toggle_beacon_topic"
+      beacon_response_topic: "cgh/beacon_1/beacon_status_topic"
+      location: [51.3094, -61.4353]
+    beacon_2:
+      beacon_request_topic: "cgh/beacon_2/toggle_beacon_topic"
+      beacon_response_topic: "cgh/beacon_2/beacon_status_topic"
+      location: [51.3094, -39.6449] # near lift
+    beacon_3:
+      beacon_request_topic: "cgh/beacon_3/toggle_beacon_topic"
+      beacon_response_topic: "cgh/beacon_3/beacon_status_topic"
+      location: [76.2127, -40.7541]
+    beacon_4:
+      beacon_request_topic: "cgh/beacon_4/toggle_beacon_topic"
+      beacon_response_topic: "cgh/beacon_4/beacon_status_topic"
+      location: [76.2127, -18.7490] # in front of door
+    beacon_5:
+      beacon_request_topic: "cgh/beacon_5/toggle_beacon_topic"
+      beacon_response_topic: "cgh/beacon_5/beacon_status_topic"
+      location: [97.2875, -18.7490] # inside room
