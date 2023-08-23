@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>cgh_beacon_adapter</name>
+  <version>0.0.0</version>
+  <description>CGH Beacon Adapter</description>
+  <maintainer email="xiyuoh@intrinsic.ai">Xi Yu Oh</maintainer>
+  <license>Apache License Version 2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rmf_fleet_msgs</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+
+</package>

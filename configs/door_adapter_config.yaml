@@ -1,0 +1,24 @@
+# -------------------------------
+# TO BE UPLOADED TO DOOR ADAPTER
+# -------------------------------
+door_adapter:
+  door_subscriber:
+    topic_name: "adapter_door_requests"
+  door_publisher:
+    topic_name: "door_states"
+    door_state_publish_period: 1.0 # Seconds
+  mqtt:
+    server_url: "localhost"
+    user: "orio"
+    password: "oriopw"
+  doors:
+    cssd_door:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cssd_door/door_request_topic"
+      door_response_topic: "cgh/cssd_door/door_response_topic"
+    store_door:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/store_door/door_request_topic"
+      door_response_topic: "cgh/store_door/door_response_topic"

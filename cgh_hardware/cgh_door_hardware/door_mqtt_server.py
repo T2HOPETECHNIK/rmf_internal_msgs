@@ -13,21 +13,25 @@ LED_LINE_OFFSET = 8
 
 class DoorGPIOServer:
     def __init__(self, config):
-        mqtt_config = config['door']['mqtt']
-        self.id = mqtt_config['id']
+        mqtt_config = config['mqtt']
+        self.id = config['name']
         self.timeout = 5  # seconds
         self.debug = False
         self.connected = False
+        self.dry_run = config['dry_run']
 
-        def _get_led(chip, offset):
-            chip = gpiod.chip(chip)
-            led = chip.get_line(offset)
-            config = gpiod.line_request()
-            config.consumer = "Door"
-            config.request_type = gpiod.line_request.DIRECTION_OUTPUT
-            led.request(config)
-            return led
-        self.led = _get_led(LED_CHIP, LED_LINE_OFFSET)
+        if not self.dry_run:
+            def _get_led(chip, offset):
+                chip = gpiod.chip(chip)
+                led = chip.get_line(offset)
+                config = gpiod.line_request()
+                config.consumer = "Door"
+                config.request_type = gpiod.line_request.DIRECTION_OUTPUT
+                led.request(config)
+                return led
+            self.led = _get_led(LED_CHIP, LED_LINE_OFFSET)
+        else:
+            self.led = 0
 
         # Set up MQTT
         self.door_request_topic = mqtt_config['door_request_topic']
@@ -51,7 +55,7 @@ class DoorGPIOServer:
                     self.set_value(0)
                 elif payload['request'] == 'read':
                     print(f'Received read request')
-                    self.get_value()
+                    self.post_data()
                 else:
                     unknown_request = payload['request']
                     print(f'Door [{self.id}] received unknown request: {unknown_request}')
@@ -82,13 +86,17 @@ class DoorGPIOServer:
                 count += 1
             time.sleep(1)
 
-        if self.connected:
-            try:
-                while True:
-                    time.sleep(1)
-            except KeyboardInterrupt:
-                self.mqtt_client.loop_stop()
-
+        try:
+            while self.connected:
+                self.post_data()
+                time.sleep(1)
+            # Exit while loop because of disconnect, we'll post data and restart the module
+            self.post_data()
+            sys.exit(1)
+        except KeyboardInterrupt:
+            self.mqtt_client.loop_stop()
+            self.connected = False
+            self.post_data()
 
     def set_value(self, value):
         if value:
@@ -99,29 +107,42 @@ class DoorGPIOServer:
                'response': request_str,
                'data': False}  # bool indicating success
 
-        self.led.set_value(value)
+        if not self.dry_run:
+            self.led.set_value(value)
 
-        if self.led.get_value() == value:
+            if self.led.get_value() == value:
+                msg['data'] = True
+                json_msg = json.dumps(msg)
+                self.mqtt_client.publish(self.door_response_topic, json_msg)
+                print(f'[{self.id}] Door {request_str} request success!')
+            else:
+                json_msg = json.dumps(msg)
+                self.mqtt_client.publish(self.door_response_topic, json_msg)
+                print(f'[{self.id}] Door {request_str} request failed!')
+        else:
+            self.led = value
             msg['data'] = True
             json_msg = json.dumps(msg)
             self.mqtt_client.publish(self.door_response_topic, json_msg)
             print(f'[{self.id}] Door {request_str} request success!')
-        else:
-            json_msg = json.dumps(msg)
-            self.mqtt_client.publish(self.door_response_topic, json_msg)
-            print(f'[{self.id}] Door {request_str} request failed!')
 
     def get_value(self):
-        value = self.led.get_value()
-        if value == 1:
-            door_mode = 2
+        if not self.dry_run:
+            return self.led.get_value()
         else:
-            door_mode = 0
+            return self.led
+
+    def post_data(self):
+        if not self.dry_run:
+            value = self.led.get_value()
+        else:
+            value = self.led
         msg = {'id': self.id,
                 'response': 'read',
-                'data': door_mode}
+                'data': value}
         json_msg = json.dumps(msg)
         self.mqtt_client.publish(self.door_response_topic, json_msg)
+        print(f'Posted status to door adapter: {msg}')
 
 
 # ------------------------------------------------------------------------------
@@ -139,7 +160,7 @@ def main(argv=sys.argv):
     with open(args.config_file, "r") as f:
         config = yaml.safe_load(f)
 
-    door_server = DoorGPIOServer(config)
+    door_server = DoorGPIOServer(config['door'])
 
 
 if __name__ == '__main__':

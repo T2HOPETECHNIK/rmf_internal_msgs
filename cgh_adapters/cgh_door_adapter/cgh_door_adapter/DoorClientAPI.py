@@ -13,45 +13,55 @@ class DoorStates(enum.Enum):
 
 
 class DoorClientAPI:
-    def __init__(self, mqtt_config):
-        self.id = mqtt_config['id']
+    def __init__(self, config):
+        self.name = 'cgh_door_adapter'
         self.timeout = 5  # seconds
         self.debug = False
         self.connected = False
 
+        self.door_response = {}
+        self.door_states = {}
+        self.door_req_topics = {}
+
         # Set up MQTT
-        self.door_request_topic = mqtt_config['door_request_topic']
-        self.door_response_topic = mqtt_config['door_response_topic']
-        self.door_response = None
-        self.door_state = False  # set some initial door state
+        self.mqtt_sub_topics = []
+        for id, data in config['doors'].items():
+            # Assign MQTT accordingly
+            req_topic = data['door_request_topic']
+            resp_topic = data['door_response_topic']
+            self.mqtt_sub_topics.append((resp_topic, 0))
+            self.door_req_topics[id] = req_topic
 
         def _on_message(client, user_data, msg):
             # Receive response from Orio
-            if msg.topic == self.door_response_topic:
-                payload = json.loads(msg.payload.decode())
-                if not ('response' in payload and 'data' in payload):
-                    return
-                # Response for open/close door request
-                if payload['response'] == 'open' or payload['response'] == 'close':
-                    self.door_response = payload['data']
-                # Response for read request
-                elif payload['response'] == 'read':
-                    self.door_state = payload['data']
+            for topic in self.mqtt_sub_topics:
+                if msg.topic in topic:
+                    payload = json.loads(msg.payload.decode())
+                    if not ('id' in payload and 'response' in payload and
+                            'data' in payload):
+                        return
+                    door_id = payload['id']
+                    # Response for open/close door request
+                    if payload['response'] == 'open' or payload['response'] == 'close':
+                        self.door_response[door_id] = payload['data']
+                    # Response for read request
+                    elif payload['response'] == 'read':
+                        self.door_states[door_id] = payload['data']
 
         def _on_connect(client, userdata, flags, rc):
             if rc == 0:
-                print(f'Door [{self.id}] connected to MQTT broker!')
+                print(f'[{self.name}] connected to MQTT broker!')
                 self.connected = True
             else:
-                print(f'Door [{self.id}] failed to connect, return code {rc}')
+                print(f'[{self.name}] failed to connect, return code {rc}')
 
-        self.mqtt_client = mqtt.Client(f'{self.id}_door_adapter')
-        self.mqtt_client.username_pw_set(mqtt_config['user'],
-                                         mqtt_config['password'])
+        self.mqtt_client = mqtt.Client(f'{self.name}')
+        self.mqtt_client.username_pw_set(config['mqtt']['user'],
+                                         config['mqtt']['password'])
         self.mqtt_client.on_connect = _on_connect
         self.mqtt_client.on_message = _on_message
-        self.mqtt_client.connect(mqtt_config['server_url'])
-        self.mqtt_client.subscribe(self.door_response_topic)
+        self.mqtt_client.connect(config['mqtt']['server_url'])
+        self.mqtt_client.subscribe(self.mqtt_sub_topics)
         self.mqtt_client.loop_start()
 
         count = 0
@@ -70,63 +80,50 @@ class DoorClientAPI:
             return False
         return True
 
-    def open_door(self):
-        msg = {'id': self.id,
-               'request': 'open'}
+    def open_door(self, door_id):
+        self.toggle_door(door_id, 'open')
+
+    def close_door(self, door_id):
+        self.toggle_door(door_id, 'close')
+
+    def toggle_door(self, door_id, toggle: str):
+        msg = {'id': door_id,
+               'request': toggle}
         json_msg = json.dumps(msg)
-        print(f'Requesting door open...')
-        self.mqtt_client.publish(self.door_request_topic, json_msg)
+        print(f'Requesting door {toggle}...')
+        door_request_topic = self.door_req_topics.get(door_id)
+        self.mqtt_client.publish(door_request_topic, json_msg)
 
         # Wait up to x seconds for response from Orio MQTT bridge
         count = 0
         while count < self.timeout:
-            if self.door_response:
-                print(f'[{self.id}] Door close request success!')
-                self.door_response = None
+            door_response = self.door_response.get(door_id)
+            if door_response:
+                print(f'[{door_id}] Door {toggle} request success!')
+                del self.door_response[door_id]
                 return True
-            elif self.door_response is False:
-                print(f'[{self.id}] Door close request failed!')
-                self.door_response = None
+            elif door_response is False:
+                print(f'[{door_id}] Door {toggle} request failed!')
+                del self.door_response[door_id]
             count += 1
             time.sleep(1)
         # No response given
-        print(f'[{self.id}] Failed to submit door close request.')
+        print(f'[{door_id}] Failed to submit door {toggle} request.')
         return False
 
-    def close_door(self):
-        msg = {'id': self.id,
-               'request': 'close'}
-        json_msg = json.dumps(msg)
-        print(f'Requesting door close...')
-        self.mqtt_client.publish(self.door_request_topic, json_msg)
-
-        # Wait up to x seconds for response from Orio MQTT bridge
-        count = 0
-        while count < self.timeout:
-            if self.door_response:
-                print(f'[{self.id}] Door close request success!')
-                self.door_response = None
-                return True
-            elif self.door_response is False:
-                print(f'[{self.id}] Door close request failed!')
-                self.door_response = None
-            count += 1
-            time.sleep(1)
-        # No response given
-        print(f'[{self.id}] Failed to submit door close request.')
-        return False
-
-    def get_mode(self):
-        msg = {'id': self.id,
+    def get_mode(self, door_id):
+        msg = {'id': door_id,
                'request': 'read'}
         json_msg = json.dumps(msg)
-        self.mqtt_client.publish(self.door_request_topic, json_msg)
+        door_request_topic = self.door_req_topics.get(door_id)
+        self.mqtt_client.publish(door_request_topic, json_msg)
 
-        if self.door_state == True:
+        door_state = self.door_states.get(door_id)
+        if door_state == True:
             return DoorMode.MODE_OPEN
-        elif self.door_state == False:
+        elif door_state == False:
             return DoorMode.MODE_CLOSED
-        elif self.door_state is None:
+        elif door_state is None:
             return DoorMode.MODE_OFFLINE
         else:
             return DoorMode.MODE_UNKNOWN
