@@ -43,13 +43,6 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
-        # Set up MQTT with Orio for beacon signalling
-        self.mqtt_client = None
-        self.current_beacon = None
-        self.all_beacons = self.load_beacons(mqtt_config)
-        if mqtt_config:
-            self.mqtt_client = MQTTClient('MiR_Fleet', mqtt_config)
-
     def status_get(self):
         if not self.connected:
             return
@@ -231,55 +224,3 @@ class MirAPI:
         except Exception as err:
             print(f"Other  error: {err}")
             return []
-
-    def update_beacon(self, lane_index):
-
-        def _beacon_on(beacon_id):
-            # Make sure topic is the same as the beacon config
-            mqtt_topic = f'cgh/{beacon_id}/toggle_beacon_topic'
-            msg = {'id': beacon_id,
-                   'toggle': 1}
-            json_msg = json.dumps(msg)
-            self.mqtt_client.client.publish(mqtt_topic, json_msg)
-
-        def _beacon_off(beacon_id):
-            # Make sure topic is the same as the beacon config
-            mqtt_topic = f'cgh/{beacon_id}/toggle_beacon_topic'
-            msg = {'id': beacon_id,
-                   'toggle': 0}
-            json_msg = json.dumps(msg)
-            self.mqtt_client.client.publish(mqtt_topic, json_msg)
-
-        # Check if lane index is valid/registered to any beacons
-        if lane_index is not None and lane_index not in self.all_beacons:
-            return
-
-        # Robot is on a waypoint, turn beacon off if any
-        if lane_index is None:
-            if self.current_beacon is not None:
-                _beacon_off(self.current_beacon)
-                self.current_beacon = None
-        # No lane has been set, set this lane
-        elif self.current_beacon is None:
-            self.current_beacon = self.all_beacons[lane_index]
-            _beacon_on(self.current_beacon)
-        # Same lane/beacon, we can keep requesting it to be on in case
-        # there are other robot movements turning it off
-        elif self.all_beacons[lane_index] == self.current_beacon:
-            _beacon_on(self.current_beacon)
-        # Change lane, turn off prev beacon and turn on new one
-        else:
-            _beacon_off(self.current_beacon)
-            self.current_beacon = self.all_beacons[lane_index]
-            _beacon_on(self.current_beacon)
-
-    def load_beacons(self, config):
-        # TODO(XY): All beacon IDs and required info should be available
-        # in mir_config.yaml, load them into a dict for easy reference. We
-        # can also map the lanes to beacones in this dict.
-
-        lane_to_beacon = {}
-        for bc, ln in config['beacons']:
-            lane_to_beacon[ln] = bc
-
-        return lane_to_beacon

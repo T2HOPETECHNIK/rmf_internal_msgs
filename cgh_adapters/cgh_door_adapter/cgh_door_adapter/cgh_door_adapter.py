@@ -23,7 +23,7 @@ class DoorAdapter(Node):
         self.door_close_feature = config_yaml['door']['door_close_feature']
         self.door_signal_period = config_yaml['door']['door_signal_period']
         self.door_state_publish_period = config_yaml['door_publisher']['door_state_publish_period']
-        
+
         mqtt_config = config_yaml['door']['mqtt']
         door_pub = config_yaml['door_publisher']
         door_sub = config_yaml['door_subscriber']

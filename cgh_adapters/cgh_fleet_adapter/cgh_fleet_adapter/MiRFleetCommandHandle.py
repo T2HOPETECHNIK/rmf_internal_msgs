@@ -1000,9 +1000,6 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
             # Update internal RobotState
             self.robot_state = robot_state
 
-            # Update beacon signals
-            self.mir_api.update_beacon(self.rmf_current_lane_index)
-
             self.last_robot_state_update = (
                 self.node.get_clock().now().nanoseconds / 1e9
             )

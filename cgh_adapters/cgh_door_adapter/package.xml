@@ -4,7 +4,7 @@
   <name>cgh_door_adapter</name>
   <version>0.0.0</version>
   <description>CGH Door Adapter</description>
-  <maintainer email="xiyuoh@intrinsic.ai">Xi YU Oh</maintainer>
+  <maintainer email="xiyuoh@intrinsic.ai">Xi Yu Oh</maintainer>
   <license>Apache License Version 2.0</license>
 
   <exec_depend>rclpy</exec_depend>

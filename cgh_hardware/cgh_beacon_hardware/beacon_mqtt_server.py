@@ -4,10 +4,7 @@ import argparse
 import json
 import yaml
 import time
-import threading
 import paho.mqtt.client as mqtt
-import requests
-from urllib.error import HTTPError
 
 LED_CHIP = 2
 LED_LINE_OFFSET = 8
@@ -15,27 +12,31 @@ LED_LINE_OFFSET = 8
 
 class BeaconGPIOServer:
     def __init__(self, config):
-        self.id = config['beacon']['name']
+        self.id = config['name']
         self.timeout = 5  # seconds
         self.debug = False
         self.connected = False
-        self.level = config['beacon']['level']
-        self.prefix = 'http://' + config['beacon']['web_ip'] + \
-                      ':' + str(config['beacon']['web_port'])
+        self.level = config['level']
+        self.dry_run = config['dry_run']
 
-        def _get_led(chip, offset):
-            chip = gpiod.chip(chip)
-            led = chip.get_line(offset)
-            config = gpiod.line_request()
-            config.consumer = "Beacon"
-            config.request_type = gpiod.line_request.DIRECTION_OUTPUT
-            led.request(config)
-            return led
-        self.led = _get_led(LED_CHIP, LED_LINE_OFFSET)
+        if not self.dry_run:
+            def _get_led(chip, offset):
+                chip = gpiod.chip(chip)
+                led = chip.get_line(offset)
+                config = gpiod.line_request()
+                config.consumer = "Beacon"
+                config.request_type = gpiod.line_request.DIRECTION_OUTPUT
+                led.request(config)
+                return led
+            self.led = _get_led(LED_CHIP, LED_LINE_OFFSET)
+        else:
+            self.led = 0
 
         # Set up MQTT
-        mqtt_server_url = config['beacon']['mqtt_server_url']
-        mqtt_request_topic = config['beacon']['mqtt_request_topic']
+        mqtt_config = config['mqtt']
+        mqtt_server_url = mqtt_config['server_url']
+        mqtt_request_topic = mqtt_config['beacon_request_topic']
+        self.mqtt_response_topic = mqtt_config['beacon_response_topic']
 
         def _on_message(client, user_data, msg):
             if msg.topic != mqtt_request_topic:
@@ -62,8 +63,8 @@ class BeaconGPIOServer:
             self.connected = False
 
         self.mqtt_client = mqtt.Client(self.id)
-        self.mqtt_client.username_pw_set(config['beacon']['mqtt_user'],
-                                         config['beacon']['mqtt_password'])
+        self.mqtt_client.username_pw_set(mqtt_config['user'],
+                                         mqtt_config['password'])
         self.mqtt_client.on_connect = _on_connect
         self.mqtt_client.on_disconnect = _on_disconnect
         self.mqtt_client.on_message = _on_message
@@ -95,30 +96,29 @@ class BeaconGPIOServer:
             self.post_data()
 
     def toggle_beacon(self, value):
-        self.led.set_value(value)
+        if not self.dry_run:
+            self.led.set_value(value)
+        else:
+            self.led = value
+        print(f'Toggled beacon [{self.id}] value to [{value}]')
 
     def post_data(self):
-        value = self.led.get_value()
-
-        url = self.prefix + f'/beacons'
-        data = {}
-        data['beacon_id'] = self.id
-        data['online'] = self.connected
-        data['category'] = 'visual'
-        data['activated'] = bool(value)
-        data['level'] = self.level
-
-        try:
-            response = requests.post(url, timeout = self.timeout, json=data)
-            response.raise_for_status()
-            if self.debug:
-                print(f'Response: {response.json()}')
-            return True
-        except HTTPError as http_err:
-            print(f'HTTP error: {http_err}')
-        except Exception as err:
-            print(f'Other error: {err}')
-        return None
+        if not self.dry_run:
+            value = self.led.get_value()
+        else:
+            value = self.led
+        msg = {
+            'id': self.id,
+            'data': {
+                'online': self.connected,
+                'category': 'visual',
+                'activated': bool(value),
+                'level': self.level
+            }
+        }
+        json_msg = json.dumps(msg)
+        self.mqtt_client.publish(self.mqtt_response_topic, json_msg)
+        print(f'Posted data to beacon adapter: {msg}')
 
 
 # ------------------------------------------------------------------------------
@@ -136,7 +136,7 @@ def main(argv=sys.argv):
     with open(args.config_file, "r") as f:
         config = yaml.safe_load(f)
 
-    beacon_server = BeaconGPIOServer(config)
+    beacon_server = BeaconGPIOServer(config['beacon'])
 
 
 if __name__ == '__main__':
