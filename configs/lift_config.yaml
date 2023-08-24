@@ -1,10 +1,12 @@
-name: "lift_1"
+lift:
+  name: "lift_1"
 fleet:
   name: "mir"
+  retries: 3
 hal:
-  user: "rmf"
-  password: "rmfpassword"
-  prefix: "https://10.2.13.102:8080"
+  user: "host"
+  password: "hostpassword"
+  prefix: "https://10.2.13.104:8080"
   expiry: 15 # token expiry in minutes
   refresh: 2 # refresh x minutes before expiry
 mqtt:
@@ -17,12 +19,12 @@ mqtt:
     state_machine_response: "orio/lift_1/sm_response_topic"
     bridge_response: "orio/lift_1/bridge_response_topic"
     fleet_manager: "orio/lift_1/fleet_manager_topic"
-lift:
-  name: "lift_1"
-  base_url: "http://127.0.0.1:2211"
-  user: "some_user"
-  password: "some_password"
-  lift_guid: "7e42b6f5-f17c-11ec-9e1e-94c6911cef3b"
-rest:
-  ip: "127.0.0.1"
-  port: 2211
+# lift:
+#   name: "lift_1"
+#   base_url: "http://127.0.0.1:2211"
+#   user: "some_user"
+#   password: "some_password"
+#   lift_guid: "7e42b6f5-f17c-11ec-9e1e-94c6911cef3b"
+# rest:
+#   ip: "127.0.0.1"
+#   port: 2211

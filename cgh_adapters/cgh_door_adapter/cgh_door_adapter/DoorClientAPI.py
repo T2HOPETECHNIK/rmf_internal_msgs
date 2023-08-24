@@ -47,6 +47,7 @@ class DoorClientAPI:
                     # Response for read request
                     elif payload['response'] == 'read':
                         self.door_states[door_id] = payload['data']
+                    break
 
         def _on_connect(client, userdata, flags, rc):
             if rc == 0:
@@ -55,7 +56,7 @@ class DoorClientAPI:
             else:
                 print(f'[{self.name}] failed to connect, return code {rc}')
 
-        self.mqtt_client = mqtt.Client(f'{self.name}')
+        self.mqtt_client = mqtt.Client(self.name)
         self.mqtt_client.username_pw_set(config['mqtt']['user'],
                                          config['mqtt']['password'])
         self.mqtt_client.on_connect = _on_connect

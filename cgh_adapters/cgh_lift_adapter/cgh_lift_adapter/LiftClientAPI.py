@@ -14,16 +14,28 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from __future__ import annotations
-
+import time
 import sys
+import uuid
+import json
+import enum
 from yaml import YAMLObject
 from typing import Optional
+import paho.mqtt.client as mqtt
 from rmf_lift_msgs.msg import LiftState
 from rclpy.impl.rcutils_logger import RcutilsLogger
 
 import requests
 from urllib.error import HTTPError
+
+
+class RobotState(enum.IntEnum):
+    WAITING = 0  # Robot is waiting outside the lift
+    BOARDING = 1  # Robot is boarding the lift
+    IDLE = 2   # Robot has not made a lift request
+    OFFLINE = 3  # No connection to robot
+    EXITING = 4  # Robot is exiting the lift
+    BOARDED = 5  # Robo is inside the lift
 
 
 '''
@@ -32,23 +44,72 @@ from urllib.error import HTTPError
     the LiftAdapter. For example, if your lift has a REST API, you will need to
     make http request calls to the appropriate endpints within these functions.
 '''
-
-
 class LiftAPI:
     # The constructor accepts a safe loaded YAMLObject, which should
     # contain all information that is required to run any of these API calls.
     def __init__(self, config: YAMLObject, logger: RcutilsLogger):
+        self.name = 'cgh_lift_adapter'
+        self.fleet_name = config['fleet']['name']
         self.config = config
         self.logger = logger
         self.timeout = 10.0
         self.debug = False
+        self.connected = False
 
-        self.prefix = config['lift']['base_url'] + '/orio/rest/server'
+        self.lift_status = None
+        self.lift_request_id = None
+        self.robot_state = RobotState.OFFLINE
 
-        self.lift_request = None
+        # Set up MQTT
+        mqtt_config = config['mqtt']
+        self.lift_request_topic = mqtt_config['topic']['fleet_manager']
+        self.lift_response_topic = mqtt_config['topic']['state_machine_response']
+        self.lift_response = {}
+
+        def _on_message(client, user_data, msg):
+            # Receive response from Orio
+            if msg.topic == self.lift_response_topic:
+                payload = json.loads(msg.payload.decode())
+                if 'response' in payload and 'fleet' in payload:
+                    if payload['fleet'] != self.fleet_name:
+                        return
+                    # Response for control request
+                    if payload['response'] == 'control':
+                        self.lift_response['control'] = payload['success']
+                    # Response for floor request
+                    elif payload['response'] == self.lift_request_id:
+                        self.lift_response['command'] = payload['success']
+                # Lift update
+                elif 'update' in payload:
+                    self.lift_status = payload['data']
+
+        def _on_connect(client, userdata, flags, rc):
+            if rc == 0:
+                print(f'[{self.name}] connected to MQTT broker!')
+                self.connected = True
+            else:
+                print(f'[{self.name}] failed to connect, return code {rc}')
+
+        self.mqtt_client = mqtt.Client(self.name)
+        self.mqtt_client.username_pw_set(mqtt_config['connect']['username'],
+                                         mqtt_config['connect']['password'])
+        self.mqtt_client.on_connect = _on_connect
+        self.mqtt_client.on_message = _on_message
+        self.mqtt_client.connect(mqtt_config['connect']['server_url'])
+        self.mqtt_client.subscribe(self.lift_response_topic)
+        self.mqtt_client.loop_start()
 
         # Test initial connectivity
         self.logger.info('Checking connectivity.')
+        count = 0
+        while not self.check_connection():
+            if count >= self.timeout:
+                print('Unable to connect to lift client API.')
+                break
+            else:
+                print('Unable to connect to lift client API. Attempting to reconnect...')
+                count += 1
+            time.sleep(1)
         if not self.check_connection():
             self.logger.error('Failed to establish connection with lift API')
             sys.exit(1)
@@ -57,6 +118,8 @@ class LiftAPI:
 
     def check_connection(self) -> bool:
         ''' Return True if connection to the lift is successful'''
+        if not self.connected:
+            return False
         if self.data() is None:
             return False
         return True
@@ -117,63 +180,73 @@ class LiftAPI:
         return None
 
     def control_lift(self, request: bool) -> bool:
-        url = self.prefix + f'/request_control?request={request}'
-        try:
-            response = requests.post(url, timeout=self.timeout)
-            response.raise_for_status()
-            if self.debug:
-                print(f'Response: {response.json()}')
-            return response.json()
-        except HTTPError as http_err:
-            print(f'HTTP error: {http_err}')
-        except Exception as err:
-            print(f'Other error: {err}')
-        return False
+        msg = {
+            'fleet': self.fleet_name,
+            'request': 'control',
+            'data': request
+        }
+        json_msg = json.dumps(msg)
+        self.mqtt_client.publish(self.lift_request_topic, json_msg)
 
-    def robot_transiting(self, request: bool) -> bool:
-        # For Orio, the way to indicate that the robot is boarding is to
-        # request for door open.
-        url = self.prefix + f'/request_door?request={request}'
-        try:
-            response = requests.post(url, timeout=self.timeout)
-            response.raise_for_status()
-            if self.debug:
-                print(f'Response: {response.json()}')
-            return response.json()
-        except HTTPError as http_err:
-            print(f'HTTP error: {http_err}')
-        except Exception as err:
-            print(f'Other error: {err}')
-        return False
+        now = time.time()
+        while time.time() < now + self.timeout:
+            if self.lift_response is not None and 'control' in self.lift_response:
+                success = self.lift_response['control']
+                if request and success and self.robot_state == RobotState.OFFLINE:
+                    self.robot_state = RobotState.IDLE
+                elif success:
+                    self.robot_state = RobotState.OFFLINE
+                del self.lift_response['control']
+                return success
+            time.sleep(0.1)
+        self.logger.info(f'Failed to submit control request to lift')
+
+    def robot_transiting(self) -> bool:
+        if self.robot_state == RobotState.WAITING:
+            self.robot_state = RobotState.BOARDING
+        elif self.robot_state == RobotState.BOARDED:
+            self.robot_state = RobotState.EXITING
+        else:
+            return False
+        return True
 
     def command_lift(self, floor: str) -> bool:
         ''' Sends the lift cabin to a specific floor and opens all available
             doors for that floor. Returns True if the request was sent out
             successfully, False otherwise'''
         floor_idx = self.available_floors().index(floor)
-        url = self.prefix + f'/request_floor?floor={floor_idx}'
-        try:
-            response = requests.post(url, timeout=self.timeout)
-            response.raise_for_status()
-            if self.debug:
-                print(f'Response: {response.json()}')
-            return response.json()
-        except HTTPError as http_err:
-            print(f'HTTP error: {http_err}')
-        except Exception as err:
-            print(f'Other error: {err}')
-        return False
+        lift_request_id = 'floor_request_' + str(uuid.uuid4())
+        msg = {
+            'fleet': self.fleet_name,
+            'request': lift_request_id,
+            'destination': floor_idx
+        }
+        json_msg = json.dumps(msg)
+        self.mqtt_client.publish(self.lift_request_topic, json_msg)
+        self.lift_request_id = lift_request_id
+
+        now = time.time()
+        while time.time() < now + self.timeout:
+            if self.lift_response is not None and 'command' in self.lift_response:
+                success = self.lift_response['command']
+                if success and self.robot_state == RobotState.IDLE:
+                    self.robot_state = RobotState.WAITING
+                elif success and self.robot_state == RobotState.BOARDING:
+                    self.robot_state = RobotState.BOARDED
+                del self.lift_response['command']
+                return success
+            time.sleep(0.1)
+        self.logger.info(f'Failed to command lift')
+
+    def update_robot_state(self):
+        msg = {
+            'fleet': self.fleet_name,
+            'state': self.robot_state
+        }
+        json_msg = json.dumps(msg)
+        self.mqtt_client.publish(self.lift_request_topic, json_msg)
 
     def data(self):
-        url = self.prefix + '/get_lift_status/'
-        try:
-            response = requests.get(url, timeout=self.timeout)
-            response.raise_for_status()
-            if self.debug:
-                print(f'Response: {response.json()}')
-            return response.json()
-        except HTTPError as http_err:
-            print(f'HTTP error: {http_err}')
-        except Exception as err:
-            print(f'Other error: {err}')
-        return None
+        # data() is being called repeatedly, we can update the lift with our robot state here
+        self.update_robot_state()
+        return self.lift_status

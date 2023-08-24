@@ -40,6 +40,11 @@ class CGHLiftAdapter(Node):
         self.lift_request = None
         self.lift_control = False
 
+        # Number of times to retry request
+        self.retries = 0
+        if 'retries' in config['fleet']:
+            self.retries = config['fleet']['retries']
+
         # Initialize status
         self.get_logger().info('Initializing with status.')
         self.lift_state = self._lift_state()
@@ -128,8 +133,13 @@ class CGHLiftAdapter(Node):
         if msg.lift_name != self.lift_name:
             return
 
+        # If no lift control and request end session, we'll just release control:
+        if not self.lift_control and \
+                msg.request_type == LiftRequest.REQUEST_END_SESSION:
+            self.lift_control = self.lift_api.control_lift(False)
+            return
         # If no lift request, accept this request and ask for control
-        if not self.lift_control:
+        elif not self.lift_control:
             self.lift_control = self.lift_api.control_lift(True)
             if not self.lift_control:
                 self.get_logger().info(
@@ -178,15 +188,22 @@ class CGHLiftAdapter(Node):
                 return
             # If this is a follow up request, request door open first
             if self.lift_request.destination_floor is not None:
-                done_transiting = self.lift_api.robot_transiting(True)
+                done_transiting = self.lift_api.robot_transiting()
                 if not done_transiting:
                     return
                 self.get_logger().info(f'Robot is done transiting')
 
-        if not self.lift_api.command_lift(msg.destination_floor):
-            self.get_logger().error(
-                f'Failed to send lift to {msg.destination_floor}.')
-            return
+        retry_count = 0
+        while retry_count <= self.retries and \
+                not self.lift_api.command_lift(msg.destination_floor):
+            self.get_logger().warn(
+                f'Unable to send lift to {msg.destination_floor}, retrying...')
+            retry_count += 1
+            if retry_count == self.retries:
+                self.get_logger().error(
+                    f'Failed to send lift to {msg.destination_floor}.')
+                return
+            time.sleep(0.5)
 
         self.get_logger().info(f'Requested lift to {msg.destination_floor}.')
         self.lift_request = msg
