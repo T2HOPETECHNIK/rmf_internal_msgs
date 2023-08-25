@@ -1,0 +1,86 @@
+coordinate_system: reference_image
+crowd_sim:
+  agent_groups:
+    - {agents_name: [], agents_number: 0, group_id: 0, profile_selector: external_agent, state_selector: external_static, x: 0, y: 0}
+  agent_profiles:
+    - {ORCA_tau: 1, ORCA_tauObst: 0.40000000000000002, class: 1, max_accel: 0, max_angle_vel: 0, max_neighbors: 10, max_speed: 0, name: external_agent, neighbor_dist: 5, obstacle_set: 1, pref_speed: 0, r: 0.25}
+  enable: 0
+  goal_sets: []
+  model_types: []
+  obstacle_set: {class: 1, file_name: L1_navmesh.nav, type: nav_mesh}
+  states:
+    - {final: 1, goal_set: -1, name: external_static, navmesh_file_name: ""}
+  transitions: []
+  update_time_step: 0.10000000000000001
+graphs:
+  {}
+levels:
+  L1:
+    drawing:
+      filename: host_office.png
+    elevation: 0
+    fiducials:
+      - [339.34399999999999, 407.221, bottom_right]
+      - [352.17200000000003, 35.926000000000002, top_right]
+      - [25.774000000000001, 241.172, side_left]
+    lanes:
+      - [3, 4, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [2, 3, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [4, 5, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+    layers:
+      {}
+    measurements:
+      - [0, 1, {distance: [3, 4.5800000000000001]}]
+    vertices:
+      - [110.15600000000001, 168.68600000000001, 0, ""]
+      - [177.83500000000001, 254.78999999999999, 0, ""]
+      - [88.941000000000003, 184.745, 0, host_1A, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [156.601, 270.76600000000002, 0, host_1B]
+      - [292.40600000000001, 276.37200000000001, 0, elevator_entry_L1]
+      - [291.62799999999999, 316.91699999999997, 0, "", {lift_cabin: [1, lift_1]}]
+  L2:
+    drawing:
+      filename: host_office.png
+    elevation: 0
+    fiducials:
+      - [24.797999999999998, 239.917, side_left]
+      - [351.85700000000003, 36.662999999999997, top_right]
+      - [341.62099999999998, 414.90100000000001, bottom_right]
+    lanes:
+      - [0, 1, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [2, 1, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [5, 0, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+    layers:
+      {}
+    measurements:
+      - [3, 4, {distance: [3, 5.46]}]
+    vertices:
+      - [292.13299999999998, 275.03100000000001, 0, elevator_entry_L2]
+      - [156.886, 269.62099999999998, 0, host_2B]
+      - [89.061000000000007, 183.90899999999999, 0, host_2A]
+      - [104.441, 172.04900000000001, 0, ""]
+      - [172.184, 257.89499999999998, 0, ""]
+      - [291.99400000000003, 316.92399999999998, 0, "", {lift_cabin: [1, lift_1]}]
+lifts:
+  lift_1:
+    depth: 2
+    doors:
+      name:
+        door_type: 2
+        motion_axis_orientation: 0
+        width: 1
+        x: 0
+        y: 1
+    highest_floor: L2
+    initial_floor_name: L1
+    level_doors:
+      L1: [name]
+      L2: [name]
+    lowest_floor: L1
+    plugins: true
+    reference_floor_name: L2
+    width: 2
+    x: 291.95800000000003
+    y: 315.86599999999999
+    yaw: 0
+name: mir_host_office
