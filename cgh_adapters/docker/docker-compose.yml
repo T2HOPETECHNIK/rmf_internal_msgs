@@ -34,7 +34,7 @@ services:
     restart: always
 
   cgh-lift-adapter-app:
-    image: cgh-lift-adapter:20230622
+    image: cgh-lift-adapter:20230824
     build:
       context: ../
       dockerfile: docker/lift_adapter.Dockerfile

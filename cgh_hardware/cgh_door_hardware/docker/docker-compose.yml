@@ -2,7 +2,7 @@ version: '3'
 
 services:
   door-hardware-app:
-    image: cgh-door:20230622
+    image: cgh-door:20230823
     build:
       context: ../
       dockerfile: docker/Dockerfile
