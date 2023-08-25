@@ -1,6 +1,8 @@
 # romih-production-cgh
 RoMi-H deployment at Changi General Hospital (RoMi-H = Production RMF + Specific customizations for Hospitals)
 
+<img src="./cgh_diagram.png">
+
 
 ## Set up
 
@@ -25,21 +27,21 @@ Importing these repos ensures that you have [RMF](https://github.com/open-rmf/rm
 
 ## Docker and Run
 
-<img src="./cgh_internal_testing.png">
-
 All of the components can be run as Docker containers. The adapters and hardware components should be built and run separately.
 
 ### Important
 **Note:** The images are currently tagged with the date of the last update. Do remember to modify this date accordingly when you build your Docker images at a later time.
 
-**Note** Remember to update the config files for all adapters and hardware. Sample files can be found under the `configs/` folder.
+**Note** Remember to update the config files for all adapters (other than the MiR config for fleet adapter) and hardware. Sample files can be found under the `configs/` folder. MiR config can be found in `cgh/configs/cgh/mir_config.yaml`.
 
 
 ### Adapters
 
-You can build and run the adapter containers at one go, together with an MQTT broker, using this `docker-compose.yml`:
+You can build and run the adapter containers at one go. First make sure that you have a MQTT broker with authentication configured running (available as `docker-compose-mqtt.yml`).
+
+Run this `docker-compose.yml`:
 ```bash
-cd ~/cgh_ws/src/romih-production-cgh/docker/
+cd ~/cgh_ws/src/romih-production-cgh/cgh_adapters/docker/
 docker-compose -f docker-compose.yml up
 ```
 
@@ -118,7 +120,13 @@ Publish MQTT messages with parameters from your `beacon_config.yaml`. For exampl
 mosquitto_pub -h localhost -t cgh/beacon_1/toggle_beacon_topic -m '{"id": "beacon_1", "toggle": true}' -u orio -P oriopw
 ```
 
-Note: Currently we can only test with MQTT publishing as testing with the fleet adapter would require a MiR robot.
+**Test with ROS 2 topic /fleet_states**
+
+Used for toggling beacon when a robot is detected to be nearby. Play around with the location values (refer to `beacon_adapter_config.yaml` for beacon locations and alert radius).
+
+```bash
+ros2 topic pub /fleet_states rmf_fleet_msgs/msg/FleetState '{name: mir, robots: [{name: mir_robot_1, location: {x: 51.0, y: -61.0}}]}' --once
+```
 
 ### Door
 
@@ -133,23 +141,11 @@ mosquitto_pub -h localhost -t cgh/coe_door/door_request_topic -m '{"id": "coe_do
 
 **Note:** Accepted fields for `request` include: `open`, `close`, or `read`
 
-**Test with RMF Demos**
+**Test with ROS 2 topic /adapter_door_requests**
 
-Door MQTT server can also be tested with `rmf_demos` Office world to observe how it works with RMF and the CGH door adapter.
-
-**Note:** we are **not** driving the simulation doors with these commands, but mirroring the simulation and demonstrating how the door adapter can receive messages from RMF and translate them to the hardware.
-
-1. Launch the Office demo world.
-    ```bash
-    # Make sure to have RMF and RMF Demos built and sourced
-    # Also make sure that the local ROS_DOMAIN_ID matches the container ID
-    ros2 launch rmf_demos_gz office.launch.xml
-    ```
-2. Ensure that the `cgh-door-adapter` container is up and running.
-3. Send any patrol task that requires tinyRobot to navigate into the COE. The commands sent to `coe_door` will translate to the signals received by the door MQTT server via the door adapter.
-    ```bash
-    ros2 run rmf_demos_tasks dispatch_patrol -p tinyRobot1_charger coe -n 1 --use_sim_time
-    ```
+```bash
+ros2 topic pub /adapter_door_requests rmf_door_msgs/msg/DoorRequest '{requester_id: abc123, door_name: cssd_door, requested_mode: {value: 2}}' --once
+```
 
 ### Lift
 
@@ -180,18 +176,31 @@ The fleet adapter enables RMF to send navigation, docking and custom action requ
 
 **With hardware**
 
-Ensure that the `mir_config.yaml` is updated accordingly.
+Ensure that the config file `cgh/configs/cgh/mir_config.yaml` is updated accordingly.
 
-To run the fleet adapter with actual MiR Fleet, you can launch it independently:
+To run with RMF,
 ```bash
 source ~/cgh_ws/install/setup.bash
-ros2 run cgh_fleet_adapter fleet_adapter_mirfm -c <path_to_mir_config> -n <path_to_mir_nav>
+# TODO(XY): update with actual launch file after testing onsite
+ros2 launch cgh cgh_host.launch.xml
+```
+
+To run the fleet adapter independently:
+```bash
+source ~/cgh_ws/install/setup.bash
+ros2 launch cgh fleet_adapter_mir.launch.xml
+```
+
+### Beacon Adapter
+```bash
+source ~/cgh_ws/install/setup.bash
+ros2 run cgh_beacon_adapter cgh_beacon_adapter -c <path_to_beacon_adapter_config>
 ```
 
 ### Door Adapter
 ```bash
 source ~/cgh_ws/install/setup.bash
-ros2 run cgh_door_adapter cgh_door_adapter -c <path_to_door_config>
+ros2 run cgh_door_adapter cgh_door_adapter -c <path_to_door_adapter_config>
 ```
 
 ### Lift Adapter
