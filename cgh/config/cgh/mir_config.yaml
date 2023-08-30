@@ -22,6 +22,12 @@ robots:
       rmf_move_mission: "rmf_move" # This mission must be predefined
       dock_and_charge_mission: "rmf_dock_and_charge" # This mission must be predefined
       localize_mission: "rmf_localize"
+      pickup_mission: "rmf_pickup_cart"
+      dropoff_mission: "rmf_dropoff_cart"
+      map_switch_mission: "rmf_switch_map"
+      map_switch:
+        L1: "Elevator_L1"
+        L2: "Elevator_L2"
 
     rmf_config:
       robot_state_update_frequency: 1
@@ -113,7 +119,20 @@ rmf_fleet:
   fleet_state_publish_frequency: 1
   task_capabilities: # Specify the types of RMF Tasks that robots in this fleet are capable of performing
     loop: True
-    delivery: False
+    delivery: True
     clean: False
     finishing_request: "nothing" # [park, charge, nothing]
-    action_categories: ["custom_mission_1"]
+    action_categories: ["delivery_sequential_hunting", "delivery_area_hunting", "delivery_dropoff"]
+
+# DELIVERY CONFIG =================================================================
+rmf_delivery:
+  waypoint_to_marker: # This is the mapping for RMF waypoint name to MiR cart marker position
+    host_1B: "L1 ShelfA" # "c3d9da92-3dcc-11ee-88c9-00012983ef2c"
+  rfid_plc_id: 20 # PLC id used for RFID scanning
+  cart_plc_id: [7, 8] # PLC id used for cart latching
+  retries: 2
+  zones:
+    cssd:
+      waypoints: ["wp_1", "wp_2", "wp_3"] # RMF waypoint names
+    dsot:
+      waypoints: ["wp_1", "wp_2", "wp_3"]

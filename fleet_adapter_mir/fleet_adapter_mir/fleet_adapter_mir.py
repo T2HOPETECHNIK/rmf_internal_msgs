@@ -256,6 +256,28 @@ def load_missions(robot, mir_config):
             (f'RMF localize mission [{localize_mission}] not yet defined as a mission in MiR')
         robot.mir_localize_mission = localize_mission
 
+    # Optional - for map switching
+    if 'map_switch_mission' in mir_config:
+        map_switch_mission = mir_config['map_switch_mission']
+        assert map_switch_mission in robot.mir_missions, \
+            (f'Map switch mission [{map_switch_mission}] not yet defined as a mission in MiR')
+        robot.mir_map_switch_mission = map_switch_mission
+
+        assert 'map_switch' in mir_config # in order for mission to work, we need to know some positions
+        robot.mir_elevator_positions = mir_config['map_switch']
+
+    # Optional - for cart hunt mission
+    if 'pickup_mission' in mir_config:
+        pickup_mission = mir_config['pickup_mission']
+        assert pickup_mission in robot.mir_missions, \
+            (f'RMF pickup mission [{pickup_mission}] not yet defined as a mission in MiR')
+        robot.mir_pickup_mission = pickup_mission
+    if 'dropoff_mission' in mir_config:
+        dropoff_mission = mir_config['dropoff_mission']
+        assert dropoff_mission in robot.mir_missions, \
+            (f'RMF pickup mission [{dropoff_mission}] not yet defined as a mission in MiR')
+        robot.mir_dropoff_mission = dropoff_mission
+
 def create_robot_command_handles(config, handle_data, dry_run=False):
     robots = {}
 
@@ -263,6 +285,7 @@ def create_robot_command_handles(config, handle_data, dry_run=False):
         # CONFIGURE MIR =======================================================
         mir_config = robot_config['mir_config']
         rmf_config = robot_config['rmf_config']
+        delivery_config = config['rmf_delivery']
 
         prefix = mir_config['base_url']
         headers = {}
@@ -281,6 +304,13 @@ def create_robot_command_handles(config, handle_data, dry_run=False):
         robot.mir_api =  MirAPI(prefix, headers)
         robot.transforms = handle_data['transforms']
         robot.rmf_map_name = rmf_config['start']['map_name']
+
+        # Delivery config
+        robot.waypoint_to_marker = delivery_config['waypoint_to_marker']
+        robot.rfid_plc_id = delivery_config['rfid_plc_id']
+        robot.cart_plc_id = delivery_config['cart_plc_id']
+        robot.retries = delivery_config['retries']
+        robot.zone_waypoints = delivery_config['zones']
 
         if not dry_run:
         #    with MiRRetryContext(robot):

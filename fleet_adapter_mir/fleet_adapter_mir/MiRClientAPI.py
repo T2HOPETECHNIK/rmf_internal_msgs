@@ -12,7 +12,7 @@ class MirAPI:
     def __init__(self, prefix, headers, timeout=10.0, debug=False):
         #HTTP connection
         self.prefix =  prefix
-        self.debug = debug
+        self.debug = False
         self.headers = headers
         self.timeout = timeout
         self.connected = False
@@ -79,6 +79,7 @@ class MirAPI:
             return
         data = {'mission_id': mission_id}
         if full_mission_description is not None:
+            print(f'---------->>> {full_mission_description}')
             data = full_mission_description
             if mission_id != full_mission_description['mission_id']:
                 print(f'Inconsistent mission id, provided [{mission_id}], full_mission_description: [{full_mission_description}]')
@@ -99,6 +100,20 @@ class MirAPI:
             return
         try:
             response = requests.post(self.prefix + 'missions/' + mission_id +'/actions' , headers = self.headers, data=json.dumps(body), timeout = self.timeout)
+            if self.debug:
+                print(f"Response: {response.json()}")
+                print(response.status_code)
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
+
+    def missions_mission_id_actions_get(self, mission_id):
+        if not self.connected:
+            return
+        try:
+            response = requests.get(self.prefix + 'missions/' + mission_id +'/actions' , headers = self.headers, timeout = self.timeout)
             if self.debug:
                 print(f"Response: {response.json()}")
                 print(response.status_code)
@@ -192,3 +207,18 @@ class MirAPI:
         except Exception as err:
             print(f"Other  error: {err}")
             return []
+
+    def read_plc(self, register_id):
+        if not self.connected:
+            return None
+        try:
+            response = requests.get(self.prefix + f'registers/{register_id}', headers = self.headers, timeout = self.timeout)
+            if self.debug:
+                print(f"Response: {response.headers}")
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+            return None
+        except Exception as err:
+            print(f"Other  error: {err}")
+            return None
