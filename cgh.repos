@@ -67,11 +67,3 @@ repositories:
     type: git
     url: https://github.com/open-rmf/pybind11_json_vendor.git
     version: main
-  orio:
-    type: git
-    url: https://github.com/osrf/orio.git
-    version: deploy/cgh
-  fleet_adapter_mir:
-    type: git
-    url: https://github.com/osrf/fleet_adapter_mir.git
-    version: xiyu/reduce_overlap
