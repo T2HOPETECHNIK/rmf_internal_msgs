@@ -1,0 +1,14 @@
+version: '3'
+
+services:
+
+  cgh-fleet-adapter-app:
+    image: cgh-fleet-adapter:20230902
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    network_mode: "host"
+    volumes:
+      - ${PWD}/../cgh/config/cgh/mir_config.yaml:/root/cgh_ws/src/configs/mir_config.yaml
+      # - ${PWD}/../../configs/mir_nav.yaml:/root/cgh_ws/src/configs/mir_nav.yaml
+    restart: always
