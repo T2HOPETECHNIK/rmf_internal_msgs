@@ -29,7 +29,7 @@ Panels:
     Name: Selection
   - Class: rmf_visualization_rviz2_plugins/SchedulePanel
     Finish: 600
-    Map: L1
+    Map: L3
     Name: SchedulePanel
     Topic: /rmf_visualization/parameters
 Visualization Manager:

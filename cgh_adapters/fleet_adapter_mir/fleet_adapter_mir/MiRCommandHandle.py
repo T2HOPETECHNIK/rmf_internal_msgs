@@ -193,6 +193,8 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
         self.mir_elevator_positions = {}
         self.rmf_to_mir_maps = {}  # Mapping between RMF level to MiR map guid
 
+        self.mir_move_mission_queue_id = None # Mission queue ID given to GoToPlace rmf_move
+
         # ROS 2 Pub Sub =======================================================
         self.node.create_subscription(
             DispenserRequest,
@@ -418,10 +420,16 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
 
                         # ASSIGN NEXT TARGET ===================================
                         else:
+                            if self.mir_move_mission_queue_id is not None:
+                                mission_status = self.mir_api.mission_queue_id_get(self.mir_move_mission_queue_id)
+                                if 'finished' in mission_status and mission_status['finished'] is not None:
+                                    self.mir_move_mission_queue_id = None
+                                else:
+                                    # Has not finished yet, let it finish before assigning next target
+                                    continue
                             _next_path_index, _next_waypoint = (
                                 self.rmf_remaining_path_waypoints[-1]
                             )
-
                             self.next_arrival_updater = (
                                 lambda p : next_arrival_estimator(
                                     _next_path_index, self.estimate_arrival(
@@ -502,7 +510,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
 
                         self.mir_state = None
 
-                        self.queue_rmf_move_coordinate_mission(mir_location)
+                        self.mir_move_mission_queue_id = self.queue_rmf_move_coordinate_mission(mir_location)
                         self.execute_updates()
 
                         # DEBUGGING
@@ -777,25 +785,19 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
     # MISSION METHODS
     ##########################################################################
     def queue_rmf_move_coordinate_mission(self, mir_location):
-        rmf_move_mission_guid = \
-            self.mir_missions[self.mir_rmf_move_mission]['guid']
-        mission = {
-            'mission_id': rmf_move_mission_guid,
-            'parameters': [
+        mission_params = [
                 {'id': 'X', 'value': mir_location.x, 'label': f'{mir_location.x:.3f}'},
                 {'id': 'Y', 'value': mir_location.y, 'label': f'{mir_location.y:.3f}'},
                 {'id': 'Orientation', 'value': mir_location.yaw, 'label': f'{mir_location.yaw:.3f}'}
-            ],
-            "priority": 0,
-            "description": "variable move mission to be called by open-rmf"
-        }
-        try:
-            response = self.mir_api.mission_queue_post(rmf_move_mission_guid, mission)
-        except Exception:
+            ]
+        mission_queue_id = self.queue_mission_by_name(self.mir_rmf_move_mission,
+                                                      mission_params)
+        if not mission_queue_id:
             self.node.get_logger().error(
                 f'{self.name}: Failed to call rmf_move_mission to '
                 f'[{mir_location.x:3f}_{mir_location.y:.3f}]!'
             )
+        return mission_queue_id
 
     def queue_dock_and_charge_mission(self):
         if self.mir_dock_and_charge_mission is None:
@@ -1155,14 +1157,15 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
         return mir_location
 
     def queue_mission_by_name(self, mission_name, mission_params=None):
-        missions = self.mir_api.missions_get()
-        mission_guid = None
-        for m in missions:
-            if m['name'] == mission_name:
-                mission_guid = m['guid']
-                break
-        if mission_guid is None:
-            return False
+        # missions = self.mir_api.missions_get()
+        mir_mission = self.mir_missions.get(mission_name)
+        # for m in missions:
+        #     if m['name'] == mission_name:
+        #         mission_guid = m['guid']
+        #         break
+        if mir_mission is None:
+            return None
+        mission_guid = mir_mission['guid']
 
         mission_description = None
         if mission_params:
@@ -1175,7 +1178,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
 
         response = self.mir_api.mission_queue_post(mission_guid, mission_description)
         if response is None:
-            return False
+            return None
         mission_queue_id = response['id']
         return mission_queue_id
 
