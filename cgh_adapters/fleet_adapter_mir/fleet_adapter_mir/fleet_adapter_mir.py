@@ -308,7 +308,8 @@ def create_robot_command_handles(config, handle_data, dry_run=False):
         # Delivery config
         robot.waypoint_to_marker = delivery_config['waypoint_to_marker']
         robot.rfid_plc_id = delivery_config['rfid_plc_id']
-        robot.cart_plc_id = delivery_config['cart_plc_id']
+        robot.latch_plc_id = delivery_config['latch_plc_id']
+        robot.unlatch_plc_id = delivery_config['unlatch_plc_id']
         robot.retries = delivery_config['retries']
         robot.zone_waypoints = delivery_config['zones']
 

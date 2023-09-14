@@ -26,6 +26,10 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Retrieves the current status of the robot
+    # Required for obtaining information (robot pose, battery, etc.)
+    # ------------------------------------------------------------------------
     def status_get(self):
         if not self.connected:
             return
@@ -37,6 +41,10 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Retrieves a list of missions stored in the robot
+    # Required for queueing missions easily
+    # ------------------------------------------------------------------------
     def missions_get(self):
         if not self.connected:
             return
@@ -50,6 +58,11 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Checks all the relevant marker positions stored in the MiR map
+    # Used retrieve the name and GUID of cart, lift and robot waypoints.
+    # Needed to fill in as mission parameters.
+    # ------------------------------------------------------------------------
     def positions_get(self):
         if not self.connected:
             return
@@ -63,6 +76,10 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Checks the mission status given the mission queue ID
+    # Used to check if a mission is completed
+    # ------------------------------------------------------------------------
     def mission_queue_id_get(self, mission_queue_id):
         if not self.connected:
             return
@@ -74,6 +91,10 @@ class MirAPI:
         except Exception as err:
             print(f"Other here error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Appends a mission to the current queue using mission ID and description
+    # Used for all mission queueing
+    # ------------------------------------------------------------------------
     def mission_queue_post(self, mission_id, full_mission_description=None):
         if not self.connected:
             return
@@ -95,20 +116,27 @@ class MirAPI:
         except Exception as err:
             print(f"Other here error: {err}")
 
-    def missions_mission_id_actions_post(self,mission_id,body):
-        if not self.connected:
-            return
-        try:
-            response = requests.post(self.prefix + 'missions/' + mission_id +'/actions' , headers = self.headers, data=json.dumps(body), timeout = self.timeout)
-            if self.debug:
-                print(f"Response: {response.json()}")
-                print(response.status_code)
-            return response.json()
-        except HTTPError as http_err:
-            print(f"HTTP error: {http_err}")
-        except Exception as err:
-            print(f"Other error: {err}")
+    # ------------------------------------------------------------------------
+    # NOT USED
+    # ------------------------------------------------------------------------
+    # def missions_mission_id_actions_post(self,mission_id,body):
+    #     if not self.connected:
+    #         return
+    #     try:
+    #         response = requests.post(self.prefix + 'missions/' + mission_id +'/actions' , headers = self.headers, data=json.dumps(body), timeout = self.timeout)
+    #         if self.debug:
+    #             print(f"Response: {response.json()}")
+    #             print(response.status_code)
+    #         return response.json()
+    #     except HTTPError as http_err:
+    #         print(f"HTTP error: {http_err}")
+    #     except Exception as err:
+    #         print(f"Other error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Retrieves the action type of a mission
+    # Used to verify against our desired mission to obtain its parameters
+    # ------------------------------------------------------------------------
     def missions_mission_id_actions_get(self, mission_id):
         if not self.connected:
             return
@@ -123,19 +151,26 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
-    def missions_post(self, mission):
-        if not self.connected:
-            return
-        try:
-            response = requests.post(self.prefix + 'missions' , headers = self.headers, data=mission, timeout = self.timeout)
-            if self.debug:
-                print(f"Response: {response.json()}")
-            return response.json()
-        except HTTPError as http_err:
-            print(f"HTTP error: {http_err}")
-        except Exception as err:
-            print(f"Other error: {err}")
+    # ------------------------------------------------------------------------
+    # NOT USED
+    # ------------------------------------------------------------------------
+    # def missions_post(self, mission):
+    #     if not self.connected:
+    #         return
+    #     try:
+    #         response = requests.post(self.prefix + 'missions' , headers = self.headers, data=mission, timeout = self.timeout)
+    #         if self.debug:
+    #             print(f"Response: {response.json()}")
+    #         return response.json()
+    #     except HTTPError as http_err:
+    #         print(f"HTTP error: {http_err}")
+    #     except Exception as err:
+    #         print(f"Other error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Get information about a specific marker via its GUID
+    # Used for loading marker positions information
+    # ------------------------------------------------------------------------
     def positions_guid_get(self, guid):
         if not self.connected:
             return
@@ -149,6 +184,10 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Updates the MiR's robot status
+    # Used for setting MirStates and current map* (*optional, can use rmf_switch_map mission instead)
+    # ------------------------------------------------------------------------
     def status_put(self, state_id):
         if not self.connected:
             return
@@ -163,11 +202,14 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
+    # ------------------------------------------------------------------------
+    # Clears the current mission queue
+    # ------------------------------------------------------------------------
     def mission_queue_delete(self):
         if not self.connected:
             return
         try:
-            response = requests.delete(self.prefix + 'missions' , headers = self.headers, timeout = self.timeout)
+            response = requests.delete(self.prefix + 'mission_queue' , headers = self.headers, timeout = self.timeout)
             if self.debug:
                 print(f"Response: {response.headers}")
             return True
@@ -178,6 +220,9 @@ class MirAPI:
             print(f"Other error: {err}")
             return False
 
+    # ------------------------------------------------------------------------
+    # Used to delete a very specific mission - unnecessary?
+    # ------------------------------------------------------------------------
     def missions_guid_delete(self, guid):
         if not self.connected:
             return
@@ -193,6 +238,10 @@ class MirAPI:
             print(f"Other  error: {err}")
             return False
 
+    # ------------------------------------------------------------------------
+    # Retrieves all the maps stored on the robot
+    # Useful for map switching (after moving across levels on the elevator)
+    # ------------------------------------------------------------------------
     def maps_get(self):
         if not self.connected:
             return []
@@ -208,6 +257,10 @@ class MirAPI:
             print(f"Other  error: {err}")
             return []
 
+    # ------------------------------------------------------------------------
+    # Returns a specific PLC reading
+    # Used for scanning cart RFID
+    # ------------------------------------------------------------------------
     def read_plc(self, register_id):
         if not self.connected:
             return None

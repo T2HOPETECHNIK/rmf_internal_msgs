@@ -128,11 +128,19 @@ rmf_fleet:
 rmf_delivery:
   waypoint_to_marker: # This is the mapping for RMF waypoint name to MiR cart marker position
     host_1B: "L1 ShelfA" # "c3d9da92-3dcc-11ee-88c9-00012983ef2c"
+    store_pickup_1: "Store Lot 1"
+    store_pickup_2: "Store Lot 2"
   rfid_plc_id: 20 # PLC id used for RFID scanning
-  cart_plc_id: [7, 8] # PLC id used for cart latching
+  latch_plc_id: 8 # PLC id used for cart latching (pickup status)
+  unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
   retries: 2
+  search_timeout: 100 # seconds, duration to keep trying to pick up the cart
+  wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
-    cssd:
-      waypoints: ["wp_1", "wp_2", "wp_3"] # RMF waypoint names
-    dsot:
-      waypoints: ["wp_1", "wp_2", "wp_3"]
+    cssd: ["store_pickup_1", "store_pickup_1"] # RMF waypoint names
+    dsot: ["wp_1", "wp_2", "wp_3"]
+
+# WEB CONFIG =================================================================
+rmf_web:
+  url: "localhost"
+  port: 8000

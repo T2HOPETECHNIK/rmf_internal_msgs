@@ -19,6 +19,9 @@ mqtt:
     state_machine_response: "orio/lift_1/sm_response_topic"
     bridge_response: "orio/lift_1/bridge_response_topic"
     fleet_manager: "orio/lift_1/fleet_manager_topic"
+rmf:
+  lift_state_pub: /lift_states
+  lift_request_sub: /adapter_lift_requests
 # lift:
 #   name: "lift_1"
 #   base_url: "http://127.0.0.1:2211"
