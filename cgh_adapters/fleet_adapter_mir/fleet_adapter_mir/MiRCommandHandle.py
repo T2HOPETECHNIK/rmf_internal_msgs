@@ -200,24 +200,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
         self.mir_move_mission_queue_id = None # Mission queue ID given to GoToPlace rmf_move
 
         # ROS 2 Pub Sub =======================================================
-        self.node.create_subscription(
-            DispenserRequest,
-            '/dispenser_requests',
-            self.dispenser_request_cb,
-            10)
-        self.dispenser_result_pub = self.node.create_publisher(
-            DispenserResult,
-            '/dispenser_results',
-            10)
-        self.node.create_subscription(
-            IngestorRequest,
-            '/ingestor_requests',
-            self.ingestor_request_cb,
-            10)
-        self.ingestor_result_pub = self.node.create_publisher(
-            IngestorResult,
-            '/ingestor_results',
-            10)
+        # TODO(XY): Add ingestor/dispenser pubsub here
 
         # Thread Management ===================================================
         # Path queue execution thread
@@ -425,8 +408,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                         # ASSIGN NEXT TARGET ===================================
                         else:
                             if self.mir_move_mission_queue_id is not None:
-                                mission_status = self.mir_api.mission_queue_id_get(self.mir_move_mission_queue_id)
-                                if 'finished' in mission_status and mission_status['finished'] is not None:
+                                if self.mission_completed(self.mir_move_mission_queue_id):
                                     self.mir_move_mission_queue_id = None
                                 else:
                                     # Has not finished yet, let it finish before assigning next target
@@ -708,10 +690,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                 return
 
             def _check_task_completion():
-                mission_status = self.mir_api.mission_queue_id_get(mission_queue_id)
-                if 'finished' in mission_status and mission_status['finished'] is not None:
-                    return True
-                return False
+                return self.mission_completed(mission_queue_id)
 
             # Keep track of perform action
             self.action = Action(
@@ -1232,10 +1211,6 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
 
         if (self.action):
             self.check_perform_action()
-        if (self.pickup):
-            self.check_pickup()
-        elif (self.dropoff):
-            self.check_dropoff()
 
         self.state_update_timer.reset()
 
@@ -1357,8 +1332,6 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
         return
 
     def check_pickup(self):
-        pass
-
         # If this is a PerformAction pickup, check that the action is underway and valid
         if self.pickup.execution is not None:
             if not self.pickup.execution.okay():
@@ -1548,13 +1521,6 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                 pass
 
     def check_dropoff(self):
-        # If this is a PerformAction dropoff, check that the action is underway
-        if self.dropoff.execution:
-            if not self.dropoff.execution.okay():
-                self.node.get_logger().info(f'[delivery_dropoff] action is killed/canceled')
-                self.dropoff = None
-                return
-
         # No mission queued yet
         if self.dropoff.mission_queue_id is None:
             assert self.mir_dropoff_mission is not None
