@@ -72,7 +72,7 @@ class Action:
 @dataclass
 class Pickup:
     state: PickupState
-    hunt_type: str | None # delivery_sequential_hunting or delivery_area_hunting
+    hunt_type: str | None # delivery_sequential_lot_pickup or delivery_area_pickup
     pickup_points: list[str] # contains either a single pickup point or list of pickup points
     cart_rfid: str
     execution: Any
@@ -637,7 +637,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
         with self._update_mutex:
 
             # If fleet adapter custom action (dispatch hunting)
-            if category == 'delivery_sequential_hunting' or category == 'delivery_area_hunting':
+            if category == 'delivery_sequential_lot_pickup' or category == 'delivery_area_pickup':
                 # Store/update the RFID number found in description
                 cart_rfid = description.get('cart_rfid')
                 pickup_zone = description.get('pickup_zone')
@@ -1295,7 +1295,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
         zone_lots = self.zone_waypoints[pickup_zone]
         # For sequential hunting, we only have one pickup point, which is
         # the next lot from the last dispatched lot
-        if hunt_type == 'delivery_sequential_hunting':
+        if hunt_type == 'delivery_sequential_lot_pickup':
             dispatched_idx = 0 # default - for new zones and zones that reached the last lot
             if pickup_zone in self.last_dispatched_lot:
                 last_lot_idx = self.last_dispatched_lot[pickup_zone]
@@ -1306,7 +1306,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
             pickup_pt = zone_lots[dispatched_idx]
             pickup_points.append(pickup_pt)
         # For area hunting, we follow the standard list of pickup points
-        elif hunt_type == 'delivery_area_hunting':
+        elif hunt_type == 'delivery_area_pickup':
             pickup_points = zone_lots
 
         self.node.get_logger().info(f'New pickup requested for cart [{cart_rfid}]')
@@ -1443,14 +1443,14 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                     f'Wrong cart in pickup lot, detected [{current_id}] instead '
                     f'of target RFID [{self.pickup.cart_rfid}]')
                 self.pickup.mission_queue_id = None # Use this to signal that cart is picked up successfully
-                if self.pickup.hunt_type is None or self.pickup.hunt_type == 'delivery_sequential_hunting':
+                if self.pickup.hunt_type is None or self.pickup.hunt_type == 'delivery_sequential_lot_pickup':
                     # Publish warning alert
                     self.node.get_logger().info(f'Wrong cart found, publishing warning alert to RMF Web')
                     alert_msg = f''
                     self.web_api.publish_alert(AlertTypes.WARNING, alert_msg)
                     self.pickup.state = PickupState.WARNING_ALERT_PUBLISHED
                 # If it's area hunt, further check
-                elif self.pickup.hunt_type == 'delivery_area_hunting':
+                elif self.pickup.hunt_type == 'delivery_area_pickup':
                     # If there are more lots left, reset pickup state
                     self.pickup.pickup_points.pop(0)
                     if len(self.pickup.pickup_points) > 0:

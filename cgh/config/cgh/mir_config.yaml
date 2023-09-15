@@ -122,7 +122,7 @@ rmf_fleet:
     delivery: True
     clean: False
     finishing_request: "nothing" # [park, charge, nothing]
-    action_categories: ["delivery_sequential_hunting", "delivery_area_hunting", "delivery_dropoff"]
+    action_categories: ["delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff"]
 
 # DELIVERY CONFIG =================================================================
 rmf_delivery:
