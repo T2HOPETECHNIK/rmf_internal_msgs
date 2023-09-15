@@ -18,6 +18,7 @@ import rmf_adapter.plan as plan
 
 from .MiRCommandHandle import MiRCommandHandle
 from .MiRClientAPI import MirAPI
+from .RMFWebAPI import RMFWebAPI
 
 ###############################################################################
 # HELPER FUNCTIONS AND CLASSES
@@ -286,11 +287,15 @@ def create_robot_command_handles(config, handle_data, dry_run=False):
         mir_config = robot_config['mir_config']
         rmf_config = robot_config['rmf_config']
         delivery_config = config['rmf_delivery']
+        web_config = config['rmf_web']
 
         prefix = mir_config['base_url']
         headers = {}
         headers['Content-Type']  = mir_config['user']
         headers['Authorization'] = mir_config['password']
+
+        web_url = web_config['url']
+        web_port = web_config['port']
 
         # CONFIGURE HANDLE ====================================================
         robot = MiRCommandHandle(
@@ -302,16 +307,12 @@ def create_robot_command_handles(config, handle_data, dry_run=False):
                 dry_run=dry_run
         )
         robot.mir_api =  MirAPI(prefix, headers)
+        robot.web_api = RMFWebAPI(web_url, web_port)
         robot.transforms = handle_data['transforms']
         robot.rmf_map_name = rmf_config['start']['map_name']
 
         # Delivery config
-        robot.waypoint_to_marker = delivery_config['waypoint_to_marker']
-        robot.rfid_plc_id = delivery_config['rfid_plc_id']
-        robot.latch_plc_id = delivery_config['latch_plc_id']
-        robot.unlatch_plc_id = delivery_config['unlatch_plc_id']
-        robot.retries = delivery_config['retries']
-        robot.zone_waypoints = delivery_config['zones']
+        robot.load_delivery_config(delivery_config)
 
         if not dry_run:
         #    with MiRRetryContext(robot):

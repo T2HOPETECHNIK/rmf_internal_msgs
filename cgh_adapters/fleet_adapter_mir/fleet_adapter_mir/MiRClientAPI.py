@@ -100,7 +100,7 @@ class MirAPI:
             return
         data = {'mission_id': mission_id}
         if full_mission_description is not None:
-            print(f'---------->>> {full_mission_description}')
+            # print(f'---------->>> {full_mission_description}')
             data = full_mission_description
             if mission_id != full_mission_description['mission_id']:
                 print(f'Inconsistent mission id, provided [{mission_id}], full_mission_description: [{full_mission_description}]')
@@ -188,10 +188,12 @@ class MirAPI:
     # Updates the MiR's robot status
     # Used for setting MirStates and current map* (*optional, can use rmf_switch_map mission instead)
     # ------------------------------------------------------------------------
-    def status_put(self, state_id):
+    def status_put(self, state_id, clear_error=None):
         if not self.connected:
             return
         data = {"state_id": state_id}
+        if clear_error is not None:
+            data["clear_error"] = clear_error
         try:
             response = requests.put(self.prefix + 'status', headers = self.headers, data=data, timeout=self.timeout)
             if self.debug:
@@ -210,6 +212,24 @@ class MirAPI:
             return
         try:
             response = requests.delete(self.prefix + 'mission_queue' , headers = self.headers, timeout = self.timeout)
+            if self.debug:
+                print(f"Response: {response.headers}")
+            return True
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+            return False
+        except Exception as err:
+            print(f"Other error: {err}")
+            return False
+
+    # ------------------------------------------------------------------------
+    # Deletes a specific mission in the queue
+    # ------------------------------------------------------------------------
+    def mission_queue_id_delete(self, mission_queue_id):
+        if not self.connected:
+            return
+        try:
+            response = requests.delete(self.prefix + f'mission_queue/{mission_queue_id}' , headers = self.headers, timeout = self.timeout)
             if self.debug:
                 print(f"Response: {response.headers}")
             return True

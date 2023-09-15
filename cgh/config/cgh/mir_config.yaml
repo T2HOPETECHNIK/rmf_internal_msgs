@@ -134,10 +134,10 @@ rmf_delivery:
   latch_plc_id: 8 # PLC id used for cart latching (pickup status)
   unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
   retries: 2
-  search_timeout: 100 # seconds, duration to keep trying to pick up the cart
+  search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-45 seconds
   wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
-    L3_scm: ["store_pickup_1", "store_pickup_2", "example_3", "example_4", "example_5"] # RMF waypoint names
+    L3_scm: ["store_pickup_1", "store_pickup_2"] # RMF waypoint names
     B1_cssd: ["wp_1", "wp_2", "wp_3"]
 
 # WEB CONFIG =================================================================
