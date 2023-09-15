@@ -659,47 +659,33 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                     self.node.get_logger().info(f'Robot is busy with a dropoff mission')
                     return
                 self.node.get_logger().info(f'Received dropoff request!')
-                # Queue GoToPlace mission first
-                dropoff_lot = description.get('dropoff_lot')
-                if dropoff_lot is None:
-                    self.node.get_logger().info(f'No dropoff lot specified, unable to perform this action, '
-                                                f'ignoring...')
-                    execution.finished()
-                    return
-                rmf_dropoff_pose = self.rmf_graph.find_waypoint(dropoff_lot).location
-                mir_dropoff_pose = self.rmf_to_mir_pose(rmf_dropoff_pose)
-                self.queue_rmf_move_coordinate_mission
-                # Queue move mision and save the mission_queue_id
-                # TODO: use DeliveryState instead of PickupState to monitor both
-                self.queue_rmf_move_coordinate_mission(mir_dropoff_pose)
-                self.execute_updates()
-                # Then add dropoff mission
+                # Set Dropoff object
                 self.dropoff = Dropoff(
                     execution=execution,
                     mission_queue_id=None
                 )
                 return
-            # # If custom action that is stored as mission in robot
-            # else:
+            # If custom action that is stored as mission in robot
+            else:
 
-            mission_queue_id = self.queue_mission_by_name(category)
-            if not mission_queue_id:
-                error_str = f'Action category {category} not supported, ignoring'
-                self.node.get_logger().error(error_str)
-                execution.error(error_str)
-                return
+                mission_queue_id = self.queue_mission_by_name(category)
+                if not mission_queue_id:
+                    error_str = f'Action category {category} not supported, ignoring'
+                    self.node.get_logger().error(error_str)
+                    execution.error(error_str)
+                    return
 
-            def _check_task_completion():
-                return self.mission_completed(mission_queue_id)
+                def _check_task_completion():
+                    return self.mission_completed(mission_queue_id)
 
-            # Keep track of perform action
-            self.action = Action(
-                category,
-                description,
-                self.node.get_clock().now(),
-                execution,
-                _check_task_completion)
-            self.node.get_logger().info(f"Robot [{self.name}] starts [{category}] action")
+                # Keep track of perform action
+                self.action = Action(
+                    category,
+                    description,
+                    self.node.get_clock().now(),
+                    execution,
+                    _check_task_completion)
+                self.node.get_logger().info(f"Robot [{self.name}] starts [{category}] action")
 
     def check_perform_action(self):
         self.node.get_logger().info(f'Executing perform action: {self.action.category}')
@@ -1211,6 +1197,10 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
 
         if (self.action):
             self.check_perform_action()
+        if (self.pickup):
+            self.check_pickup()
+        if (self.dropoff):
+            self.check_dropoff()
 
         self.state_update_timer.reset()
 
@@ -1309,12 +1299,12 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
             dispatched_idx = 0 # default - for new zones and zones that reached the last lot
             if pickup_zone in self.last_dispatched_lot:
                 last_lot_idx = self.last_dispatched_lot[pickup_zone]
-                if last_lot_idx < len(pickup_points) - 1:
+                if last_lot_idx < len(zone_lots) - 1:
                     # If not last lot, set as next lot instead
                     dispatched_idx = last_lot_idx + 1
             self.last_dispatched_lot[pickup_zone] = dispatched_idx
-            self.node.get_logger().info(f'Setting sequential hunt pickup lot index [{dispatched_idx}]')
-            pickup_points.append(zone_lots[dispatched_idx])
+            pickup_pt = zone_lots[dispatched_idx]
+            pickup_points.append(pickup_pt)
         # For area hunting, we follow the standard list of pickup points
         elif hunt_type == 'delivery_area_hunting':
             pickup_points = zone_lots

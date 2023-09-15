@@ -114,13 +114,14 @@ class TaskRequester(Node):
                                     "cart_rfid": self.args.cart_rfid,
                                     "pickup_zone": self.args.pickup_zone
                                }}})
+        activities.append({"category": "go_to_place",
+                           "description": self.args.dropoff_lot})
         activities.append({"category": "perform_action",
                            "description": {
                                "unix_millis_action_duration_estimate": 60000,
                                "category": "delivery_dropoff",
-                               "description": {
-                                    "dropoff_lot": self.args.dropoff_lot
-                               }}})
+                               "description": {}
+                               }})
         # Add activities to phases
         description["phases"].append(
             {"activity": {"category": "sequence",

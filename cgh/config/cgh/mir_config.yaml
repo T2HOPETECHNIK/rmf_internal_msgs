@@ -137,8 +137,8 @@ rmf_delivery:
   search_timeout: 100 # seconds, duration to keep trying to pick up the cart
   wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
-    cssd: ["store_pickup_1", "store_pickup_1"] # RMF waypoint names
-    dsot: ["wp_1", "wp_2", "wp_3"]
+    L3_scm: ["store_pickup_1", "store_pickup_2", "example_3", "example_4", "example_5"] # RMF waypoint names
+    B1_cssd: ["wp_1", "wp_2", "wp_3"]
 
 # WEB CONFIG =================================================================
 rmf_web:
