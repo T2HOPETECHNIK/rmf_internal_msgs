@@ -3,6 +3,7 @@
 <launch>
   <arg name="use_sim_time" default="false"/>
   <arg name="initial_map" default="L3" description="Initial map name for the visualizer"/>
+  <arg name="mir_config_file" default="$(find-pkg-share cgh)/config/cgh/mir_config.yaml" description="Path to mir config"/>
 
   <!-- Common launch -->
   <include file="$(find-pkg-share cgh)/common.launch.xml">
@@ -18,7 +19,7 @@
     <include file="$(find-pkg-share cgh)/fleet_adapter_mir.launch.xml">
       <arg name="use_sim_time" value="$(var use_sim_time)"/>
       <arg name="nav_graph_file" value="$(find-pkg-share cgh_maps)/maps/cgh_deploy/nav_graphs/0.yaml" />
-      <arg name="config_file" value="$(find-pkg-share cgh)/config/cgh/mir_config.yaml"/>
+      <arg name="config_file" value="$(var mir_config_file)"/>
     </include>
   </group>
 
