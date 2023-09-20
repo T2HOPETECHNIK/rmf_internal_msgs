@@ -41,7 +41,7 @@ robots:
         #
         # Otherwise, fill BOTH of these! And make sure that the robot starts
         # ON the waypoint!
-        waypoint_index: 32 # Optional
+        waypoint_index: 63 # Optional
         orientation: 0.0 # Optional, radians
       charger:
         waypoint: "24V_Charger_2"
@@ -65,16 +65,6 @@ node_names:
 
 reference_coordinates:
   L3:
-    # rmf: [[3.05, -12.8], # store_indoor
-    #       [18.3, -12.4], # beacon_2_intersection
-    #       [30.6, -12.4], # beacon_3_intersection
-    #       [30.6, -2.45]] # beacon_4_intersection
-
-    # mir: [[38.29, 123.85], # store_indoor
-    #       [39.03, 92.14], # beacon_2_intersection
-    #       [39.28, 67.41], # beacon_3_intersection
-    #       [59.66, 67.17]] # beacon_4_intersection
-
     rmf: [[20.3949, -40.1816], # Exit_CR
           [53.4562, -41.4697], # Fire_Case_1
           [78.4311, -43.5808], # PACU
@@ -137,22 +127,21 @@ rmf_fleet:
 # DELIVERY CONFIG =================================================================
 rmf_delivery:
   waypoint_to_marker: # This is the mapping for RMF waypoint name to MiR cart marker position
-    host_1B: "L1 ShelfA" # "c3d9da92-3dcc-11ee-88c9-00012983ef2c"
-    SCM-A-Pickup: "SCM-A"
-    SCM-B-Pickup: "SCM-B"
-    SCM-C-Pickup: "SCM-C"
-    OT3-4-Prep-Rm-A-Pickup: "OT3&4 Prep Rm-A"
-    OT3-4-Prep-Rm-B-Pickup: "OT3&4 Prep Rm-B"
-    OT3-4-Prep-Rm-C-Pickup: "OT3&4 Prep Rm-C"
-    OT3-4-Prep-Rm-D-Pickup: "OT3&4 Prep Rm-D"
+    SCM-A: "SCM-A"
+    SCM-B: "SCM-B"
+    SCM-C: "SCM-C"
+    OT3-4-Prep-Rm-A: "OT3&4 Prep Rm-A"
+    OT3-4-Prep-Rm-B: "OT3&4 Prep Rm-B"
+    OT3-4-Prep-Rm-C: "OT3&4 Prep Rm-C"
+    OT3-4-Prep-Rm-D: "OT3&4 Prep Rm-D"
   rfid_plc_id: 20 # PLC id used for RFID scanning
   latch_plc_id: 8 # PLC id used for cart latching (pickup status)
   unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
   retries: 2
-  search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-45 seconds
+  search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
   wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
-    L3_scm: ["SCM-A-Pickup", "SCM-B-Pickup", "SCM-C-Pickup"] # RMF waypoint names
+    L3_scm: ["SCM-A", "SCM-B", "SCM-C"] # RMF waypoint names
     B1_cssd: ["wp_1", "wp_2", "wp_3"]
 
 # WEB CONFIG =================================================================

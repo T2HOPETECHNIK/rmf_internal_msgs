@@ -187,13 +187,26 @@ class MirAPI:
     # ------------------------------------------------------------------------
     # Updates the MiR's robot status
     # Used for setting MirStates and current map* (*optional, can use rmf_switch_map mission instead)
+    # Same endpoint but diff info - only 1 command per call
     # ------------------------------------------------------------------------
-    def status_put(self, state_id, clear_error=None):
+    def status_put(self, state_id):
         if not self.connected:
             return
         data = {"state_id": state_id}
-        if clear_error is not None:
-            data["clear_error"] = clear_error
+        try:
+            response = requests.put(self.prefix + 'status', headers = self.headers, data=data, timeout=self.timeout)
+            if self.debug:
+                  print(f"Response: {response.json()}")
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
+
+    def clear_error(self):
+        if not self.connected:
+            return
+        data = {"clear_error": True}
         try:
             response = requests.put(self.prefix + 'status', headers = self.headers, data=data, timeout=self.timeout)
             if self.debug:
