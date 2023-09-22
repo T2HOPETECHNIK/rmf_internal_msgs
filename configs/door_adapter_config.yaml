@@ -12,13 +12,8 @@ door_adapter:
     user: "orio"
     password: "oriopw"
   doors:
-    cssd_door:
+    L3_scm_door:
       door_close_feature: True
       door_signal_period: 3.0 # seconds
-      door_request_topic: "cgh/cssd_door/door_request_topic"
-      door_response_topic: "cgh/cssd_door/door_response_topic"
-    store_door:
-      door_close_feature: True
-      door_signal_period: 3.0 # seconds
-      door_request_topic: "cgh/store_door/door_request_topic"
-      door_response_topic: "cgh/store_door/door_response_topic"
+      door_request_topic: "cgh/L3_scm_door/door_request_topic"
+      door_response_topic: "cgh/L3_scm_door/door_response_topic"
