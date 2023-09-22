@@ -44,7 +44,7 @@ class TaskRequester(Node):
         parser.add_argument('-R', '--robot', required=False, default='',
                             type=str, help='Robot name')
         parser.add_argument('-t', '--hunt_type', required=False, type=str,
-                            default='delivery_sequential_hunting', help='Delivery hunt type')
+                            default='delivery_sequential_lot_pickup', help='Delivery hunt type')
         parser.add_argument('-c', '--cart_rfid', required=True,
                             type=str, help='Designated cart RFID number')
         parser.add_argument('-p', '--pickup_zone', required=True,

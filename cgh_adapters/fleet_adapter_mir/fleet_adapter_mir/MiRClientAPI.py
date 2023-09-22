@@ -19,7 +19,7 @@ class MirAPI:
 
         # Test connectivity
         try:
-            response = requests.get(self.prefix + 'wifi/connections', headers=self.headers, timeout=self.timeout)
+            response = requests.get(self.prefix + 'wifi/connections', headers=self.headers, timeout=self.timeout, verify=False)
             self.connected = True
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
@@ -34,7 +34,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.get(self.prefix + f'status', headers=self.headers, timeout=self.timeout)
+            response = requests.get(self.prefix + f'status', headers=self.headers, timeout=self.timeout, verify=False)
             return response.json()
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
@@ -49,7 +49,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.get(self.prefix + 'missions', headers=self.headers, timeout=self.timeout)
+            response = requests.get(self.prefix + 'missions', headers=self.headers, timeout=self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.json()}")
             return response.json()
@@ -67,7 +67,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.get(self.prefix + 'positions' , headers=self.headers, timeout=self.timeout)
+            response = requests.get(self.prefix + 'positions' , headers=self.headers, timeout=self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.json()}")
             return response.json()
@@ -84,7 +84,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.get(self.prefix + f'mission_queue/{mission_queue_id}', headers = self.headers, timeout=self.timeout)
+            response = requests.get(self.prefix + f'mission_queue/{mission_queue_id}', headers = self.headers, timeout=self.timeout, verify=False)
             return response.json()
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
@@ -107,7 +107,7 @@ class MirAPI:
                 return
 
         try:
-            response = requests.post(self.prefix + 'mission_queue' , headers = self.headers, data=json.dumps(data), timeout = self.timeout)
+            response = requests.post(self.prefix + 'mission_queue' , headers = self.headers, data=json.dumps(data), timeout = self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.json()}")
             return response.json()
@@ -141,7 +141,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.get(self.prefix + 'missions/' + mission_id +'/actions' , headers = self.headers, timeout = self.timeout)
+            response = requests.get(self.prefix + 'missions/' + mission_id +'/actions' , headers = self.headers, timeout = self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.json()}")
                 print(response.status_code)
@@ -175,7 +175,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.get(self.prefix + 'positions/'+ guid, headers=self.headers, timeout=self.timeout)
+            response = requests.get(self.prefix + 'positions/'+ guid, headers=self.headers, timeout=self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.json()}")
             return response.json()
@@ -194,7 +194,7 @@ class MirAPI:
             return
         data = {"state_id": state_id}
         try:
-            response = requests.put(self.prefix + 'status', headers = self.headers, data=data, timeout=self.timeout)
+            response = requests.put(self.prefix + 'status', headers = self.headers, data=json.dumps(data), timeout=self.timeout, verify=False)
             if self.debug:
                   print(f"Response: {response.json()}")
             return response.json()
@@ -208,7 +208,7 @@ class MirAPI:
             return
         data = {"clear_error": True}
         try:
-            response = requests.put(self.prefix + 'status', headers = self.headers, data=data, timeout=self.timeout)
+            response = requests.put(self.prefix + 'status', headers = self.headers, data=json.dumps(data), timeout=self.timeout, verify=False)
             if self.debug:
                   print(f"Response: {response.json()}")
             return response.json()
@@ -224,7 +224,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.delete(self.prefix + 'mission_queue' , headers = self.headers, timeout = self.timeout)
+            response = requests.delete(self.prefix + 'mission_queue' , headers = self.headers, timeout = self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.headers}")
             return True
@@ -242,7 +242,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.delete(self.prefix + f'mission_queue/{mission_queue_id}' , headers = self.headers, timeout = self.timeout)
+            response = requests.delete(self.prefix + f'mission_queue/{mission_queue_id}' , headers = self.headers, timeout = self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.headers}")
             return True
@@ -260,7 +260,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.delete(self.prefix + 'missions/' +guid , headers = self.headers, timeout = self.timeout)
+            response = requests.delete(self.prefix + 'missions/' +guid , headers = self.headers, timeout = self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.headers}")
             return True
@@ -279,7 +279,7 @@ class MirAPI:
         if not self.connected:
             return []
         try:
-            response = requests.get(self.prefix + 'maps', headers = self.headers, timeout = self.timeout)
+            response = requests.get(self.prefix + 'maps', headers = self.headers, timeout = self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.headers}")
             return response.json()
@@ -298,7 +298,7 @@ class MirAPI:
         if not self.connected:
             return None
         try:
-            response = requests.get(self.prefix + f'registers/{register_id}', headers = self.headers, timeout = self.timeout)
+            response = requests.get(self.prefix + f'registers/{register_id}', headers = self.headers, timeout = self.timeout, verify=False)
             if self.debug:
                 print(f"Response: {response.headers}")
             return response.json()

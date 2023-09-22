@@ -10,7 +10,7 @@ robots:
   # So for now, this name is the name used in the script only.
   mir_robot_1:
     mir_config:
-      base_url: "http://mir.com/api/v2.0.0/"
+      base_url: "http://mir003/api/v2.0.0/"
       user: "application/json"
       password: "Basic YWRtaW46OGM2OTc2ZTViNTQxMDQxNWJkZTkwOGJkNGRlZTE1ZGZiMTY3YTljODczZmM0YmI4YTgxZjZmMmFiNDQ4YTkxOA=="
       robot_state_update_frequency: 1
@@ -22,6 +22,7 @@ robots:
       rmf_move_mission: "rmf_move" # This mission must be predefined
       dock_and_charge_mission: "rmf_dock_and_charge" # This mission must be predefined
       localize_mission: "rmf_localize"
+      dock_to_cart_mission: "rmf_dock_to_cart"
       pickup_mission: "rmf_pickup_cart"
       dropoff_mission: "rmf_dropoff_cart"
       map_switch_mission: "rmf_switch_map"
@@ -141,7 +142,7 @@ rmf_delivery:
   search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
   wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
-    L3_scm: ["SCM-A", "SCM-B", "SCM-C"] # RMF waypoint names
+    L3_scm: ["SCM-A", "SCM-B"] # RMF waypoint names
     B1_cssd: ["wp_1", "wp_2", "wp_3"]
 
 # WEB CONFIG =================================================================

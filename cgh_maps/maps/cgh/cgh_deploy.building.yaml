@@ -1656,7 +1656,7 @@ levels:
   L3:
     doors:
       - [195, 196, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, L3_top_corridor_door], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
-      - [66, 67, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, L3_equipment_room_door], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
+      - [66, 67, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, L3_scm_door], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
     drawing:
       filename: cropped-L3_aligned.png
     elevation: 10
@@ -2798,7 +2798,7 @@ levels:
       - [967.16700000000003, 1113.471, 0, "", {pickup_dispenser: [1, OT3-4-Prep-Rm-C-Pickup]}]
       - [976.06500000000005, 1113.778, 0, "", {pickup_dispenser: [1, OT3-4-Prep-Rm-D-Pickup]}]
       - [494.81799999999998, 1134.723, 0, "", {pickup_dispenser: [1, SCM-B-Pickup]}]
-      - [543.43799999999999, 1135.654, 0, "", {pickup_dispenser: [1, SCM-A-Pickup]}]
+      - [543.43799999999999, 1135.654, 0, test_name_scm_A, {pickup_dispenser: [1, SCM-A-Pickup]}]
       - [2138.1219999999998, 517.57899999999995, 0, Beacon_4]
       - [1496.6769999999999, 1677.797, 0, EOT-B]
       - [1496.3209999999999, 1708.049, 0, ""]

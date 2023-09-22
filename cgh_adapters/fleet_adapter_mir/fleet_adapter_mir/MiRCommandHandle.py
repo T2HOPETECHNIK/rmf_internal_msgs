@@ -55,11 +55,12 @@ class PickupState(enum.IntEnum):
     PICKUP_ALLOCATED = 1
     MOVE_REQUESTED = 2
     AT_PICKUP = 3
-    MISSION_REQUESTED = 4
-    MISSION_COMPLETED = 5
-    WARNING_ALERT_PUBLISHED = 6
-    CANCEL_TASK = 7
-    PICKUP_SUCCESS = 8
+    DOCK_REQUESTED = 4
+    DOCK_COMPLETED = 5
+    PICKUP_REQUESTED = 6
+    PICKUP_SUCCESS = 7
+    WARNING_ALERT_PUBLISHED = 8
+    CANCEL_TASK = 9
 
 ###############################################################################
 # CLASSES
@@ -198,6 +199,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
         self.mir_dock_and_charge_mission: str | None = None
         self.mir_localize_mission: str | None = None
         self.mir_map_switch_mission: str | None = None
+        self.mir_dock_to_cart_mission: str | None = None
         self.mir_pickup_mission: str | None = None
         self.mir_dropoff_mission: str | None = None
         self.mir_elevator_positions = {}
@@ -681,6 +683,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                     # Invalid pick up zone, exit
                     self.node.get_logger().info(
                         'Requested pick up zone is not configured for this fleet, ignoring...')
+                    return
                 self.cart_hunt(execution, category, cart_rfid, pickup_zone)
                 return
             elif category == 'delivery_dropoff':
@@ -1108,18 +1111,12 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                 ori -= 360
 
             if self.mir_map_switch_mission is not None:
-                mission_actions = self.mir_api.missions_mission_id_actions_get(
-                    self.mir_missions[self.mir_map_switch_mission]['guid'])
-                mission_params = None
-                for d in mission_actions:
-                    if 'action_type' in d and d['action_type'] == 'switch_map':
-                        mission_params = d['parameters']
-                        break
                 current_map_lift_marker_name = self.mir_elevator_positions[wp_map_name]
-                for p in mission_params:
-                    if 'input_name' in p and p['input_name'] == 'map_elevator_position':
-                        p['value'] = self.mir_positions[current_map_lift_marker_name]['guid']
-                        break
+                current_map_lift_marker_guid = self.mir_positions[current_map_lift_marker_name]['guid']
+                mission_params = self.get_mission_params_with_value(self.mir_map_switch_mission,
+                                                   'switch_map',
+                                                   'map_elevator_position',
+                                                   current_map_lift_marker_guid)
                 self.queue_mission_by_name(self.mir_map_switch_mission, mission_params)
             else:
                 # TODO(XY): check that this updates the mir robot's internal map properly
@@ -1243,6 +1240,11 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
             self.check_pickup()
         if (self.dropoff):
             self.check_dropoff()
+
+        # TODO(XY): any issues with this? any reason we shouldn't keep clearing errors?
+        if api_response is not None and 'errors' in api_response and len(api_response['errors']) > 0:
+            self.mir_api.clear_error()
+            self.mir_api.status_put(MiRState.READY)
 
         self.state_update_timer.reset()
 
@@ -1372,7 +1374,7 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                 return
 
         # Start state machine check
-        self.node.get_logger().info(f'PickupState: {self.pickup.state.name}')
+        # self.node.get_logger().info(f'PickupState: {self.pickup.state.name}')
         match self.pickup.state:
             case PickupState.INITAL_STATE:
                 # Allocate pickup point
@@ -1380,9 +1382,9 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
             case PickupState.PICKUP_ALLOCATED:
                 # Move to first pickup point on the list
                 pickup_point = self.pickup.pickup_points[0]
-                self.node.get_logger().info(f'Pickup point: {pickup_point}')
-                # Find mir location of this pickup point
-                rmf_pickup_pose = self.rmf_graph.find_waypoint(pickup_point).location
+                self.node.get_logger().info(f'Pickup Lot: {pickup_point}')
+                 # Find mir location of this pickup point
+                rmf_pickup_pose = self.get_pickup_entry(pickup_point)
                 mir_pickup_pose = self.rmf_to_mir_pose(rmf_pickup_pose)
                 # Queue move mision and save the mission_queue_id
                 self.pickup.mission_queue_id = self.queue_rmf_move_coordinate_mission(mir_pickup_pose)
@@ -1399,43 +1401,36 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                     self.pickup.mission_queue_id = None
                     self.pickup.state = PickupState.AT_PICKUP
             case PickupState.AT_PICKUP:
-                # Send rmf_pickup_cart mission
-                assert self.mir_pickup_mission is not None
-                mission_actions = self.mir_api.missions_mission_id_actions_get(
-                    self.mir_missions[self.mir_pickup_mission]['guid'])
-                mission_params = None
-                for d in mission_actions:
-                    if 'action_type' in d and d['action_type'] == 'load_mission':
-                        mission_params = d['parameters']
-                        break
+                # Send rmf_dock_to_cart mission
+                assert self.mir_dock_to_cart_mission is not None
                 current_wp_name = self.pickup.pickup_points[0]
                 cart_marker_name = self.waypoint_to_marker[current_wp_name]
-                for p in mission_params:
-                    if 'input_name' in p and p['input_name'] == 'cart_marker':
-                        p['value'] = self.mir_positions[cart_marker_name]['guid']
-                        # Let's only include this mission param to avoid error
-                        mission_params = [p]
-                        break
-                mission_queue_id = self.queue_mission_by_name(self.mir_pickup_mission, mission_params)
+                cart_marker_guid = self.mir_positions[cart_marker_name]['guid']
+                mission_params = self.get_mission_params_with_value(self.mir_dock_to_cart_mission,
+                                                                    'docking',
+                                                                    'cart_marker',
+                                                                    cart_marker_guid)
+                mission_queue_id = self.queue_mission_by_name(self.mir_dock_to_cart_mission, mission_params)
                 if not mission_queue_id:
-                    error_str = f'Mission {self.mir_pickup_mission} not supported, ignoring'
+                    error_str = f'Mission {self.mir_dock_to_cart_mission} not supported, ignoring'
                     self.node.get_logger().error(error_str)
                     return
-                self.node.get_logger().info(f'Mission {self.mir_pickup_mission} added to queue.')
+                self.node.get_logger().info(f'Mission {self.mir_dock_to_cart_mission} added to queue.')
                 self.pickup.mission_queue_id = mission_queue_id
-                self.pickup.state = PickupState.MISSION_REQUESTED
-                self.node.get_logger().info(f'Pickup mission requested with mission queue id {mission_queue_id}')
-            case PickupState.MISSION_REQUESTED:
-                # Make sure that there is an rmf_pickup_cart mission issued
+                self.pickup.state = PickupState.DOCK_REQUESTED
+                self.node.get_logger().info(f'Dock to cart mission requested with mission queue id {mission_queue_id}')
+            case PickupState.DOCK_REQUESTED:
+                # Make sure that there is an dock to cart mission issued
                 if self.pickup.mission_queue_id is None:
-                    self.node.get_logger().info(f'No mission queue ID stored for this pickup mission! Returning to AT_PICKUP state.')
+                    self.node.get_logger().info(f'No mission queue ID stored for this docking mission! Returning to AT_PICKUP state.')
                     self.pickup.state = PickupState.AT_PICKUP
                     return
                 # Check mission completed
                 if self.mission_completed(self.pickup.mission_queue_id):
-                    self.node.get_logger().info(f'Pickup mission {self.pickup.mission_queue_id} completed!')
+                    self.node.get_logger().info(f'Pickup mission {self.pickup.mission_queue_id} completed or timed out.')
                     self.pickup.mission_queue_id = None
-                    self.pickup.state = PickupState.MISSION_COMPLETED
+                    self.pickup.mission_start_time = None
+                    self.pickup.state = PickupState.DOCK_COMPLETED
                     return
 
                 # Mission not yet completed, we check the timeout status to decide if we need to publish any alert
@@ -1449,108 +1444,99 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                 # Mission timeout, cart not found
                 if seconds_passed > self.search_timeout:
                     # Mark mission as completed, but we'll know that cart is missing since RFID read is 0
-                    self.pickup.state = PickupState.MISSION_COMPLETED
-                    # # If this is A to B or sequential pickup, publish warning alert
-                    # if self.pickup.hunt_type is None or self.pickup.hunt_type == 'delivery_sequential_lot_pickup':
-                    #     self.node.get_logger().info(f'Pickup mission search timeout, publishing warning alert')
-                    #     self.pickup.alert = self.publish_alert(AlertCategory.MISSING, AlertTier.WARNING, None)
-                    #     self.pickup.state = PickupState.WARNING_ALERT_PUBLISHED
-                    # # If this is area pickup
-                    # elif self.pickup.hunt_type == 'delivery_area_pickup':
-                    #     # If there are more lots left, reset pickup state
-                    #     self.pickup.pickup_points.pop(0)
-                    #     if len(self.pickup.pickup_points) > 0:
-                    #         # Cancel the current mission first
-                    #         self.mir_api.mission_queue_id_delete(self.pickup.mission_queue_id)
-                    #         # Reset mir state
-                    #         self.mir_api.status_put(state_id=MiRState.READY, clear_error=True)
-                    #         self.node.get_logger().info(f'[Area Hunt] No cart detected, checking next lot...')
-                    #         self.pickup.state = PickupState.PICKUP_ALLOCATED
-                    #         self.pickup.mission_queue_id = None
-                    #         self.pickup.mission_start_time = None
-                    #     # If no more lots left, task failed, send error alert and cancel task
-                    #     else:
-                    #         self.node.get_logger().info(f'Area Hunting task failed, publishing error alert and canceling task')
-                    #         self.pickup.alert = self.publish_alert(AlertCategory.MISSING, AlertTier.ERROR, None)
-                    #         self.pickup.state = PickupState.CANCEL_TASK
+                    self.pickup.state = PickupState.DOCK_COMPLETED
                 return
-            case PickupState.MISSION_COMPLETED:
-                # We are done picking up! Now we check if the RFID is correct
+            case PickupState.DOCK_COMPLETED:
+                # Check if RFID is correct
                 current_id = self.mir_api.read_plc(self.rfid_plc_id)['value']
                 current_id = str(int(current_id))
-                # ------------------------------------------------------------
-                # TODO(XY): FOR TESTING WITHOUT RFID TAGS ONLY
-                # This should be an impossible scenario, but add it in just in case
-                # If there are no carts, the pickup mission wouldn't succeed
-                # ------------------------------------------------------------
+
+                # If correct RFID, send pickup mission
                 if current_id == self.pickup.cart_rfid:
-                    self.pickup.state = PickupState.PICKUP_SUCCESS
+                    assert self.mir_pickup_mission is not None
+                    mission_queue_id = self.queue_mission_by_name(self.mir_pickup_mission)
+                    if not mission_queue_id:
+                        error_str = f'Mission {self.mir_pickup_mission} not supported, ignoring'
+                        self.node.get_logger().error(error_str)
+                        return
+                    self.node.get_logger().info(f'Mission {self.mir_pickup_mission} added to queue.')
+                    self.pickup.mission_queue_id = mission_queue_id
+                    self.node.get_logger().info(f'Found the correct cart [{current_id}]. Pickup mission requested with mission queue id {mission_queue_id}')
+                    self.pickup.state = PickupState.PICKUP_REQUESTED
                     return
-                # TODO If cart is missing
-                elif current_id == '0':
-                    self.node.get_logger().info(f'Cart cannot be found!')
-                    # ------------------------------------------------
-                    # If this is A to B or sequential pickup, publish warning alert
-                    if self.pickup.hunt_type is None or self.pickup.hunt_type == 'delivery_sequential_lot_pickup':
-                        self.node.get_logger().info(f'Pickup mission search timeout, publishing warning alert')
-                        self.pickup.alert = self.publish_alert(AlertCategory.MISSING, AlertTier.WARNING, None)
-                        self.pickup.state = PickupState.WARNING_ALERT_PUBLISHED
-                    # If this is area pickup
-                    elif self.pickup.hunt_type == 'delivery_area_pickup':
-                        # If there are more lots left, reset pickup state
-                        self.pickup.pickup_points.pop(0)
-                        if len(self.pickup.pickup_points) > 0:
-                            # Cancel the current mission first
-                            self.mir_api.mission_queue_id_delete(self.pickup.mission_queue_id)
-                            # Reset mir state
-                            self.mir_api.status_put(state_id=MiRState.READY, clear_error=True)
-                            self.node.get_logger().info(f'[Area Hunt] No cart detected, checking next lot...')
-                            self.pickup.state = PickupState.PICKUP_ALLOCATED
-                            self.pickup.mission_queue_id = None
-                            self.pickup.mission_start_time = None
-                        # If no more lots left, task failed, send error alert and cancel task
-                        else:
-                            self.node.get_logger().info(f'Area Hunting task failed, publishing error alert and canceling task')
-                            self.pickup.alert = self.publish_alert(AlertCategory.MISSING, AlertTier.ERROR, None)
-                            self.pickup.state = PickupState.CANCEL_TASK
-                    # ------------------------------------------------
-                    return
-                # If wrong RFID
-                self.node.get_logger().info(
-                    f'Wrong cart in pickup lot, detected [{current_id}] instead '
-                    f'of target RFID [{self.pickup.cart_rfid}]')
-                self.pickup.mission_queue_id = None # Use this to signal that cart is picked up successfully
-                if self.pickup.hunt_type is None or self.pickup.hunt_type == 'delivery_sequential_lot_pickup':
-                    # Publish warning alert
-                    self.node.get_logger().info(f'Wrong cart found, publishing warning alert to RMF Web')
-                    self.pickup.alert =self.publish_alert(AlertCategory.WRONG, AlertTier.WARNING, current_id)
-                    self.pickup.state = PickupState.WARNING_ALERT_PUBLISHED
-                # If it's area hunt, further check
-                elif self.pickup.hunt_type == 'delivery_area_pickup':
+
+                # If this is an Area delivery, check if robot visited all lots
+                if self.pickup.hunt_type is not None and self.pickup.hunt_type == 'delivery_area_pickup':
                     # If there are more lots left, reset pickup state
                     self.pickup.pickup_points.pop(0)
                     if len(self.pickup.pickup_points) > 0:
-                        self.node.get_logger().info(f'[Area Hunt] Wrong cart detected, checking next lot...')
+                        # Cancel the current mission first
+                        if self.pickup.mission_queue_id:
+                            self.mir_api.mission_queue_id_delete(self.pickup.mission_queue_id)
+                        # Reset mir state
+                        self.mir_api.clear_error()
+                        self.mir_api.status_put(state_id=MiRState.READY)
+                        self.node.get_logger().info(f'[Area Hunt] Incorrect/No cart detected, checking next lot...')
                         self.pickup.state = PickupState.PICKUP_ALLOCATED
                         self.pickup.mission_queue_id = None
+                        self.pickup.mission_start_time = None
                     # If no more lots left, task failed, send error alert and cancel task
                     else:
                         self.node.get_logger().info(f'Area Hunting task failed, publishing error alert and canceling task')
                         self.pickup.alert = self.publish_alert(AlertCategory.MISSING, AlertTier.ERROR, None)
                         self.pickup.state = PickupState.CANCEL_TASK
                     return
+
+                # If no cart found
+                if current_id == '0':
+                    self.node.get_logger().info(f'Cart cannot be found!')
+                    # If this is A to B or sequential pickup, publish warning alert
+                    self.node.get_logger().info(f'Pickup mission search timeout, publishing warning alert')
+                    self.pickup.alert = self.publish_alert(AlertCategory.MISSING, AlertTier.WARNING, None)
+                    self.pickup.state = PickupState.WARNING_ALERT_PUBLISHED
+
+                # If wrong RFID
+                else:
+                    # Publish warning alert
+                    self.node.get_logger().info(f'Wrong cart found, publishing warning alert to RMF Web')
+                    self.pickup.alert =self.publish_alert(AlertCategory.WRONG, AlertTier.WARNING, current_id)
+                    self.pickup.state = PickupState.WARNING_ALERT_PUBLISHED
+
+            case PickupState.PICKUP_REQUESTED:
+                # Wait for latch PLC to become open
+                value = self.mir_api.read_plc(self.latch_plc_id)['value']
+                if int(value) == 1:
+                    # Latch successfully opened!
+                    self.pickup.state = PickupState.PICKUP_SUCCESS
+
+            case PickupState.PICKUP_SUCCESS:
+                # Correct ID, we can end the delivery now
+                # Acknowledge dispenser request
+                if self.pickup.request_guid is not None:
+                    result = DispenserResult()
+                    result.time.sec = 1
+                    result.request_guid = self.pickup.request_guid
+                    result.status = DispenserResult.SUCCESS
+                    self.dispenser_result_pub.publish(result)
+                # If this is a PerformAction, we end the action
+                if self.pickup.execution is not None:
+                    self.pickup.execution.finished()
+                self.node.get_logger().info(f'Successfully received cart, ending mission.')
+                self.pickup = None
+                return
+
             case PickupState.WARNING_ALERT_PUBLISHED:
                 if self.pickup.alert is None:
                     return
-                if self.pickup.mission_start_time is None:
-                    return
-                # Check if time exceeded wait timeout, if yes we publish an error alert
                 now = self.node.get_clock().now().nanoseconds / 1e9
+                if self.pickup.mission_start_time is None:
+                    self.pickup.mission_start_time = now
+                # Check if time exceeded wait timeout, if yes we publish an error alert
                 seconds_passed = now - self.pickup.mission_start_time
                 if seconds_passed > self.wait_timeout:
                     self.node.get_logger().info(f'No user responded to warning alert, publishing error alert instead')
-                    alert_category = self.pickup.alert['category']
-                    self.pickup.alert = self.publish_alert(alert_category, AlertTier.ERROR, None)
+                    cat = self.pickup.alert['category']
+                    self.pickup.alert = self.publish_alert(AlertCategory(cat), AlertTier.ERROR, None)
                     self.pickup.state = PickupState.CANCEL_TASK
                     return
                 # If not exceeded wait timeout, poll RMF web to check on user response
@@ -1576,18 +1562,20 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                     if self.pickup.execution is not None:
                         self.pickup.execution.finished()
                     self.node.get_logger().info(f'Received OVERRIDE action from user, proceeding to deliver mismatched cart.')
-                    self.pickup.state = PickupState.PICKUP_SUCCESS
+                    # Set the cart rfid to current rfid instead
+                    current_id = self.mir_api.read_plc(self.rfid_plc_id)['value']
+                    current_id = str(int(current_id))
+                    self.pickup.cart_rfid = current_id
+                    self.pickup.state = PickupState.DOCK_COMPLETED
                     return
                 elif user_action == 'resume':
                     self.node.get_logger().info(f'Received RESUME action from user, attempting delivery again...')
-                    # TODO(XY): still not clearing???
+                    # Clear robot error and set robot state
                     self.mir_api.clear_error()
                     self.mir_api.status_put(state_id=MiRState.READY)
                     self.node.get_logger().info(f'Set MiRState to READY')
-                    if wrong_cart:
-                        self.pickup.state = PickupState.PICKUP_SUCCESS
-                    elif missing_cart:
-                        self.pickup.state = PickupState.AT_PICKUP
+                    # We will perform docking again because we are not sure that the users aligned the cart to robot properly
+                    self.pickup.state = PickupState.AT_PICKUP
                     self.pickup.mission_queue_id = None
                     self.pickup.mission_start_time = None
                     self.pickup.alert = None
@@ -1596,41 +1584,30 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
                     # i.e. we should not have missing cart + override
                     alert_category = self.pickup.alert['category']
                     self.node.get_logger().info(f'Invalid response received from user: [{user_action}] for alert category [{alert_category}].')
-            case PickupState.CANCEL_TASK:
-                self.mir_api.status_put(state_id=MiRState.READY, clear_error=True)
-                # If error comes from wrong RFID, we need to send a dropoff mission first
-                if self.pickup.mission_queue_id is None:
-                    self.node.get_logger().info(f'Dropping off cart with wrong RFID')
-                    self.dropoff = Dropoff(None, None)
-                    self.pickup.mission_queue_id = None
 
-                result = DispenserResult()
-                # result.time.sec = self.node.get_clock().now().seconds()
-                result.request_guid = self.pickup.request_guid
-                result.status = DispenserResult.FAILED
-                self.dispenser_result_pub.publish(result)
+            case PickupState.CANCEL_TASK:
+                # Clear any errors
+                self.mir_api.clear_error()
+                self.mir_api.status_put(state_id=MiRState.READY)
+
+                # Publish failed pickup if this is a DispenserRequest
+                if self.pickup.request_guid is not None:
+                    result = DispenserResult()
+                    result.time.sec = 1
+                    result.request_guid = self.pickup.request_guid
+                    result.status = DispenserResult.FAILED
+                    self.dispenser_result_pub.publish(result)
 
                 # Cancel task
                 self.cancel_task(self.task_id)
+
                 # Complete action
                 if self.pickup.execution is not None:
                     self.pickup.execution.finished()
+
                 # Reset pickup
                 self.pickup = None
-            case PickupState.PICKUP_SUCCESS:
-                # Correct ID, we can end the delivery now
-                # Acknowledge dispenser request
-                result = DispenserResult()
-                result.time.sec = 1
-                result.request_guid = self.pickup.request_guid
-                result.status = DispenserResult.SUCCESS
-                self.dispenser_result_pub.publish(result)
-                # If this is a PerformAction, we end the action
-                if self.pickup.execution is not None:
-                    self.pickup.execution.finished()
-                self.node.get_logger().info(f'Successfully received cart, ending mission.')
-                self.pickup = None
-                return
+        return
 
     def check_dropoff(self):
         # No mission queued yet
@@ -1697,13 +1674,53 @@ class MiRCommandHandle(adpt.RobotCommandHandle):
 
     def cancel_task(self, task_id):
         self.node.get_logger().info(f'--------> Called cancel task!')
-        def _on_cancel():
-            self.node.get_logger().info(f'Found task [{task_id}], cancelling...')
+        def _on_cancel(result: bool):
+            if result:
+                self.node.get_logger().info(f'Found task [{task_id}], cancelling...')
+            else:
+                self.node.get_logger().info(f'Failed to cancel task [{task_id}]')
         # TODO(XY): Use Easy API when updated: self.update_handle.more().cancel_task()
-        self.rmf_updater.cancel_task(task_id, _on_cancel())
+        self.rmf_updater.cancel_task(task_id, [], lambda result: _on_cancel(result))
 
     def fleet_states_cb(self, msg: FleetState):
         for robot in msg.robots:
             if robot.name == self.name:
                 self.task_id = robot.task_id
                 return
+
+    def get_pickup_entry(self, pickup_point: str):
+        lot_wp_idx = self.rmf_graph.find_waypoint(pickup_point).index
+        lanes = self.rmf_graph.lanes_from_waypoint(lot_wp_idx)
+        # There should only be one lane connected to the Lot waypoint
+        lane = self.rmf_graph.get_lane(lanes[0])
+        entry_wp = lane.entry
+        entry_wp_index = entry_wp.waypoint_index
+        entry_loc = self.rmf_graph.get_waypoint(entry_wp_index).location
+        exit_wp = lane.exit
+        exit_wp_idx = exit_wp.waypoint_index
+        exit_loc = self.rmf_graph.get_waypoint(exit_wp_idx).location
+
+        if lot_wp_idx == entry_wp_index:
+            # Then we need to go to exit_wp_index
+            return exit_loc
+        elif lot_wp_idx == exit_wp_idx:
+            return entry_loc
+        else:
+            # Should be an impossible situation
+            return None
+
+    def get_mission_params_with_value(self, mission_name: str, action_type: str, param_name: str, value: str):
+        mission_actions = self.mir_api.missions_mission_id_actions_get(
+            self.mir_missions[mission_name]['guid'])
+        mission_params = None
+        for d in mission_actions:
+            if 'action_type' in d and d['action_type'] == action_type:
+                mission_params = d['parameters']
+                break
+        for p in mission_params:
+            if 'input_name' in p and p['input_name'] == param_name:
+                p['value'] = value
+                # Let's only include this mission param to avoid error
+                mission_params = [p]
+                break
+        return mission_params

@@ -107,9 +107,9 @@ def create_systems(config):
 
     return battery_sys, motion_sink, ambient_sink, tool_sink
 
-def add_fleet(config, adapter, traits, nav_graph):
+def add_fleet(config, adapter, traits, nav_graph, server_uri):
     fleet_name = config['rmf_fleet']['name']
-    fleet = adapter.add_fleet(fleet_name, traits, nav_graph)
+    fleet = adapter.add_fleet(fleet_name, traits, nav_graph, server_uri)
 
     if config['rmf_fleet']['publish_fleet_state']:
         fleet.fleet_state_publish_period(None)
@@ -156,7 +156,7 @@ def add_fleet_actions(config, fleet, _consider):
             print(f"Fleet [{fleet_name}] is configured to perform action of category [{cat}]")
             fleet.add_performable_action(cat, _consider)
 
-def create_fleet(config, nav_graph_path, mock):
+def create_fleet(config, nav_graph_path, server_uri, mock):
     """Create RMF Adapter, FleetUpdateHandle, and parse navgraph."""
     profile = create_profile(config)
     traits = create_vehicle_traits(config, profile)
@@ -171,7 +171,7 @@ def create_fleet(config, nav_graph_path, mock):
                      "Ensure a ROS2 scheduler node is running")
 
     fleet_name = config['rmf_fleet']['name']
-    fleet = add_fleet(config, adapter, traits, nav_graph)
+    fleet = add_fleet(config, adapter, traits, nav_graph, server_uri)
 
     # Accept Standard RMF Task which are defined in config.yaml
     accept_rmf_tasks(config, fleet)
@@ -268,6 +268,11 @@ def load_missions(robot, mir_config):
         robot.mir_elevator_positions = mir_config['map_switch']
 
     # Optional - for cart hunt mission
+    if 'dock_to_cart_mission' in mir_config:
+        dock_to_cart_mission = mir_config['dock_to_cart_mission']
+        assert dock_to_cart_mission in robot.mir_missions, \
+            (f'RMF dock cart mission [{dock_to_cart_mission}] not yet defined as a mission in MiR')
+        robot.mir_dock_to_cart_mission = dock_to_cart_mission
     if 'pickup_mission' in mir_config:
         pickup_mission = mir_config['pickup_mission']
         assert pickup_mission in robot.mir_missions, \
@@ -391,10 +396,6 @@ def main(argv=sys.argv):
     pprint(config)
     print()
 
-    # INIT FLEET ==============================================================
-    adapter, fleet, fleet_name, robot_traits, nav_graph = create_fleet(
-        config, nav_graph_path, mock=mock)
-
     # INIT TRANSFORMS =========================================================
     transforms = {}
     for level, coords in config['reference_coordinates'].items():
@@ -404,6 +405,17 @@ def main(argv=sys.argv):
 
     # INIT ROBOT HANDLES ======================================================
     cmd_node = rclpy.node.Node(config['node_names']['robot_command_handle'])
+
+    cmd_node.declare_parameter('server_uri', '')
+    server_uri = cmd_node.get_parameter(
+        'server_uri'
+    ).get_parameter_value().string_value
+    if server_uri == '':
+        server_uri = None
+
+    # INIT FLEET ==============================================================
+    adapter, fleet, fleet_name, robot_traits, nav_graph = create_fleet(
+        config, nav_graph_path, server_uri, mock=mock)
 
     handle_data = {
         'fleet_handle': fleet,
