@@ -166,7 +166,7 @@ class RobotAdapterMiR:
             self.node.get_logger().info(
                 f'Failed to localize on map {estimate.map}: {err}'
             )
-            mission.execution.finish()
+            mission.execution.finished()
             mission_queue_id = None
 
         mission.set_mission_queue_id(mission_queue_id)
