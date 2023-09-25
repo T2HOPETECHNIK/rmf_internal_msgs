@@ -113,7 +113,7 @@ class RobotAdapterMiR:
                 destination, execution
             ),
             lambda activity: self.stop(activity),
-            lambda category, description, execution: self.execute_action(
+            lambda category, description, execution: self.perform_action(
                 category, description, execution
             )
         )
@@ -170,3 +170,8 @@ class RobotAdapterMiR:
             mission_queue_id = None
 
         mission.set_mission_queue_id(mission_queue_id)
+
+    def perform_action(self, category, description, execution):
+        # TODO(@mxgrey): Implement this for the types of actions that we want
+        # to support
+        raise NotImplementedError
