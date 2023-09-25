@@ -1,95 +1,47 @@
-# ROBOT CONFIG =================================================================
-# To init MiR robot REST APIs and RMF states
-
-robots:
-  # NOTE(CH3): This robot name is different from the MiR robot name
-  # for some reason
-  #
-  # I don't have access to the MiR REST server to test it out
-  # Doesn't seem very configurable from the code side?
-  # So for now, this name is the name used in the script only.
-  mir_robot_1:
-    mir_config:
-      base_url: "http://mir.com/api/v2.0.0/"
-      user: "application/json"
-      password: "Basic YWRtaW46OGM2OTc2ZTViNTQxMDQxNWJkZTkwOGJkNGRlZTE1ZGZiMTY3YTljODczZmM0YmI4YTgxZjZmMmFiNDQ4YTkxOA=="
-      robot_state_update_frequency: 1
-      max_merge_waypoint_distance: 1.0
-      max_merge_lane_distance: 1.0
-      maps: # RMF to MIR map
-        L3: "CGH MOT Level 3"
-        # L2: "Techfox L2"
-      rmf_move_mission: "rmf_move" # This mission must be predefined
-      dock_and_charge_mission: "rmf_dock_and_charge" # This mission must be predefined
-      localize_mission: "rmf_localize"
-      pickup_mission: "rmf_pickup_cart"
-      dropoff_mission: "rmf_dropoff_cart"
-      map_switch_mission: "rmf_switch_map"
-      map_switch:
-        L3: "Elevator_L3"
-        # L2: "Elevator_L2"
-
-    rmf_config:
-      robot_state_update_frequency: 1
-      start:
-        map_name: "L3"
-        max_merge_waypoint_distance: 3.0
-        max_merge_lane_distance: 3.0
-        # NOTE(CH3):
-        # If you leave these empty, the robot will try to figure it out on init
-        # from the MiR reported location.
-        #
-        # Otherwise, fill BOTH of these! And make sure that the robot starts
-        # ON the waypoint!
-        waypoint_index: 0 # Optional
-        orientation: 0.0 # Optional, radians
-      charger:
-        waypoint: "mir_charger_1"
-
-
-# NODE CONFIG ==================================================================
 # To init the ROS2 node names used in the script
-
 node_names:
   robot_command_handle: "rmf_mir_fleet_command_handler"
   fleet_state_publisher: "rmf_mir_fleet_state_publisher"
   rmf_fleet_adapter: "TestDeliveryAdapter"
 
 
-# TRANSFORM CONFIG =============================================================
-# For computing transforms between MiR and RMF coordinate systems
-#
-# NOTE(CH3): I am assuming that the transform is the same across maps
-# Otherwise... Future me or future someone else, PLEASE KEY THIS PER MAP
-# And also remember to edit the robot.transforms dictionary accordingly!!
+# Conversions between RMF data and MiR data
+conversions:
+  reference_coordinates:
+    L3:
+      rmf: [[3.05, -12.8], # store_indoor
+            [18.3, -12.4], # beacon_2_intersection
+            [30.6, -12.4], # beacon_3_intersection
+            [30.6, -2.45]] # beacon_4_intersection
 
-reference_coordinates:
-  L3:
-    rmf: [[3.05, -12.8], # store_indoor
-          [18.3, -12.4], # beacon_2_intersection
-          [30.6, -12.4], # beacon_3_intersection
-          [30.6, -2.45]] # beacon_4_intersection
+      mir: [[38.29, 123.85], # store_indoor
+            [39.03, 92.14], # beacon_2_intersection
+            [39.28, 67.41], # beacon_3_intersection
+            [59.66, 67.17]] # beacon_4_intersection
 
-    mir: [[38.29, 123.85], # store_indoor
-          [39.03, 92.14], # beacon_2_intersection
-          [39.28, 67.41], # beacon_3_intersection
-          [59.66, 67.17]] # beacon_4_intersection
+    # B1: # TODO
+    #   rmf: [[3.68, -7.69], # host_2A
+    #         [6.52, -11.29], # host_2B
+    #         [12.21, -11.54], # elevator_entry_L2
+    #         [12.21, -13.26]] # elevator_L2
 
-  # B1: # TODO
-  #   rmf: [[3.68, -7.69], # host_2A
-  #         [6.52, -11.29], # host_2B
-  #         [12.21, -11.54], # elevator_entry_L2
-  #         [12.21, -13.26]] # elevator_L2
+    #   mir: [[9.806873321533203, 11.29148006439209], # host_2A
+    #         [12.735458374023438, 7.763202667236328], # host_2B
+    #         [18.4, 7.5], # elevator_entry_L1
+    #         [18.400, 5.800]] # elevator_L2
 
-  #   mir: [[9.806873321533203, 11.29148006439209], # host_2A
-  #         [12.735458374023438, 7.763202667236328], # host_2B
-  #         [18.4, 7.5], # elevator_entry_L1
-  #         [18.400, 5.800]] # elevator_L2
+  # RMF to MIR map names
+  maps:
+    L3: "CGH MOT Level 3"
 
+  missions:
+    move: "rmf_move" # This mission must be predefined
+    dock_and_charge: "rmf_dock_and_charge" # This mission must be predefined
+    localize: "rmf_localize"
+    pickup: "rmf_pickup_cart"
+    dropoff: "rmf_dropoff_cart"
 
-# FLEET CONFIG =================================================================
 # RMF Fleet parameters
-
 rmf_fleet:
   name: "mir"
   limits:
@@ -114,17 +66,28 @@ rmf_fleet:
   recharge_threshold: 0.01
   recharge_soc: 1.0
   account_for_battery_drain: True
-  publish_fleet_state: True
-  fleet_state_topic: "fleet_states"
-  fleet_state_publish_frequency: 1
+  publish_fleet_state: 1.0 # Publish frequency (Hz) for the fleet state
   task_capabilities: # Specify the types of RMF Tasks that robots in this fleet are capable of performing
     loop: True
     delivery: True
     clean: False
-    finishing_request: "nothing" # [park, charge, nothing]
-    action_categories: ["delivery_sequential_hunting", "delivery_area_hunting", "delivery_dropoff"]
+  finishing_request: "nothing" # [park, charge, nothing]
+  actions: ["delivery_sequential_hunting", "delivery_area_hunting", "delivery_dropoff"]
+  robots:
+    mir_robot_1:
+      charger: "mir_charger_1"
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "http://mir.com/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic YWRtaW46OGM2OTc2ZTViNTQxMDQxNWJkZTkwOGJkNGRlZTE1ZGZiMTY3YTljODczZmM0YmI4YTgxZjZmMmFiNDQ4YTkxOA=="
+        map_switch:
+          L3: "Elevator_L3"
+          # L2: "Elevator_L2"
 
-# DELIVERY CONFIG =================================================================
+  robot_state_update_frequency: 1
+
+# Delivery configuration
 rmf_delivery:
   waypoint_to_marker: # This is the mapping for RMF waypoint name to MiR cart marker position
     host_1B: "L1 ShelfA" # "c3d9da92-3dcc-11ee-88c9-00012983ef2c"
