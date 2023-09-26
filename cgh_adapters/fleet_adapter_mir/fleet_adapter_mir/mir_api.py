@@ -4,6 +4,7 @@ import enum
 import math
 import requests
 import json
+from icecream import ic
 from urllib.error import HTTPError
 
 from rmf_adapter.easy_full_control import RobotState
@@ -27,7 +28,7 @@ class MiRPositionTypes(enum.IntEnum):
     ROBOT = 0
     CHARGING_STATION = 7
     CHARGING_STATION_ENTRY = 8
-    CART = 23
+    CART = 22
     ELEVATOR = 25
 
 
@@ -36,15 +37,15 @@ LocalizationParamPosition = 'position_estimate'
 class MapConversions:
     def __init__(self, rmf_to_mir: dict):
         self.rmf_to_mir = rmf_to_mir
-        self.mir_to_rmf = {v: k for k, v in rmf_to_mir}
+        self.mir_to_rmf = {v: k for k, v in rmf_to_mir.items()}
 
 
 class MirStatus:
-    def __init__(self, response: dict, map_conversions: MapConversions):
+    def __init__(self, response: dict, map_conversions: MapConversions, map_name: str):
         self.response = response
         p = response['position']
         self.state = RobotState(
-            map_conversions.mir_to_rmf[response['map_id']],
+            map_conversions.mir_to_rmf[map_name],
             [p['x'], p['y'], math.radians(p['orientation'])],
             response['battery_percentage']/100,
         )
@@ -61,6 +62,7 @@ class MirAPI:
         self.map_conversions = MapConversions(conversions['maps'])
         self.known_missions = {}
         self.known_positions = {}
+        self.known_maps = {}
         self.mission_keys: dict = conversions['missions']
         self.attempt_connection()
 
@@ -74,7 +76,10 @@ class MirAPI:
             print(f"Other error: {err}")
             return
 
+        self.connected = True
+
         self.load_missions()
+        self.load_maps()
 
         move_key = 'move'
         assert move_key in self.mission_keys, (
@@ -110,6 +115,7 @@ class MirAPI:
             return target_mission
 
         self.localize_mission: str | None = make_optional_mission('localize')
+        self.dock_to_cart_mission: str | None = make_optional_mission('dock_to_cart')
         self.pickup_mission: str | None = make_optional_mission('pickup')
         self.dropoff_mission: str | None = make_optional_mission('dropoff')
 
@@ -139,9 +145,8 @@ class MirAPI:
             )
 
 
-        self.created_by_id = self.me_get()['guid']
+        self.created_by_id = self.me_get()['created_by_id']
 
-        self.connected = True
 
     def update_known_positions(self):
         self.known_positions = {}
@@ -171,7 +176,8 @@ class MirAPI:
         else:
             p = estimate
             position_name = f'rmf_localize_{map}_{p[0]:.2f}_{p[1]:.2f}'
-        map_id = self.map_conversions.rmf_to_mir[map]
+        mir_map = self.map_conversions.rmf_to_mir[map]
+        map_id = self.known_maps[mir_map]
         position_guid = self.get_position_guid(position_name, map_id, estimate)
         if position_guid is None:
             raise Exception('Unable to set a localization position on the MiR')
@@ -229,11 +235,10 @@ class MirAPI:
 
 
     def queue_mission_by_name(self, mission_name, mission_params=None):
-        mir_mission = self.mir_missions.get(mission_name)
+        mir_mission = self.known_missions.get(mission_name)
         if mir_mission is None:
             return None
         mission_guid = mir_mission['guid']
-
         mission_description = None
         if mission_params:
             mission_description = {
@@ -255,7 +260,7 @@ class MirAPI:
             'created_by_id': self.created_by_id,
             'map_id': map_id,
             'name': name,
-            'orientation': math.degrees(location[2]),
+            # 'orientation': math.degrees(location[2]),
             'pos_x': location[0],
             'pos_y': location[1],
             'type_id': MiRPositionTypes.ROBOT
@@ -272,8 +277,8 @@ class MirAPI:
                 print(f'Response: {response}')
             self.known_positions[response['name']] = response
             return response['guid']
-        except:
-            pass
+        except Exception as err:
+            print(f'Position post failed: {err}')
 
     def positions_put(self, guid, name, map_id, location):
         data = {
@@ -289,7 +294,7 @@ class MirAPI:
             response = requests.put(
                 self.prefix + f'positions/{guid}',
                 headers=self.headers,
-                data=data,
+                data=json.dumps(data),
                 timeout=self.timeout
             ).json()
             if self.debug:
@@ -299,12 +304,38 @@ class MirAPI:
         except:
             pass
 
+    def positions_delete(self):
+        new_known_positions = {}
+        for position in self.known_positions:
+            if 'rmf_localize' in position:
+                pos_guid = self.known_positions[position]
+                try:
+                    response = requests.delete(
+                        self.prefix + f'positions/{pos_guid}',
+                        headers=self.headers,
+                        timeout=self.timeout
+                    ).json()
+                    return response['guid']
+                except:
+                    pass
+            else:
+                new_known_positions[position] = copy.deepcopy(self.known_positions[position])
+        self.known_positions = {}
+        self.known_positions = new_known_positions
+
     def status_get(self) -> MirStatus:
         if not self.connected:
             return
         try:
             response = requests.get(self.prefix + f'status', headers=self.headers, timeout=self.timeout)
-            return MirStatus(response.json(), self.map_conversions)
+            map_id = response.json()['map_id']
+            map_name = None
+            for mname, mid in self.known_maps.items():
+                if mid == map_id:
+                    map_name = mname
+                    break
+
+            return MirStatus(response.json(), self.map_conversions, map_name)
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
@@ -318,12 +349,17 @@ class MirAPI:
             else:
                 self.known_missions[mission['name']] = mission
 
+    def load_maps(self):
+        robot_maps = self.maps_get()
+        for map in robot_maps:
+            self.known_maps[map['name']] = map['guid']
+
     def me_get(self):
         try:
             response = requests.get(self.prefix + 'users/me', headers=self.headers, timeout=self.timeout)
             if self.debug:
                 print(f'Response: {response.json()}')
-            return response.json
+            return response.json()
         except HTTPError as http_err:
             print(f'HTTP error: {http_err}')
         except Exception as err:
@@ -405,7 +441,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            response = requests.get(self.prefix + 'missions/' + mission_id +'/actions' , headers = self.headers, timeout = self.timeout)
+            response = requests.get(self.prefix + 'missions/' + str(mission_id) +'/actions' , headers = self.headers, timeout = self.timeout)
             if self.debug:
                 print(f"Response: {response.json()}")
                 print(response.status_code)
@@ -446,7 +482,7 @@ class MirAPI:
             return
         data = {"state_id": state_id}
         try:
-            response = requests.put(self.prefix + 'status', headers = self.headers, data=data, timeout=self.timeout)
+            response = requests.put(self.prefix + 'status', headers = self.headers, data=json.dumps(data), timeout=self.timeout)
             if self.debug:
                   print(f"Response: {response.json()}")
             return response.json()
@@ -455,12 +491,41 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
+    def clear_error(self):
+        if not self.connected:
+            return
+        data = {"clear_error": True}
+        try:
+            response = requests.put(self.prefix + 'status', headers = self.headers, data=json.dumps(data), timeout=self.timeout)
+            if self.debug:
+                  print(f"Response: {response.json()}")
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
+
+    def mission_queue_delete(self):
+        if not self.connected:
+            return
+        try:
+            response = requests.delete(self.prefix + 'mission_queue' , headers = self.headers, timeout = self.timeout)
+            if self.debug:
+                print(f"Response: {response.headers}")
+            return True
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+            return False
+        except Exception as err:
+            print(f"Other error: {err}")
+            return False
+
     def mission_queue_id_delete(self, mission_queue_id):
         if not self.connected:
             return
         try:
             response = requests.delete(
-                self.prefix + 'mission_queue/' + mission_queue_id,
+                self.prefix + 'mission_queue/' + str(mission_queue_id),
                 headers = self.headers,
                 timeout = self.timeout
             )
@@ -518,3 +583,27 @@ class MirAPI:
         except Exception as err:
             print(f"Other  error: {err}")
             return None
+
+    def mission_completed(self, mission_queue_id):
+        mission_status = self.mission_queue_id_get(mission_queue_id)
+        if 'finished' in mission_status and mission_status['finished'] is not None:
+            return True
+        # if 'state' in mission_status and mission_status['state'] == 'Done':
+        #     return True
+        return False
+
+    def get_mission_params_with_value(self, mission_name: str, action_type: str, param_name: str, value: str):
+        mission_actions = self.missions_mission_id_actions_get(
+            self.known_missions[mission_name]['guid'])
+        mission_params = None
+        for d in mission_actions:
+            if 'action_type' in d and d['action_type'] == action_type:
+                mission_params = d['parameters']
+                break
+        for p in mission_params:
+            if 'input_name' in p and p['input_name'] == param_name:
+                p['value'] = value
+                # Let's only include this mission param to avoid error
+                mission_params = [p]
+                break
+        return mission_params

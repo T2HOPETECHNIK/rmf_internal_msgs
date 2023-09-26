@@ -8,18 +8,18 @@ node_names:
 # Conversions between RMF data and MiR data
 conversions:
   reference_coordinates:
-    L3:
-      rmf: [[3.05, -12.8], # store_indoor
-            [18.3, -12.4], # beacon_2_intersection
-            [30.6, -12.4], # beacon_3_intersection
-            [30.6, -2.45]] # beacon_4_intersection
+    # L1:
+    #   rmf: [[3.68, -7.69], # host_1A
+    #         [6.52, -11.29], # host_1B
+    #         [12.21, -11.54], # elevator_entry_L1
+    #         [12.21, -13.26]] # elevator_L1
 
-      mir: [[38.29, 123.85], # store_indoor
-            [39.03, 92.14], # beacon_2_intersection
-            [39.28, 67.41], # beacon_3_intersection
-            [59.66, 67.17]] # beacon_4_intersection
+    #   mir: [[9.806873321533203, 11.29148006439209], # host_1A
+    #         [12.735458374023438, 7.763202667236328], # host_1B
+    #         [18.4, 7.5], # elevator_entry_L1
+    #         [18.400, 5.800]] # elevator_L1
 
-    # B1: # TODO
+    # L2:
     #   rmf: [[3.68, -7.69], # host_2A
     #         [6.52, -11.29], # host_2B
     #         [12.21, -11.54], # elevator_entry_L2
@@ -29,15 +29,40 @@ conversions:
     #         [12.735458374023438, 7.763202667236328], # host_2B
     #         [18.4, 7.5], # elevator_entry_L1
     #         [18.400, 5.800]] # elevator_L2
+    L3:
+      rmf: [[20.3949, -40.1816], # Exit_CR
+            [53.4562, -41.4697], # Fire_Case_1
+            [78.4311, -43.5808], # PACU
+            [113.6750, -18.6775]] # DSOT
+
+      mir: [[38.319, 123.87], # Exit_CR
+            [37.550, 90.898], # Fire_Case_1
+            [35.746, 65.6], # PACU
+            [58.407, 31.561]] # DSOT
+
+    B1:
+      rmf: [[62.7234, -37.2476], # CSSD_Lift_Lobby_1
+            [62.7234, -36.0311], # CSSD_Lift_Lobby_2
+            [64.2620, -33.0613], # CSSD_Sterile_Zone_1
+            [64.2262, -28.4098]] # CSSD_Sterile_Zone_5
+
+      mir: [[10.650, 8.603], # CSSD_Lift_Lobby_1
+            [10.650, 9.635], # CSSD_Lift_Lobby_2
+            [11.944, 12.126], # CSSD_Sterile_Zone_1
+            [11.944, 16.179]] # CSSD_Sterile_Zone_5
 
   # RMF to MIR map names
   maps:
+    # L1: "Techfox L1"
+    # L2: "Techfox L2"
     L3: "CGH MOT Level 3"
+    B1: "CGH MOT Basement 1"
 
   missions:
     move: "rmf_move" # This mission must be predefined
     dock_and_charge: "rmf_dock_and_charge" # This mission must be predefined
     localize: "rmf_localize"
+    dock_to_cart: "rmf_dock_to_cart"
     pickup: "rmf_pickup_cart"
     dropoff: "rmf_dropoff_cart"
 
@@ -61,7 +86,7 @@ rmf_fleet:
     friction_coefficient: 0.20
   ambient_system:
     power: 20.0
-  cleaning_system:
+  tool_system:
     power: 650.0
   recharge_threshold: 0.01
   recharge_soc: 1.0
@@ -72,7 +97,7 @@ rmf_fleet:
     delivery: True
     clean: False
   finishing_request: "nothing" # [park, charge, nothing]
-  actions: ["delivery_sequential_hunting", "delivery_area_hunting", "delivery_dropoff"]
+  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff"]
   robots:
     mir_robot_1:
       charger: "mir_charger_1"
@@ -80,7 +105,7 @@ rmf_fleet:
       mir_config:
         base_url: "http://mir.com/api/v2.0.0/"
         user: "application/json"
-        password: "Basic YWRtaW46OGM2OTc2ZTViNTQxMDQxNWJkZTkwOGJkNGRlZTE1ZGZiMTY3YTljODczZmM0YmI4YTgxZjZmMmFiNDQ4YTkxOA=="
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         map_switch:
           L3: "Elevator_L3"
           # L2: "Elevator_L2"
@@ -89,13 +114,17 @@ rmf_fleet:
 
 # Delivery configuration
 rmf_delivery:
-  waypoint_to_marker: # This is the mapping for RMF waypoint name to MiR cart marker position
-    host_1B: "L1 ShelfA" # "c3d9da92-3dcc-11ee-88c9-00012983ef2c"
-  rfid_plc_id: 20 # PLC id used for RFID scanning
-  cart_plc_id: [7, 8] # PLC id used for cart latching
+  scan_plc_id: 20 # PLC id used for RFID scanning
+  latch_plc_id: 8 # PLC id used for cart latching (pickup status)
+  unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
   retries: 2
+  search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
+  wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
-    cssd:
-      waypoints: ["wp_1", "wp_2", "wp_3"] # RMF waypoint names
-    dsot:
-      waypoints: ["wp_1", "wp_2", "wp_3"]
+    L3_scm: ["SCM_A", "SCM_B"] # RMF waypoint names
+    B1_cssd: ["wp_1", "wp_2", "wp_3"]
+
+# RMF Web configuration
+rmf_web:
+  url: "localhost"
+  port: 8000

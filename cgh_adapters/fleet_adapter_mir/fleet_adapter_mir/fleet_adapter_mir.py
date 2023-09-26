@@ -15,8 +15,9 @@ from rclpy.duration import Duration
 import rmf_adapter
 import rmf_adapter.easy_full_control as rmf_easy
 from rmf_adapter import Transformation
-
+from icecream import ic
 from .robot_adapter_mir import RobotAdapterMiR
+from .web_api import RmfWebAPI
 
 ###############################################################################
 # HELPER FUNCTIONS AND CLASSES
@@ -78,8 +79,10 @@ class FleetAdapterMiR:
         adapter,
         fleet_handle,
         robot_handles: list[RobotAdapterMiR],
-        frequency
+        frequency,
+        event_loop,
     ):
+        self.event_loop = event_loop
         self.adapter = adapter
         self.fleet_handle = fleet_handle
         self.robot_handles: list[RobotAdapterMiR] = robot_handles
@@ -90,24 +93,15 @@ class FleetAdapterMiR:
             raise Exception(f'Invalid robot update frequency: {frequency}')
         self.robot_update_jobs = {}
 
+    async def state_updates(self):
+        robot_updaters = []
+        for robot in self.robot_handles:
+            robot_updaters.append(robot.update_loop(self.period))
+        await asyncio.gather(*robot_updaters)
+        
     def update_loop(self):
-        asyncio.set_event_loop(asyncio.new_event_loop())
-        next_wakeup = self.node.get_clock().now()
-        while rclpy.ok():
-            next_wakeup += Duration(nanoseconds = self.period * 1e9)
-            for robot in self.robot_handles:
-                current_job = self.robot_update_jobs.get(robot)
-                if current_job is not None and not current_job.done():
-                    # The last update cycle is still trying to finish, which
-                    # likely means there is a network connectivity problem. We
-                    # should not bombard the robot with update requests. Wait
-                    # until the next cycle before asking for another update.
-                    continue
-
-                self.robot_update_jobs[robot] = robot.request_update()
-
-            while self.node.get_clock().now() < next_wakeup:
-                time.sleep(0.01)
+        asyncio.set_event_loop(self.event_loop)
+        self.event_loop.run_until_complete(self.state_updates())
 
     def start(self):
         update_thread = threading.Thread(target=self.update_loop)
@@ -127,7 +121,7 @@ class FleetAdapterMiR:
 
 def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
     """Create RMF Adapter and fleet handle"""
-    for level, coords in config_yaml['conversions']['reference_coordinates']:
+    for level, coords in config_yaml['conversions']['reference_coordinates'].items():
         tf = compute_transforms(level, coords, cmd_node)
         fleet_config.add_robot_coordinates_transformation(level, tf)
 
@@ -136,22 +130,40 @@ def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
     assert adapter, ("Adapter could not be init! "
                      "Ensure a ROS2 scheduler node is running")
 
+    cmd_node.declare_parameter('server_uri', '')
+    server_uri = cmd_node.get_parameter(
+        'server_uri'
+    ).get_parameter_value().string_value
+    if server_uri == '':
+        server_uri = None
+
+    fleet_config.server_uri = server_uri
     fleet_handle = adapter.add_easy_fleet(fleet_config)
 
     conversions = config_yaml['conversions']
+    pickup_config = config_yaml['rmf_delivery']
+    web_config = config_yaml['rmf_web']
+    update_frequency = config_yaml['robot_state_update_frequency']
+
+    event_loop = asyncio.new_event_loop()
+
+    web_api = RmfWebAPI(web_config['url'], web_config['port'])
     robots_handles = []
-    for robot_name, rmf_config in fleet_config.known_robot_configurations:
+    for robot_name, rmf_config in fleet_config.known_robot_configurations.items():
         mir_config = config_yaml['rmf_fleet']['robots'][robot_name]['mir_config']
         robots_handles.append(RobotAdapterMiR(
             robot_name,
             rmf_config,
             mir_config,
+            pickup_config,
+            web_api,
             conversions,
             fleet_handle,
-            cmd_node
+            cmd_node,
+            event_loop
         ))
 
-    return FleetAdapterMiR(adapter, fleet_handle, robots_handles)
+    return FleetAdapterMiR(cmd_node, adapter, fleet_handle, robots_handles, update_frequency, event_loop)
 
 
 ###############################################################################
