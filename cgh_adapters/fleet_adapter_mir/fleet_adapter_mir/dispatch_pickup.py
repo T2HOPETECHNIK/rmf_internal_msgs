@@ -43,12 +43,12 @@ class TaskRequester(Node):
                             type=str, help='Fleet name')
         parser.add_argument('-R', '--robot', required=False, default='',
                             type=str, help='Robot name')
-        parser.add_argument('-t', '--hunt_type', required=False, type=str,
-                            default='delivery_sequential_lot_pickup', help='Delivery hunt type')
+        parser.add_argument('-t', '--pickup_type', required=False, type=str,
+                            default='delivery_pickup', help='Delivery pickup type')
         parser.add_argument('-c', '--cart_rfid', required=True,
                             type=str, help='Designated cart RFID number')
-        parser.add_argument('-p', '--pickup_lote', required=True,
-                            type=str, help='Pick up lot waypoint name')
+        parser.add_argument('-p', '--pickup_place', required=True,
+                            type=str, help='Pick up place')
         parser.add_argument('-d', '--dropoff_lot', required=True,
                             type=str, help='Dropoff lot waypoint name')
         parser.add_argument('-st', '--start_time',
@@ -80,7 +80,7 @@ class TaskRequester(Node):
 
         # Construct task
         msg = ApiRequest()
-        msg.request_id = f"{self.args.hunt_type}_" + str(uuid.uuid4())
+        msg.request_id = f"{self.args.pickup_type}_" + str(uuid.uuid4())
         payload = {}
         if self.args.fleet and self.args.robot:
             payload["type"] = "robot_task_request"
@@ -102,19 +102,27 @@ class TaskRequester(Node):
 
         # Define task request description with phases
         description = {}  # task_description_Compose.json
-        description["category"] = self.args.hunt_type
+        description["category"] = self.args.pickup_type
         description["phases"] = []
         activities = []
+
+
+        if self.args.pickup_type == "delivery_sequential_lot_pickup" or \
+                self.args.pickup_type == "delivery_area_pickup":
+            pickup_key = "pickup_zone"
+        elif self.args.pickup_type == "delivery_pickup":
+            pickup_key = "pickup_lot"
+
         # Add activities
         activities.append({"category": "go_to_place",
-                           "description": self.args.pickup_lot})
+                           "description": f'{self.args.pickup_place}_Pickup'})
         activities.append({"category": "perform_action",
                            "description": {
                                "unix_millis_action_duration_estimate": 60000,
-                               "category": self.args.hunt_type,
+                               "category": self.args.pickup_type,
                                "description": {
                                     "cart_rfid": self.args.cart_rfid,
-                                    'pickup_lot': self.args.pickup_lot
+                                    pickup_key: self.args.pickup_place
                                }}})
         activities.append({"category": "go_to_place",
                            "description": self.args.dropoff_lot})

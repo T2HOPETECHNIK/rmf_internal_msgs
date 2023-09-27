@@ -20,7 +20,7 @@ setup(
     entry_points={
         'console_scripts': [
             'fleet_adapter_mir=fleet_adapter_mir.fleet_adapter_mir:main',
-            'dispatch_hunt=fleet_adapter_mir.dispatch_hunt:main',
+            'dispatch_pickup=fleet_adapter_mir.dispatch_pickup:main',
         ],
     },
 )

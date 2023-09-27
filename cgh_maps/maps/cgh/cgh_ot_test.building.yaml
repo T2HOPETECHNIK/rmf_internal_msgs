@@ -31,13 +31,15 @@ levels:
       - [8, 9, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [9, 4, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [0, 12, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [0, 13, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [1, 14, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       {}
     measurements:
       - [10, 11, {distance: [3, 12.300000000000001]}]
     vertices:
-      - [43.021000000000001, 254.453, 0, ""]
-      - [61.085000000000001, 256.08300000000003, 0, store_indoor]
+      - [36.795999999999999, 254.75200000000001, 0, store_pickup_1, {dropoff_ingestor: [1, store_lot_1], pickup_dispenser: [1, store_lot_1]}]
+      - [56.167999999999999, 254.96799999999999, 0, store_pickup_2, {dropoff_ingestor: [1, store_lot_2], pickup_dispenser: [1, store_lot_2]}]
       - [100.60899999999999, 248.88499999999999, 0, ""]
       - [169.19200000000001, 248.88499999999999, 0, ""]
       - [366.85399999999998, 248.88499999999999, 0, beacon_2_intersection]
@@ -49,5 +51,7 @@ levels:
       - [367.25900000000001, 271.995, 0, ""]
       - [612.52300000000002, 271.995, 0, ""]
       - [22.559000000000001, 248.755, 0, mir_charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [37.055999999999997, 266.54000000000002, 0, store_dropoff_1]
+      - [55.908000000000001, 266.67000000000002, 0, store_dropoff_2]
 lifts: {}
 name: cgh_ot_test

@@ -26,6 +26,7 @@ class MiRStateCode(enum.IntEnum):
 
 class MiRPositionTypes(enum.IntEnum):
     ROBOT = 0
+    SHELF = 5
     CHARGING_STATION = 7
     CHARGING_STATION_ENTRY = 8
     CART = 22
@@ -151,13 +152,13 @@ class MirAPI:
     def update_known_positions(self):
         self.known_positions = {}
         for pos in self.positions_get():
-            if pos['type_id'] == MiRPositionTypes.ROBOT:
+            if pos['type_id'] == MiRPositionTypes.ROBOT or \
+                    pos['type_id'] == MiRPositionTypes.SHELF:
                 self.known_positions[pos['name']] = (
                     self.positions_guid_get(pos['guid'])
                 )
 
-    def navigate(self, destination):
-        position = destination.position
+    def navigate(self, position):
         mission_params = [
             {'id': 'X', 'value': position[0], 'label': f'{position[0]:.3f}'},
             {'id': 'Y', 'value': position[1], 'label': f'{position[1]:.3f}'},
@@ -250,7 +251,7 @@ class MirAPI:
             }
 
         response = self.mission_queue_post(mission_guid, mission_description)
-        if response is None:
+        if response is None or 'id' not in response:
             return None
         mission_queue_id = response['id']
         return mission_queue_id
@@ -260,7 +261,7 @@ class MirAPI:
             'created_by_id': self.created_by_id,
             'map_id': map_id,
             'name': name,
-            # 'orientation': math.degrees(location[2]),
+            'orientation': math.degrees(location[2]),
             'pos_x': location[0],
             'pos_y': location[1],
             'type_id': MiRPositionTypes.ROBOT

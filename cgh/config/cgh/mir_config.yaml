@@ -2,43 +2,22 @@
 node_names:
   robot_command_handle: "rmf_mir_fleet_command_handler"
   fleet_state_publisher: "rmf_mir_fleet_state_publisher"
-  rmf_fleet_adapter: "TestDeliveryAdapter"
+  rmf_fleet_adapter: "CGHDeliveryAdapter"
 
 
 # Conversions between RMF data and MiR data
 conversions:
   reference_coordinates:
-    # L1:
-    #   rmf: [[3.68, -7.69], # host_1A
-    #         [6.52, -11.29], # host_1B
-    #         [12.21, -11.54], # elevator_entry_L1
-    #         [12.21, -13.26]] # elevator_L1
-
-    #   mir: [[9.806873321533203, 11.29148006439209], # host_1A
-    #         [12.735458374023438, 7.763202667236328], # host_1B
-    #         [18.4, 7.5], # elevator_entry_L1
-    #         [18.400, 5.800]] # elevator_L1
-
-    # L2:
-    #   rmf: [[3.68, -7.69], # host_2A
-    #         [6.52, -11.29], # host_2B
-    #         [12.21, -11.54], # elevator_entry_L2
-    #         [12.21, -13.26]] # elevator_L2
-
-    #   mir: [[9.806873321533203, 11.29148006439209], # host_2A
-    #         [12.735458374023438, 7.763202667236328], # host_2B
-    #         [18.4, 7.5], # elevator_entry_L1
-    #         [18.400, 5.800]] # elevator_L2
     L3:
-      rmf: [[20.3949, -40.1816], # Exit_CR
-            [53.4562, -41.4697], # Fire_Case_1
-            [78.4311, -43.5808], # PACU
-            [113.6750, -18.6775]] # DSOT
+      rmf: [[14.6, -35.13], # Exit_CR
+            [45.83, -35.82], # Fire_Case_1
+            [69.5, -37.21], # PACU
+            [101.853, -16.78]] # DSOT
 
       mir: [[38.319, 123.87], # Exit_CR
-            [37.550, 90.898], # Fire_Case_1
-            [35.746, 65.6], # PACU
-            [58.407, 31.561]] # DSOT
+            [37.850, 90.898], # Fire_Case_1
+            [36.3, 65.8], # PACU
+            [57.407, 31.761]] # DSOT
 
     B1:
       rmf: [[62.7234, -37.2476], # CSSD_Lift_Lobby_1
@@ -53,8 +32,6 @@ conversions:
 
   # RMF to MIR map names
   maps:
-    # L1: "Techfox L1"
-    # L2: "Techfox L2"
     L3: "CGH MOT Level 3"
     B1: "CGH MOT Basement 1"
 
@@ -100,15 +77,12 @@ rmf_fleet:
   actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff"]
   robots:
     mir_robot_1:
-      charger: "mir_charger_1"
+      charger: "24V_Charger_2"
       max_merge_lane_distance: 1.0
       mir_config:
-        base_url: "http://mir.com/api/v2.0.0/"
+        base_url: "http://mir003/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-        map_switch:
-          L3: "Elevator_L3"
-          # L2: "Elevator_L2"
 
   robot_state_update_frequency: 1
 
@@ -117,12 +91,18 @@ rmf_delivery:
   scan_plc_id: 20 # PLC id used for RFID scanning
   latch_plc_id: 8 # PLC id used for cart latching (pickup status)
   unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
-  retries: 2
   search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
   wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
-    L3_scm: ["SCM_A", "SCM_B"] # RMF waypoint names
-    B1_cssd: ["wp_1", "wp_2", "wp_3"]
+    # RMF waypoint names
+    L3_SCM: ["SCM_A",
+             "SCM_B",
+             "SCM_C"]
+    B1_CSSD: ["CSSD_Sterile_Zone-1",
+              "CSSD_Sterile_Zone-2",
+              "CSSD_Sterile_Zone-3",
+              "CSSD_Sterile_Zone-4",
+              "CSSD_Sterile_Zone-5"]
 
 # RMF Web configuration
 rmf_web:

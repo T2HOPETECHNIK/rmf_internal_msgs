@@ -143,7 +143,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
     conversions = config_yaml['conversions']
     pickup_config = config_yaml['rmf_delivery']
     web_config = config_yaml['rmf_web']
-    update_frequency = config_yaml['robot_state_update_frequency']
+    update_frequency = config_yaml['rmf_fleet']['robot_state_update_frequency']
 
     event_loop = asyncio.new_event_loop()
 

@@ -1,3 +1,4 @@
+import math
 from icecream import ic
 import enum
 import copy
@@ -111,11 +112,10 @@ class RobotAdapterMiR:
         self.current_map = status.state.map
 
         self.api.update_known_positions()
-        kp = self.api.known_positions
         self.api.positions_delete()
 
         # Delivery related params
-        self.last_dispatched_lot = None
+        self.last_dispatched_lot = {}
         self.scan_plc_id = pickup_config['scan_plc_id']
         self.latch_plc_id = pickup_config['latch_plc_id']
         self.unlatch_plc_id = pickup_config['unlatch_plc_id']
@@ -162,17 +162,17 @@ class RobotAdapterMiR:
         self.update_handle.update(status.state, self.activity)
 
         # Delivery related checks
-        # if self.pickup is not None:
-        #     self.check_pickup()
-        # if self.dropoff is not None:
-        #     self.check_dropoff()
+        if self.pickup is not None:
+            self.check_pickup()
+        if self.dropoff is not None:
+            self.check_dropoff()
 
         # Clear error on updates
         # TODO(XY): any issues with this? any reason we shouldn't keep clearing errors?
         # api_response = self.api.status_get()
-        # if api_response is not None and 'errors' in api_response and len(api_response['errors']) > 0:
-        #     self.api.clear_error()
-        #     self.api.status_put(MiRStateCode.READY)
+        if status is not None and 'errors' in status.response and len(status.response['errors']) > 0:
+            self.api.clear_error()
+            self.api.status_put(MiRStateCode.READY)
 
     def update_mission_status(self, status: MirStatus, mission: MissionHandle):
         if mission is None or mission.mission_queue_id is None:
@@ -231,7 +231,7 @@ class RobotAdapterMiR:
         destination,
         mission_handle: MissionHandle
     ):
-        mission_queue_id = self.api.navigate(destination)
+        mission_queue_id = self.api.navigate(destination.position)
         mission_handle.set_mission_queue_id(mission_queue_id)
 
     def stop(self, activity):
@@ -242,9 +242,10 @@ class RobotAdapterMiR:
 
     @parallel
     def request_stop(self, mission: MissionHandle):
-        with mission.mutex:
-            if mission.mission_queue_id is not None and not mission.do_not_cancel:
-                self.api.mission_queue_id_delete(mission.mission_queue_id)
+        if mission is not None:
+            with mission.mutex:
+                if mission.mission_queue_id is not None and not mission.do_not_cancel:
+                    self.api.mission_queue_id_delete(mission.mission_queue_id)
 
     def localize(self, estimate, execution):
         self.mission = MissionHandle(execution)
@@ -335,7 +336,7 @@ class RobotAdapterMiR:
         # If A to B delivery
         if pickup_type == 'delivery_pickup':
             self.pickup = Pickup(
-                state=PickupState.PICKUP_ALLOCATED,
+                state=PickupState.AT_PICKUP,
                 type=pickup_type,
                 pickup_zone=None,
                 pickup_points=[pickup_place],
@@ -384,7 +385,7 @@ class RobotAdapterMiR:
                 return
 
         # Start state machine check
-        # self.node.get_logger().info(f'PickupState: {self.pickup.state.name}')
+        self.node.get_logger().info(f'PickupState: {self.pickup.state.name}')
         match self.pickup.state:
             case PickupState.INITAL_STATE:
                 # Allocate pickup point
@@ -393,13 +394,14 @@ class RobotAdapterMiR:
                 # Move to first pickup point on the list
                 pickup_point = self.pickup.pickup_points[0]
                 self.node.get_logger().info(f'Pickup Lot: {pickup_point}')
-                # Find mir location of this pickup point
-                mir_position = self.api.known_positions.get(pickup_point)
-                if mir_position is None:
-                    self.node.get_logger().info(f'Pickup Lot does not exist in MiR map, please resubtmi.')
+                if self.api.known_positions.get(pickup_point) is None:
+                    self.node.get_logger().info(f'Pickup Lot does not exist in MiR map, please resubmit.')
                     return
+                # Find mir location of this pickup point
+                position = self.api.known_positions.get(pickup_point)
                 # Queue move mision and save the mission_queue_id
-                self.pickup.mission_queue_id = self.api.navigate(mir_position['location']) #TODO(XY) check this key
+                pose = [position['pos_x'], position['pos_y'], position['orientation']]
+                self.pickup.mission_queue_id = self.api.navigate(pose)
                 self.pickup.state = PickupState.MOVE_REQUESTED
             case PickupState.MOVE_REQUESTED:
                 # Make sure that there is an rmf_move mission issued
@@ -410,6 +412,17 @@ class RobotAdapterMiR:
                 # Check if we have arrived at pickup point
                 if self.api.mission_completed(self.pickup.mission_queue_id):
                     self.pickup.mission_queue_id = None
+                    self.pickup.state = PickupState.AT_PICKUP
+                current_position = self.api.status_get().response['position']
+                current_pose = [current_position['x'], current_position['y']]
+                pickup_point = self.pickup.pickup_points[0]
+                position = self.api.known_positions.get(pickup_point)
+                pose = [position['pos_x'], position['pos_y'], position['orientation']]
+                # Check if robot is sufficiently near
+                if self.dist(current_pose, pose) < 1.0:
+                    # Consider reached
+                    self.pickup.mission_queue_id = None
+                    self.api.mission_queue_delete()
                     self.pickup.state = PickupState.AT_PICKUP
             case PickupState.AT_PICKUP:
                 # Send rmf_dock_to_cart mission
@@ -608,9 +621,9 @@ class RobotAdapterMiR:
         # No mission queued yet
         if self.dropoff.mission_queue_id is None:
             assert self.api.dropoff_mission is not None
-            mission_queue_id = self.api.queue_mission_by_name(self.api.dropoff_missio)
+            mission_queue_id = self.api.queue_mission_by_name(self.api.dropoff_mission)
             if not mission_queue_id:
-                error_str = f'Mission {self.api.dropoff_missio} not supported, ignoring'
+                error_str = f'Mission {self.api.dropoff_mission} not supported, ignoring'
                 self.node.get_logger().error(error_str)
                 return
             self.node.get_logger().info(f'Mission {self.api.dropoff_mission} added to queue.')
@@ -697,3 +710,8 @@ class RobotAdapterMiR:
     #     else:
     #         # Should be an impossible situation
     #         return None
+
+    def dist(self, A, B):
+        assert(len(A) > 1)
+        assert(len(B) > 1)
+        return math.sqrt((A[0] - B[0])**2 + (A[1] - B[1])**2)

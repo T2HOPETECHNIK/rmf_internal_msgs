@@ -1,5 +1,5 @@
 lift:
-  name: "lift_1"
+  name: "clean_lift"
 fleet:
   name: "mir"
   retries: 3
@@ -15,10 +15,13 @@ mqtt:
     password: "oriopw"
     server_url: "localhost"
   topic:
-    state_machine_request: "orio/lift_1/sm_request_topic"
-    state_machine_response: "orio/lift_1/sm_response_topic"
-    bridge_response: "orio/lift_1/bridge_response_topic"
-    fleet_manager: "orio/lift_1/fleet_manager_topic"
+    state_machine_request: "orio/clean_lift/sm_request_topic"
+    state_machine_response: "orio/clean_lift/sm_response_topic"
+    bridge_response: "orio/clean_lift/bridge_response_topic"
+    fleet_manager: "orio/clean_lift/fleet_manager_topic"
+rmf:
+  lift_state_pub: /lift_states
+  lift_request_sub: /adapter_lift_requests
 # lift:
 #   name: "lift_1"
 #   base_url: "http://127.0.0.1:2211"
