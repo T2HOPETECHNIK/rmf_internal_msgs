@@ -181,8 +181,7 @@ Ensure that the config file `cgh/configs/cgh/mir_config.yaml` is updated accordi
 To run with RMF,
 ```bash
 source ~/cgh_ws/install/setup.bash
-# TODO(XY): update with actual launch file after testing onsite
-ros2 launch cgh cgh_host.launch.xml
+ros2 launch cgh cgh_deploy.launch.xml server_uri:="ws://localhost:8000/_internal"
 ```
 
 To run the fleet adapter independently:

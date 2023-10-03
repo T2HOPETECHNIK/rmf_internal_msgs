@@ -42,6 +42,7 @@ conversions:
     dock_to_cart: "rmf_dock_to_cart"
     pickup: "rmf_pickup_cart"
     dropoff: "rmf_dropoff_cart"
+    exit_lot: "rmf_exit_lot"
 
 # RMF Fleet parameters
 rmf_fleet:

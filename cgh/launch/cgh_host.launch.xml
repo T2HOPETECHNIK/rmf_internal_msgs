@@ -18,7 +18,7 @@
     <include file="$(find-pkg-share cgh)/fleet_adapter_mir.launch.xml">
       <arg name="use_sim_time" value="$(var use_sim_time)"/>
       <arg name="nav_graph_file" value="$(find-pkg-share cgh_maps)/maps/mir_host_office/nav_graphs/0.yaml" />
-      <arg name="config_file" value="$(find-pkg-share cgh)/config/cgh/mir_config.yaml"/>
+      <arg name="config_file" value="$(find-pkg-share cgh)/config/cgh/mir_techfox_config.yaml"/>
     </include>
   </group>
 
