@@ -30,7 +30,8 @@ class MiRPositionTypes(enum.IntEnum):
     CHARGING_STATION = 7
     CHARGING_STATION_ENTRY = 8
     CART = 22
-    ELEVATOR = 25
+    LIFT = 25
+    LIFT_ENTRY = 26
 
 
 LocalizationParamPosition = 'position_estimate'
@@ -119,6 +120,7 @@ class MirAPI:
         self.dock_to_cart_mission: str | None = make_optional_mission('dock_to_cart')
         self.pickup_mission: str | None = make_optional_mission('pickup')
         self.dropoff_mission: str | None = make_optional_mission('dropoff')
+        self.exit_mission: str | None = make_optional_mission('exit_lot')
 
         if self.localize_mission is not None:
             localize_actions = self.missions_mission_id_actions_get(
@@ -153,7 +155,9 @@ class MirAPI:
         self.known_positions = {}
         for pos in self.positions_get():
             if pos['type_id'] == MiRPositionTypes.ROBOT or \
-                    pos['type_id'] == MiRPositionTypes.SHELF:
+                    pos['type_id'] == MiRPositionTypes.SHELF or \
+                    pos['type_id'] == MiRPositionTypes.LIFT or \
+                    pos['type_id'] == MiRPositionTypes.LIFT_ENTRY:
                 self.known_positions[pos['name']] = (
                     self.positions_guid_get(pos['guid'])
                 )
@@ -165,6 +169,32 @@ class MirAPI:
             {'id': 'Orientation', 'value': position[2], 'label': f'{position[2]:.3f}'}
         ]
         return self.queue_mission_by_name(self.move_mission, mission_params)
+
+    def dock(self, mission_name, start_waypoint, end_waypoint):
+        # Get parameters for start and end waypoints
+        start_wp = self.known_positions.get(start_waypoint)
+        end_wp = self.known_positions.get(end_waypoint)
+        if end_waypoint:
+            start_wp = self.known_positions.get(start_waypoint)
+        if end_wp is None:
+            self.update_known_positions()
+            end_wp = self.known_positions.get(end_waypoint)
+            if start_waypoint:
+                start_wp = self.known_positions.get(start_waypoint)
+        if start_waypoint:
+            start_wp_guid = start_wp['guid']
+        end_wp_guid = end_wp['guid']
+        # assert start_wp_guid is not None
+        assert end_wp_guid is not None
+        if start_waypoint:
+            start_param = self.get_mission_params_with_value(mission_name, 'move', 'start_waypoint', start_wp_guid)
+        end_param = self.get_mission_params_with_value(mission_name, 'move', 'end_waypoint', end_wp_guid)
+
+        if start_waypoint:
+            mission_params = start_param + end_param
+        else:
+            mission_params = end_param
+        return self.queue_mission_by_name(mission_name, mission_params)
 
     def localize(self, map, estimate, index):
         if self.localize_mission is None:
@@ -274,6 +304,8 @@ class MirAPI:
                 data=json.dumps(data),
                 timeout=self.timeout
             ).json()
+            if response is None or 'guid' not in response:
+                return None
             if self.debug:
                 print(f'Response: {response}')
             self.known_positions[response['name']] = response
@@ -329,6 +361,9 @@ class MirAPI:
             return
         try:
             response = requests.get(self.prefix + f'status', headers=self.headers, timeout=self.timeout)
+            # To prevent adapter crashing in case of error
+            if response.json() is None or 'position' not in response.json():
+                return None
             map_id = response.json()['map_id']
             map_name = None
             for mname, mid in self.known_maps.items():
@@ -408,7 +443,7 @@ class MirAPI:
             return
         data = {'mission_id': mission_id}
         if full_mission_description is not None:
-            print(f'---------->>> {full_mission_description}')
+            # print(f'---------->>> {full_mission_description}')
             data = full_mission_description
             if mission_id != full_mission_description['mission_id']:
                 print(f'Inconsistent mission id, provided [{mission_id}], full_mission_description: [{full_mission_description}]')
@@ -587,10 +622,9 @@ class MirAPI:
 
     def mission_completed(self, mission_queue_id):
         mission_status = self.mission_queue_id_get(mission_queue_id)
+        # We also accept Aborted finish states
         if 'finished' in mission_status and mission_status['finished'] is not None:
             return True
-        # if 'state' in mission_status and mission_status['state'] == 'Done':
-        #     return True
         return False
 
     def get_mission_params_with_value(self, mission_name: str, action_type: str, param_name: str, value: str):
@@ -600,11 +634,14 @@ class MirAPI:
         for d in mission_actions:
             if 'action_type' in d and d['action_type'] == action_type:
                 mission_params = d['parameters']
-                break
-        for p in mission_params:
-            if 'input_name' in p and p['input_name'] == param_name:
-                p['value'] = value
-                # Let's only include this mission param to avoid error
-                mission_params = [p]
-                break
-        return mission_params
+                for p in mission_params:
+                    if 'input_name' in p and p['input_name'] == param_name:
+                        p['value'] = value
+                        # Let's only include this mission param to avoid error
+                        mission_params = [p]
+                        return mission_params
+
+    def exit_lot(self):
+        if not self.connected:
+            return None
+        return self.queue_mission_by_name(self.exit_mission)
