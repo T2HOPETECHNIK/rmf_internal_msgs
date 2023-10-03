@@ -17,6 +17,7 @@ import rmf_adapter.easy_full_control as rmf_easy
 from rmf_adapter import Transformation
 from icecream import ic
 from .robot_adapter_mir import RobotAdapterMiR
+from .web_api import RmfWebAPI
 
 ###############################################################################
 # HELPER FUNCTIONS AND CLASSES
@@ -140,10 +141,13 @@ def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
     fleet_handle = adapter.add_easy_fleet(fleet_config)
 
     conversions = config_yaml['conversions']
+    pickup_config = config_yaml['rmf_delivery']
+    web_config = config_yaml['rmf_web']
     update_frequency = config_yaml['rmf_fleet']['robot_state_update_frequency']
 
     event_loop = asyncio.new_event_loop()
 
+    web_api = RmfWebAPI(web_config['url'], web_config['port'])
     robots_handles = []
     for robot_name, rmf_config in fleet_config.known_robot_configurations.items():
         mir_config = config_yaml['rmf_fleet']['robots'][robot_name]['mir_config']
@@ -151,6 +155,8 @@ def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
             robot_name,
             rmf_config,
             mir_config,
+            pickup_config,
+            web_api,
             conversions,
             fleet_handle,
             cmd_node,

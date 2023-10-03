@@ -45,7 +45,7 @@ class TaskRequester(Node):
                             type=str, help='Robot name')
         parser.add_argument('-t', '--pickup_type', required=False, type=str,
                             default='delivery_pickup', help='Delivery pickup type')
-        parser.add_argument('-c', '--cart_rfid', required=True,
+        parser.add_argument('-c', '--cart_id', required=True,
                             type=str, help='Designated cart RFID number')
         parser.add_argument('-p', '--pickup_place', required=True,
                             type=str, help='Pick up place')
@@ -110,18 +110,20 @@ class TaskRequester(Node):
         if self.args.pickup_type == "delivery_sequential_lot_pickup" or \
                 self.args.pickup_type == "delivery_area_pickup":
             pickup_key = "pickup_zone"
+            pickup_place = self.args.pickup_place
         elif self.args.pickup_type == "delivery_pickup":
             pickup_key = "pickup_lot"
+            pickup_place = f'{self.args.pickup_place}_Pickup'
 
         # Add activities
         activities.append({"category": "go_to_place",
-                           "description": f'{self.args.pickup_place}_Pickup'})
+                           "description": pickup_place})
         activities.append({"category": "perform_action",
                            "description": {
                                "unix_millis_action_duration_estimate": 60000,
                                "category": self.args.pickup_type,
                                "description": {
-                                    "cart_rfid": self.args.cart_rfid,
+                                    "cart_id": self.args.cart_id,
                                     pickup_key: self.args.pickup_place
                                }}})
         activities.append({"category": "go_to_place",
