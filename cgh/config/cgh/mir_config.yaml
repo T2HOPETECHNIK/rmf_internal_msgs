@@ -9,21 +9,21 @@ node_names:
 conversions:
   reference_coordinates:
     L3:
-      rmf: [[14.6, -35.13], # Exit_CR
-            [45.83, -35.82], # Fire_Case_1
-            [69.5, -37.21], # PACU
-            [101.853, -16.78]] # DSOT
+      rmf: [[14.35, -35.42], # Exit_CR
+            [45.63, -36.00], # Fire_Case_1
+            [69.3, -37.67], # PACU
+            [101.71, -14.95]] # DSOT
 
-      mir: [[38.319, 123.87], # Exit_CR
-            [37.850, 90.898], # Fire_Case_1
-            [36.3, 65.8], # PACU
-            [57.407, 31.761]] # DSOT
+      mir: [[52.187, 130.064], # Exit_CR
+            [51.540, 97.070], # Fire_Case_1
+            [49.918, 71.763], # PACU
+            [73.505, 38.147]] # DSOT
 
     B1:
-      rmf: [[62.7234, -37.2476], # CSSD_Lift_Lobby_1
-            [62.7234, -36.0311], # CSSD_Lift_Lobby_2
-            [64.2620, -33.0613], # CSSD_Sterile_Zone_1
-            [64.2262, -28.4098]] # CSSD_Sterile_Zone_5
+      rmf: [[54.2322, -32.5952], # CSSD_Lift_Lobby_1
+            [54.2012, -31.5708], # CSSD_Lift_Lobby_2
+            [55.5981, -29.2115], # CSSD_Sterile_Zone_1
+            [55.6291, -25.3001]] # CSSD_Sterile_Zone_5
 
       mir: [[10.650, 8.603], # CSSD_Lift_Lobby_1
             [10.650, 9.635], # CSSD_Lift_Lobby_2
@@ -32,7 +32,7 @@ conversions:
 
   # RMF to MIR map names
   maps:
-    L3: "CGH MOT Level 3"
+    L3: "CGH MOT Level 3_Latest"
     B1: "CGH MOT Basement 1"
 
   missions:
