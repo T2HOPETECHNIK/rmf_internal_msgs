@@ -159,6 +159,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
             web_api,
             conversions,
             fleet_handle,
+            fleet_config,
             cmd_node,
             event_loop
         ))

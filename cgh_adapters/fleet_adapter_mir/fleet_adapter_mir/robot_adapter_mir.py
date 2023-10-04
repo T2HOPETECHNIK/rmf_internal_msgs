@@ -1,4 +1,5 @@
 import math
+import numpy as np
 from icecream import ic
 import enum
 import copy
@@ -93,6 +94,7 @@ class RobotAdapterMiR:
         web_api: RmfWebAPI,
         conversions: dict,
         fleet_handle,
+        fleet_config,
         node: Node,
         event_loop,
     ):
@@ -112,6 +114,7 @@ class RobotAdapterMiR:
             status = self.api.status_get()
             time.sleep(0.1)
         self.current_map = status.state.map
+        self.fleet_config = fleet_config
 
         self.api.update_known_positions()
         self.api.positions_delete()
@@ -479,11 +482,13 @@ class RobotAdapterMiR:
                     self.pickup.state = PickupState.CANCEL_TASK
                     return
                 # Find mir location of this pickup point
-                position = self.api.known_positions.get(pickup_point)
-                # Queue move mision and save the mission_queue_id
-                pose = [position['pos_x'], position['pos_y'], position['orientation']]
-                self.pickup.mission_queue_id = self.api.navigate(pose)
-                self.pickup.state = PickupState.AT_PICKUP
+                transform = self.fleet_config.transformations_to_robot_coordinates
+                transform_current_map = transform.get(self.current_map)
+                rmf_pose = self.fleet_config.graph.find_waypoint(f'{pickup_point}_Pickup').location
+                new_rmf_pose = np.array([rmf_pose[0], rmf_pose[1], 0.0])
+                mir_pose = transform_current_map.apply(new_rmf_pose)
+                self.pickup.mission_queue_id = self.api.navigate(mir_pose)
+                self.pickup.state = PickupState.MOVE_REQUESTED
             case PickupState.MOVE_REQUESTED:
                 # Make sure that there is an rmf_move mission issued
                 if self.pickup.mission_queue_id is None:
@@ -495,17 +500,9 @@ class RobotAdapterMiR:
                 if status is None:
                     self.node.get_logger().info(f'Unable to retrieve robot status, retrying...')
                     return
-                current_position = status.response['position']
-                current_pose = [current_position['x'], current_position['y']]
-                pickup_point = self.pickup.pickup_points[0]
-                position = self.api.known_positions.get(pickup_point)
-                pose = [position['pos_x'], position['pos_y'], position['orientation']]
-                # Check if robot is sufficiently near
-                # TODO(XY): better solution?
-                if self.dist(current_pose, pose) < 1.0:
-                    # Consider reached
+                if self.api.mission_completed(self.pickup.mission_queue_id):
+                    self.node.get_logger().info(f'Robot has reached the pickup waypoint')
                     self.pickup.mission_queue_id = None
-                    self.api.mission_queue_delete()
                     self.pickup.state = PickupState.AT_PICKUP
             case PickupState.AT_PICKUP:
                 # Send rmf_dock_to_cart mission
@@ -586,7 +583,7 @@ class RobotAdapterMiR:
                         self.api.clear_error()
                         self.api.status_put(state_id=MiRStateCode.READY)
                         self.node.get_logger().info(f'[Area Hunt] Incorrect/No cart detected, checking next lot...')
-                        self.pickup.state = PickupState.MOVE_REQUESTED
+                        self.pickup.state = PickupState.PICKUP_ALLOCATED
                         self.pickup.mission_queue_id = None
                         self.pickup.mission_start_time = None
                     # If no more lots left, task failed, send error alert and cancel task
