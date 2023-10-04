@@ -81,7 +81,7 @@ levels:
       - [1474.296, 1277.7270000000001, 0, ""]
       - [1545.623, 1279.154, 0, ""]
       - [1546.1579999999999, 1182.327, 0, ""]
-      - [1502.577, 1237.269, 0, "", {lift_cabin: [1, clean_lift]}]
+      - [1508, 1237, 0, "", {lift_cabin: [1, clean_lift]}]
       - [1473.6849999999999, 1046.778, 0, ""]
       - [1474.306, 977.10900000000004, 0, ""]
       - [1474.1030000000001, 951.54499999999996, 0, ""]
@@ -1656,23 +1656,25 @@ levels:
       - [14, 774, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
   L3:
     constraints:
-      - {ids: ["{5cd8a344-f406-485d-bc10-cee741b8b3dc}", "{b7100114-4f48-43a7-9dfd-b8254430e8bf}"]}
-      - {ids: ["{846516fa-143e-4290-9b73-faa5ec61b8c7}", "{370fd4e4-05d3-4031-9089-b01d118ab364}"]}
-      - {ids: ["{e021f6d9-c397-4997-9ca3-6995efc7b4f7}", "{c13749e6-a3f0-4f39-95b3-1d6a029ceaed}"]}
-      - {ids: ["{d83ee60e-10d5-4749-ac5b-f65e8ff6af01}", "{fcc6364f-41d8-4633-83cf-633a838ab3cd}"]}
-      - {ids: ["{6e256976-f662-49ce-a3c9-aa72e7b54382}", "{6b446d93-01c7-4b7b-bf99-48b7e6c7a6a4}"]}
-      - {ids: ["{16d1b44e-6953-4175-b43d-0d2f02d934cb}", "{382b489c-72fb-46e3-b3bf-1a70c20b89b9}"]}
-      - {ids: ["{384e276b-dd4d-400d-8369-f4da1e5361d7}", "{cf180cb8-dcab-4f8c-86a5-53353637ff31}"]}
-      - {ids: ["{0cd1ca71-3010-4614-8967-94017a6d7477}", "{0d3a1001-e7fc-45db-9614-65c634ea7f84}"]}
-      - {ids: ["{c0fb5457-50a2-4947-8937-e4f31d4f547a}", "{9b8968a7-08f4-4a3e-9a91-105e26d63def}"]}
-      - {ids: ["{44ba2771-058a-4a2a-a206-1a3c36b2265c}", "{33506ae2-54ba-4b74-8d4c-b7adaa109b2a}"]}
-      - {ids: ["{c0c91b85-d5df-499f-b293-e61d7e0d35dd}", "{7e491765-21d2-446e-95cb-241f85c55d75}"]}
-      - {ids: ["{d957f0b4-25be-401e-9ea6-0dce0b1dedf4}", "{41a19200-d4e5-4583-8c16-a1586d765676}"]}
-      - {ids: ["{868b7998-46e2-4190-a8ba-754c645a8bd2}", "{e1907455-15cb-44ce-84e8-6133bdc8a8cf}"]}
-      - {ids: ["{6734a101-8a00-47e8-911f-89a52e5d1da9}", "{f3813909-fb2a-4611-a6bd-e448eaa40e8a}"]}
-      - {ids: ["{35613681-0002-47b2-804e-656f6123a313}", "{8beeef6f-516a-460d-a869-26e758bd4895}"]}
-      - {ids: ["{7da4f67b-5678-42ba-aed0-5945b5c186ed}", "{f6ede33c-918f-46db-aaab-b5225c8a4990}"]}
-      - {ids: ["{f60168ae-c392-4434-93dd-2affb8a1b857}", "{23add96c-a800-469e-b766-e215fea66e92}"]}
+      - {ids: ["{07ada3f1-fe7a-4c69-9e35-39eb26363e3a}", "{c988fdae-d25c-4a70-b91f-4caafb23fd82}"]}
+      - {ids: ["{f2ee9530-22cb-4ae0-896e-f64dc0f99c25}", "{6884be96-50f1-4d2f-b19d-d7f10bbd29eb}"]}
+      - {ids: ["{1e788827-6610-47b7-a2f1-56b3667fe03c}", "{a71f2b6e-bd7f-46e0-bcbb-938beb0ac6b9}"]}
+      - {ids: ["{5e5b8195-aeca-49f3-8f6d-c64f54a806f0}", "{0dcc9725-6c9b-4005-b475-7561dec728d9}"]}
+      - {ids: ["{007b8b6e-c512-4572-a110-50b22d2cc1d8}", "{19cb9ebd-58ca-4b98-9faa-381da85257e7}"]}
+      - {ids: ["{f7708a08-67c0-43fc-9961-fa50639461df}", "{ccec91cd-52e3-4c85-80df-eac5686e7a38}"]}
+      - {ids: ["{971bedba-2afa-40be-8b23-bd678c6f9c8a}", "{203b6625-21f8-4f96-8472-ca9a7663505b}"]}
+      - {ids: ["{fccc3dab-4a45-4e42-aaa0-245393120da3}", "{a8eea518-20e1-422f-8a4f-e7f12e1fd4ac}"]}
+      - {ids: ["{7baf44d9-84c0-4c56-a559-10afaec87f7a}", "{2cfe337d-fac5-498e-bd3b-c3cbd78aa2e9}"]}
+      - {ids: ["{faa94dfe-8b1b-4a1f-8492-1761f8883a4c}", "{d9dc92cf-1bd3-45aa-99b9-65ef090e74e1}"]}
+      - {ids: ["{1d74f28c-7c84-485a-83aa-13ab8a8ae2bc}", "{22c708c1-507c-4527-a93a-81205c12d7ea}"]}
+      - {ids: ["{454e87ec-7d04-450d-815e-d5200557277a}", "{4ea23b85-9b63-4181-a530-90e318b4cd43}"]}
+      - {ids: ["{9b4e828b-075b-43bf-a9e3-1f4a90c87fd6}", "{94917978-61c0-4f36-a16a-2f82c6f41ab6}"]}
+      - {ids: ["{93dd3711-20c6-4352-866b-6de9207f9228}", "{88c42520-1428-4068-9795-85eeea7716cb}"]}
+      - {ids: ["{3b75c6c6-05f1-48e7-92fd-1e20e654b56b}", "{f7e5278e-8f45-4994-b8ed-a6d78f399f59}"]}
+      - {ids: ["{03a0902c-8844-4c13-9674-c31dd0fb41c7}", "{a73b3d7a-c11a-4c67-8978-33eb3db5e26d}"]}
+      - {ids: ["{4f8dc1d3-884d-4999-b3d1-a726ca270758}", "{bd78a22f-d7b0-4636-89bf-8efa331ed543}"]}
+      - {ids: ["{f48caeb8-bd08-4334-b56f-32bb99d117f1}", "{e1953ac8-b223-4334-a271-c9fbd7e98aee}"]}
+      - {ids: ["{b0c2aff5-dbc1-4ae6-addf-de3d1a2215b4}", "{86116e98-e9cb-426d-ba7d-391d87c6755a}"]}
     doors:
       - [194, 195, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, L3_top_corridor_door], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [66, 67, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, L3_scm_door], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
@@ -1680,24 +1682,28 @@ levels:
       filename: cropped-L3_aligned.png
     elevation: 10
     features:
-      - {id: "{384e276b-dd4d-400d-8369-f4da1e5361d7}", name: "", x: 679.56200000000001, y: 1171.5070000000001}
-      - {id: "{6e256976-f662-49ce-a3c9-aa72e7b54382}", name: "", x: 620.18299999999999, y: 1167.3230000000001}
-      - {id: "{382b489c-72fb-46e3-b3bf-1a70c20b89b9}", name: "", x: 618.84100000000001, y: 1110.971}
-      - {id: "{0cd1ca71-3010-4614-8967-94017a6d7477}", name: "", x: 676.28700000000003, y: 1062.136}
-      - {id: "{33506ae2-54ba-4b74-8d4c-b7adaa109b2a}", name: "", x: 1397.5509999999999, y: 1171.354}
-      - {id: "{c0c91b85-d5df-499f-b293-e61d7e0d35dd}", name: "", x: 1468.713, y: 1171.692}
-      - {id: "{d957f0b4-25be-401e-9ea6-0dce0b1dedf4}", name: "", x: 1480.5450000000001, y: 1063.681}
-      - {id: "{9b8968a7-08f4-4a3e-9a91-105e26d63def}", name: "", x: 1396.875, y: 1064.357}
-      - {id: "{8beeef6f-516a-460d-a869-26e758bd4895}", name: "", x: 2102.886, y: 1657.386}
-      - {id: "{6734a101-8a00-47e8-911f-89a52e5d1da9}", name: "", x: 1916.133, y: 1656.154}
-      - {id: "{d7129f6f-84c0-4e64-8537-d7d6d53a0a8f}", name: "", x: 1788.345, y: 1656.8579999999999}
-      - {id: "{26d57f7a-150e-4d6e-becf-7fd0594ec431}", name: "", x: 1733.252, y: 1657.21}
-      - {id: "{868b7998-46e2-4190-a8ba-754c645a8bd2}", name: "", x: 1890.846, y: 1761.7149999999999}
-      - {id: "{7da4f67b-5678-42ba-aed0-5945b5c186ed}", name: "", x: 2207.721, y: 1763.3900000000001}
-      - {id: "{f60168ae-c392-4434-93dd-2affb8a1b857}", name: "", x: 2103.7370000000001, y: 1168.9269999999999}
+      - {id: "{07ada3f1-fe7a-4c69-9e35-39eb26363e3a}", name: "", x: 620.67399999999998, y: 1109.4760000000001}
+      - {id: "{6884be96-50f1-4d2f-b19d-d7f10bbd29eb}", name: "", x: 621.55999999999995, y: 1167.03}
+      - {id: "{a71f2b6e-bd7f-46e0-bcbb-938beb0ac6b9}", name: "", x: 1400.8869999999999, y: 1064.1279999999999}
+      - {id: "{5e5b8195-aeca-49f3-8f6d-c64f54a806f0}", name: "", x: 1398.54, y: 1170.4659999999999}
+      - {id: "{007b8b6e-c512-4572-a110-50b22d2cc1d8}", name: "", x: 2097.0430000000001, y: 1061.0029999999999}
+      - {id: "{ccec91cd-52e3-4c85-80df-eac5686e7a38}", name: "", x: 2101.5340000000001, y: 1168.7429999999999}
+      - {id: "{a8eea518-20e1-422f-8a4f-e7f12e1fd4ac}", name: "", x: 599.20299999999997, y: 1070.5329999999999}
+      - {id: "{203b6625-21f8-4f96-8472-ca9a7663505b}", name: "", x: 448.00999999999999, y: 1198.364}
+      - {id: "{d9dc92cf-1bd3-45aa-99b9-65ef090e74e1}", name: "", x: 679.18200000000002, y: 1170.9760000000001}
+      - {id: "{7baf44d9-84c0-4c56-a559-10afaec87f7a}", name: "", x: 675.47400000000005, y: 1063.8389999999999}
+      - {id: "{22c708c1-507c-4527-a93a-81205c12d7ea}", name: "", x: 1400.8009999999999, y: 1064.5309999999999}
+      - {id: "{454e87ec-7d04-450d-815e-d5200557277a}", name: "", x: 1480.4069999999999, y: 1064.9200000000001}
+      - {id: "{94917978-61c0-4f36-a16a-2f82c6f41ab6}", name: "", x: 1470.749, y: 1177.9090000000001}
+      - {id: "{88c42520-1428-4068-9795-85eeea7716cb}", name: "", x: 2102.8209999999999, y: 1063.818}
+      - {id: "{f7e5278e-8f45-4994-b8ed-a6d78f399f59}", name: "", x: 2104.165, y: 1170.134}
+      - {id: "{03a0902c-8844-4c13-9674-c31dd0fb41c7}", name: "", x: 2209.6529999999998, y: 464.04300000000001}
+      - {id: "{bd78a22f-d7b0-4636-89bf-8efa331ed543}", name: "", x: 2209.2739999999999, y: 570.47000000000003}
+      - {id: "{b0c2aff5-dbc1-4ae6-addf-de3d1a2215b4}", name: "", x: 2784.1100000000001, y: 649.58299999999997}
+      - {id: "{e1953ac8-b223-4334-a271-c9fbd7e98aee}", name: "", x: 2646.2579999999998, y: 651.96699999999998}
     fiducials:
-      - [1489.2170000000001, 1194.4169999999999, lift_top_left]
-      - [1489.4200000000001, 1262.2139999999999, lift_bottom_left]
+      - [1496.066, 1194.943, lift_top_left]
+      - [1496.373, 1262.7, lift_bottom_left]
     floors:
       - parameters: {ceiling_scale: [3, 1], ceiling_texture: [1, blue_linoleum], indoor: [2, 0], texture_name: [1, blue_linoleum], texture_rotation: [3, 0], texture_scale: [3, 1]}
         vertices: [8, 2, 3, 4, 778, 779, 712, 780, 6, 7]
@@ -1769,39 +1775,83 @@ levels:
       - [979, 1016, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [996, 1017, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1017, 1003, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [944, 1001, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [965, 1016, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1016, 1001, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1001, 1002, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1002, 1022, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1022, 949, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [1002, 1023, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [1001, 1016, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [1016, 944, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
-      L3_scan:
+      L3_bottom:
+        color: [1, 1, 0, 0.5]
+        features:
+          - {id: "{9b4e828b-075b-43bf-a9e3-1f4a90c87fd6}", name: "", x: 552.46600000000001, y: 56.728000000000002}
+          - {id: "{4ea23b85-9b63-4181-a530-90e318b4cd43}", name: "", x: 629.226, y: 65.501000000000005}
+          - {id: "{93dd3711-20c6-4352-866b-6de9207f9228}", name: "", x: 627.49099999999999, y: 482.108}
+          - {id: "{3b75c6c6-05f1-48e7-92fd-1e20e654b56b}", name: "", x: 555.95000000000005, y: 481.66800000000001}
+        filename: mir_maps/L3_bottom_20231004.png
+        transform:
+          scale: 0.0508000646661637
+          translation_x: 47.312772581089938
+          translation_y: 68.224638947031991
+          yaw: 1.5763573607761314
+        visible: false
+      L3_dsot:
+        color: [0, 1, 1, 0.5]
+        features:
+          - {id: "{a73b3d7a-c11a-4c67-8978-33eb3db5e26d}", name: "", x: 273.48899999999998, y: 22.888000000000002}
+          - {id: "{4f8dc1d3-884d-4999-b3d1-a726ca270758}", name: "", x: 239.18100000000001, y: 22.498000000000001}
+          - {id: "{86116e98-e9cb-426d-ba7d-391d87c6755a}", name: "", x: 212.69900000000001, y: 213.44}
+          - {id: "{f48caeb8-bd08-4334-b56f-32bb99d117f1}", name: "", x: 212.75200000000001, y: 165.60400000000001}
+        filename: mir_maps/L3_dsot_20231004.png
+        transform:
+          scale: 0.10314730428535161
+          translation_x: 72.866129532688959
+          translation_y: 44.061502586568551
+          yaw: 1.5692679168776482
+        visible: false
+      L3_scan_Latest:
         color: [1, 0, 0, 0.5]
         features:
-          - {id: "{c0fb5457-50a2-4947-8937-e4f31d4f547a}", name: "", x: 349.851, y: 229.626}
-          - {id: "{44ba2771-058a-4a2a-a206-1a3c36b2265c}", name: "", x: 349.53899999999999, y: 268.34199999999998}
-          - {id: "{cf180cb8-dcab-4f8c-86a5-53353637ff31}", name: "", x: 97.103999999999999, y: 268.34199999999998}
-          - {id: "{6b446d93-01c7-4b7b-bf99-48b7e6c7a6a4}", name: "", x: 76.397000000000006, y: 269.14499999999998}
-          - {id: "{16d1b44e-6953-4175-b43d-0d2f02d934cb}", name: "", x: 75.998000000000005, y: 246.20500000000001}
-          - {id: "{0d3a1001-e7fc-45db-9614-65c634ea7f84}", name: "", x: 95.838999999999999, y: 231.65600000000001}
-          - {id: "{7e491765-21d2-446e-95cb-241f85c55d75}", name: "", x: 376.83499999999998, y: 268.54300000000001}
-          - {id: "{41a19200-d4e5-4583-8c16-a1586d765676}", name: "", x: 379.95600000000002, y: 230.19399999999999}
-          - {id: "{c2ebcc71-5b7b-444d-b6f9-51a6ea4582fa}", name: "", x: 469.17599999999999, y: 439.80399999999997}
-          - {id: "{4ab65974-eb1b-471c-a98c-ba24a20881f5}", name: "", x: 489.98000000000002, y: 438.53399999999999}
-          - {id: "{f3813909-fb2a-4611-a6bd-e448eaa40e8a}", name: "", x: 537.44299999999998, y: 437.94099999999997}
-          - {id: "{35613681-0002-47b2-804e-656f6123a313}", name: "", x: 600.68600000000004, y: 437.17099999999999}
-          - {id: "{e1907455-15cb-44ce-84e8-6133bdc8a8cf}", name: "", x: 526.91200000000003, y: 477.45100000000002}
-          - {id: "{f6ede33c-918f-46db-aaab-b5225c8a4990}", name: "", x: 636.13599999999997, y: 472.95100000000002}
-          - {id: "{23add96c-a800-469e-b766-e215fea66e92}", name: "", x: 596.02300000000002, y: 265.23099999999999}
-        filename: cgh_mot_L3.png
+          - {id: "{c988fdae-d25c-4a70-b91f-4caafb23fd82}", name: "", x: 1067.8240000000001, y: 148.70599999999999}
+          - {id: "{f2ee9530-22cb-4ae0-896e-f64dc0f99c25}", name: "", x: 1024.6479999999999, y: 149.595}
+          - {id: "{1e788827-6610-47b7-a2f1-56b3667fe03c}", name: "", x: 1100.0239999999999, y: 708.81399999999996}
+          - {id: "{0dcc9725-6c9b-4005-b475-7561dec728d9}", name: "", x: 1024.8630000000001, y: 708.43399999999997}
+          - {id: "{f7708a08-67c0-43fc-9961-fa50639461df}", name: "", x: 1023.191, y: 1215.2059999999999}
+          - {id: "{19cb9ebd-58ca-4b98-9faa-381da85257e7}", name: "", x: 1098.809, y: 1214.9849999999999}
+        filename: mir_maps/CGH MOT Level 3_Latest.png
         transform:
-          scale: 0.096594957033902612
-          translation_x: 13.908610408299179
-          translation_y: 13.785627910061187
-          yaw: -0.0067310749442603341
-        visible: true
+          scale: 0.047228505517866913
+          translation_x: 14.229456496310942
+          translation_y: 88.219140488291416
+          yaw: 1.5727147303713676
+        visible: false
+      L3_scm:
+        color: [0, 1, 0, 0.5]
+        features:
+          - {id: "{fccc3dab-4a45-4e42-aaa0-245393120da3}", name: "", x: 1103.251, y: 427.11599999999999}
+          - {id: "{971bedba-2afa-40be-8b23-bd678c6f9c8a}", name: "", x: 762.827, y: 32.970999999999997}
+        filename: mir_maps/L3_scm_20231004.png
+        transform:
+          scale: 0.012945347628319365
+          translation_x: 14.724935014691331
+          translation_y: 50.677055389764512
+          yaw: 1.5602606611454162
+        visible: false
+      L3_top:
+        color: [0, 0, 1, 0.5]
+        features:
+          - {id: "{faa94dfe-8b1b-4a1f-8492-1761f8883a4c}", name: "", x: 450.80200000000002, y: 58.119999999999997}
+          - {id: "{2cfe337d-fac5-498e-bd3b-c3cbd78aa2e9}", name: "", x: 521.38599999999997, y: 56.314999999999998}
+          - {id: "{1d74f28c-7c84-485a-83aa-13ab8a8ae2bc}", name: "", x: 521.86300000000006, y: 542.31399999999996}
+        filename: mir_maps/L3_top_20231004.png
+        transform:
+          scale: 0.050797426712644679
+          translation_x: 20.143722956307915
+          translation_y: 62.742598934606093
+          yaw: 1.5703040644372945
+        visible: false
     measurements:
       - [1018, 1019, {distance: [3, 3.7999999999999998]}]
       - [1020, 1021, {distance: [3, 1.5900000000000001]}]
@@ -1930,7 +1980,7 @@ levels:
       - [860.69899999999996, 1531.96, 0, ""]
       - [797.42999999999995, 1531.078, 0, ""]
       - [675.87199999999996, 965.05999999999995, 0, ""]
-      - [676.27200000000005, 1064.3589999999999, 0, ""]
+      - [676.35400000000004, 1064.1890000000001, 0, ""]
       - [849.24000000000001, 1064.2439999999999, 0, ""]
       - [880.10900000000004, 1063.885, 0, ""]
       - [900.38900000000001, 1064.0640000000001, 0, ""]
@@ -2153,11 +2203,11 @@ levels:
       - [1472.53, 1532.463, 0, ""]
       - [1612.2190000000001, 1532.376, 0, ""]
       - [1616.626, 1532.164, 0, ""]
-      - [1616.1700000000001, 1311.7270000000001, 0, ""]
-      - [1606.184, 1311.694, 0, ""]
-      - [1575.068, 1313.175, 0, ""]
-      - [1548.096, 1313.175, 0, ""]
-      - [1548.394, 1276.9269999999999, 0, ""]
+      - [1616.348, 1315.453, 0, ""]
+      - [1605.1010000000001, 1316.125, 0, ""]
+      - [1574.009, 1314.838, 0, ""]
+      - [1549.952, 1315.008, 0, ""]
+      - [1549.357, 1282.1099999999999, 0, ""]
       - [2234.2049999999999, 1789.644, 0, ""]
       - [2122.8760000000002, 1762.8900000000001, 0, ""]
       - [2090.7220000000002, 1763.723, 0, ""]
@@ -2249,7 +2299,7 @@ levels:
       - [2685.9789999999998, 1808.183, 0, ""]
       - [2689.0940000000001, 2015.576, 0, ""]
       - [2208.4189999999999, 890.48000000000002, 0, ""]
-      - [1513.3910000000001, 1231.3140000000001, 0, "", {dock_name: [1, "{\"description\": {\"start_waypoint\": \"Lift_Entry\", \"end_waypoint\": \"Lift Level 3\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_L3\"}"], lift_cabin: [1, clean_lift]}]
+      - [1519.7239999999999, 1229.3340000000001, 0, "", {dock_name: [1, "{\"description\": {\"start_waypoint\": \"Lift_Entry\", \"end_waypoint\": \"Lift Level 3\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_L3\"}"], lift_cabin: [1, clean_lift]}]
       - [2548.873, 1187.2170000000001, 0, ""]
       - [2548.7240000000002, 1169.5619999999999, 0, ""]
       - [2571.201, 1169.636, 0, ""]
@@ -2547,15 +2597,15 @@ levels:
       - [1617.7370000000001, 1185.095, 0, ""]
       - [1637.54, 1185.095, 0, ""]
       - [1637.54, 1167, 0, ""]
-      - [1624.048, 1277.3409999999999, 0, ""]
+      - [1623.3979999999999, 1281.2090000000001, 0, ""]
       - [1624.048, 1185.095, 0, ""]
-      - [1470.402, 1277.3409999999999, 0, ""]
-      - [1470.402, 1178.096, 0, ""]
+      - [1473.9970000000001, 1305.3599999999999, 0, ""]
+      - [1471.066, 1177.8030000000001, 0, ""]
       - [1549.376, 1178.096, 0, ""]
       - [1571.846, 1178.096, 0, ""]
       - [1612.7909999999999, 1178.096, 0, ""]
       - [1617.7370000000001, 1178.096, 0, ""]
-      - [1623.6369999999999, 1311.8440000000001, 0, ""]
+      - [1623.3979999999999, 1315.2850000000001, 0, ""]
       - [2805.598, 1218.164, 0, ""]
       - [2820.5729999999999, 1218.5530000000001, 0, ""]
       - [2843.5219999999999, 1225.943, 0, ""]
@@ -2748,88 +2798,89 @@ levels:
       - [1631.6420000000001, 2048.02, 0, ""]
       - [1611.0830000000001, 2047.896, 0, ""]
       - [1707.771, 1936.98, 0, ""]
-      - [1538.2180000000001, 1277.3409999999999, 0, ""]
-      - [1498.702, 1277.3409999999999, 0, ""]
-      - [482.40100000000001, 1077.519, 0, 24V_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, deliveryRobot_1], spawn_robot_type: [1, MIRRobot]}]
+      - [1542.7260000000001, 1281.855, 0, ""]
+      - [1494.2919999999999, 1305.6790000000001, 0, ""]
+      - [481.798, 1089.5260000000001, 0, 24V_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, deliveryRobot_1], spawn_robot_type: [1, MIRRobot]}]
       - [507.392, 1050.691, 0, ""]
       - [484.00200000000001, 1026.356, 0, ""]
-      - [982.61900000000003, 1080.883, 0, OT3-4_PrepRm-D, {dropoff_ingestor: [1, OT3-4_PrepRm-D]}]
-      - [1799.683, 1150.0029999999999, 0, OT1-2_PrepRm-A, {dropoff_ingestor: [1, OT1-2_PrepRm-A]}]
+      - [986.20500000000004, 1082.7809999999999, 0, OT3-4_PrepRm-D, {dropoff_ingestor: [1, OT3-4_PrepRm-D]}]
+      - [1804.5409999999999, 1149.8240000000001, 0, OT1-2_PrepRm-A, {dropoff_ingestor: [1, OT1-2_PrepRm-A]}]
       - [679.68499999999995, 1117.009, 0, ""]
-      - [1443.1849999999999, 1323.825, 0, ""]
-      - [1517.433, 1318.6369999999999, 0, Lift_L3_to_B_Stop, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"B to L3 lift\", \"end_waypoint\": \"Level 3 exit\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"exit_lift_L3\"}"]}]
-      - [1519.3150000000001, 1356.6679999999999, 0, Lift_Entry]
-      - [1263.098, 1740.5340000000001, 0, OT10_PrepRm, {dropoff_ingestor: [1, OT10_PrepRm]}]
-      - [1183.7370000000001, 1081.5309999999999, 0, OT5-6_PrepRm-B, {dropoff_ingestor: [1, OT5-6_PrepRm-B-Dropoff]}]
-      - [1886.2139999999999, 1078.973, 0, OT7-8_PrepRm-A, {dropoff_ingestor: [1, OT7-8_PrepRm-A]}]
-      - [2189.8150000000001, 860.24400000000003, 0, DSOT_PrepRm-D, {dropoff_ingestor: [1, DSOT_PrepRm-D]}]
-      - [1517.999, 1404.0709999999999, 0, ""]
-      - [1441.576, 1707.0429999999999, 0, Beacon_1]
-      - [1442.855, 1402.441, 0, ""]
-      - [1443.027, 1361.5129999999999, 0, ""]
-      - [1527.8199999999999, 1677.797, 0, EOT_PrepRm-A, {dropoff_ingestor: [1, EOT_PrepRm-A]}]
-      - [1350.5340000000001, 1741.2909999999999, 0, OT9_PrepRm, {dropoff_ingestor: [1, OT9_PrepRm]}]
-      - [1858.5070000000001, 1149.596, 0, OT1-2_PrepRm-B, {dropoff_ingestor: [1, OT1-2_PrepRm-B]}]
-      - [1442.2429999999999, 1548.182, 0, ""]
+      - [1437.1199999999999, 1355.6900000000001, 0, ""]
+      - [1522.6310000000001, 1356.4459999999999, 0, Lift_L3_to_B_Stop, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"B to L3 lift\", \"end_waypoint\": \"Level 3 exit\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"exit_lift_L3\"}"]}]
+      - [1522.894, 1367.95, 0, Lift_Entry]
+      - [1255.5719999999999, 1746.183, 0, OT10_PrepRm, {dropoff_ingestor: [1, OT10_PrepRm]}]
+      - [1185.3879999999999, 1083.9359999999999, 0, OT5-6_PrepRm-B, {dropoff_ingestor: [1, OT5-6_PrepRm-B-Dropoff]}]
+      - [1889.51, 1082.1510000000001, 0, OT7-8_PrepRm-A, {dropoff_ingestor: [1, OT7-8_PrepRm-A]}]
+      - [2188.0920000000001, 847.44899999999996, 0, DSOT_PrepRm-D, {dropoff_ingestor: [1, DSOT_PrepRm-D]}]
+      - [1524.1410000000001, 1422.451, 0, ""]
+      - [1438.742, 1711.463, 0, Beacon_1]
+      - [1437.4269999999999, 1423.04, 0, ""]
+      - [1437.1769999999999, 1368.154, 0, ""]
+      - [1511.8130000000001, 1679.105, 0, EOT_PrepRm-A, {dropoff_ingestor: [1, EOT_PrepRm-A]}]
+      - [1346.5609999999999, 1747.8240000000001, 0, OT9_PrepRm, {dropoff_ingestor: [1, OT9_PrepRm]}]
+      - [1860.684, 1149.8240000000001, 0, OT1-2_PrepRm-B, {dropoff_ingestor: [1, OT1-2_PrepRm-B]}]
+      - [1438.002, 1548.7370000000001, 0, ""]
       - [467.892, 1111.6569999999999, 0, 24V_Charger_2, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, deliveryRobot_2], spawn_robot_type: [1, deliveryRobot]}]
       - [588.68499999999995, 938.72900000000004, 0, ""]
       - [1267.2429999999999, 1763.5889999999999, 0, ""]
-      - [2186.7730000000001, 893.23699999999997, 0, DSOT_PrepRm-C, {dropoff_ingestor: [1, DSOT_PrepRm-C]}]
-      - [2187.7089999999998, 939.56700000000001, 0, DSOT_PrepRm-B, {dropoff_ingestor: [1, DSOT_PrepRm-B]}]
-      - [2187.7089999999998, 971.62300000000005, 0, DSOT_PrepRm-A, {dropoff_ingestor: [1, DSOT_PrepRm-A]}]
-      - [885.89099999999996, 1149.684, 0, OT3-4_PrepRm-A, {dropoff_ingestor: [1, OT3-4_PrepRm-A]}]
-      - [916.83299999999997, 1148.98, 0, OT3-4_PrepRm-B, {dropoff_ingestor: [1, OT3-4_PrepRm-B]}]
-      - [1124.0039999999999, 1082.0609999999999, 0, OT5-6_PrepRm-A, {dropoff_ingestor: [1, OT5-6_PrepRm-A-Dropoff]}]
-      - [1108.1949999999999, 1150.8130000000001, 0, OT5-6_PrepRm-D, {dropoff_ingestor: [1, OT5-6_PrepRm-D-Dropoff]}]
-      - [1143.6320000000001, 1150.8130000000001, 0, OT5-6_PrepRm-C, {dropoff_ingestor: [1, OT5-6_PrepRm-C-Dropoff]}]
-      - [975.66899999999998, 1147.808, 0, OT3-4_PrepRm-C, {dropoff_ingestor: [1, OT3-4_PrepRm-C]}]
-      - [1490.682, 1148.95, 0, Fire_Case_1]
-      - [1917.1279999999999, 1079.097, 0, OT7-8_PrepRm-B, {dropoff_ingestor: [1, OT7-8_PrepRm-B]}]
-      - [469.23000000000002, 1163.28, 0, SCM_C, {dropoff_ingestor: [1, SCM_C]}]
-      - [509.065, 1183.816, 0, SCM_B, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM_B\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_scm_b_dock\"}"], dropoff_ingestor: [1, SCM_B]}]
-      - [550.79700000000003, 1182.9659999999999, 0, SCM_A, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM_A\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_scm_a_dock\"}"], dropoff_ingestor: [1, SCM_A]}]
-      - [885.76099999999997, 1116.5799999999999, 0, OT3-4_PrepRm-A_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-A]}]
-      - [916.05100000000004, 1116.5170000000001, 0, OT3-4_PrepRm-B_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-B]}]
-      - [1144.3009999999999, 1116.0419999999999, 0, "", {pickup_dispenser: [1, OT5-6-Prep-Rm-C-Pickup]}]
-      - [1185.076, 1115.9570000000001, 0, "", {pickup_dispenser: [1, OT5-6-Prep-Rm-B-Pickup]}]
-      - [1444.0650000000001, 1115.4169999999999, 0, Beacon_2]
-      - [1489.9190000000001, 1115.3219999999999, 0, ""]
-      - [1799.8579999999999, 1114.6759999999999, 0, OT1-2_PrepRm-A_Pickup, {pickup_dispenser: [1, OT1-2_PrepRm-A]}]
-      - [1858.423, 1114.5540000000001, 0, OT1-2_PrepRm-B_Pickup, {pickup_dispenser: [1, OT1-2_PrepRm-B]}]
-      - [1885.4639999999999, 1114.498, 0, OT7-8_PrepRm-A_Pickup, {pickup_dispenser: [1, OT7-8_PrepRm-A]}]
-      - [1917.221, 1114.432, 0, OT7-8_PrepRm-B_Pickup, {pickup_dispenser: [1, OT7-8_PrepRm-B]}]
+      - [2188.2759999999998, 879.28599999999994, 0, DSOT_PrepRm-C, {dropoff_ingestor: [1, DSOT_PrepRm-C]}]
+      - [2188.828, 931.91899999999998, 0, DSOT_PrepRm-B, {dropoff_ingestor: [1, DSOT_PrepRm-B]}]
+      - [2189.9319999999998, 964.67600000000004, 0, DSOT_PrepRm-A, {dropoff_ingestor: [1, DSOT_PrepRm-A]}]
+      - [888.827, 1150.5229999999999, 0, OT3-4_PrepRm-A, {dropoff_ingestor: [1, OT3-4_PrepRm-A]}]
+      - [920.00300000000004, 1151.0999999999999, 0, OT3-4_PrepRm-B, {dropoff_ingestor: [1, OT3-4_PrepRm-B]}]
+      - [1122.4580000000001, 1085.0909999999999, 0, OT5-6_PrepRm-A, {dropoff_ingestor: [1, OT5-6_PrepRm-A-Dropoff]}]
+      - [1108.4090000000001, 1150.1379999999999, 0, OT5-6_PrepRm-D, {dropoff_ingestor: [1, OT5-6_PrepRm-D-Dropoff]}]
+      - [1138.239, 1151.4849999999999, 0, OT5-6_PrepRm-C, {dropoff_ingestor: [1, OT5-6_PrepRm-C-Dropoff]}]
+      - [978.50699999999995, 1150.7149999999999, 0, OT3-4_PrepRm-C, {dropoff_ingestor: [1, OT3-4_PrepRm-C]}]
+      - [1491.2570000000001, 1159.2059999999999, 0, Fire_Case_1]
+      - [1922.5920000000001, 1080.9159999999999, 0, OT7-8_PrepRm-B, {dropoff_ingestor: [1, OT7-8_PrepRm-B]}]
+      - [464.255, 1156.4469999999999, 0, SCM_C, {dropoff_ingestor: [1, SCM_C]}]
+      - [505.96699999999998, 1182.1759999999999, 0, SCM_B, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM_B\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_scm_b_dock\"}"], dropoff_ingestor: [1, SCM_B]}]
+      - [558.98500000000001, 1182.6959999999999, 0, SCM_A, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM_A\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_scm_a_dock\"}"], dropoff_ingestor: [1, SCM_A]}]
+      - [888.827, 1116.5730000000001, 0, OT3-4_PrepRm-A_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-A]}]
+      - [920.00300000000004, 1116.509, 0, OT3-4_PrepRm-B_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-B]}]
+      - [1138.2380000000001, 1116.0540000000001, 0, "", {pickup_dispenser: [1, OT5-6-Prep-Rm-C-Pickup]}]
+      - [1185.3879999999999, 1115.9559999999999, 0, "", {pickup_dispenser: [1, OT5-6-Prep-Rm-B-Pickup]}]
+      - [1436.0239999999999, 1115.434, 0, Beacon_2]
+      - [1491.3789999999999, 1115.319, 0, ""]
+      - [1803.5799999999999, 1114.6690000000001, 0, OT1-2_PrepRm-A_Pickup, {pickup_dispenser: [1, OT1-2_PrepRm-A]}]
+      - [1860.546, 1114.55, 0, OT1-2_PrepRm-B_Pickup, {pickup_dispenser: [1, OT1-2_PrepRm-B]}]
+      - [1889.0989999999999, 1114.491, 0, OT7-8_PrepRm-A_Pickup, {pickup_dispenser: [1, OT7-8_PrepRm-A]}]
+      - [1922.729, 1114.4200000000001, 0, OT7-8_PrepRm-B_Pickup, {pickup_dispenser: [1, OT7-8_PrepRm-B]}]
       - [2153.4580000000001, 1113.9400000000001, 0, Beacon_3]
-      - [2153.5349999999999, 970.68799999999999, 0, DSOT_PrepRm-A_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-A]}]
-      - [2153.5529999999999, 937.22699999999998, 0, DSOT_PrepRm-B_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-B]}]
-      - [2153.5770000000002, 893.23699999999997, 0, DSOT_PrepRm-C_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-C]}]
-      - [2153.5949999999998, 860.94600000000003, 0, DSOT_PrepRm-D_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-D]}]
+      - [2153.5390000000002, 964.86000000000001, 0, DSOT_PrepRm-A_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-A]}]
+      - [2153.556, 931.73500000000001, 0, DSOT_PrepRm-B_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-B]}]
+      - [2153.585, 879.28599999999994, 0, DSOT_PrepRm-C_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-C]}]
+      - [2153.6019999999999, 847.63300000000004, 0, DSOT_PrepRm-D_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-D]}]
       - [1108.4749999999999, 1116.116, 0, "", {pickup_dispenser: [1, OT5-6-Prep-Rm-D-Pickup]}]
-      - [1124.856, 1116.0820000000001, 0, "", {pickup_dispenser: [1, OT5-6-Prep-Rm-A-Pickup]}]
-      - [973.77499999999998, 1116.3969999999999, 0, OT3-4_PrepRm-C_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-C]}]
-      - [982.60799999999995, 1116.3789999999999, 0, OT3-4_PrepRm-D_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-D]}]
-      - [508.45499999999998, 1139.393, 0, SCM_B_Pickup, {pickup_dispenser: [1, SCM_B]}]
-      - [550.86800000000005, 1139.0239999999999, 0, SCM_A_Pickup, {pickup_dispenser: [1, SCM_A]}]
-      - [2128.3820000000001, 542.71600000000001, 0, Beacon_4]
-      - [1496.6769999999999, 1677.797, 0, EOT_PrepRm-B, {dropoff_ingestor: [1, EOT_PrepRm-B]}]
-      - [1496.3209999999999, 1708.049, 0, EOT_PrepRm-B_Pickup, {pickup_dispenser: [1, EOT_PrepRm-B]}]
-      - [1527.8199999999999, 1709.2950000000001, 0, EOT_PrepRm-A_Pickup, {pickup_dispenser: [1, EOT_PrepRm-A]}]
-      - [1349.8630000000001, 1708.405, 0, OT9_PrepRm_Pickup, {pickup_dispenser: [1, OT9_PrepRm]}]
-      - [1261.7750000000001, 1708.2270000000001, 0, OT10_PrepRm_Pickup, {pickup_dispenser: [1, OT10_PrepRm]}]
-      - [2185.7240000000002, 1194.0060000000001, 0, PACU_A, {dropoff_ingestor: [1, PACU_A]}]
-      - [2153.4140000000002, 1194.0060000000001, 0, PACU_A_Pickup, {pickup_dispenser: [1, PACU_A]}]
-      - [3126.5540000000001, 594.41200000000003, 0, DSOT, {dropoff_ingestor: [1, DSOT]}]
-      - [3009.3760000000002, 593.12, 0, Beacon_5]
-      - [2622.9450000000002, 570.28700000000003, 0, ""]
-      - [2386.864, 551.33199999999999, 0, ""]
-      - [3089.5050000000001, 594.84299999999996, 0, DSOT_Pickup, {pickup_dispenser: [1, DSOT]}]
-      - [470.28199999999998, 1137.365, 0, SCM_C_Pickup, {pickup_dispenser: [1, SCM_C]}]
+      - [1122.8430000000001, 1116.086, 0, "", {pickup_dispenser: [1, OT5-6-Prep-Rm-A-Pickup]}]
+      - [978.50599999999997, 1116.3869999999999, 0, OT3-4_PrepRm-C_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-C]}]
+      - [986.39800000000002, 1116.3699999999999, 0, OT3-4_PrepRm-D_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-D]}]
+      - [506.09699999999998, 1151.509, 0, SCM_B_Pickup, {pickup_dispenser: [1, SCM_B]}]
+      - [558.59500000000003, 1151.769, 0, SCM_A_Pickup, {pickup_dispenser: [1, SCM_A]}]
+      - [2125.2359999999999, 519.38800000000003, 0, Beacon_4]
+      - [1482.97, 1680.509, 0, EOT_PrepRm-B, {dropoff_ingestor: [1, EOT_PrepRm-B]}]
+      - [1483.8340000000001, 1711.692, 0, EOT_PrepRm-B_Pickup, {pickup_dispenser: [1, EOT_PrepRm-B]}]
+      - [1512.2449999999999, 1711.836, 0, EOT_PrepRm-A_Pickup, {pickup_dispenser: [1, EOT_PrepRm-A]}]
+      - [1346.1089999999999, 1710.9939999999999, 0, OT9_PrepRm_Pickup, {pickup_dispenser: [1, OT9_PrepRm]}]
+      - [1255.2729999999999, 1710.5329999999999, 0, OT10_PrepRm_Pickup, {pickup_dispenser: [1, OT10_PrepRm]}]
+      - [2186.5859999999998, 1208.9549999999999, 0, PACU_A, {dropoff_ingestor: [1, PACU_A]}]
+      - [2153.0010000000002, 1208.9549999999999, 0, PACU_A_Pickup, {pickup_dispenser: [1, PACU_A]}]
+      - [3137.2330000000002, 541.51700000000005, 0, DSOT, {dropoff_ingestor: [1, DSOT]}]
+      - [3037.6019999999999, 520.27800000000002, 0, Beacon_5]
+      - [2633.1680000000001, 519.88300000000004, 0, ""]
+      - [2384.9470000000001, 519.64200000000005, 0, ""]
+      - [3094.5239999999999, 538.92399999999998, 0, DSOT_Pickup, {pickup_dispenser: [1, DSOT]}]
+      - [497.46600000000001, 1129.492, 0, SCM_C_Pickup, {pickup_dispenser: [1, SCM_C]}]
       - [2153.739, 593.85299999999995, 0, ""]
       - [676.42399999999998, 1064.126, 0, ""]
       - [678.70399999999995, 1170.1790000000001, 0, ""]
-      - [1488.1980000000001, 1195.8710000000001, 0, ""]
-      - [1538.5119999999999, 1196.278, 0, ""]
+      - [1495.76, 1195.6579999999999, 0, ""]
+      - [1540.864, 1195.76, 0, ""]
       - [589.22500000000002, 1139.2090000000001, 0, L3_SCM]
-      - [550.86800000000005, 1090.421, 0, Dummy_Dock, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"Exit_CR\", \"end_waypoint\": \"Dummy_Dock\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_dummy_dock\"}"]}]
+      - [1495.249, 1282.3009999999999, 0, ""]
+      - [1508.319, 1282.0889999999999, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [7, 8, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -3767,9 +3818,11 @@ levels:
       - [441, 854, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [854, 440, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [293, 257, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [943, 1023, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [1023, 1024, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
 lifts:
   clean_lift:
-    depth: 3
+    depth: 2.3460000000000001
     doors:
       lift_door_B1:
         door_type: 2
@@ -3780,9 +3833,9 @@ lifts:
       lift_door_L3:
         door_type: 2
         motion_axis_orientation: 0
-        width: 1.2
-        x: 0.29999999999999999
-        y: -1.5
+        width: 1.1000000000000001
+        x: 0.25
+        y: -1.2
     highest_floor: L3
     initial_floor_name: B1
     level_doors:
@@ -3791,8 +3844,8 @@ lifts:
     lowest_floor: B1
     plugins: true
     reference_floor_name: B1
-    width: 2.2000000000000002
-    x: 1511
-    y: 1232
+    width: 1.536
+    x: 1508
+    y: 1237
     yaw: 0
 name: cgh
