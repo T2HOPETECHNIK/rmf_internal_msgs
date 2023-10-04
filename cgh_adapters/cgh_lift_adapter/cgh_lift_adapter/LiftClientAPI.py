@@ -192,14 +192,25 @@ class LiftAPI:
         while time.time() < now + self.timeout:
             if self.lift_response is not None and 'control' in self.lift_response:
                 success = self.lift_response['control']
-                if request and success and self.robot_state == RobotState.OFFLINE:
-                    self.robot_state = RobotState.IDLE
-                elif success:
-                    self.robot_state = RobotState.OFFLINE
+                if success:
+                    if request and self.robot_state == RobotState.OFFLINE:
+                        self.robot_state = RobotState.IDLE
+                        self.logger.info(f'Successfully gained control of the lift.')
+                    elif not request:
+                        self.logger.info(f'Successfully released control of the lift.')
+                        self.robot_state = RobotState.OFFLINE
                 del self.lift_response['control']
-                return success
+                return request
+
             time.sleep(0.1)
         self.logger.info(f'Failed to submit control request to lift')
+
+        if not request:
+            self.robot_state = RobotState.OFFLINE
+        # We return False regardless: if lift does not grant control, we should stick to control = False
+        # If lift does not release control, RMF will not repeat this release control request,
+        # so we also just set it to False
+        return False
 
     def robot_transiting(self) -> bool:
         if self.robot_state == RobotState.WAITING:
