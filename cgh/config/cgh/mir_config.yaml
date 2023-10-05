@@ -48,10 +48,10 @@ conversions:
   lift_positions:
     clean_lift:
       B1:
-        name: lift_enter_B1
+        name: "Lift Basement 1"
         # tolerance: 0.3
       L3:
-        name: lift_enter_L3
+        name: "Lift Level 3"
 
 
 # RMF Fleet parameters

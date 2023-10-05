@@ -110,21 +110,6 @@ class RobotAdapterMiR:
         }
         self.api: MirAPI = MirAPI(prefix, headers, conversions)
 
-        # This must be done after the API is made
-        self.lift_positions: dict = conversions.get('lift_positions', {})
-        for lift, levels in self.lift_positions.items():
-            for level, position in levels.values():
-                position_name = position.get('name')
-                assert position_name is not None, (
-                    f'Missing "name" field for level [{level}] in lift '
-                    f'[{lift}] for lift_positions in configuration file'
-                )
-                known = self.api.known_positions.get(position_name)
-                assert known is not None, (
-                    f'MiR is missing the position [{position_name}] needed as '
-                    f'a lift position on level [{level}] for lift [{lift}]'
-                )
-
         status = self.api.status_get()
         while self.api.status_get() is None:
             status = self.api.status_get()
@@ -135,6 +120,21 @@ class RobotAdapterMiR:
 
         self.api.update_known_positions()
         self.api.positions_delete()
+
+        # This must be done after the API is made
+        self.lift_positions: dict = conversions.get('lift_positions', {})
+        for lift, levels in self.lift_positions.items():
+            for level, position in levels.items():
+                position_name = position.get('name')
+                assert position_name is not None, (
+                    f'Missing "name" field for level [{level}] in lift '
+                    f'[{lift}] for lift_positions in configuration file'
+                )
+                known = self.api.known_positions.get(position_name)
+                assert known is not None, (
+                    f'MiR is missing the position [{position_name}] needed as '
+                    f'a lift position on level [{level}] for lift [{lift}]'
+                )
 
         # Delivery related params
         self.last_dispatched_lot = {}
