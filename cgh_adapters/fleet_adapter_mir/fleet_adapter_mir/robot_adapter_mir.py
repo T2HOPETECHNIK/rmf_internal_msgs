@@ -197,6 +197,7 @@ class RobotAdapterMiR:
         # TODO(XY): any issues with this? any reason we shouldn't keep clearing errors?
         if status is not None and 'errors' in status.response and len(status.response['errors']) > 0:
             self.api.clear_error()
+        if status is not None and (status.response['state_id'] == MiRStateCode.PAUSE or status.response['state_id'] == MiRStateCode.ERROR):
             self.api.status_put(MiRStateCode.READY)
 
     def update_mission_status(self, status: MirStatus, mission: MissionHandle):
