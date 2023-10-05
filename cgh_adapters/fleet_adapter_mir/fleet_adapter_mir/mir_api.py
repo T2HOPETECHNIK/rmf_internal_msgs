@@ -121,6 +121,7 @@ class MirAPI:
         self.pickup_mission: str | None = make_optional_mission('pickup')
         self.dropoff_mission: str | None = make_optional_mission('dropoff')
         self.exit_mission: str | None = make_optional_mission('exit_lot')
+        self.go_to: str | None = make_optional_mission('go_to')
 
         if self.localize_mission is not None:
             localize_actions = self.missions_mission_id_actions_get(
@@ -169,6 +170,9 @@ class MirAPI:
             {'id': 'Orientation', 'value': position[2], 'label': f'{position[2]:.3f}'}
         ]
         return self.queue_mission_by_name(self.move_mission, mission_params)
+
+    def go_to_known_position(self, position_name):
+        self.dock(self.go_to, None, position_name)
 
     def dock(self, mission_name, start_waypoint, end_waypoint):
         # Get parameters for start and end waypoints

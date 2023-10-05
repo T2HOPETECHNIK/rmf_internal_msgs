@@ -108,11 +108,28 @@ class RobotAdapterMiR:
             'Content-Type': mir_config['user'],
             'Authorization': mir_config['password'],
         }
-        self.api = MirAPI(prefix, headers, conversions)
+        self.api: MirAPI = MirAPI(prefix, headers, conversions)
+
+        # This must be done after the API is made
+        self.lift_positions: dict = conversions.get('lift_positions', {})
+        for lift, levels in self.lift_positions.items():
+            for level, position in levels.values():
+                position_name = position.get('name')
+                assert position_name is not None, (
+                    f'Missing "name" field for level [{level}] in lift '
+                    f'[{lift}] for lift_positions in configuration file'
+                )
+                known = self.api.known_positions.get(position_name)
+                assert known is not None, (
+                    f'MiR is missing the position [{position_name}] needed as '
+                    f'a lift position on level [{level}] for lift [{lift}]'
+                )
+
         status = self.api.status_get()
         while self.api.status_get() is None:
             status = self.api.status_get()
             time.sleep(0.1)
+        self.last_known_status: MirStatus = status
         self.current_map = status.state.map
         self.fleet_config = fleet_config
 
@@ -149,7 +166,7 @@ class RobotAdapterMiR:
         if mission is not None:
             return self.mission.activity
         return None
-    
+
     async def update_loop(self, period):
         while rclpy.ok():
             now = self.node.get_clock().now()
@@ -164,6 +181,7 @@ class RobotAdapterMiR:
         if status is None:
             self.node.get_logger().warn(f'Unable to retrieve status from the robot!')
             return
+        self.last_known_status = status
         self.update_mission_status(status, self.mission)
         self.update_handle.update(status.state, self.activity)
 
@@ -263,21 +281,45 @@ class RobotAdapterMiR:
         # If the robot already has a mission, cancel it
         self.request_stop(self.mission)
 
-        self.mission = MissionHandle(execution)
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
             dock_json = json.loads(destination.dock)
+            self.mission = MissionHandle(execution)
             self.request_dock(dock_json, self.mission)
             return
 
         if destination.inside_lift is not None:
-            # We ignore this navigate command if the robot is inside a lift
-            self.node.get_logger().info(f'The robot is currently inside a lift, ignoring navigation command...')
-            self.mission = None
-            execution.finished()
-            return
+            positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
+            if positions_for_lift is not None:
+                position_info = positions_for_lift.get(destination.map)
+                if position_info is not None:
+                    position_name = position_info['name']
+                    mir_pos = self.api.known_positions.get(position_name)
+                    if mir_pos is not None:
+                        p_x = mir_pos['pos_x']
+                        p_y = mir_pos['pos_y']
+                        r = self.last_known_status.response['position']
+                        dx = p_x - r['x']
+                        dy = p_y - r['y']
+                        dist = math.sqrt(dx*dx + dy*dy)
+                        tolerance = position_info.get('tolerance', 0.3)
+                        if dist < tolerance:
+                            # We are already close enough to the point, so we
+                            # will just have the robot stop and tell RMF to go
+                            # ahead.
+                            self.request_stop(self.mission)
+                            self.mission = None
+                            execution.finished()
+                            return
+                        # We are inside the lift but not close enough to the
+                        # desired center point, so we will ask the robot to
+                        # simply move there
+                        self.mission = MissionHandle(execution)
+                        self.request_go_to_known_position(position_name)
+                        return
 
         # If this is a move to task, send rmf_move mission
+        self.mission = MissionHandle(execution)
         self.request_navigate(destination, self.mission)
 
     @parallel
@@ -288,6 +330,16 @@ class RobotAdapterMiR:
     ):
         mission_queue_id = self.api.navigate(destination.position)
         mission_handle.set_mission_queue_id(mission_queue_id)
+
+    @parallel
+    def request_go_to_known_position(
+        self,
+        position_name: str,
+        mission_handle: MissionHandle
+    ):
+        mission_queue_id = self.api.go_to_known_position(position_name)
+        mission_handle.set_mission_queue_id(mission_queue_id)
+
 
     @parallel
     def request_dock(
@@ -407,7 +459,7 @@ class RobotAdapterMiR:
             return
 
         self.node.get_logger().info(f'New pickup requested for cart [{cart_id}]')
-        
+
         # If A to B delivery
         if pickup_type == 'delivery_pickup':
             self.pickup = Pickup(

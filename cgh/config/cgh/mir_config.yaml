@@ -43,6 +43,16 @@ conversions:
     pickup: "rmf_pickup_cart"
     dropoff: "rmf_dropoff_cart"
     exit_lot: "rmf_exit_lot"
+    go_to: "rmf_move_to_position"
+
+  lift_positions:
+    clean_lift:
+      B1:
+        name: lift_enter_B1
+        # tolerance: 0.3
+      L3:
+        name: lift_enter_L3
+
 
 # RMF Fleet parameters
 rmf_fleet:
