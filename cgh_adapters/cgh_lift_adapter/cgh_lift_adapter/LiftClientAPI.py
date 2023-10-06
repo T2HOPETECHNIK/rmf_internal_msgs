@@ -18,24 +18,11 @@ import time
 import sys
 import uuid
 import json
-import enum
 from yaml import YAMLObject
 from typing import Optional
 import paho.mqtt.client as mqtt
 from rmf_lift_msgs.msg import LiftState
 from rclpy.impl.rcutils_logger import RcutilsLogger
-
-import requests
-from urllib.error import HTTPError
-
-
-class RobotState(enum.IntEnum):
-    WAITING = 0  # Robot is waiting outside the lift
-    BOARDING = 1  # Robot is boarding the lift
-    IDLE = 2   # Robot has not made a lift request
-    OFFLINE = 3  # No connection to robot
-    EXITING = 4  # Robot is exiting the lift
-    BOARDED = 5  # Robo is inside the lift
 
 
 '''
@@ -49,7 +36,6 @@ class LiftAPI:
     # contain all information that is required to run any of these API calls.
     def __init__(self, config: YAMLObject, logger: RcutilsLogger):
         self.name = 'cgh_lift_adapter'
-        self.fleet_name = config['fleet']['name']
         self.config = config
         self.logger = logger
         self.timeout = 10.0
@@ -58,7 +44,7 @@ class LiftAPI:
 
         self.lift_status = None
         self.lift_request_id = None
-        self.robot_state = RobotState.OFFLINE
+        self.session_id = None
 
         # Set up MQTT
         mqtt_config = config['mqtt']
@@ -70,8 +56,8 @@ class LiftAPI:
             # Receive response from Orio
             if msg.topic == self.lift_response_topic:
                 payload = json.loads(msg.payload.decode())
-                if 'response' in payload and 'fleet' in payload:
-                    if payload['fleet'] != self.fleet_name:
+                if 'response' in payload and 'robot' in payload:
+                    if payload['robot'] != self.session_id:
                         return
                     # Response for control request
                     if payload['response'] == 'control':
@@ -179,9 +165,10 @@ class LiftAPI:
                 return LiftState.MOTION_UNKNOWN
         return None
 
-    def control_lift(self, request: bool) -> bool:
+    def control_lift(self, session_id: str, request: bool) -> bool:
+        self.session_id = session_id
         msg = {
-            'fleet': self.fleet_name,
+            'robot': session_id,
             'request': 'control',
             'data': request
         }
@@ -191,35 +178,15 @@ class LiftAPI:
         now = time.time()
         while time.time() < now + self.timeout:
             if self.lift_response is not None and 'control' in self.lift_response:
-                success = self.lift_response['control']
-                if success:
-                    if request and self.robot_state == RobotState.OFFLINE:
-                        self.robot_state = RobotState.IDLE
-                        self.logger.info(f'Successfully gained control of the lift.')
-                    elif not request:
-                        self.logger.info(f'Successfully released control of the lift.')
-                        self.robot_state = RobotState.OFFLINE
+                control = self.lift_response['control']
                 del self.lift_response['control']
-                return request
-
+                if not control:
+                    self.session_id = None
+                return control
             time.sleep(0.1)
         self.logger.info(f'Failed to submit control request to lift')
-
-        if not request:
-            self.robot_state = RobotState.OFFLINE
-        # We return False regardless: if lift does not grant control, we should stick to control = False
-        # If lift does not release control, RMF will not repeat this release control request,
-        # so we also just set it to False
+        self.session_id = None
         return False
-
-    def robot_transiting(self) -> bool:
-        if self.robot_state == RobotState.WAITING:
-            self.robot_state = RobotState.BOARDING
-        elif self.robot_state == RobotState.BOARDED:
-            self.robot_state = RobotState.EXITING
-        else:
-            return False
-        return True
 
     def command_lift(self, floor: str) -> bool:
         ''' Sends the lift cabin to a specific floor and opens all available
@@ -228,7 +195,7 @@ class LiftAPI:
         floor_idx = self.available_floors().index(floor)
         lift_request_id = 'floor_request_' + str(uuid.uuid4())
         msg = {
-            'fleet': self.fleet_name,
+            'robot': self.session_id,
             'request': lift_request_id,
             'destination': floor_idx
         }
@@ -240,24 +207,11 @@ class LiftAPI:
         while time.time() < now + self.timeout:
             if self.lift_response is not None and 'command' in self.lift_response:
                 success = self.lift_response['command']
-                if success and self.robot_state == RobotState.IDLE:
-                    self.robot_state = RobotState.WAITING
-                elif success and self.robot_state == RobotState.BOARDING:
-                    self.robot_state = RobotState.BOARDED
                 del self.lift_response['command']
                 return success
             time.sleep(0.1)
         self.logger.info(f'Failed to command lift')
-
-    def update_robot_state(self):
-        msg = {
-            'fleet': self.fleet_name,
-            'state': self.robot_state
-        }
-        json_msg = json.dumps(msg)
-        self.mqtt_client.publish(self.lift_request_topic, json_msg)
+        return False
 
     def data(self):
-        # data() is being called repeatedly, we can update the lift with our robot state here
-        self.update_robot_state()
         return self.lift_status

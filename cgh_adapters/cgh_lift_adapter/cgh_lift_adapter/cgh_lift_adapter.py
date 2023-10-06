@@ -38,7 +38,6 @@ class CGHLiftAdapter(Node):
         self.lift_api = LiftAPI(self.lift_config, self.get_logger())
         self.lift_state = None
         self.lift_request = None
-        self.lift_control = False
 
         # Number of times to retry request
         self.retries = 0
@@ -134,64 +133,38 @@ class CGHLiftAdapter(Node):
             return
 
         # If no lift control and request end session, we'll just release control:
-        if not self.lift_control and \
-                msg.request_type == LiftRequest.REQUEST_END_SESSION:
-            self.lift_control = self.lift_api.control_lift(False)
+        if msg.request_type == LiftRequest.REQUEST_END_SESSION:
+            self.lift_api.control_lift(msg.session_id, False)
             return
-        # If no lift request, accept this request and ask for control
-        elif not self.lift_control:
-            self.lift_control = self.lift_api.control_lift(True)
-            if not self.lift_control:
-                self.get_logger().info(
-                    f'Failed to request control for lift [{self.lift_name}]')
-                return
+
+        # Request for lift control
+        if not self.lift_api.control_lift(msg.session_id, True):
             self.get_logger().info(
-                f'Lift adapter is now in control of lift [{self.lift_name}]')
-            time.sleep(1)
-
-
-        # If there's no existing lift request, check validity of this incoming one
-        if self.lift_request is None:
-            # If floor is not available
-            if msg.destination_floor not in self.lift_state.available_floors:
-                self.get_logger().info(
-                    'Floor {} not available.'.format(msg.destination_floor))
-                return
+                f'Failed to request control for lift [{self.lift_name}]')
+            return
+        self.get_logger().info(
+            f'Lift adapter is now in control of lift [{self.lift_name}]')
+        time.sleep(1)
 
         # If there's an existing lift request, check what type of add-on request this is
-        else:
-            # If lift request is repeated
-            if (msg.session_id == self.lift_request.session_id and
-                    msg.request_type == self.lift_request.request_type and
-                    msg.destination_floor == self.lift_request.destination_floor and
-                    msg.door_state == self.lift_request.door_state):
+        if self.lift_request is not None:
+            # If lift request is is already submitted
+            if (msg.destination_floor == self.lift_state.destination_floor):
+            # if (msg.session_id == self.lift_request.session_id and
+            #         msg.request_type == self.lift_request.request_type and
+            #         msg.destination_floor == self.lift_request.destination_floor and
+            #         msg.door_state == self.lift_request.door_state):
                 return
             # End lift request
             if self.lift_request.destination_floor == \
                     self.lift_state.current_floor and \
                     msg.request_type == LiftRequest.REQUEST_END_SESSION:
-                self.lift_api.control_lift(False)
-                self.lift_control = False
+                self.lift_api.control_lift(msg.session_id, False)
                 self.lift_request = None
                 self.get_logger().info(
                     f'Lift request ended, lift adapter released control of '
                     f'lift [{self.lift_name}]')
                 return
-
-            # If lift is still busy with the previous request
-            if self.lift_state.destination_floor is not None and \
-                    self.lift_state.destination_floor != \
-                    self.lift_state.current_floor:
-                self.get_logger().info(
-                    'Lift is currently busy with another request, '
-                    'try again later.')
-                return
-            # If this is a follow up request, request door open first
-            if self.lift_request.destination_floor is not None:
-                done_transiting = self.lift_api.robot_transiting()
-                if not done_transiting:
-                    return
-                self.get_logger().info(f'Robot is done transiting')
 
         retry_count = 0
         while retry_count <= self.retries and \
