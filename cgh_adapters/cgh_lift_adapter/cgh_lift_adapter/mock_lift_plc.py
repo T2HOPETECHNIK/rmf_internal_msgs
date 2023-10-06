@@ -1,10 +1,8 @@
 import yaml
 import argparse
-import uuid
 import json
 import time
 import sys
-import os
 import paho.mqtt.client as mqtt
 
 
@@ -24,11 +22,11 @@ class MockLiftPLC():
             # Receive response from Orio
             if msg.topic == fleet_manager_topic:
                 payload = json.loads(msg.payload.decode())
-                if 'request' in payload:
+                if 'request' in payload and 'robot' in payload:
                     if payload['request'] == 'control':
                         msg = {
                             'response': 'control',
-                            'fleet': 'mir',
+                            'robot': payload['robot'],
                             'success': True,
                             'msg': None
                         }
@@ -41,7 +39,7 @@ class MockLiftPLC():
                         # Accept request
                         msg = {
                             'response': payload['request'],
-                            'fleet': 'mir',
+                            'robot': payload['robot'],
                             'success': True,
                             'msg': None
                         }
