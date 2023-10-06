@@ -9,6 +9,7 @@ hal:
   prefix: "https://10.2.13.104:8080"
   expiry: 15 # token expiry in minutes
   refresh: 2 # refresh x minutes before expiry
+  retry: 5 # number of times to retry login if HAL is not yet online
 mqtt:
   connect:
     username: "orio"
@@ -19,15 +20,3 @@ mqtt:
     state_machine_response: "orio/clean_lift/sm_response_topic"
     bridge_response: "orio/clean_lift/bridge_response_topic"
     fleet_manager: "orio/clean_lift/fleet_manager_topic"
-rmf:
-  lift_state_pub: /lift_states
-  lift_request_sub: /adapter_lift_requests
-# lift:
-#   name: "lift_1"
-#   base_url: "http://127.0.0.1:2211"
-#   user: "some_user"
-#   password: "some_password"
-#   lift_guid: "7e42b6f5-f17c-11ec-9e1e-94c6911cef3b"
-# rest:
-#   ip: "127.0.0.1"
-#   port: 2211
