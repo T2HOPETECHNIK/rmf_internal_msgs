@@ -15,5 +15,5 @@ door_adapter:
     L3_scm_door:
       door_close_feature: True
       door_signal_period: 3.0 # seconds
-      door_request_topic: "cgh/L3_scm_door/door_request_topic"
-      door_response_topic: "cgh/L3_scm_door/door_response_topic"
+      door_request_topic: "cgh/cgh-romi-mb-dr001/door_request_topic"
+      door_response_topic: "cgh/cgh-romi-mb-dr001/door_response_topic"

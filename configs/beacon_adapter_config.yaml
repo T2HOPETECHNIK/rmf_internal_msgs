@@ -16,23 +16,23 @@ beacon_adapter:
   alert_radius: 5.0 # metres
   # Locations of all beacons for adapter consolidation
   beacons:
-    beacon_1:
-      beacon_request_topic: "cgh/beacon_1/toggle_beacon_topic"
-      beacon_response_topic: "cgh/beacon_1/beacon_status_topic"
-      location: [51.3094, -61.4353]
-    beacon_2:
-      beacon_request_topic: "cgh/beacon_2/toggle_beacon_topic"
-      beacon_response_topic: "cgh/beacon_2/beacon_status_topic"
-      location: [51.3094, -39.6449] # near lift
-    beacon_3:
-      beacon_request_topic: "cgh/beacon_3/toggle_beacon_topic"
-      beacon_response_topic: "cgh/beacon_3/beacon_status_topic"
-      location: [76.2127, -40.7541]
-    beacon_4:
-      beacon_request_topic: "cgh/beacon_4/toggle_beacon_topic"
-      beacon_response_topic: "cgh/beacon_4/beacon_status_topic"
-      location: [76.2127, -18.7490] # in front of door
-    beacon_5:
-      beacon_request_topic: "cgh/beacon_5/toggle_beacon_topic"
-      beacon_response_topic: "cgh/beacon_5/beacon_status_topic"
-      location: [97.2875, -18.7490] # inside room
+    cgh-romi-mb-be001:
+      beacon_request_topic: "cgh/cgh-romi-mb-be001/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-romi-mb-be001/beacon_status_topic"
+      location: [43.82, -54.81]
+    cgh-romi-mb-be002:
+      beacon_request_topic: "cgh/cgh-romi-mb-be002/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-romi-mb-be002/beacon_status_topic"
+      location: [43.75, -34.50] # near lift
+    cgh-romi-mb-be00:
+      beacon_request_topic: "cgh/cgh-romi-mb-be003/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-romi-mb-be003/beacon_status_topic"
+      location: [68.18, -34.43]
+    cgh-romi-mb-be004:
+      beacon_request_topic: "cgh/cgh-romi-mb-be004/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-romi-mb-be004/beacon_status_topic"
+      location: [67.23, -14.20] # in front of door
+    cgh-romi-mb-be005:
+      beacon_request_topic: "cgh/cgh-romi-mb-be005/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-romi-mb-be005/beacon_status_topic"
+      location: [100.24, -14.85] # inside room

@@ -21,6 +21,8 @@ levels:
       - {ids: ["{6b696b64-4d34-41e7-afa5-99155da69867}", "{56ddd59d-ccb1-43e5-a255-2aacfc8bb781}"]}
       - {ids: ["{39a5173d-d7cb-42f8-b585-4ea7a56316a5}", "{b025919d-2589-43fd-87eb-99409b8de81e}"]}
       - {ids: ["{da3185ac-0ee5-4332-8e07-0002359e450b}", "{be37c2e3-0e68-405c-a3f9-a29e7056e406}"]}
+    doors:
+      - [11, 774, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-romi-mb-dr003], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
     drawing:
       filename: cropped-B1_aligned.png
     elevation: 0
@@ -81,7 +83,7 @@ levels:
       - [1474.296, 1277.7270000000001, 0, ""]
       - [1545.623, 1279.154, 0, ""]
       - [1546.1579999999999, 1182.327, 0, ""]
-      - [1506.203, 1236.8, 0, "", {dock_name: [1, "{\"description\": {\"start_waypoint\": \"Basement 1 Lift Entry\", \"end_waypoint\": \"Lift Basement 1\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_B1\"}"], lift_cabin: [1, clean_lift]}]
+      - [1506.203, 1236.8, 0, "", {dock_name: [1, "{\"description\": {\"start_waypoint\": \"Basement 1 Lift Entry\", \"end_waypoint\": \"Lift Basement 1\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_B1\"}"], lift_cabin: [1, cgh-romi-mb-lf001]}]
       - [1473.6849999999999, 1046.778, 0, ""]
       - [1474.306, 977.10900000000004, 0, ""]
       - [1474.1030000000001, 951.54499999999996, 0, ""]
@@ -1676,8 +1678,8 @@ levels:
       - {ids: ["{f48caeb8-bd08-4334-b56f-32bb99d117f1}", "{e1953ac8-b223-4334-a271-c9fbd7e98aee}"]}
       - {ids: ["{b0c2aff5-dbc1-4ae6-addf-de3d1a2215b4}", "{86116e98-e9cb-426d-ba7d-391d87c6755a}"]}
     doors:
-      - [194, 195, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, L3_top_corridor_door], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
-      - [66, 67, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, L3_scm_door], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
+      - [194, 195, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-romi-mb-dr002], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
+      - [66, 67, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-romi-mb-dr001], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
     drawing:
       filename: cropped-L3_aligned.png
     elevation: 10
@@ -2300,7 +2302,7 @@ levels:
       - [2685.9789999999998, 1808.183, 0, ""]
       - [2689.0940000000001, 2015.576, 0, ""]
       - [2208.4189999999999, 890.48000000000002, 0, ""]
-      - [1524.6949999999999, 1228.8440000000001, 0, "", {dock_name: [1, "{\"description\": {\"start_waypoint\": \"Lift_Entry\", \"end_waypoint\": \"Lift Level 3\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_L3\"}"], lift_cabin: [1, clean_lift]}]
+      - [1524.6949999999999, 1228.8440000000001, 0, "", {dock_name: [1, "{\"description\": {\"start_waypoint\": \"Lift_Entry\", \"end_waypoint\": \"Lift Level 3\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_L3\"}"], lift_cabin: [1, cgh-romi-mb-lf001]}]
       - [2548.873, 1187.2170000000001, 0, ""]
       - [2548.7240000000002, 1169.5619999999999, 0, ""]
       - [2571.201, 1169.636, 0, ""]
@@ -2871,7 +2873,7 @@ levels:
       - [3137.2330000000002, 541.51700000000005, 0, DSOT, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"DSOT\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_1011\"}"], dropoff_ingestor: [1, DSOT]}]
       - [3037.6019999999999, 520.27800000000002, 0, Beacon_5]
       - [2633.1680000000001, 519.88300000000004, 0, ""]
-      - [2384.9470000000001, 519.64200000000005, 0, ""]
+      - [2384.9470000000001, 519.64099999999996, 0, ""]
       - [3094.5239999999999, 538.92399999999998, 0, DSOT_Pickup, {pickup_dispenser: [1, DSOT]}]
       - [492.75099999999998, 1151.7940000000001, 0, SCM_C_Pickup, {pickup_dispenser: [1, SCM_C]}]
       - [2153.739, 593.85299999999995, 0, ""]
@@ -2879,10 +2881,10 @@ levels:
       - [678.70399999999995, 1170.1790000000001, 0, ""]
       - [1495.76, 1195.6579999999999, 0, ""]
       - [1540.864, 1195.76, 0, ""]
-      - [588.15899999999999, 1136.7619999999999, 0, L3_SCM]
+      - [591.54399999999998, 1143.3789999999999, 0, L3_SCM]
       - [1495.249, 1282.3009999999999, 0, ""]
       - [1508.319, 1282.0889999999999, 0, ""]
-      - [527.36199999999997, 1109.761, 0, ""]
+      - [566.23699999999997, 1109.857, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [7, 8, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
