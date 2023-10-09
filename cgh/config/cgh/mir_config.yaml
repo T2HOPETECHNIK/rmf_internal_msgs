@@ -46,7 +46,7 @@ conversions:
     go_to: "rmf_move_to_position"
 
   lift_positions:
-    clean_lift:
+    cgh-romi-mb-lf001:
       B1:
         name: "Lift Basement 1"
         # tolerance: 0.3
