@@ -16,23 +16,23 @@ beacon_adapter:
   alert_radius: 5.0 # metres
   # Locations of all beacons for adapter consolidation
   beacons:
-    cgh-romi-mb-be001:
-      beacon_request_topic: "cgh/cgh-romi-mb-be001/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-romi-mb-be001/beacon_status_topic"
+    cgh-mb-romi-be001:
+      beacon_request_topic: "cgh/cgh-mb-romi-be001/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-mb-romi-be001/beacon_status_topic"
       location: [43.82, -54.81]
-    cgh-romi-mb-be002:
-      beacon_request_topic: "cgh/cgh-romi-mb-be002/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-romi-mb-be002/beacon_status_topic"
+    cgh-mb-romi-be002:
+      beacon_request_topic: "cgh/cgh-mb-romi-be002/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-mb-romi-be002/beacon_status_topic"
       location: [43.75, -34.50] # near lift
-    cgh-romi-mb-be00:
-      beacon_request_topic: "cgh/cgh-romi-mb-be003/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-romi-mb-be003/beacon_status_topic"
+    cgh-mb-romi-be003:
+      beacon_request_topic: "cgh/cgh-mb-romi-be003/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-mb-romi-be003/beacon_status_topic"
       location: [68.18, -34.43]
-    cgh-romi-mb-be004:
-      beacon_request_topic: "cgh/cgh-romi-mb-be004/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-romi-mb-be004/beacon_status_topic"
+    cgh-mb-romi-be004:
+      beacon_request_topic: "cgh/cgh-mb-romi-be004/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-mb-romi-be004/beacon_status_topic"
       location: [67.23, -14.20] # in front of door
-    cgh-romi-mb-be005:
-      beacon_request_topic: "cgh/cgh-romi-mb-be005/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-romi-mb-be005/beacon_status_topic"
+    cgh-mb-romi-be005:
+      beacon_request_topic: "cgh/cgh-mb-romi-be005/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-mb-romi-be005/beacon_status_topic"
       location: [100.24, -14.85] # inside room

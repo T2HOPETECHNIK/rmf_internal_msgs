@@ -100,7 +100,14 @@ Visualization Manager:
       Enabled: true
       Name: MarkerArray
       Namespaces:
-        {}
+        cgh-mb-romi-dr001: true
+        cgh-mb-romi-dr001_text: true
+        cgh-mb-romi-dr002: true
+        cgh-mb-romi-dr002_text: true
+        cgh-mb-romi-dr003: true
+        cgh-mb-romi-dr003_text: true
+        cgh-mb-romi-lf001: true
+        cgh-mb-romi-lf001_text: true
       Topic:
         Depth: 5
         Durability Policy: Transient Local

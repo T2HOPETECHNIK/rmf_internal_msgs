@@ -1,5 +1,5 @@
 lift:
-  name: "cgh-romi-mb-lf001"
+  name: "cgh-mb-romi-lf001"
 fleet:
   name: "mir"
   retries: 3
@@ -16,7 +16,7 @@ mqtt:
     password: "oriopw"
     server_url: "localhost"
   topic:
-    state_machine_request: "orio/cgh-romi-mb-lf001/sm_request_topic"
-    state_machine_response: "orio/cgh-romi-mb-lf001/sm_response_topic"
-    bridge_response: "orio/cgh-romi-mb-lf001/bridge_response_topic"
-    fleet_manager: "orio/cgh-romi-mb-lf001/fleet_manager_topic"
+    state_machine_request: "orio/cgh-mb-romi-lf001/sm_request_topic"
+    state_machine_response: "orio/cgh-mb-romi-lf001/sm_response_topic"
+    bridge_response: "orio/cgh-mb-romi-lf001/bridge_response_topic"
+    fleet_manager: "orio/cgh-mb-romi-lf001/fleet_manager_topic"
