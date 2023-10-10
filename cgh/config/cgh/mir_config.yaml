@@ -106,14 +106,25 @@ rmf_delivery:
   wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
     # RMF waypoint names
-    L3_SCM: ["SCM_A",
-             "SCM_B",
-             "SCM_C"]
+    L3_SCM: ["SCM-A",
+             "SCM-B",
+             "SCM-C"]
     B1_CSSD: ["CSSD_Sterile_Zone-1",
               "CSSD_Sterile_Zone-2",
               "CSSD_Sterile_Zone-3",
               "CSSD_Sterile_Zone-4",
               "CSSD_Sterile_Zone-5"]
+  cart_assignment:
+    SCM:
+      start: 101
+      end: 199
+    CSSD:
+      start: 201
+      end: 299
+    # Linen:
+    #   start: 301
+    #   end: 399
+  retries: 5
 
 # RMF Web configuration
 rmf_web:

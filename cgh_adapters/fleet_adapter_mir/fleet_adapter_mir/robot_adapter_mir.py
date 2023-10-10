@@ -144,6 +144,8 @@ class RobotAdapterMiR:
         self.zone_waypoints = pickup_config['zones']
         self.search_timeout = pickup_config['search_timeout']
         self.wait_timeout = pickup_config['wait_timeout']
+        self.cart_assignment = pickup_config['cart_assignment']
+        self.retries = pickup_config['retries']
 
         self.web_api = web_api
         self.pickup = None
@@ -316,7 +318,7 @@ class RobotAdapterMiR:
                         # desired center point, so we will ask the robot to
                         # simply move there
                         self.mission = MissionHandle(execution)
-                        self.request_go_to_known_position(position_name)
+                        self.request_go_to_known_position(position_name, self.mission)
                         return
 
         # If this is a move to task, send rmf_move mission
@@ -379,16 +381,25 @@ class RobotAdapterMiR:
 
     @parallel
     def request_localize(self, estimate, mission: MissionHandle):
-        try:
-            mission_queue_id = self.api.localize(
-                estimate.map, estimate.position, estimate.graph_index
-            )
-        except Exception as err:
-            self.node.get_logger().info(
-                f'Failed to localize on map {estimate.map}: {err}'
-            )
-            mission.execution.finished()
-            mission_queue_id = None
+        retry_count = 0
+        success = False
+        while retry_count < self.retries and not success:
+            try:
+                mission_queue_id = self.api.localize(
+                    estimate.map, estimate.position, estimate.graph_index
+                )
+                if mission_queue_id is not None:
+                    success = True
+                    break
+            except Exception as err:
+                self.node.get_logger().info(
+                    f'Failed to localize on map {estimate.map}: {err}'
+                )
+                retry_count += 1
+                time.sleep(0.5)
+        # Whether we are able to localize or not, we complete it if retry timeout
+        mission.execution.finished()
+        mission_queue_id = None
 
         mission.set_mission_queue_id(mission_queue_id)
 
@@ -407,7 +418,7 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(
                     'Insufficient information provided, unable to perform this action,'
                     ' ignoring...')
-                self.cancel_task(task_id, 'Invalid pickup request: missing cart ID or pickup lot.')
+                self.cancel_task(None, task_id, 'Invalid pickup request: missing cart ID or pickup lot.')
                 return
             self.cart_pickup(execution, category, cart_id, pickup_lot)
             return
@@ -421,13 +432,13 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(
                     'Insufficient information provided, unable to perform this action,'
                     ' ignoring...')
-                self.cancel_task(task_id, 'Invalid pickup request: missing cart ID or pickup zone.')
+                self.cancel_task(None, task_id, 'Invalid pickup request: missing cart ID or pickup zone.')
                 return
             if pickup_zone not in self.zone_waypoints:
                 # Invalid pick up zone, exit
                 self.node.get_logger().info(
                     'Requested pick up zone is not configured for this fleet, ignoring...')
-                self.cancel_task(task_id, 'Invalid pickup request: pickup zone not configured for this fleet.')
+                self.cancel_task(None, task_id, 'Invalid pickup request: pickup zone not configured for this fleet.')
                 return
             self.cart_pickup(execution, category, cart_id, pickup_zone)
             return
@@ -599,12 +610,13 @@ class RobotAdapterMiR:
                 if pickup.mission_start_time is not None:
                     pickup.mission_start_time = None
 
-                # Check if ID is correct
+                # Check if ID is assigned
                 current_id = self.api.read_plc(self.scan_plc_id)['value']
-                current_id = str(int(current_id))
+                current_id = int(current_id)
+                current_cart = self.assign_cart(current_id)
 
                 # If correct ID, send pickup mission
-                if current_id == pickup.cart_id:
+                if current_cart == pickup.cart_id:
                     assert self.api.pickup_mission is not None
                     mission_queue_id = self.api.queue_mission_by_name(self.api.pickup_mission)
                     if not mission_queue_id:
@@ -612,7 +624,7 @@ class RobotAdapterMiR:
                         self.node.get_logger().error(error_str)
                         return
                     pickup.mission_queue_id = mission_queue_id
-                    self.node.get_logger().info(f'Found the correct cart [{current_id}]. Pickup mission requested with mission queue id {mission_queue_id}')
+                    self.node.get_logger().info(f'Found the correct cart [{current_cart}]. Pickup mission requested with mission queue id {mission_queue_id}')
                     pickup.state = PickupState.PICKUP_REQUESTED
                     return
 
@@ -641,7 +653,7 @@ class RobotAdapterMiR:
                     return
 
                 # If no cart found
-                if current_id == '0':
+                if current_cart == '0':
                     # If this is A to B or sequential pickup, publish warning alert
                     self.node.get_logger().info(f'Pickup mission search timeout, cart cannot be found, publishing warning alert')
                     pickup.alert = self.publish_alert(task_id, pickup, AlertCategory.MISSING, AlertTier.WARNING, None)
@@ -651,7 +663,7 @@ class RobotAdapterMiR:
                 else:
                     # Publish warning alert
                     self.node.get_logger().info(f'Wrong cart found, publishing warning alert to RMF Web')
-                    pickup.alert =self.publish_alert(task_id, pickup, AlertCategory.WRONG, AlertTier.WARNING, current_id)
+                    pickup.alert =self.publish_alert(task_id, pickup, AlertCategory.WRONG, AlertTier.WARNING, current_cart)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
 
             case PickupState.PICKUP_REQUESTED:
@@ -714,7 +726,7 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'Received OVERRIDE action from user, proceeding to deliver mismatched cart.')
                     # Set the cart id to current id instead
                     current_id = self.api.read_plc(self.scan_plc_id)['value']
-                    current_id = str(int(current_id))
+                    current_id = self.assign_cart(int(current_id))
                     pickup.cart_id = current_id
                     pickup.state = PickupState.DOCK_COMPLETED
                     return
@@ -817,26 +829,48 @@ class RobotAdapterMiR:
         self.node.get_logger().info(f'Published alert to the web!')
         return alert
 
-    def cancel_task(self, pickup: Pickup, task_id: str, label: str):
+    def cancel_task(self, pickup: Pickup | None, task_id: str, label: str):
         self.node.get_logger().info(f'Cancel task requested for [{task_id}]')
+        self.release_cart()
         def _on_cancel(result: bool):
             if result:
                 self.node.get_logger().info(f'Found task [{task_id}], cancelling...')
-                pickup.state = PickupState.TASK_CANCELLED
-
-                # If robot latch is open, close it
-                value = self.api.read_plc(self.latch_plc_id)['value']
-                if int(value) == 1:
-                    self.dropoff = Dropoff(
-                        execution=None,
-                        mission_queue_id=None)
-                # If robot is under a cart, exit lot
-                scan_id = self.api.read_plc(self.scan_plc_id)['value']
-                if scan_id != '0':
-                    self.api.exit_lot()
+                if pickup:
+                    pickup.state = PickupState.TASK_CANCELLED
             else:
                 self.node.get_logger().info(f'Failed to cancel task [{task_id}]')
         self.update_handle.more().cancel_task(task_id, [label], lambda result: _on_cancel(result))
+
+    def release_cart(self):
+        # If robot latch is open, close it
+        value = self.api.read_plc(self.latch_plc_id)['value']
+        if int(value) == 1:
+            self.dropoff = Dropoff(
+                execution=None,
+                mission_queue_id=None)
+        # If robot is under a cart, exit lot
+        scan_id = self.api.read_plc(self.scan_plc_id)['value']
+        if scan_id != '0':
+            self.api.exit_lot()
+
+    def assign_cart(self, cart_id: int) -> str:
+        if not cart_id:
+            self.node.get_logger().info(f'No cart detected!')
+            return None
+
+        return str(cart_id) # temp
+
+        # Return the cart name
+        # TODO(XY): test this first
+        # cart_name = None
+        # for zone, range in self.cart_assignment.items():
+        #     if range['start'] <= cart_id <= range['end']:
+        #         end_id = cart_id % 100
+        #         cart_name = f'{zone}_{end_id}'
+        #         return cart_name
+
+        self.node.get_logger().info(f'Detected cart number is not assigned yet!')
+        return None
 
     def dist(self, A, B):
         assert(len(A) > 1)
