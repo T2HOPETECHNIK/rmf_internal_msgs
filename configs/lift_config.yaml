@@ -1,12 +1,13 @@
 lift:
   name: "cgh-mb-romi-lf001"
+  timeout: 10 # no. of minutes from last fleet call to release lift automatically
 fleet:
   name: "mir"
   retries: 3
 hal:
-  user: "rmf"
-  password: "rmfpassword"
-  prefix: "https://10.2.13.104:8080"
+  user: "host"
+  password: "hostpassword"
+  prefix: "https://10.1.10.124:8080"
   expiry: 15 # token expiry in minutes
   refresh: 2 # refresh x minutes before expiry
   retry: 5 # number of times to retry login if HAL is not yet online
