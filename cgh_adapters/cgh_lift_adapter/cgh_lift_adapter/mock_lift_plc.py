@@ -7,13 +7,14 @@ import paho.mqtt.client as mqtt
 
 
 class MockLiftPLC():
-    def __init__(self, lift_name, mqtt_config):
+    def __init__(self, lift_name, mqtt_config, react):
 
         self.connected = False
         self.destination = None
         self.current_floor = 0
         self.lift_name = lift_name
         self.requested_time = None
+        self.react = react
 
         name = 'mock_lift_plc'
         self.sm_response_topic = mqtt_config['topic']['state_machine_response']
@@ -101,8 +102,9 @@ class MockLiftPLC():
                 self.destination is not None and \
                 self.requested_time is not None:
             now = time.time()
-            if now - self.requested_time > 5.0:
-                self.current_floor = self.destination
+            if self.react:
+                if now - self.requested_time > 5.0:
+                    self.current_floor = self.destination
 
 
 # ------------------------------------------------------------------------------
@@ -114,13 +116,15 @@ def main(argv=sys.argv):
         description="Configure and spin up the mock lift server")
     parser.add_argument("-c", "--config_file", type=str, required=True,
                         help="Path to the config.yaml file")
+    parser.add_argument("-r", "--react", type=bool, required=True,
+                        help="Whether the lift reacts to a floor request")
     args = parser.parse_args(argv[1:])
     print(f"Starting mock lift server...")
 
     with open(args.config_file, "r") as f:
         config = yaml.safe_load(f)
 
-    lift_server = MockLiftPLC(config['lift']['name'], config['mqtt'])
+    lift_server = MockLiftPLC(config['lift']['name'], config['mqtt'], args.react)
 
 
 if __name__ == '__main__':
