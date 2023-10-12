@@ -83,7 +83,7 @@ levels:
       - [1474.296, 1277.7270000000001, 0, ""]
       - [1545.623, 1279.154, 0, ""]
       - [1546.1579999999999, 1182.327, 0, ""]
-      - [1506.203, 1236.8, 0, CSSD_LIft, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"B1_Lift_Entry\", \"end_waypoint\": \"CSSD_B1_to_L3_Lift\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_B1\"}"], lift_cabin: [1, cgh-mb-romi-lf001]}]
+      - [1506.203, 1236.8, 0, CSSD_Lift, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"B1_Lift_Entry\", \"end_waypoint\": \"CSSD_B1_to_L3_Lift\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_B1\"}"], lift_cabin: [1, cgh-mb-romi-lf001]}]
       - [1473.6849999999999, 1046.778, 0, ""]
       - [1474.306, 977.10900000000004, 0, ""]
       - [1474.1030000000001, 951.54499999999996, 0, ""]
