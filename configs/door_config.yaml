@@ -9,4 +9,4 @@ door:
     password: "oriopw"
     door_request_topic: "cgh/cgh-mb-romi-dr001/door_request_topic"
     door_response_topic: "cgh/cgh-mb-romi-dr001/door_response_topic"
-  dry_run: False # if running without connecting to GPIO chip
+  dry_run: True # if running without connecting to GPIO chip

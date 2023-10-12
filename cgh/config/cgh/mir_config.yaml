@@ -32,7 +32,7 @@ conversions:
 
   # RMF to MIR map names
   maps:
-    L3: "CGH MOT Level 3_Latest"
+    L3: "CGH MOT Level 3"
     B1: "CGH MOT Basement 1"
 
   missions:
@@ -48,10 +48,10 @@ conversions:
   lift_positions:
     cgh-romi-mb-lf001:
       B1:
-        name: "Lift Basement 1"
+        name: "CSSD_B1_to_L3_Lift"
         # tolerance: 0.3
       L3:
-        name: "Lift Level 3"
+        name: "MOT_L3_to_B1_Lift"
 
 
 # RMF Fleet parameters
