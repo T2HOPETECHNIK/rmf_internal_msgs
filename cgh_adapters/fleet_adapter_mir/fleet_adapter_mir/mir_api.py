@@ -157,6 +157,7 @@ class MirAPI:
         for pos in self.positions_get():
             if pos['type_id'] == MiRPositionTypes.ROBOT or \
                     pos['type_id'] == MiRPositionTypes.SHELF or \
+                    pos['type_id'] == MiRPositionTypes.CHARGING_STATION or \
                     pos['type_id'] == MiRPositionTypes.LIFT or \
                     pos['type_id'] == MiRPositionTypes.LIFT_ENTRY:
                 self.known_positions[pos['name']] = (
@@ -186,16 +187,18 @@ class MirAPI:
             if start_waypoint:
                 start_wp = self.known_positions.get(start_waypoint)
         if start_waypoint:
-            start_wp_guid = start_wp['guid']
-        end_wp_guid = end_wp['guid']
-        # assert start_wp_guid is not None
+            start_wp_guid = start_wp.get('guid')
+        end_wp_guid = end_wp.get('guid')
         assert end_wp_guid is not None
         if start_waypoint:
             start_param = self.get_mission_params_with_value(mission_name, 'move', 'start_waypoint', start_wp_guid)
         end_param = self.get_mission_params_with_value(mission_name, 'move', 'end_waypoint', end_wp_guid)
+        dock_param = self.get_mission_params_with_value(mission_name, 'docking', 'end_waypoint', end_wp_guid)
 
         if start_waypoint:
             mission_params = start_param + end_param
+        if dock_param:
+            mission_params = end_param + dock_param
         else:
             mission_params = end_param
         return self.queue_mission_by_name(mission_name, mission_params)
@@ -431,6 +434,17 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
+    def mission_queue_get(self):
+        if not self.connected:
+            return
+        try:
+            response = requests.get(self.prefix + f'mission_queue', headers = self.headers, timeout=self.timeout)
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other here error: {err}")
+
     def mission_queue_id_get(self, mission_queue_id):
         if not self.connected:
             return
@@ -644,6 +658,7 @@ class MirAPI:
                         # Let's only include this mission param to avoid error
                         mission_params = [p]
                         return mission_params
+        return mission_params
 
     def exit_lot(self):
         if not self.connected:

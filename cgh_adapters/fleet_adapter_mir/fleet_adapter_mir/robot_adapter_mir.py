@@ -373,6 +373,11 @@ class RobotAdapterMiR:
             with mission.mutex:
                 if mission.mission_queue_id is not None and not mission.do_not_cancel:
                     self.api.mission_queue_id_delete(mission.mission_queue_id)
+        # If this is not a mission issued by the fleet adapter, we cancel it
+        else:
+            last_mission = self.api.mission_queue_get()[-1]
+            if last_mission['state'] == 'Executing':
+                self.api.mission_queue_id_delete(last_mission['id'])
 
     def localize(self, estimate, execution):
         self.mission = MissionHandle(execution)
@@ -658,6 +663,7 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'Pickup mission search timeout, cart cannot be found, publishing warning alert')
                     pickup.alert = self.publish_alert(task_id, pickup, AlertCategory.MISSING, AlertTier.WARNING, None)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
+                    self.api.exit_lot()
 
                 # If wrong ID
                 else:
@@ -665,6 +671,7 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'Wrong cart found, publishing warning alert to RMF Web')
                     pickup.alert =self.publish_alert(task_id, pickup, AlertCategory.WRONG, AlertTier.WARNING, current_cart)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
+                    self.api.exit_lot()
 
             case PickupState.PICKUP_REQUESTED:
                 # Wait for latch PLC to become open
@@ -715,11 +722,10 @@ class RobotAdapterMiR:
                     # User has not responded to the alert, continue waiting...
                     return
                 elif user_action == 'cancelled':
-                    # Task will be cancelled by RMF web, we end the task from here
+                    # Task will be cancelled by RMF web, it should not reach here, 
+                    # the check at the start of this callback should take care of things
                     self.node.get_logger().info(f'User cancelled the task via RMF Web')
                     # We want to make sure that the robot gets out properly
-                    if wrong_cart:
-                        self.api.exit_lot()
                     pickup.state = PickupState.TASK_CANCELLED
                 elif user_action == 'override' and wrong_cart:
                     # Continue delivery with the mismatched cart, mark pickup as completed
@@ -728,7 +734,7 @@ class RobotAdapterMiR:
                     current_id = self.api.read_plc(self.scan_plc_id)['value']
                     current_id = self.assign_cart(int(current_id))
                     pickup.cart_id = current_id
-                    pickup.state = PickupState.DOCK_COMPLETED
+                    pickup.state = PickupState.AT_PICKUP
                     return
                 elif user_action == 'resume':
                     self.node.get_logger().info(f'Received RESUME action from user, attempting delivery again...')
@@ -751,6 +757,7 @@ class RobotAdapterMiR:
                 # Clear any errors
                 self.api.clear_error()
                 self.api.status_put(state_id=MiRStateCode.READY)
+                self.release_cart()
 
                 # Mark pickup session as completed
                 return True
@@ -831,7 +838,6 @@ class RobotAdapterMiR:
 
     def cancel_task(self, pickup: Pickup | None, task_id: str, label: str):
         self.node.get_logger().info(f'Cancel task requested for [{task_id}]')
-        self.release_cart()
         def _on_cancel(result: bool):
             if result:
                 self.node.get_logger().info(f'Found task [{task_id}], cancelling...')
@@ -858,16 +864,13 @@ class RobotAdapterMiR:
             self.node.get_logger().info(f'No cart detected!')
             return None
 
-        return str(cart_id) # temp
-
         # Return the cart name
-        # TODO(XY): test this first
-        # cart_name = None
-        # for zone, range in self.cart_assignment.items():
-        #     if range['start'] <= cart_id <= range['end']:
-        #         end_id = cart_id % 100
-        #         cart_name = f'{zone}_{end_id}'
-        #         return cart_name
+        cart_name = None
+        for zone, range in self.cart_assignment.items():
+            if range['start'] <= cart_id <= range['end']:
+                end_id = cart_id % 100
+                cart_name = f'{zone}_{end_id}'
+                return cart_name
 
         self.node.get_logger().info(f'Detected cart number is not assigned yet!')
         return None

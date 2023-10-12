@@ -1,8 +1,6 @@
 lift:
   name: "cgh-mb-romi-lf001"
   timeout: 10 # no. of minutes from last fleet call to release lift automatically
-  feature:
-    static_status: False
 fleet:
   name: "mir"
   retries: 3
