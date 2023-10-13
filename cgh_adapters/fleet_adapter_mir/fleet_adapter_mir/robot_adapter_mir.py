@@ -145,7 +145,7 @@ class RobotAdapterMiR:
         self.search_timeout = pickup_config['search_timeout']
         self.wait_timeout = pickup_config['wait_timeout']
         self.cart_assignment = pickup_config['cart_assignment']
-        self.retries = pickup_config['retries']
+        self.retries = pickup_config.get('retries')
 
         self.web_api = web_api
         self.pickup = None
@@ -386,9 +386,9 @@ class RobotAdapterMiR:
 
     @parallel
     def request_localize(self, estimate, mission: MissionHandle):
-        retry_count = 0
         success = False
-        while retry_count < self.retries and not success:
+        # Retry localize until we trigger a localize properly
+        while not success:
             try:
                 mission_queue_id = self.api.localize(
                     estimate.map, estimate.position, estimate.graph_index
@@ -400,9 +400,10 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(
                     f'Failed to localize on map {estimate.map}: {err}'
                 )
-                retry_count += 1
-                time.sleep(0.5)
-        # Whether we are able to localize or not, we complete it if retry timeout
+                time.sleep(1)
+            if not self.retries:
+                success = True
+                break
         mission.execution.finished()
         mission_queue_id = None
 
