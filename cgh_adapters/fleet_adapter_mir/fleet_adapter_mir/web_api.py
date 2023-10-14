@@ -15,8 +15,8 @@ class AlertTier(str, Enum):
 
 
 class RmfWebAPI:
-    def __init__(self, url, port):
-        self.prefix = f'http://{url}:{port}/'
+    def __init__(self, url):
+        self.prefix = url
         self.connected = False
         self.headers = {}
         self.timeout = 5.0

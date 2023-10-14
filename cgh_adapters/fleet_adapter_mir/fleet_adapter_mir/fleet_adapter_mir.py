@@ -147,7 +147,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
 
     event_loop = asyncio.new_event_loop()
 
-    web_api = RmfWebAPI(web_config['url'], web_config['port'])
+    web_api = RmfWebAPI(web_config['url'])
     robots_handles = []
     for robot_name, rmf_config in fleet_config.known_robot_configurations.items():
         mir_config = config_yaml['rmf_fleet']['robots'][robot_name]['mir_config']

@@ -147,5 +147,4 @@ rmf_delivery:
 
 # RMF Web configuration
 rmf_web:
-  url: "localhost"
-  port: 8000
+  url: "https://localhost:8000/_internal/" # must have backslash
