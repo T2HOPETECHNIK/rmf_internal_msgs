@@ -7,6 +7,7 @@ import time
 from typing import Any
 from dataclasses import dataclass
 import json
+import datetime
 from rmf_adapter.robot_update_handle import Tier
 import rmf_adapter.easy_full_control as rmf_easy
 import rclpy
@@ -137,6 +138,7 @@ class RobotAdapterMiR:
                 )
 
         # Delivery related params
+        self.pending_last_dispatch_refresh = False
         self.last_dispatched_lot = {}
         self.scan_plc_id = pickup_config['scan_plc_id']
         self.latch_plc_id = pickup_config['latch_plc_id']
@@ -146,6 +148,9 @@ class RobotAdapterMiR:
         self.wait_timeout = pickup_config['wait_timeout']
         self.cart_assignment = pickup_config['cart_assignment']
         self.retries = pickup_config.get('retries')
+        self.refresh_interval = pickup_config.get('lot_refresh_interval')
+        if self.refresh_interval is None:
+            self.refresh_interval = 30
 
         self.web_api = web_api
         self.pickup = None
@@ -186,6 +191,23 @@ class RobotAdapterMiR:
         self.last_known_status = status
         self.update_mission_status(status, self.mission)
         self.update_handle.update(status.state, self.activity)
+
+        # Check if we are past the 30 interval, if so we'll refresh the last dispatched lot
+        nanoseconds = float(self.node.get_clock().now().nanoseconds)
+        seconds = nanoseconds / 1e9
+        dt = datetime.datetime.fromtimestamp(seconds)
+        # We refresh the dispatched lots one minute before the 30-minute time block
+        if ((dt.minute + 1) % self.refresh_interval == 0) and len(self.last_dispatched_lot) > 0:
+            # Ideally the pickups should have completed by now
+            if self.pickup is not None:
+                self.node.get_logger().warn(f'Refreshing last dispatched lots while pickup is ongoing, retry again later...')
+                self.pending_last_dispatch_refresh = True
+            else:
+                self.last_dispatched_lot = {}
+        elif self.pending_last_dispatch_refresh and self.pickup is None:
+            self.node.get_logger().info(f'Clearing pending last dispatched lot refresh.')
+            self.last_dispatched_lot = {}
+            self.pending_last_dispatch_refresh = False
 
         # Delivery related checks
         if self.pickup is not None:
@@ -352,6 +374,7 @@ class RobotAdapterMiR:
     ):
         if not ('description' in docking_points):
             return
+        self.node.get_logger().info(f'Requested dock mission for [{self.name}]: {docking_points}')
         end_waypoint = docking_points['description']['end_waypoint']
         if 'start_waypoint' in docking_points['description']:
             start_waypoint = docking_points['description']['start_waypoint']
@@ -557,7 +580,6 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'No mission queue ID stored for this pickup mission! Returning to PICKUP_ALLOCATED state.')
                     pickup.state = PickupState.PICKUP_ALLOCATED
                     return
-                # # Check if we have arrived *near* pickup point - if a cart is present, robot won't be able to move there without docking
                 status = self.api.status_get()
                 if status is None:
                     self.node.get_logger().info(f'Unable to retrieve robot status, retrying...')
@@ -589,9 +611,17 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'No mission queue ID stored for this docking mission! Returning to AT_PICKUP state.')
                     pickup.state = PickupState.AT_PICKUP
                     return
+
+                # Check if mission failed, retry
+                if self.api.mission_aborted(pickup.mission_queue_id):
+                    self.node.get_logger().info(f'Dock to cart mission {pickup.mission_queue_id} aborted! Requesting again...')
+                    pickup.mission_queue_id = None
+                    pickup.mission_start_time = None
+                    pickup.state = PickupState.AT_PICKUP
+                    return
                 # Check mission completed
-                if self.api.mission_completed(pickup.mission_queue_id):
-                    self.node.get_logger().info(f'Pickup mission {pickup.mission_queue_id} completed or timed out.')
+                elif self.api.mission_completed(pickup.mission_queue_id):
+                    self.node.get_logger().info(f'Dock to cart mission {pickup.mission_queue_id} completed or timed out.')
                     pickup.mission_queue_id = None
                     pickup.mission_start_time = None
                     pickup.state = PickupState.DOCK_COMPLETED
@@ -870,7 +900,7 @@ class RobotAdapterMiR:
         for zone, range in self.cart_assignment.items():
             if range['start'] <= cart_id <= range['end']:
                 end_id = cart_id % 100
-                cart_name = f'{zone}_{end_id}'
+                cart_name = f'{zone}{end_id}'
                 return cart_name
 
         self.node.get_logger().info(f'Detected cart number is not assigned yet!')
