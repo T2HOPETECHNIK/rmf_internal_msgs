@@ -84,7 +84,7 @@ rmf_fleet:
     loop: True
     delivery: True
     clean: False
-  finishing_request: "nothing" # [park, charge, nothing]
+  finishing_request: "charge" # [park, charge, nothing]
   actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff"]
   robots:
     mir_robot_1:
@@ -92,6 +92,20 @@ rmf_fleet:
       max_merge_lane_distance: 1.0
       mir_config:
         base_url: "http://mir003/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    mir_robot_2:
+      charger: "24V_Charger_2"
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "http://mir00456/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    mir_robot_3:
+      charger: "24V_Charger_2"
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "http://mir00789/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
 

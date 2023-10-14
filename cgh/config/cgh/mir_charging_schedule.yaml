@@ -1,0 +1,16 @@
+mir:
+  "13:55": { mir_robot_1: SCM_Parking_1} #, mir_robot_2: 24V_Charger_1, mir_robot_3: 24V_Charger_2 }
+  "13:57": { mir_robot_1: 24V_Charger_1} #, mir_robot_2: 24V_Charger_2, mir_robot_3: SCM_Parking_1 }
+  "13:59": { mir_robot_1: 24V_Charger_2} #, mir_robot_2: SCM_Parking_1, mir_robot_3: 24V_Charger_1 }
+  "14:01": { mir_robot_1: SCM_Parking_1} #, mir_robot_2: 24V_Charger_1, mir_robot_3: 24V_Charger_2 }
+  "14:03": { mir_robot_1: 24V_Charger_1} #, mir_robot_2: 24V_Charger_2, mir_robot_3: SCM_Parking_1 }
+  "14:05": { mir_robot_1: 24V_Charger_2} #, mir_robot_2: SCM_Parking_1, mir_robot_3: 24V_Charger_1 }
+  "14:07": { mir_robot_1: SCM_Parking_1} #, mir_robot_2: 24V_Charger_1, mir_robot_3: 24V_Charger_2 }
+  "14:09": { mir_robot_1: 24V_Charger_1} #, mir_robot_2: 24V_Charger_2, mir_robot_3: SCM_Parking_1 }
+  "14:11": { mir_robot_1: 24V_Charger_2} #, mir_robot_2: SCM_Parking_1, mir_robot_3: 24V_Charger_1 }
+  "14:13": { mir_robot_1: SCM_Parking_1} #, mir_robot_2: 24V_Charger_1, mir_robot_3: 24V_Charger_2 }
+  "14:15": { mir_robot_1: 24V_Charger_1} #, mir_robot_2: 24V_Charger_2, mir_robot_3: SCM_Parking_1 }
+  "14:17": { mir_robot_1: 24V_Charger_2} #, mir_robot_2: SCM_Parking_1, mir_robot_3: 24V_Charger_1 }
+  "14:19": { mir_robot_1: SCM_Parking_1} #, mir_robot_2: 24V_Charger_1, mir_robot_3: 24V_Charger_2 }
+  "14:21": { mir_robot_1: 24V_Charger_1} #, mir_robot_2: 24V_Charger_2, mir_robot_3: SCM_Parking_1 }
+  "14:23": { mir_robot_1: 24V_Charger_2} #, mir_robot_2: SCM_Parking_1, mir_robot_3: 24V_Charger_1 }
