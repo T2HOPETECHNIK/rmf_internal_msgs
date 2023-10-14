@@ -46,7 +46,7 @@ class LiftAPI:
         self.lift_request_id = None
         self.session_id = None
         self.last_update_time = time.time()
-        self.lift_refresh_timeout = 30  # seconds
+        self.lift_refresh_timeout = config['lift']['door_close']  # seconds
 
         # Set up MQTT
         mqtt_config = config['mqtt']
@@ -70,7 +70,6 @@ class LiftAPI:
                 # Lift update
                 elif 'update' in payload:
                     self.lift_status = payload['data']
-                    self.last_update_time = time.time()
 
         def _on_connect(client, userdata, flags, rc):
             if rc == 0:
@@ -136,6 +135,7 @@ class LiftAPI:
             lift_status = self.data()
             destination = lift_status['destination_floor']
             if destination is not None:
+                self.last_update_time = time.time()
                 return self.all_floors[destination]
             else:
                 return '99'  # no destination
@@ -181,6 +181,10 @@ class LiftAPI:
         }
         json_msg = json.dumps(msg)
         self.mqtt_client.publish(self.lift_request_topic, json_msg)
+
+        # If robot releases control, we reset the door mode
+        if not request:
+            self.last_update_time = time.time()
 
         now = time.time()
         while time.time() < now + self.timeout:
