@@ -4,8 +4,7 @@
 beacon_adapter:
   # For updating RMF Web with beacon statuses
   web:
-    ip: "localhost"
-    port: 8000
+    url: "https://localhost:8000/_internal"
   mqtt:
     server_url: "localhost"
     user: "orio"

@@ -28,8 +28,7 @@ class BeaconClientAPI:
             self.mqtt_sub_topics.append((resp_topic, 0))
             self.beacon_req_topics[id] = req_topic
 
-        self.web_prefix = 'http://' + config['web']['ip'] + \
-                          ':' + str(config['web']['port'])
+        self.web_prefix = config['web']['url']
 
         def _on_message(client, user_data, msg):
             # Receive response from Orio
