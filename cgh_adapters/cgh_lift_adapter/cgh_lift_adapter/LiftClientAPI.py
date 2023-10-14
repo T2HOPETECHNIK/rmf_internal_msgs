@@ -45,6 +45,8 @@ class LiftAPI:
         self.lift_status = None
         self.lift_request_id = None
         self.session_id = None
+        self.last_update_time = time.time()
+        self.lift_refresh_timeout = 30  # seconds
 
         # Set up MQTT
         mqtt_config = config['mqtt']
@@ -68,6 +70,7 @@ class LiftAPI:
                 # Lift update
                 elif 'update' in payload:
                     self.lift_status = payload['data']
+                    self.last_update_time = time.time()
 
         def _on_connect(client, userdata, flags, rc):
             if rc == 0:
@@ -141,6 +144,10 @@ class LiftAPI:
     def lift_door_state(self) -> Optional[int]:
         ''' Returns the state of the lift door, based on the static enum
             LiftState.DOOR_*, or None the query failed'''
+        # If we don't get an update for some time, set it to close
+        now = time.time()
+        if now - self.last_update_time > self.lift_refresh_timeout:
+            return LiftState.DOOR_CLOSED
         if self.data() is not None:
             lift_status = self.data()
             # No DOOR_MOVING for Orio state machine
