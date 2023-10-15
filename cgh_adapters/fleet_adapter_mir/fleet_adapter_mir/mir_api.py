@@ -197,7 +197,7 @@ class MirAPI:
 
         if start_waypoint:
             mission_params = start_param + end_param
-        if dock_param:
+        elif dock_param:
             mission_params = end_param + dock_param
         else:
             mission_params = end_param

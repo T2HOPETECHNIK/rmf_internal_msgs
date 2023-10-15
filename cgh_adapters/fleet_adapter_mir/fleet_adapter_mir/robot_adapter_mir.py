@@ -62,8 +62,9 @@ def parallel(f):
 
 
 class MissionHandle:
-    def __init__(self, execution):
+    def __init__(self, execution, docking=False):
         self.execution = execution
+        self.docking = docking
         # mission_queue_id gets set asynchronously
         self.mission_queue_id = None
         self.do_not_cancel = False
@@ -156,6 +157,7 @@ class RobotAdapterMiR:
         self.pickup = None
         self.dropoff = None
         self.nav_issue_ticket = None  # We should only have one issue ticket at a time to manage unsuccessful missions
+        self.requested_replan = False
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -225,8 +227,6 @@ class RobotAdapterMiR:
             self.api.status_put(MiRStateCode.READY)
 
     def update_mission_status(self, status: MirStatus, mission: MissionHandle):
-        if self.api.read_plc(self.scan_plc_id) is not None:
-            id = self.api.read_plc(self.scan_plc_id)['value']
         if mission is None or mission.mission_queue_id is None:
             # Either we don't have a mission or we don't know the
             # mission_queue_id yet so just continue as normal for now
@@ -261,6 +261,10 @@ class RobotAdapterMiR:
                 self.nav_issue_ticket.resolve(msg)
                 self.nav_issue_ticket = None
                 self.node.get_logger().info(f'Issue ticket is resolved!')
+            # If there was a replan request, we trigger a replan again
+            if self.requested_replan:
+                self.update_handle.more().replan()
+                self.requested_replan = False
         elif mission_status['state'] == 'Aborted':
             # The robot is unable to perform the mission for some reason, so we
             # raise an issue and re-attempt the mission.
@@ -303,13 +307,18 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
+        # If there is a docking mission in progress, we don't replan
+        if self.mission is not None and self.mission.docking:
+            self.requested_replan = True
+            return
+
         # If the robot already has a mission, cancel it
         self.request_stop(self.mission)
 
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
             dock_json = json.loads(destination.dock)
-            self.mission = MissionHandle(execution)
+            self.mission = MissionHandle(execution, True)
             self.request_dock(dock_json, self.mission)
             return
 
