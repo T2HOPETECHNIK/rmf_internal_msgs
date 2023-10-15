@@ -132,6 +132,8 @@ class CGHLiftAdapter(Node):
         if msg.lift_name != self.lift_name:
             return
 
+        self.lift_request = msg
+
         # If no lift control and request end session, we'll just release control:
         if msg.request_type == LiftRequest.REQUEST_END_SESSION:
             self.lift_api.control_lift(msg.session_id, False)
@@ -160,7 +162,6 @@ class CGHLiftAdapter(Node):
                     self.lift_state.current_floor and \
                     msg.request_type == LiftRequest.REQUEST_END_SESSION:
                 self.lift_api.control_lift(msg.session_id, False)
-                self.lift_request = None
                 self.get_logger().info(
                     f'Lift request ended, lift adapter released control of '
                     f'lift [{self.lift_name}]')
@@ -179,7 +180,6 @@ class CGHLiftAdapter(Node):
             time.sleep(0.5)
 
         self.get_logger().info(f'Requested lift to {msg.destination_floor}.')
-        self.lift_request = msg
 
 
 def main(argv=sys.argv):
