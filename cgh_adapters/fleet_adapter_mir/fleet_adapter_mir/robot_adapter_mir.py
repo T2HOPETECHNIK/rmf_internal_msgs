@@ -308,8 +308,9 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
-        # If there is a docking mission in progress, we don't replan
-        if self.mission is not None and self.mission.docking:
+        mission = self.mission
+        # If there is a docking mission in progress, we don't replan and flag it
+        if mission is not None and mission.docking:
             self.requested_replan = True
             return
 
@@ -395,9 +396,13 @@ class RobotAdapterMiR:
         mission_handle.set_mission_queue_id(mission_queue_id)
 
     def stop(self, activity):
-        if self.mission is not None:
-            if activity.is_same(self.mission.execution.identifier):
-                self.request_stop(self.mission)
+        mission = self.mission
+        if mission is not None:
+            if mission.docking:
+                self.node.get_logger().info(f'Robot is performing docking mission, ignoring stop issued by RMF')
+                return
+            if mission.execution is not None and activity.is_same(mission.execution.identifier):
+                self.request_stop(mission)
                 self.mission = None
 
     @parallel
