@@ -421,7 +421,7 @@ class RobotAdapterMiR:
     def request_localize(self, estimate, mission: MissionHandle):
         success = False
         # Retry localize until we trigger a localize properly
-        while not success:
+        while not success and mission.execution.okay():
             try:
                 mission_queue_id = self.api.localize(
                     estimate.map, estimate.position, estimate.graph_index
