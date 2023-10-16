@@ -255,6 +255,7 @@ class RobotAdapterMiR:
             # then clear it out
             mission.execution.finished()
             mission.execution = None
+            mission.docking = False
             # If the mission previously issued a ticket, let's resolve that ticket
             if self.nav_issue_ticket is not None:
                 msg = {}
@@ -265,7 +266,6 @@ class RobotAdapterMiR:
             if self.requested_replan:
                 self.update_handle.more().replan()
                 self.requested_replan = False
-                self.mission.docking = False
         elif mission_status['state'] == 'Aborted':
             # The robot is unable to perform the mission for some reason, so we
             # raise an issue and re-attempt the mission.
