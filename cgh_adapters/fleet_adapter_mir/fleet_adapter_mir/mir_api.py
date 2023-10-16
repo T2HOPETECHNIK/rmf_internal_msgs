@@ -638,12 +638,6 @@ class MirAPI:
             print(f"Other  error: {err}")
             return None
 
-    def mission_aborted(self, mission_queue_id):
-        mission_status = self.mission_queue_id_get(mission_queue_id)
-        if 'state' in mission_status and mission_status['state'] == 'Aborted':
-            return True
-        return False
-
     def mission_completed(self, mission_queue_id):
         mission_status = self.mission_queue_id_get(mission_queue_id)
         if 'finished' in mission_status and mission_status['finished'] is not None:

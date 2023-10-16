@@ -622,15 +622,7 @@ class RobotAdapterMiR:
                     pickup.state = PickupState.AT_PICKUP
                     return
 
-                # Check if mission failed, retry
-                if self.api.mission_aborted(pickup.mission_queue_id):
-                    self.node.get_logger().info(f'Dock to cart mission {pickup.mission_queue_id} aborted! Requesting again...')
-                    pickup.mission_queue_id = None
-                    pickup.mission_start_time = None
-                    pickup.state = PickupState.AT_PICKUP
-                    return
-                # Check mission completed
-                elif self.api.mission_completed(pickup.mission_queue_id):
+                if self.api.mission_completed(pickup.mission_queue_id):
                     self.node.get_logger().info(f'Dock to cart mission {pickup.mission_queue_id} completed or timed out.')
                     pickup.mission_queue_id = None
                     pickup.mission_start_time = None
