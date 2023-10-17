@@ -190,6 +190,9 @@ class RobotAdapterMiR:
             return
         self.last_known_status = status
         self.update_mission_status(status, self.mission)
+        more = self.update_handle.more()
+        if more is not None:
+            more.unstable_debug_positions(True)
         self.update_handle.update(status.state, self.activity)
 
         # Check if we are past the 30 interval, if so we'll refresh the last dispatched lot
@@ -761,7 +764,7 @@ class RobotAdapterMiR:
                     # User has not responded to the alert, continue waiting...
                     return
                 elif user_action == 'cancelled':
-                    # Task will be cancelled by RMF web, it should not reach here, 
+                    # Task will be cancelled by RMF web, it should not reach here,
                     # the check at the start of this callback should take care of things
                     self.node.get_logger().info(f'User cancelled the task via RMF Web')
                     # We want to make sure that the robot gets out properly
