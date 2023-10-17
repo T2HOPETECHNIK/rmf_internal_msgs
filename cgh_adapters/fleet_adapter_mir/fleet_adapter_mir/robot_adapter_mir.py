@@ -145,13 +145,11 @@ class RobotAdapterMiR:
         self.latch_plc_id = pickup_config['latch_plc_id']
         self.unlatch_plc_id = pickup_config['unlatch_plc_id']
         self.zone_waypoints = pickup_config['zones']
-        self.search_timeout = pickup_config['search_timeout']
-        self.wait_timeout = pickup_config['wait_timeout']
         self.cart_assignment = pickup_config['cart_assignment']
-        self.retries = pickup_config.get('retries')
-        self.refresh_interval = pickup_config.get('lot_refresh_interval')
-        if self.refresh_interval is None:
-            self.refresh_interval = 30
+        self.search_timeout = pickup_config.get('search_timeout', 60)  # seconds
+        self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
+        self.retries = pickup_config.get('retries', 10)
+        self.refresh_interval = pickup_config.get('lot_refresh_interval', 10)  # minutes
 
         self.web_api = web_api
         self.pickup = None
@@ -202,10 +200,11 @@ class RobotAdapterMiR:
         if ((dt.minute + 1) % self.refresh_interval == 0) and len(self.last_dispatched_lot) > 0:
             # Ideally the pickups should have completed by now
             if self.pickup is not None:
-                self.node.get_logger().warn(f'Refreshing last dispatched lots while pickup is ongoing, retry again later...')
                 self.pending_last_dispatch_refresh = True
             else:
+                self.node.get_logger().info(f'Refreshing last dispatched lot!')
                 self.last_dispatched_lot = {}
+                self.pending_last_dispatch_refresh = False
         elif self.pending_last_dispatch_refresh and self.pickup is None:
             self.node.get_logger().info(f'Clearing pending last dispatched lot refresh.')
             self.last_dispatched_lot = {}
@@ -424,26 +423,29 @@ class RobotAdapterMiR:
 
     @parallel
     def request_localize(self, estimate, mission: MissionHandle):
-        success = False
-        # Retry localize until we trigger a localize properly
-        while not success and mission.execution.okay():
+        count = 0
+        mission_queue_id = None
+        while count < self.retries and not mission_queue_id:
+            count += 1
             try:
                 mission_queue_id = self.api.localize(
                     estimate.map, estimate.position, estimate.graph_index
                 )
                 if mission_queue_id is not None:
-                    success = True
                     break
             except Exception as err:
                 self.node.get_logger().info(
-                    f'Failed to localize on map {estimate.map}: {err}'
+                    f'Failed to localize on map {estimate.map}: {err}. Retrying...'
                 )
-                time.sleep(1)
-            if not self.retries:
-                success = True
-                break
-        mission.execution.finished()
-        mission_queue_id = None
+            time.sleep(1)
+
+        if not mission_queue_id:
+            self.node.get_logger().info(
+                f'Failed to localize on map {estimate.map}. Maximum localize retries exceeded!'
+            )
+            mission.execution.finished()
+            mission_queue_id = None
+            return
 
         mission.set_mission_queue_id(mission_queue_id)
 
@@ -655,8 +657,7 @@ class RobotAdapterMiR:
 
                 # Check if ID is assigned
                 current_id = self.api.read_plc(self.scan_plc_id)['value']
-                current_id = int(current_id)
-                current_cart = self.assign_cart(current_id)
+                current_cart = self.assign_cart(int(current_id))
 
                 # If correct ID, send pickup mission
                 if current_cart == pickup.cart_id:
@@ -696,12 +697,11 @@ class RobotAdapterMiR:
                     return
 
                 # If no cart found
-                if current_cart == '0':
+                if current_cart is None:
                     # If this is A to B or sequential pickup, publish warning alert
                     self.node.get_logger().info(f'Pickup mission search timeout, cart cannot be found, publishing warning alert')
                     pickup.alert = self.publish_alert(task_id, pickup, AlertCategory.MISSING, AlertTier.WARNING, None)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
-                    self.api.exit_lot()
 
                 # If wrong ID
                 else:
@@ -729,6 +729,7 @@ class RobotAdapterMiR:
             case PickupState.WARNING_ALERT_PUBLISHED:
                 if pickup.alert is None:
                     self.node.get_logger().info(f'PickupState indicates that a warning alert was published but no alert stored!')
+                    pickup.state = PickupState.DOCK_COMPLETED
                     return
                 now = self.node.get_clock().now().nanoseconds / 1e9
                 if pickup.mission_start_time is None:
@@ -893,8 +894,9 @@ class RobotAdapterMiR:
                 execution=None,
                 mission_queue_id=None)
         # If robot is under a cart, exit lot
-        scan_id = self.api.read_plc(self.scan_plc_id)['value']
-        if scan_id != '0':
+        current_id = self.api.read_plc(self.scan_plc_id)['value']
+        current_cart = self.assign_cart(int(current_id))
+        if current_cart is not None:
             self.api.exit_lot()
 
     def assign_cart(self, cart_id: int) -> str:
