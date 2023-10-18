@@ -149,7 +149,7 @@ class MirAPI:
             )
 
 
-        self.created_by_id = self.me_get()['created_by_id']
+        self.created_by_id = self.me_get()['guid']
 
 
     def update_known_positions(self):
@@ -210,10 +210,10 @@ class MirAPI:
             )
 
         if index is not None:
-            position_name = f'rmf_localize_{index}'
+            position_name = f'cgh_1810_localize_{index}'
         else:
             p = estimate
-            position_name = f'rmf_localize_{map}_{p[0]:.2f}_{p[1]:.2f}'
+            position_name = f'cgh_1810_localize_{map}_{p[0]:.2f}_{p[1]:.2f}'
         mir_map = self.map_conversions.rmf_to_mir[map]
         map_id = self.known_maps[mir_map]
         position_guid = self.get_position_guid(position_name, map_id, estimate)

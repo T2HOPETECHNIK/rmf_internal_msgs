@@ -62,9 +62,11 @@ def parallel(f):
 
 
 class MissionHandle:
-    def __init__(self, execution, docking=False):
+    def __init__(self, execution, docking=False, localize=False):
         self.execution = execution
         self.docking = docking
+        self.localize = localize
+        self.done = False
         # mission_queue_id gets set asynchronously
         self.mission_queue_id = None
         self.do_not_cancel = False
@@ -193,6 +195,11 @@ class RobotAdapterMiR:
         more = self.update_handle.more()
         if more is not None:
             more.unstable_debug_positions(True)
+        mission = self.mission
+        if mission is not None and mission.localize and not mission.done:
+            self.node.get_logger().info(
+                f'Robot is localizing, ignore status update')
+            return
         self.update_handle.update(status.state, self.activity)
 
         # Check if we are past the 30 interval, if so we'll refresh the last dispatched lot
@@ -258,6 +265,7 @@ class RobotAdapterMiR:
             mission.execution.finished()
             mission.execution = None
             mission.docking = False
+            mission.done = True
             # If the mission previously issued a ticket, let's resolve that ticket
             if self.nav_issue_ticket is not None:
                 msg = {}
@@ -289,6 +297,7 @@ class RobotAdapterMiR:
             self.node.get_logger().info(f'Created [{category}] issue ticket for mission queue ID [{mission.mission_queue_id}]')
 
             # After issuing a ticket, let's request a replan
+            self.mission = None
             self.update_handle.more().replan()
 
 
@@ -322,7 +331,7 @@ class RobotAdapterMiR:
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
             dock_json = json.loads(destination.dock)
-            self.mission = MissionHandle(execution, True)
+            self.mission = MissionHandle(execution, docking=True)
             self.request_dock(dock_json, self.mission)
             return
 
@@ -420,7 +429,7 @@ class RobotAdapterMiR:
                 self.api.mission_queue_id_delete(last_mission['id'])
 
     def localize(self, estimate, execution):
-        self.mission = MissionHandle(execution)
+        self.mission = MissionHandle(execution, localize=True)
         self.mission.do_not_cancel = True
         self.request_localize(estimate, self.mission)
 
