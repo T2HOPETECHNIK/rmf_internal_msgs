@@ -444,6 +444,7 @@ class RobotAdapterMiR:
                     estimate.map, estimate.position, estimate.graph_index
                 )
                 if mission_queue_id is not None:
+                    self.node.get_logger().info(f'Localize mission is successfully queued!')
                     break
             except Exception as err:
                 self.node.get_logger().info(

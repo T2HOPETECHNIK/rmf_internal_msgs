@@ -155,7 +155,12 @@ class MirAPI:
     def update_known_positions(self):
         self.known_positions = {}
         for pos in self.positions_get():
-            if pos['type_id'] == MiRPositionTypes.ROBOT or \
+            if pos['name'] in self.known_positions and \
+                    pos['type_id'] == self.known_positions[pos['name']]['type_id'] and \
+                    ('rmf_localize' in pos['name'] or 'cgh_localize' in pos['name']):
+                # Delete any duplicate positions
+                self.positions_guid_delete(pos['guid'])
+            elif pos['type_id'] == MiRPositionTypes.ROBOT or \
                     pos['type_id'] == MiRPositionTypes.SHELF or \
                     pos['type_id'] == MiRPositionTypes.CHARGING_STATION or \
                     pos['type_id'] == MiRPositionTypes.LIFT or \
@@ -176,27 +181,26 @@ class MirAPI:
         self.dock(self.go_to, None, position_name)
 
     def dock(self, mission_name, start_waypoint, end_waypoint):
+        mission_params = None
+        self.update_known_positions()
+
         # Get parameters for start and end waypoints
-        start_wp = self.known_positions.get(start_waypoint)
         end_wp = self.known_positions.get(end_waypoint)
-        if end_waypoint:
-            start_wp = self.known_positions.get(start_waypoint)
-        if end_wp is None:
-            self.update_known_positions()
-            end_wp = self.known_positions.get(end_waypoint)
-            if start_waypoint:
-                start_wp = self.known_positions.get(start_waypoint)
-        if start_waypoint:
-            start_wp_guid = start_wp.get('guid')
+        assert end_wp is not None
         end_wp_guid = end_wp.get('guid')
         assert end_wp_guid is not None
-        if start_waypoint:
-            start_param = self.get_mission_params_with_value(mission_name, 'move', 'start_waypoint', start_wp_guid)
         end_param = self.get_mission_params_with_value(mission_name, 'move', 'end_waypoint', end_wp_guid)
         dock_param = self.get_mission_params_with_value(mission_name, 'docking', 'end_waypoint', end_wp_guid)
 
-        if start_waypoint:
+        # Start waypoint is optional
+        if start_waypoint is not None:
+            start_wp = self.known_positions.get(start_waypoint)
+            assert start_wp is not None
+            start_wp_guid = start_wp.get('guid')
+            start_param = self.get_mission_params_with_value(mission_name, 'move', 'start_waypoint', start_wp_guid)
             mission_params = start_param + end_param
+
+        # Check whether we should dock into this end waypoint or not (for charging)
         elif dock_param:
             mission_params = end_param + dock_param
         else:
@@ -347,7 +351,7 @@ class MirAPI:
     def positions_delete(self):
         new_known_positions = {}
         for position in self.known_positions:
-            if 'rmf_localize' in position:
+            if 'rmf_localize' in position or 'cgh_localize' in position:
                 pos_guid = self.known_positions[position]
                 try:
                     response = requests.delete(
@@ -362,6 +366,19 @@ class MirAPI:
                 new_known_positions[position] = copy.deepcopy(self.known_positions[position])
         self.known_positions = {}
         self.known_positions = new_known_positions
+
+    def positions_guid_delete(self, guid):
+        try:
+            response = requests.delete(
+                self.prefix  + f'positions/{guid}',
+                headers=self.headers,
+                timeout=self.timeout
+            ).json()
+            ic(response)
+            if self.debug:
+                print(f'Response: {response}')
+        except Exception as err:
+            print(f'Failed to delete position guid [{guid}]: {err}')
 
     def status_get(self) -> MirStatus:
         if not self.connected:

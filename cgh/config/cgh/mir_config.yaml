@@ -117,7 +117,6 @@ rmf_delivery:
   latch_plc_id: 8 # PLC id used for cart latching (pickup status)
   unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
   search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
-  # TODO(XY): update this to 300 seconds; shorter timeout only for testing
   wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
     # RMF waypoint names
