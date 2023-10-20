@@ -103,7 +103,7 @@ class MockLiftPLC():
                 self.requested_time is not None:
             now = time.time()
             if self.react:
-                if now - self.requested_time > 5.0:
+                if now - self.requested_time > 10.0:
                     self.current_floor = self.destination
 
 

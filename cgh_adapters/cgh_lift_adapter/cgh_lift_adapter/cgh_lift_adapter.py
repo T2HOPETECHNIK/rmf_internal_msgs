@@ -24,6 +24,10 @@ from yaml import YAMLObject
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import qos_profile_system_default
+from rclpy.qos import QoSProfile
+from rclpy.qos import QoSHistoryPolicy as History
+from rclpy.qos import QoSDurabilityPolicy as Durability
+from rclpy.qos import QoSReliabilityPolicy as Reliability
 from rmf_lift_msgs.msg import LiftState, LiftRequest
 
 from .LiftClientAPI import LiftAPI
@@ -52,6 +56,12 @@ class CGHLiftAdapter(Node):
             sys.exit(1)
         print(f'Initial state: {self.lift_state}')
 
+        transient_qos = QoSProfile(
+            history=History.KEEP_LAST,
+            depth=100,
+            reliability=Reliability.RELIABLE,
+            durability=Durability.TRANSIENT_LOCAL)
+
         self.lift_state_pub = self.create_publisher(
             LiftState,
             'lift_states',
@@ -60,7 +70,7 @@ class CGHLiftAdapter(Node):
             LiftRequest,
             'lift_requests',
             self.lift_request_callback,
-            qos_profile=qos_profile_system_default)
+            qos_profile=transient_qos)
         self.update_timer = self.create_timer(0.5, self.update_callback)
         self.pub_state_timer = self.create_timer(1.0, self.publish_state)
         self.get_logger().info('Running CGHLiftAdapter')
@@ -134,9 +144,12 @@ class CGHLiftAdapter(Node):
 
         self.lift_request = msg
 
-        # If no lift control and request end session, we'll just release control:
+        # As long as an end session request comes in, we'll release control
         if msg.request_type == LiftRequest.REQUEST_END_SESSION:
             self.lift_api.control_lift(msg.session_id, False)
+            self.get_logger().info(
+                f'Lift request ended, lift adapter released control of '
+                f'lift [{self.lift_name}]')
             return
 
         # Request for lift control
@@ -148,23 +161,10 @@ class CGHLiftAdapter(Node):
             f'Lift adapter is now in control of lift [{self.lift_name}]')
         time.sleep(1)
 
-        # If there's an existing lift request, check what type of add-on request this is
+        # Check if this is a repeated request
         if self.lift_request is not None:
-            # If lift request is is already submitted
-            if (msg.destination_floor == self.lift_state.destination_floor):
-            # if (msg.session_id == self.lift_request.session_id and
-            #         msg.request_type == self.lift_request.request_type and
-            #         msg.destination_floor == self.lift_request.destination_floor and
-            #         msg.door_state == self.lift_request.door_state):
-                return
-            # End lift request
-            if self.lift_request.destination_floor == \
-                    self.lift_state.current_floor and \
-                    msg.request_type == LiftRequest.REQUEST_END_SESSION:
-                self.lift_api.control_lift(msg.session_id, False)
-                self.get_logger().info(
-                    f'Lift request ended, lift adapter released control of '
-                    f'lift [{self.lift_name}]')
+            if (msg.destination_floor == self.lift_state.destination_floor and
+                    msg.destination_floor == self.lift_request.destination_floor):
                 return
 
         retry_count = 0
