@@ -374,7 +374,6 @@ class MirAPI:
                 headers=self.headers,
                 timeout=self.timeout
             ).json()
-            ic(response)
             if self.debug:
                 print(f'Response: {response}')
         except Exception as err:
