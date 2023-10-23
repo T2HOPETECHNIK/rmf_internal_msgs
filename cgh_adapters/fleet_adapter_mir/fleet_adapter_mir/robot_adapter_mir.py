@@ -424,9 +424,11 @@ class RobotAdapterMiR:
                     self.api.mission_queue_id_delete(mission.mission_queue_id)
         # If this is not a mission issued by the fleet adapter, we cancel it
         else:
-            last_mission = self.api.mission_queue_get()[-1]
-            if last_mission['state'] == 'Executing':
-                self.api.mission_queue_id_delete(last_mission['id'])
+            mission_queue = self.api.mission_queue_get()
+            if mission_queue is not None:
+                last_mission = mission_queue[-1]
+                if last_mission['state'] == 'Executing':
+                    self.api.mission_queue_id_delete(last_mission['id'])
 
     def localize(self, estimate, execution):
         self.mission = MissionHandle(execution, localize=True)
