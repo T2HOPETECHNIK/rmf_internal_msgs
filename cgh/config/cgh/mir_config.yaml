@@ -110,6 +110,7 @@ rmf_fleet:
     #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
 
   robot_state_update_frequency: 1
+  debug: False # whether to enable debug printouts from EasyFullControl
 
 # Delivery configuration
 rmf_delivery:

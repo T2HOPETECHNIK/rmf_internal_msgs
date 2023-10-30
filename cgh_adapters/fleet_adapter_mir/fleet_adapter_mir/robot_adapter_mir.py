@@ -101,11 +101,13 @@ class RobotAdapterMiR:
         fleet_config,
         node: Node,
         event_loop,
+        debug=False
     ):
         self.name = name
         self.node = node
         self.mission: MissionHandle | None = None
         self.event_loop = event_loop
+        self.debug = debug
 
         prefix = mir_config['base_url']
         headers = {
@@ -194,7 +196,7 @@ class RobotAdapterMiR:
         self.update_mission_status(status, self.mission)
         more = self.update_handle.more()
         if more is not None:
-            more.unstable_debug_positions(True)
+            more.unstable_debug_positions(self.debug)
         mission = self.mission
         if mission is not None and mission.localize and not mission.done:
             self.node.get_logger().info(
@@ -578,10 +580,9 @@ class RobotAdapterMiR:
 
     def check_pickup(self, pickup: Pickup):
         # If this is a PerformAction pickup, check that the action is underway and valid
-        if pickup.execution is not None:
-            if not pickup.execution.okay():
-                self.node.get_logger().info(f'[{pickup.type}] action is killed/canceled')
-                pickup.state = PickupState.TASK_CANCELLED
+        if pickup.execution is not None and not pickup.execution.okay():
+            self.node.get_logger().info(f'[{pickup.type}] action is killed/canceled')
+            pickup.state = PickupState.TASK_CANCELLED
 
         task_id = self.update_handle.more().current_task_id()
 
@@ -808,6 +809,9 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'Invalid response received from user: [{user_action}] for alert category [{alert_category}].')
 
             case PickupState.TASK_CANCELLED:
+                # If some MiR mission is in progress, we let it finish first
+                if pickup.mission_queue_id is not None and not self.api.mission_completed(pickup.mission_queue_id):
+                    return False
                 # Clear any errors
                 self.api.clear_error()
                 self.api.status_put(state_id=MiRStateCode.READY)
@@ -818,6 +822,21 @@ class RobotAdapterMiR:
         return False
 
     def check_dropoff(self, dropoff: Dropoff):
+        # Check if action is underway or cancelled
+        if dropoff.execution is not None and not dropoff.execution.okay():
+            self.node.get_logger().info(f'Dropoff action is killed/canceled')
+
+            # If cart release is in progress, we let it finish first
+            if dropoff.mission_queue_id is not None and not self.api.mission_completed(dropoff.mission_queue_id):
+                return False
+
+            # Task is cancelled and cart is done dropping off/mission is not yet queued anyway,
+            # we can mark it as completed at this point
+            self.api.clear_error()
+            self.api.status_put(state_id=MiRStateCode.READY)
+            # Mark dropoff session as completed
+            return True
+
         # No mission queued yet
         if dropoff.mission_queue_id is None:
             assert self.api.dropoff_mission is not None
@@ -905,6 +924,7 @@ class RobotAdapterMiR:
         # If robot latch is open, close it
         value = self.api.read_plc(self.latch_plc_id)['value']
         if int(value) == 1:
+            self.node.get_logger().info(f'Robot detected to have latch open, dropping off cart...')
             self.dropoff = Dropoff(
                 execution=None,
                 mission_queue_id=None)
@@ -912,11 +932,11 @@ class RobotAdapterMiR:
         current_id = self.api.read_plc(self.scan_plc_id)['value']
         current_cart = self.assign_cart(int(current_id))
         if current_cart is not None:
+            self.node.get_logger().info(f'Cart detected above robot, exiting lot...')
             self.api.exit_lot()
 
     def assign_cart(self, cart_id: int) -> str:
         if not cart_id:
-            self.node.get_logger().info(f'No cart detected!')
             return None
 
         # Return the cart name
