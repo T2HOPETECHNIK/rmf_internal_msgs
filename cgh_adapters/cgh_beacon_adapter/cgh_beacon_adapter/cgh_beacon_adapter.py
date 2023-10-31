@@ -10,7 +10,7 @@ from .BeaconClientAPI import BeaconClientAPI
 from rclpy.node import Node
 from rclpy.time import Time
 
-from rmf_fleet_msgs.msg import FleetState, Location
+from rmf_fleet_msgs.msg import BeaconState, FleetState, Location
 
 ###############################################################################
 
@@ -22,8 +22,11 @@ class BeaconAdapter(Node):
         # Get value from config file
         self.fleet_states_topic = config_yaml['robot_pos_sub']['topic']
 
+        # Publisher for beacon updates, used in the client API
+        update_pub = self.create_publisher(BeaconState, '/beacon_state', 10)
+
         # Set up beacon API
-        self.api = BeaconClientAPI(config_yaml)
+        self.api = BeaconClientAPI(config_yaml, update_pub)
 
         assert self.api.connected, "Unable to establish connection with beacon"
 

@@ -5,13 +5,15 @@ import requests
 from urllib.error import HTTPError
 import paho.mqtt.client as mqtt
 
+from rmf_fleet_msgs.msg import BeaconState
 
 class BeaconClientAPI:
-    def __init__(self, config):
+    def __init__(self, config, update_pub):
         self.name = 'cgh_beacon_adapter'
         self.timeout = 5  # seconds
         self.debug = False
         self.connected = False
+        self.update_pub = update_pub
 
         # Set up beacons
         self.beacons = {}
@@ -38,7 +40,9 @@ class BeaconClientAPI:
                     if not 'data' in payload:
                         return
                     # Post beacon status to web
-                    self.update_web(payload)
+                    # Removed temporarily in favor of ROS 2 publisher
+                    # self.update_web(payload)
+                    self.publish_update(payload)
                     break
 
         def _on_connect(client, userdata, flags, rc):
@@ -108,6 +112,15 @@ class BeaconClientAPI:
             if self.dist(beacon_loc, robot_pos) < self.alert_radius:
                 self.beacon_on(beacon_id)
                 self.beacons[beacon_id][1] = robot_name
+
+    def publish_update(self, beacon_data):
+        msg = BeaconState()
+        msg.id = beacon_data['id']
+        msg.online = beacon_data['data']['online']
+        msg.category = beacon_data['data']['category']
+        msg.activated = beacon_data['data']['activated']
+        msg.level = beacon_data['data']['level']
+        self.update_pub.publish(msg)
 
     def update_web(self, beacon_data):
         beacon_id = beacon_data['id']
