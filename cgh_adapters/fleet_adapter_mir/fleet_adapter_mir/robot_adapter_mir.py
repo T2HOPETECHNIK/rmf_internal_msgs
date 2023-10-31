@@ -37,9 +37,11 @@ class Pickup:
     pickup_zone: str # name of the pickup area
     pickup_points: list[str] # contains either a single pickup point or list of pickup points
     cart_id: str
+    detected_id: None
     execution: Any
     mission_start_time: float
     mission_queue_id: str
+    latching: bool
     alert: dict | None
 
 
@@ -543,9 +545,11 @@ class RobotAdapterMiR:
                 pickup_zone=None,
                 pickup_points=[pickup_place],
                 cart_id=cart_id,
+                detected_id=None,
                 execution=execution,
                 mission_start_time=None,
                 mission_queue_id=None,
+                latching=False,
                 alert=None)
         else:
             pickup_points = []
@@ -572,9 +576,11 @@ class RobotAdapterMiR:
                 pickup_zone=pickup_place,
                 pickup_points=pickup_points,
                 cart_id=cart_id,
+                detected_id=None,
                 execution=execution,
                 mission_start_time=None,
                 mission_queue_id=None,
+                latching=False,
                 alert=None)
         return
 
@@ -684,6 +690,7 @@ class RobotAdapterMiR:
                         self.node.get_logger().error(error_str)
                         return
                     pickup.mission_queue_id = mission_queue_id
+                    pickup.latching = True
                     self.node.get_logger().info(f'Found the correct cart [{current_cart}]. Pickup mission requested with mission queue id {mission_queue_id}')
                     pickup.state = PickupState.PICKUP_REQUESTED
                     return
@@ -723,8 +730,10 @@ class RobotAdapterMiR:
                 else:
                     # Publish warning alert
                     self.node.get_logger().info(f'Wrong cart found, publishing warning alert to RMF Web')
+                    pickup.detected_id = current_cart
                     pickup.alert =self.publish_alert(task_id, pickup, AlertCategory.WRONG, AlertTier.WARNING, current_cart)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
+                    self.node.get_logger().info(f'Exiting lot due to wrong ID')
                     self.api.exit_lot()
 
             case PickupState.PICKUP_REQUESTED:
@@ -733,6 +742,7 @@ class RobotAdapterMiR:
                 if int(value) == 1:
                     # Latch successfully opened!
                     pickup.state = PickupState.PICKUP_SUCCESS
+                    pickup.latching = False
 
             case PickupState.PICKUP_SUCCESS:
                 # Correct ID, we can end the delivery now
@@ -740,6 +750,8 @@ class RobotAdapterMiR:
                 if pickup.execution is not None:
                     pickup.execution.finished()
                 self.node.get_logger().info(f'Successfully received cart, ending mission.')
+                self.node.get_logger().info(f'Exiting lot with cart.')
+                self.api.exit_lot()
                 return True
 
             case PickupState.WARNING_ALERT_PUBLISHED:
@@ -785,10 +797,13 @@ class RobotAdapterMiR:
                 elif user_action == 'override' and wrong_cart:
                     # Continue delivery with the mismatched cart, mark pickup as completed
                     self.node.get_logger().info(f'Received OVERRIDE action from user, proceeding to deliver mismatched cart.')
+                    if not pickup.detected_id:
+                        self.node.get_logger().error(f'No id detected, wrong state! Returning to AT_PICKUP')
+                        pickup.state = PickupState.AT_PICKUP
+                        return
                     # Set the cart id to current id instead
-                    current_id = self.api.read_plc(self.scan_plc_id)['value']
-                    current_id = self.assign_cart(int(current_id))
-                    pickup.cart_id = current_id
+                    pickup.cart_id = pickup.detected_id
+                    pickup.detected_id = None
                     pickup.state = PickupState.AT_PICKUP
                     return
                 elif user_action == 'resume':
@@ -800,6 +815,7 @@ class RobotAdapterMiR:
                     # We will perform docking again because we are not sure that the users aligned the cart to robot properly
                     pickup.state = PickupState.AT_PICKUP
                     pickup.mission_queue_id = None
+                    pickup.latching = False
                     pickup.mission_start_time = None
                     pickup.alert = None
                 else:
@@ -809,9 +825,13 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'Invalid response received from user: [{user_action}] for alert category [{alert_category}].')
 
             case PickupState.TASK_CANCELLED:
+                self.node.get_logger().info(f'Robot [{self.name}] is in pickup cancelled state.')
                 # If some MiR mission is in progress, we let it finish first
                 if pickup.mission_queue_id is not None and not self.api.mission_completed(pickup.mission_queue_id):
-                    return False
+                    if pickup.latching:
+                        self.node.get_logger().info(f'Robot [{self.name}] is performing latching, cancelling task after this action is complete.')
+                        return False
+                    self.api.mission_queue_id_delete(pickup.mission_queue_id)
                 # Clear any errors
                 self.api.clear_error()
                 self.api.status_put(state_id=MiRStateCode.READY)
@@ -928,11 +948,13 @@ class RobotAdapterMiR:
             self.dropoff = Dropoff(
                 execution=None,
                 mission_queue_id=None)
+            # Dropoff mission will take care of the lot exit, so we can return here
+            return
         # If robot is under a cart, exit lot
         current_id = self.api.read_plc(self.scan_plc_id)['value']
         current_cart = self.assign_cart(int(current_id))
         if current_cart is not None:
-            self.node.get_logger().info(f'Cart detected above robot, exiting lot...')
+            self.node.get_logger().info(f'Cart detected above robot during a release call, exiting lot...')
             self.api.exit_lot()
 
     def assign_cart(self, cart_id: int) -> str:
