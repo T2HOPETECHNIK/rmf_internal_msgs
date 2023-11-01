@@ -10,9 +10,14 @@ import json
 import datetime
 from rmf_adapter.robot_update_handle import Tier
 import rmf_adapter.easy_full_control as rmf_easy
+from rmf_fleet_msgs.msg import DeliveryAlert, DeliveryAlertCategory, DeliveryAlertTier, DeliveryAlertAction
 import rclpy
 import rclpy.node as Node
 from rclpy.duration import Duration
+from rclpy.qos import QoSProfile
+from rclpy.qos import QoSHistoryPolicy as History
+from rclpy.qos import QoSDurabilityPolicy as Durability
+from rclpy.qos import QoSReliabilityPolicy as Reliability
 from .mir_api import MirAPI, MirStatus, MiRStateCode
 from .web_api import RmfWebAPI, AlertTier, AlertCategory
 from threading import Lock
@@ -42,7 +47,7 @@ class Pickup:
     mission_start_time: float
     mission_queue_id: str
     latching: bool
-    alert: dict | None
+    alert: DeliveryAlert | None
 
 
 @dataclass
@@ -107,6 +112,18 @@ class RobotAdapterMiR:
     ):
         self.name = name
         self.node = node
+        self.alert_publisher = self.node.create_publisher(DeliveryAlert, '/delivery_alert_request', 10)
+        transient_qos = QoSProfile(
+            history=History.KEEP_LAST,
+            depth=10,
+            reliability=Reliability.RELIABLE,
+            durability=Durability.TRANSIENT_LOCAL)
+        self.alert_id_action_dict = {}
+        self.alert_sub = self.node.create_subscription(
+                DeliveryAlert,
+                '/delivery_alert_response',
+                self.receive_web_delivery_alert_response,
+                transient_qos)
         self.mission: MissionHandle | None = None
         self.event_loop = event_loop
         self.debug = debug
@@ -238,6 +255,12 @@ class RobotAdapterMiR:
             self.api.clear_error()
         if status is not None and (status.response['state_id'] == MiRStateCode.PAUSE or status.response['state_id'] == MiRStateCode.ERROR):
             self.api.status_put(MiRStateCode.READY)
+
+    def receive_web_delivery_alert_response(self, msg: DeliveryAlert):
+        self.alert_id_action_dict[msg.id] = msg.action.value
+
+    def get_user_action(self, alert_id):
+        return self.alert_id_action_dict.get(alert_id)
 
     def update_mission_status(self, status: MirStatus, mission: MissionHandle):
         if mission is None or mission.mission_queue_id is None:
@@ -713,7 +736,8 @@ class RobotAdapterMiR:
                     # If no more lots left, task failed, send error alert and cancel task
                     else:
                         self.node.get_logger().info(f'Area Hunting task failed, publishing error alert and canceling task')
-                        pickup.alert = self.publish_alert(task_id, pickup, AlertCategory.MISSING, AlertTier.ERROR, None)
+                        #pickup.alert = self.publish_alert(task_id, pickup, AlertCategory.MISSING, AlertTier.ERROR, None)
+                        pickup.alert = self.publish_ros_alert(task_id, pickup, DeliveryAlertCategory.MISSING, DeliveryAlertTier.ERROR, None)
                         self.cancel_task(pickup,
                                          task_id,
                                          f'Area Hunt delivery failed after searching all the lots in zone [{pickup.pickup_zone}]')
@@ -723,7 +747,8 @@ class RobotAdapterMiR:
                 if current_cart is None:
                     # If this is A to B or sequential pickup, publish warning alert
                     self.node.get_logger().info(f'Pickup mission search timeout, cart cannot be found, publishing warning alert')
-                    pickup.alert = self.publish_alert(task_id, pickup, AlertCategory.MISSING, AlertTier.WARNING, None)
+                    #pickup.alert = self.publish_alert(task_id, pickup, AlertCategory.MISSING, AlertTier.WARNING, None)
+                    pickup.alert = self.publish_ros_alert(task_id, pickup, DeliveryAlertCategory.MISSING, DeliveryAlertTier.WARNING, None)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
 
                 # If wrong ID
@@ -731,7 +756,8 @@ class RobotAdapterMiR:
                     # Publish warning alert
                     self.node.get_logger().info(f'Wrong cart found, publishing warning alert to RMF Web')
                     pickup.detected_id = current_cart
-                    pickup.alert =self.publish_alert(task_id, pickup, AlertCategory.WRONG, AlertTier.WARNING, current_cart)
+                    #pickup.alert =self.publish_alert(task_id, pickup, AlertCategory.WRONG, AlertTier.WARNING, current_cart)
+                    pickup.alert = self.publish_ros_alert(task_id, pickup, DeliveryAlertCategory.WRONG, DeliveryAlertTier.WARNING, current_cart)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
                     self.node.get_logger().info(f'Exiting lot due to wrong ID')
                     self.api.exit_lot()
@@ -769,32 +795,29 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since warning alert was published.')
                 if seconds_passed > self.wait_timeout:
                     self.node.get_logger().info(f'No user responded to warning alert, publishing error alert instead')
-                    pickup.alert = self.publish_alert(task_id, pickup, AlertCategory(pickup.alert['category']), AlertTier.ERROR, None)
+                    #pickup.alert = self.publish_alert(task_id, pickup, AlertCategory(pickup.alert['category']), AlertTier.ERROR, None)
+                    pickup.alert = self.publish_ros_alert(task_id, pickup, pickup.alert.category.value, DeliveryAlertTier.ERROR, None)
                     self.cancel_task(pickup,
                                      task_id,
                                      'No response received for a warning alert published, cancelling task instead.')
                     return
                 # If not exceeded wait timeout, poll RMF web to check on user response
-                alert_id = pickup.alert['id']
-                user_action = self.web_api.get_alert_action(alert_id)
-                wrong_cart = pickup.alert['category'] == 'wrong'
+                alert_id = pickup.alert.id
+                user_action = self.get_user_action(alert_id)
+                wrong_cart = pickup.alert.category.value == DeliveryAlertCategory.WRONG
                 if user_action is None:
                     # No response yet, return
                     return
-                elif 'action' not in user_action:
-                    self.node.get_logger().info(f'Invalid user response from web!')
-                    return
-                user_action = user_action['action']
-                if user_action == 'waiting':
+                if user_action == DeliveryAlertAction.WAITING:
                     # User has not responded to the alert, continue waiting...
                     return
-                elif user_action == 'cancelled':
+                elif user_action == DeliveryAlertAction.CANCEL:
                     # Task will be cancelled by RMF web, it should not reach here,
                     # the check at the start of this callback should take care of things
                     self.node.get_logger().info(f'User cancelled the task via RMF Web')
                     # We want to make sure that the robot gets out properly
                     pickup.state = PickupState.TASK_CANCELLED
-                elif user_action == 'override' and wrong_cart:
+                elif user_action == DeliveryAlertAction.OVERRIDE and wrong_cart:
                     # Continue delivery with the mismatched cart, mark pickup as completed
                     self.node.get_logger().info(f'Received OVERRIDE action from user, proceeding to deliver mismatched cart.')
                     if not pickup.detected_id:
@@ -806,7 +829,7 @@ class RobotAdapterMiR:
                     pickup.detected_id = None
                     pickup.state = PickupState.AT_PICKUP
                     return
-                elif user_action == 'resume':
+                elif user_action == DeliveryAlertAction.RESUME:
                     self.node.get_logger().info(f'Received RESUME action from user, attempting delivery again...')
                     # Clear robot error and set robot state
                     self.api.clear_error()
@@ -821,7 +844,7 @@ class RobotAdapterMiR:
                 else:
                     # Invalid user response, should not reach here
                     # i.e. we should not have missing cart + override
-                    alert_category = pickup.alert['category']
+                    alert_category = pickup.alert.category
                     self.node.get_logger().info(f'Invalid response received from user: [{user_action}] for alert category [{alert_category}].')
 
             case PickupState.TASK_CANCELLED:
@@ -878,6 +901,62 @@ class RobotAdapterMiR:
                 return True
             else:
                 self.node.get_logger().info(f'Dropoff mission in progress...')
+
+    # Same as publish_alert but publishes to a ROS 2 topic instead of a POST call
+    def publish_ros_alert(self,
+                          task_id: str,
+                          pickup: Pickup,
+                          category: int,
+                          tier: int,
+                          detected_cart: str | None):
+
+        goal_cart = pickup.cart_id
+        pickup_type = pickup.type
+
+        pickup_place = ''
+        delivery_type = ''
+        if pickup_type == 'delivery_pickup':
+            delivery_type = 'a 1:1'
+            pickup_lot = pickup.pickup_points[0]
+            pickup_place = f'Lot [{pickup_lot}]'
+        elif pickup_type == 'delivery_sequential_lot_pickup':
+            delivery_type = 'a Sequential'
+            pickup_lot = pickup.pickup_points[0]
+            pickup_place = f'Lot [{pickup_lot}]'
+        elif pickup_type == 'delivery_area_pickup':
+            delivery_type = 'an Area'
+            pickup_zone = pickup.pickup_zone
+            pickup_place = f'Zone [{pickup_zone}]'
+
+        category_msg = ''
+        if category == DeliveryAlertCategory.MISSING:
+            category_msg = f'No cart detected in lot. '
+        elif category == DeliveryAlertCategory.WRONG:
+            category_msg = f'Detected cart [{detected_cart}] instead. '
+
+        tier_msg = ''
+        if tier == DeliveryAlertTier.WARNING:
+            tier_msg = f'Please check and make sure that the correct cart is present and aligned ' + \
+                       f'properly before resuming the task.'
+        elif tier == DeliveryAlertTier.ERROR:
+            tier_msg = f'Please check and make sure that the correct cart is present and aligned ' + \
+                       f'properly before resubmitting the task. Task is cancelled.'
+
+        msg = f'Robot failed to pick up cart [{goal_cart}] at {pickup_place} during {delivery_type} delivery. ' + \
+              f'{category_msg}' + f'{tier_msg}'
+
+        alert_id = datetime.datetime.now().strftime("delivery-alert-%Y-%m-%d-%H-%M-%S")
+        ros_msg = DeliveryAlert()
+        ros_msg.id = alert_id
+        ros_msg.category.value = category
+        ros_msg.tier.value = tier
+        ros_msg.task_id = task_id
+        # ros_msg.action has a dummy value, will be populated by web
+        ros_msg.action.value = DeliveryAlertAction.WAITING
+        ros_msg.message = msg
+        self.alert_publisher.publish(ros_msg)
+        self.node.get_logger().info(f'Published alert to /delivery_alert topic!')
+        return ros_msg
 
     def publish_alert(self,
                       task_id: str,
