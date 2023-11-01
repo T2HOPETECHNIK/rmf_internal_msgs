@@ -335,7 +335,7 @@ class RobotAdapterMiR:
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
             dock_json = json.loads(destination.dock)
-            self.mission = MissionHandle(execution, docking=True)
+            self.mission = MissionHandle(execution)
             self.request_dock(dock_json, self.mission)
             return
 
