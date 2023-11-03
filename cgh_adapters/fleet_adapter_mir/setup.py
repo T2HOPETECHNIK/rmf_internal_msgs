@@ -21,6 +21,7 @@ setup(
         'console_scripts': [
             'fleet_adapter_mir=fleet_adapter_mir.fleet_adapter_mir:main',
             'dispatch_pickup=fleet_adapter_mir.dispatch_pickup:main',
+            'dispatch_dropoff=fleet_adapter_mir.dispatch_dropoff:main',
         ],
     },
 )
