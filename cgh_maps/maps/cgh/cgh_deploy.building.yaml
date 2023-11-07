@@ -1792,7 +1792,6 @@ levels:
       - [999, 1040, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1040, 1022, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [963, 999, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [977, 999, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1030, 962, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [952, 1031, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [944, 1041, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -1806,6 +1805,8 @@ levels:
       - [1024, 949, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1025, 1024, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1024, 980, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [999, 1044, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [1044, 977, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       L3_bottom:
         color: [1, 1, 0, 0.5]
@@ -2857,7 +2858,7 @@ levels:
       - [978.50699999999995, 1150.7149999999999, 0, OT3-4_PrepRm-C, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"OT3-4_PrepRm-C\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_976\"}"], dropoff_ingestor: [1, OT3-4_PrepRm-C]}]
       - [1491.2570000000001, 1159.2059999999999, 0, Fire_Case_1, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"Fire_Case_1\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_977\"}"]}]
       - [1922.5920000000001, 1080.9159999999999, 0, OT7-8_PrepRm-B, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"OT7-8_PrepRm-B\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_978\"}"], dropoff_ingestor: [1, OT7-8_PrepRm-B]}]
-      - [464.83600000000001, 1171.7470000000001, 0, SCM_Parking_1, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM_Parking_1\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"park_979\"}"], dropoff_ingestor: [1, ""], is_holding_point: [4, true]}]
+      - [465.81400000000002, 1179.546, 0, SCM_Parking_1, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM_Parking_1\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"park_979\"}"], dropoff_ingestor: [1, ""], is_holding_point: [4, true]}]
       - [505.96699999999998, 1182.1759999999999, 0, SCM-B, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM-B\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_980\"}"], dropoff_ingestor: [1, SCM-B]}]
       - [558.98500000000001, 1182.6959999999999, 0, SCM-A, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM-A\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_981\"}"], dropoff_ingestor: [1, SCM-A]}]
       - [888.83299999999997, 1118.5350000000001, 0, OT3-4_PrepRm-A_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-A]}]
@@ -2924,6 +2925,7 @@ levels:
       - [519.64499999999998, 1107.4290000000001, 0, ""]
       - [576.39599999999996, 1107.097, 0, SCM_holding]
       - [2154.9780000000001, 579.39700000000005, 0, ""]
+      - [465.404, 1163.1569999999999, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [7, 8, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
