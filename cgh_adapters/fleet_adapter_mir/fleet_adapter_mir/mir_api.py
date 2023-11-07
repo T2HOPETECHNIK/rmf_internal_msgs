@@ -170,11 +170,13 @@ class MirAPI:
                 )
 
     def navigate(self, position):
-        orientation_deg = position[2]*180/math.pi
+        pos_x = round(position[0], 3)
+        pos_y = round(position[1], 3)
+        ori_deg = position[2]*180/math.pi
         mission_params = [
-            {'id': 'X', 'value': position[0], 'label': f'{position[0]:.3f}'},
-            {'id': 'Y', 'value': position[1], 'label': f'{position[1]:.3f}'},
-            {'id': 'Orientation', 'value': orientation_deg, 'label': f'{orientation_deg:.3f}'}
+            {'id': 'X', 'value': pos_x, 'label': f'{pos_x}'},
+            {'id': 'Y', 'value': pos_y, 'label': f'{pos_y}'},
+            {'id': 'Orientation', 'value': ori_deg, 'label': f'{ori_deg:.3f}'}
         ]
         return self.queue_mission_by_name(self.move_mission, mission_params)
 
