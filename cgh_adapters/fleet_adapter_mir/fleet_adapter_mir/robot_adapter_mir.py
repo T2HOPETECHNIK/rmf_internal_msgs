@@ -69,10 +69,11 @@ def parallel(f):
 
 
 class MissionHandle:
-    def __init__(self, execution, docking=False, localize=False):
+    def __init__(self, execution, docking=False, localize=False, charge=False):
         self.execution = execution
         self.docking = docking
         self.localize = localize
+        self.charge = charge
         self.done = False
         # mission_queue_id gets set asynchronously
         self.mission_queue_id = None
@@ -91,7 +92,7 @@ class MissionHandle:
         # Move the execution reference into a separate variable just in case
         # another thread modifies self.execution while we're still using it.
         execution = self.execution
-        if execution is not None:
+        if execution is not None and not self.done:
             return execution.identifier
         return None
 
@@ -303,6 +304,16 @@ class RobotAdapterMiR:
             if self.requested_replan:
                 self.update_handle.more().replan()
                 self.requested_replan = False
+        # elif mission_status['state'] == 'Executing' and mission.charge:
+        #     # Check if charging has started
+        #     # TODO: better way to do this check
+        #     mission_text = self.api.mission_queue_id_get(mission.mission_queue_id)['mission_text']
+        #     if mission_text == "Charging... Waiting for new mission...":
+        #         self.node.get_logger().info(mission_text)
+        #         mission.execution.finished()
+        #         mission.execution = None
+        #         mission.docking = False
+                # mission.done = True
         elif mission_status['state'] == 'Aborted':
             # The robot is unable to perform the mission for some reason, so we
             # raise an issue and re-attempt the mission.
@@ -324,7 +335,7 @@ class RobotAdapterMiR:
             self.node.get_logger().info(f'Created [{category}] issue ticket for mission queue ID [{mission.mission_queue_id}]')
 
             # After issuing a ticket, let's request a replan
-            self.mission = None
+            mission.done = True
             self.update_handle.more().replan()
 
 
@@ -430,6 +441,11 @@ class RobotAdapterMiR:
         else:
             start_waypoint = None
         mission_name = docking_points['mission_name']
+
+        # Indicate if this is a charge mission
+        if docking_points['mission_name'] == self.api.dock_and_charge_mission:
+            mission_handle.charge = True
+
         mission_queue_id = self.api.dock(mission_name, start_waypoint, end_waypoint)
         mission_handle.set_mission_queue_id(mission_queue_id)
 
