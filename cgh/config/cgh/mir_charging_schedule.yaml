@@ -1,49 +1,49 @@
 mir:
-  "00:00": { mir001: 24V_Charger_1 }
+  "00:00": { mir001: 24V_Charger_1, mir002: 24V_Charger_2, mir003: SCM_Parking_1 }
 
-  "01:50": { mir003: L3_SCM_exit_holding_point }
+  "01:50": { mir003: SCM_in }
   "01:55": { mir002: SCM_Parking_1 }
   "02:00": { mir003: 24V_Charger_2 }
 
-  "03:50": { mir002: L3_SCM_exit_holding_point }
+  "03:50": { mir002: SCM_in }
   "03:55": { mir001: SCM_Parking_1 }
   "04:00": { mir002: 24V_Charger_1 }
 
-  "05:50": { mir001: L3_SCM_exit_holding_point }
+  "05:50": { mir001: SCM_in }
   "05:55": { mir003: SCM_Parking_1 }
   "06:00": { mir001: 24V_Charger_2 }
 
-  "07:50": { mir003: L3_SCM_exit_holding_point }
+  "07:50": { mir003: SCM_in }
   "07:55": { mir002: SCM_Parking_1 }
   "08:00": { mir003: 24V_Charger_1 }
 
-  "09:50": { mir002: L3_SCM_exit_holding_point }
+  "09:50": { mir002: SCM_in }
   "09:55": { mir001: SCM_Parking_1 }
   "10:00": { mir002: 24V_Charger_2 }
 
-  "11:50": { mir001: L3_SCM_exit_holding_point }
+  "11:50": { mir001: SCM_in }
   "11:55": { mir003: SCM_Parking_1 }
   "12:00": { mir001: 24V_Charger_1 }
 
-  "13:50": { mir003: L3_SCM_exit_holding_point }
+  "13:50": { mir003: SCM_in }
   "13:55": { mir002: SCM_Parking_1 }
   "14:00": { mir003: 24V_Charger_2 }
 
-  "15:50": { mir002: L3_SCM_exit_holding_point }
+  "15:50": { mir002: SCM_in }
   "15:55": { mir001: SCM_Parking_1 }
   "16:00": { mir002: 24V_Charger_1 }
 
-  "17:50": { mir001: L3_SCM_exit_holding_point }
+  "17:50": { mir001: SCM_in }
   "17:55": { mir003: SCM_Parking_1 }
   "18:00": { mir001: 24V_Charger_2 }
 
-  "19:50": { mir003: L3_SCM_exit_holding_point }
+  "19:50": { mir003: SCM_in }
   "19:55": { mir002: SCM_Parking_1 }
   "20:00": { mir003: 24V_Charger_1 }
 
-  "21:50": { mir002: L3_SCM_exit_holding_point }
+  "21:50": { mir002: SCM_in }
   "21:55": { mir001: SCM_Parking_1 }
   "22:00": { mir002: 24V_Charger_2 }
 
-  "23:50": { mir001: L3_SCM_exit_holding_point }
+  "23:50": { mir001: SCM_in }
   "23:55": { mir003: SCM_Parking_1 }
