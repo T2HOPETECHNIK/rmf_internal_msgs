@@ -269,20 +269,28 @@ class RobotAdapterMiR:
             # mission_queue_id yet so just continue as normal for now
             return
 
+        if mission.execution is None:
+            # This mission is already finished, so we return early
+            return
+
+        mission_status = self.api.mission_queue_id_get(mission.mission_queue_id)
         executing_mission = status.response.get('mission_queue_id')
         if executing_mission == mission.mission_queue_id:
             # The current mission is still being executed, so we don't
             # need to change anything
-            return
-
-        if mission.execution is None:
-            # This mission is already finished, so we return early
+            if mission.charge:
+                # TODO(XY): check if we can verify that a robot is charging via mode_id insteads
+                if status.response.get('mission_text') == "Charging... Waiting for new mission...":
+                    self.node.get_logger().info(f'Robot [{self.name}] has begun charging...')
+                    mission.execution.finished()
+                    mission.execution = None
+                    mission.docking = False
+                    mission.done = True
             return
 
         # The mission is not being executed according to the status, so either
         # the mission has finished or it has not started yet. We need a second
         # API call to figure out which it is.
-        mission_status = self.api.mission_queue_id_get(mission.mission_queue_id)
         if mission_status is None or mission_status.get('state') is None:
             # It shouldn't come to here, but we'll prevent any potential crashes
             # with a check here
@@ -304,16 +312,6 @@ class RobotAdapterMiR:
             if self.requested_replan:
                 self.update_handle.more().replan()
                 self.requested_replan = False
-        # elif mission_status['state'] == 'Executing' and mission.charge:
-        #     # Check if charging has started
-        #     # TODO: better way to do this check
-        #     mission_text = self.api.mission_queue_id_get(mission.mission_queue_id)['mission_text']
-        #     if mission_text == "Charging... Waiting for new mission...":
-        #         self.node.get_logger().info(mission_text)
-        #         mission.execution.finished()
-        #         mission.execution = None
-        #         mission.docking = False
-                # mission.done = True
         elif mission_status['state'] == 'Aborted':
             # The robot is unable to perform the mission for some reason, so we
             # raise an issue and re-attempt the mission.
@@ -369,7 +367,10 @@ class RobotAdapterMiR:
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
             dock_json = json.loads(destination.dock)
-            self.mission = MissionHandle(execution)
+            if dock_json.get('mission_name') == self.api.dock_and_charge_mission:
+                self.mission = MissionHandle(execution, charge=True)
+            else:
+                self.mission = MissionHandle(execution)
             self.request_dock(dock_json, self.mission)
             return
 
@@ -441,10 +442,6 @@ class RobotAdapterMiR:
         else:
             start_waypoint = None
         mission_name = docking_points['mission_name']
-
-        # Indicate if this is a charge mission
-        if docking_points['mission_name'] == self.api.dock_and_charge_mission:
-            mission_handle.charge = True
 
         mission_queue_id = self.api.dock(mission_name, start_waypoint, end_waypoint)
         mission_handle.set_mission_queue_id(mission_queue_id)
