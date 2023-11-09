@@ -38,8 +38,7 @@ class BeaconAdapter(Node):
 
     def fleet_states_cb(self, msg: FleetState):
         for robot in msg.robots:
-            robot_pos = [robot.location.x, robot.location.y]
-            self.api.update_beacon(robot.name, robot_pos)
+            self.api.update_beacon(robot.name, robot.location)
 
 ###############################################################################
 

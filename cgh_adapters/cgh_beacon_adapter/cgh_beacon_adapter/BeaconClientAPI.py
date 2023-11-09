@@ -5,7 +5,15 @@ import requests
 from urllib.error import HTTPError
 import paho.mqtt.client as mqtt
 
-from rmf_fleet_msgs.msg import BeaconState
+from rmf_fleet_msgs.msg import BeaconState, Location
+
+
+class BeaconData:
+    def __init__(self, name, location, map, robot=None):
+        self.name = name
+        self.location = location
+        self.map = map
+        self.robot = robot
 
 class BeaconClientAPI:
     def __init__(self, config, update_pub):
@@ -19,11 +27,15 @@ class BeaconClientAPI:
         self.beacons = {}
         self.beacon_req_topics = {}
         self.mqtt_sub_topics = []
-        self.alert_radius = config['alert_radius']
+        self.alert_radius = config.get('alert_radius', 5.0)
+        self.hall_radius = 0.5*config.get('hallway_width', 3.0)
+        self.check_radius = config.get('check_radius', False)
         assert 'beacons' in config
         for id, data in config['beacons'].items():
             # Map beacon to its location and robot within vicinity if any
-            self.beacons[id] = [data['location'], None]
+            self.beacons[id] = BeaconData(name=id,
+                                          location=data['location'],
+                                          map=data['level_name'])
             # Assign MQTT topics accordingly
             req_topic = data['beacon_request_topic']
             resp_topic = data['beacon_response_topic']
@@ -93,25 +105,48 @@ class BeaconClientAPI:
         beacon_request_topic = self.beacon_req_topics.get(beacon_id)
         self.mqtt_client.publish(beacon_request_topic, json_msg)
 
-    def update_beacon(self, robot_name, robot_pos):
+    def is_near(self,
+                beacon_data: BeaconData,
+                robot_data: Location):
+        # If not on the same map, it is not near
+        if beacon_data.map != robot_data.level_name:
+            return False
+
+        beacon_loc = beacon_data.location
+        robot_pos = [robot_data.x, robot_data.y]
+        # If "near" is defined by whether the robot is within the radius of the beacon,
+        # just return that
+        if self.check_radius:
+            return self.dist(beacon_loc, robot_pos) < self.alert_radius
+
+        # Otherwise, check if robot is within the vertical/horizontal boundary boxes
+        # relative to the beacon
+        if (beacon_loc[0] - self.alert_radius < robot_pos[0] < beacon_loc[0] + self.alert_radius) \
+                and (beacon_loc[1] - self.hall_radius < robot_pos[1] < beacon_loc[1] + self.hall_radius):
+            return True
+        elif (beacon_loc[0] - self.hall_radius < robot_pos[0] < beacon_loc[0] + self.hall_radius) \
+                and (beacon_loc[1] - self.alert_radius < robot_pos[1] < beacon_loc[1] + self.alert_radius):
+            return True
+        return False
+
+    def update_beacon(self, robot_name, robot_loc: Location):
         if self.mqtt_client is None:
             # If no MQTT client is set up, means there's no beacon signalling system
             return
 
         for beacon_id, beacon_data in self.beacons.items():
-            beacon_loc = beacon_data[0]
-            current_robot = beacon_data[1]
+            current_robot = beacon_data.robot
             # Check if this robot was registered to be near a beacon
             if current_robot == robot_name:
                 # If robot was near a beacon but not anymore, turn beacon off
-                if self.dist(beacon_loc, robot_pos) > self.alert_radius:
+                if not self.is_near(beacon_data, robot_loc):
                     self.beacon_off(beacon_id)
-                    self.beacons[beacon_id][1] = None
+                    self.beacons[beacon_id].robot = None
 
             # If a robot is within radius, turn beacon on
-            if self.dist(beacon_loc, robot_pos) < self.alert_radius:
+            if self.is_near(beacon_data, robot_loc):
                 self.beacon_on(beacon_id)
-                self.beacons[beacon_id][1] = robot_name
+                self.beacons[beacon_id].robot = robot_name
 
     def publish_update(self, beacon_data):
         msg = BeaconState()
