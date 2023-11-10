@@ -8,7 +8,7 @@ node_names:
 # Conversions between RMF data and MiR data
 conversions:
   reference_coordinates:
-    L3:
+    CSSD_OT-L3:
       rmf: [[14.35, -35.42], # Exit_CR
             [45.63, -36.00], # Fire_Case_1
             [69.3, -37.67], # PACU
@@ -19,7 +19,7 @@ conversions:
             [49.918, 71.763], # PACU
             [73.505, 38.147]] # DSOT
 
-    B1:
+    CSSD_OT-B1:
       rmf: [[54.2322, -32.5952], # CSSD_Lift_Lobby_1
             [54.2012, -31.5708], # CSSD_Lift_Lobby_2
             [55.5981, -29.2115], # CSSD_Sterile_Zone_1
@@ -32,8 +32,8 @@ conversions:
 
   # RMF to MIR map names
   maps:
-    L3: "CGH MOT Level 3"
-    B1: "CGH MOT Basement 1"
+    CSSD_OT-L3: "CGH MOT Level 3"
+    CSSD_OT-B1: "CGH MOT Basement 1"
 
   missions:
     move: "rmf_move" # This mission must be predefined
@@ -47,10 +47,10 @@ conversions:
 
   lift_positions:
     cgh-romi-mb-lf001:
-      B1:
+      CSSD_OT-B1:
         name: "CSSD_B1_to_L3_Lift"
         # tolerance: 0.3
-      L3:
+      CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
 
 

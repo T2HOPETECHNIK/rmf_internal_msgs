@@ -3,7 +3,7 @@
 # ----------------------------------
 beacon:
   name: "cgh-mb-romi-be001"
-  level: "L3"  # level on which this beacon is installed
+  level: "CSSD_OT-L3"  # level on which this beacon is installed
   mqtt:
     server_url: "localhost"
     user: "orio"

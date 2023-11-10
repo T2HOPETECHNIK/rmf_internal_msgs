@@ -94,7 +94,7 @@ class MockLiftPLC():
                 'current_floor': self.current_floor,
                 'direction': 2,
                 'destination_floor': self.destination,
-                'available_floors': ['B1', 'L3']}}
+                'available_floors': ['CSSD_OT-B1', 'CSSD_OT-L3']}}
         json_msg = json.dumps(msg)
         self.mqtt_client.publish(self.sm_response_topic, json_msg)
 

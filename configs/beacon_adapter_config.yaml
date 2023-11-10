@@ -21,24 +21,24 @@ beacon_adapter:
       beacon_request_topic: "cgh/cgh-mb-romi-be001/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mb-romi-be001/beacon_status_topic"
       location: [43.82, -54.81]
-      level_name: L3
+      level_name: CSSD_OT-L3
     cgh-mb-romi-be002:
       beacon_request_topic: "cgh/cgh-mb-romi-be002/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mb-romi-be002/beacon_status_topic"
       location: [43.75, -34.50] # near lift
-      level_name: L3
+      level_name: CSSD_OT-L3
     cgh-mb-romi-be003:
       beacon_request_topic: "cgh/cgh-mb-romi-be003/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mb-romi-be003/beacon_status_topic"
       location: [68.18, -34.43]
-      level_name: L3
+      level_name: CSSD_OT-L3
     cgh-mb-romi-be004:
       beacon_request_topic: "cgh/cgh-mb-romi-be004/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mb-romi-be004/beacon_status_topic"
       location: [67.23, -14.20] # in front of door
-      level_name: L3
+      level_name: CSSD_OT-L3
     cgh-mb-romi-be005:
       beacon_request_topic: "cgh/cgh-mb-romi-be005/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mb-romi-be005/beacon_status_topic"
       location: [100.24, -14.85] # inside room
-      level_name: L3
+      level_name: CSSD_OT-L3
