@@ -66,7 +66,7 @@ levels:
           - {id: "{39a5173d-d7cb-42f8-b585-4ea7a56316a5}", name: "", x: 299.28300000000002, y: 729.322}
           - {id: "{6b696b64-4d34-41e7-afa5-99155da69867}", name: "", x: 271.17500000000001, y: 728.34500000000003}
           - {id: "{be37c2e3-0e68-405c-a3f9-a29e7056e406}", name: "", x: 128.53999999999999, y: 508.37400000000002}
-        filename: B1_20230918.png
+        filename: CSSD_OT-B1.png
         transform:
           scale: 0.029744808845002111
           translation_x: 42.309788133819787
@@ -1679,7 +1679,7 @@ levels:
       - [194, 195, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mb-romi-dr002], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [66, 67, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mb-romi-dr001], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
     drawing:
-      filename: L3-cleaned-aligned-with-deploy.png
+      filename: CSSD_OT-L3.png
     elevation: 10
     features:
       - {id: "{07ada3f1-fe7a-4c69-9e35-39eb26363e3a}", name: "", x: 620.67399999999998, y: 1109.4760000000001}
