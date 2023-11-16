@@ -44,6 +44,7 @@ conversions:
     dropoff: "rmf_dropoff_cart"
     exit_lot: "rmf_exit_lot"
     go_to: "rmf_move_to_position"
+    check_footprint: "rmf_update_footprint"
 
   lift_positions:
     cgh-romi-mb-lf001:
@@ -92,25 +93,25 @@ rmf_fleet:
       max_merge_waypoint_distance: 0.5
       max_merge_lane_distance: 1.0
       mir_config:
-        base_url: "http://mir003-local/api/v2.0.0/"
+        base_url: "http://mir003/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    mir002:
-      charger: "24V_Charger_2"
-      max_merge_waypoint_distance: 0.5
-      max_merge_lane_distance: 1.0
-      mir_config:
-        base_url: "http://mir002-local/api/v2.0.0/"
-        user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    mir001:
-      charger: "24V_Charger_2"
-      max_merge_waypoint_distance: 0.5
-      max_merge_lane_distance: 1.0
-      mir_config:
-        base_url: "http://mir001-local/api/v2.0.0/"
-        user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    # mir002:
+    #   charger: "24V_Charger_2"
+    #   max_merge_waypoint_distance: 0.5
+    #   max_merge_lane_distance: 1.0
+    #   mir_config:
+    #     base_url: "http://mir002-local/api/v2.0.0/"
+    #     user: "application/json"
+    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    # mir001:
+    #   charger: "24V_Charger_2"
+    #   max_merge_waypoint_distance: 0.5
+    #   max_merge_lane_distance: 1.0
+    #   mir_config:
+    #     base_url: "http://mir001-local/api/v2.0.0/"
+    #     user: "application/json"
+    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
 
   robot_state_update_frequency: 1
   debug: False # whether to enable debug printouts from EasyFullControl

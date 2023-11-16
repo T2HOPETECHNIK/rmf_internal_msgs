@@ -66,6 +66,7 @@ class MirAPI:
         self.known_positions = {}
         self.known_maps = {}
         self.mission_keys: dict = conversions['missions']
+        self.mission_actions: dict = {}
         self.attempt_connection()
 
     def attempt_connection(self):
@@ -121,6 +122,7 @@ class MirAPI:
         self.pickup_mission: str | None = make_optional_mission('pickup')
         self.dropoff_mission: str | None = make_optional_mission('dropoff')
         self.exit_mission: str | None = make_optional_mission('exit_lot')
+        self.footprint_mission: str | None = make_optional_mission('check_footprint')
         self.go_to: str | None = make_optional_mission('go_to')
 
         if self.localize_mission is not None:
@@ -148,6 +150,10 @@ class MirAPI:
                 f'mission {self.localize_mission}:\n{localize_actions}'
             )
 
+        # Retrieve mission parameters
+        for mission, mission_data in self.known_missions.items():
+            self.mission_actions[mission] = self.missions_mission_id_actions_get(
+                mission_data['guid'])
 
         self.created_by_id = self.me_get()['guid']
 
@@ -665,8 +671,7 @@ class MirAPI:
         return False
 
     def get_mission_params_with_value(self, mission_name: str, action_type: str, param_name: str, value: str):
-        mission_actions = self.missions_mission_id_actions_get(
-            self.known_missions[mission_name]['guid'])
+        mission_actions = self.mission_actions.get(mission_name)
         mission_params = None
         for d in mission_actions:
             if 'action_type' in d and d['action_type'] == action_type:
@@ -683,3 +688,6 @@ class MirAPI:
         if not self.connected:
             return None
         return self.queue_mission_by_name(self.exit_mission)
+
+    def update_footprint(self):
+        return self.queue_mission_by_name(self.footprint_mission)

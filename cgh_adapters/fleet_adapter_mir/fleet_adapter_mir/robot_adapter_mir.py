@@ -315,14 +315,6 @@ class RobotAdapterMiR:
         elif mission_status['state'] == 'Aborted':
             # The robot is unable to perform the mission for some reason, so we
             # raise an issue and re-attempt the mission.
-            if self.nav_issue_ticket is not None:
-                # If an issue ticket exists for the same problem, we don't issue anymore tickets
-                return
-            elif self.nav_issue_ticket is not None:
-                # We should not come to this. Let's print a log in case it happens.
-                self.node.get_logger().info(f'An issue ticket for the ongoing mission already exists!')
-                return
-
             tier = Tier.Error
             category = mission_status['state']
             detail = {
@@ -455,6 +447,8 @@ class RobotAdapterMiR:
             if mission.execution is not None and activity.is_same(mission.execution.identifier):
                 self.request_stop(mission)
                 self.mission = None
+        # Before replan, let's make sure the robot footprint is set correctly
+        self.api.update_footprint()
 
     @parallel
     def request_stop(self, mission: MissionHandle):

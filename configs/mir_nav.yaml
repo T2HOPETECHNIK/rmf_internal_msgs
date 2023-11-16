@@ -1,8 +1,5 @@
 building_name: cgh
 levels:
-  CGH:
-    lanes: []
-    vertices: []
   CSSD_OT-B1:
     lanes:
     - - 0
@@ -22,7 +19,7 @@ levels:
     - - 3
       - 4
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_Exit"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "exit_lift_B1"}', is_bidirectional: false,
+          "rmf_exit_lift", "dock_name": "exit_lift_B1"}', is_bidirectional: false,
         speed_limit: 0, undock_name: '{"description": {"start_waypoint": "B1_Lift_Entry",
           "end_waypoint": "CSSD_B1_to_L3_Lift"}, "mission_name": "rmf_follow_line",
           "dock_name": "enter_lift_B1"}'}
@@ -31,7 +28,7 @@ levels:
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_PostExit"}, "mission_name":
           "rmf_move_to_position", "dock_name": "post_exit_lift_B1"}', is_bidirectional: false,
         speed_limit: 0, undock_name: '{"description": {"end_waypoint": "B1_Lift_Exit"},
-          "mission_name": "rmf_move_to_position", "dock_name": "exit_lift_B1"}'}
+          "mission_name": "rmf_exit_lift", "dock_name": "exit_lift_B1"}'}
     - - 0
       - 3
       - {dock_name: '{"description": {"start_waypoint": "B1_Lift_Entry", "end_waypoint":
@@ -161,7 +158,7 @@ levels:
     - - 46.72499943658455
       - -35.69754716889259
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_Exit"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "exit_lift_B1"}', name: B1_Lift_Exit}
+          "rmf_exit_lift", "dock_name": "exit_lift_B1"}', name: B1_Lift_Exit}
     - - 48.17436821049862
       - -35.70251405624992
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_PostExit"}, "mission_name":
@@ -227,7 +224,7 @@ levels:
     - - 0
       - 1
       - {dock_name: '{"description": {"end_waypoint": "L3_Lift_Exit"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "exit_lift_L3"}', is_bidirectional: false,
+          "rmf_exit_lift", "dock_name": "exit_lift_L3"}', is_bidirectional: false,
         speed_limit: 0, undock_name: '{"description": {"start_waypoint": "Lift_L3_to_B1_Stop",
           "end_waypoint": "MOT_L3_to_B1_Lift"}, "mission_name": "rmf_follow_line",
           "dock_name": "enter_lift_L3"}'}
@@ -246,7 +243,7 @@ levels:
     - - 1
       - 2
       - {is_bidirectional: false, speed_limit: 0, undock_name: '{"description": {"end_waypoint":
-          "L3_Lift_Exit"}, "mission_name": "rmf_move_to_position", "dock_name": "exit_lift_L3"}'}
+          "L3_Lift_Exit"}, "mission_name": "rmf_exit_lift", "dock_name": "exit_lift_L3"}'}
     - - 6
       - 0
       - {dock_name: '{"description": {"start_waypoint": "Lift_L3_to_B1_Stop", "end_waypoint":
@@ -616,45 +613,29 @@ levels:
       - {speed_limit: 0}
     - - 62
       - 63
-      - {dock_name: '{"description": {"end_waypoint": "SCM_out"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "exit_scm"}', door_name: cgh-mb-romi-dr001,
-        is_bidirectional: false, speed_limit: 0}
-    - - 64
-      - 62
-      - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, speed_limit: 0, undock_name: '{"description":
-          {"end_waypoint": "SCM_in"}, "mission_name": "rmf_move_to_position", "dock_name":
-          "enter_scm"}'}
-    - - 65
-      - 66
       - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "SCM-C"},
           "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1024"}'}
-    - - 66
-      - 65
+    - - 63
+      - 62
       - {dock_name: '{"description": {"end_waypoint": "SCM-C"}, "mission_name": "rmf_move_to_position",
           "dock_name": "enter_dock_1024"}', speed_limit: 0.001}
-    - - 62
+    - - 42
+      - 63
+      - {speed_limit: 0}
+    - - 63
       - 42
       - {speed_limit: 0}
-    - - 42
-      - 62
-      - {speed_limit: 0}
-    - - 42
-      - 66
-      - {speed_limit: 0}
-    - - 66
-      - 42
-      - {speed_limit: 0}
-    - - 67
+    - - 64
       - 21
       - {speed_limit: 0}
     - - 21
-      - 67
+      - 64
       - {speed_limit: 0}
-    - - 68
+    - - 65
       - 11
       - {speed_limit: 0}
     - - 11
-      - 68
+      - 65
       - {speed_limit: 0}
     - - 11
       - 12
@@ -663,182 +644,201 @@ levels:
       - 11
       - {speed_limit: 0}
     - - 3
-      - 69
-      - {speed_limit: 0}
-    - - 69
-      - 3
-      - {speed_limit: 0}
-    - - 69
-      - 70
-      - {speed_limit: 0}
-    - - 70
-      - 69
-      - {speed_limit: 0}
-    - - 70
-      - 71
-      - {speed_limit: 0}
-    - - 71
-      - 70
-      - {speed_limit: 0}
-    - - 72
-      - 73
-      - {speed_limit: 0}
-    - - 73
-      - 72
-      - {speed_limit: 0}
-    - - 73
-      - 74
-      - {speed_limit: 0}
-    - - 74
-      - 73
-      - {speed_limit: 0}
-    - - 69
-      - 75
-      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-F"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1040"}', speed_limit: 0}
-    - - 75
-      - 69
-      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-F"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1040"}'}
-    - - 70
-      - 76
-      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-E"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1041"}', speed_limit: 0}
-    - - 76
-      - 70
-      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-E"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1041"}'}
-    - - 71
-      - 77
-      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-D"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1042"}', speed_limit: 0}
-    - - 77
-      - 71
-      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-D"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1042"}'}
-    - - 74
-      - 78
-      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-C"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1043"}', speed_limit: 0}
-    - - 78
-      - 74
-      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-C"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1043"}'}
-    - - 73
-      - 79
-      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-B"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1044"}', speed_limit: 0}
-    - - 79
-      - 73
-      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-B"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1044"}'}
-    - - 72
-      - 80
-      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-A"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1045"}', speed_limit: 0}
-    - - 80
-      - 72
-      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-A"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1045"}'}
-    - - 39
-      - 81
-      - {speed_limit: 0}
-    - - 81
-      - 39
-      - {speed_limit: 0}
-    - - 81
       - 66
       - {speed_limit: 0}
     - - 66
-      - 81
+      - 3
       - {speed_limit: 0}
-    - - 82
+    - - 66
+      - 67
+      - {speed_limit: 0}
+    - - 67
+      - 66
+      - {speed_limit: 0}
+    - - 67
+      - 68
+      - {speed_limit: 0}
+    - - 68
+      - 67
+      - {speed_limit: 0}
+    - - 69
+      - 70
+      - {speed_limit: 0}
+    - - 70
+      - 69
+      - {speed_limit: 0}
+    - - 70
+      - 71
+      - {speed_limit: 0}
+    - - 71
+      - 70
+      - {speed_limit: 0}
+    - - 66
+      - 72
+      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-F"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_1040"}', speed_limit: 0}
+    - - 72
+      - 66
+      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-F"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1040"}'}
+    - - 67
+      - 73
+      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-E"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_1041"}', speed_limit: 0}
+    - - 73
+      - 67
+      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-E"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1041"}'}
+    - - 68
+      - 74
+      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-D"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_1042"}', speed_limit: 0}
+    - - 74
+      - 68
+      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-D"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1042"}'}
+    - - 71
+      - 75
+      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-C"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_1043"}', speed_limit: 0}
+    - - 75
+      - 71
+      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-C"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1043"}'}
+    - - 70
+      - 76
+      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-B"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_1044"}', speed_limit: 0}
+    - - 76
+      - 70
+      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-B"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1044"}'}
+    - - 69
+      - 77
+      - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-A"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_1045"}', speed_limit: 0}
+    - - 77
+      - 69
+      - {speed_limit: 0, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-A"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1045"}'}
+    - - 39
+      - 78
+      - {speed_limit: 0}
+    - - 78
+      - 39
+      - {speed_limit: 0}
+    - - 78
+      - 63
+      - {speed_limit: 0}
+    - - 63
+      - 78
+      - {speed_limit: 0}
+    - - 79
       - 39
       - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "24V_Charger_2"},
           "mission_name": "rmf_dock_and_charge", "dock_name": "charge_965"}'}
     - - 39
-      - 82
+      - 79
       - {dock_name: '{"description": {"end_waypoint": "24V_Charger_2"}, "mission_name":
           "rmf_dock_and_charge", "dock_name": "charge_965"}', speed_limit: 0.001}
-    - - 71
+    - - 68
       - 4
       - {speed_limit: 0}
     - - 4
-      - 71
+      - 68
       - {speed_limit: 0}
     - - 6
-      - 72
+      - 69
       - {speed_limit: 0}
-    - - 72
+    - - 69
       - 6
       - {speed_limit: 0}
-    - - 83
-      - 84
+    - - 80
+      - 81
       - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "24V_Charger_1"},
           "mission_name": "rmf_dock_and_charge", "dock_name": "charge_944"}'}
-    - - 84
-      - 83
+    - - 81
+      - 80
       - {dock_name: '{"description": {"end_waypoint": "24V_Charger_1"}, "mission_name":
           "rmf_dock_and_charge", "dock_name": "charge_944"}', speed_limit: 0.001}
-    - - 84
+    - - 81
+      - 78
+      - {speed_limit: 0}
+    - - 78
       - 81
       - {speed_limit: 0}
-    - - 81
-      - 84
-      - {speed_limit: 0}
-    - - 85
+    - - 82
       - 59
       - {door_name: cgh-mb-romi-dr002, is_bidirectional: false, speed_limit: 0, undock_name: '{"description":
           {"end_waypoint": "Entry_DSOT"}, "mission_name": "rmf_move_to_position",
           "dock_name": "enter_dsot"}'}
     - - 59
-      - 86
+      - 83
       - {dock_name: '{"description": {"end_waypoint": "Exit_DSOT"}, "mission_name":
           "rmf_move_to_position", "dock_name": "exit_dsot"}', is_bidirectional: false,
         speed_limit: 0}
-    - - 86
-      - 87
-      - {is_bidirectional: false, speed_limit: 0, undock_name: '{"description": {"end_waypoint":
-          "Exit_DSOT"}, "mission_name": "rmf_move_to_position", "dock_name": "exit_dsot"}'}
-    - - 87
-      - 67
+    - - 83
+      - 84
+      - {door_name: cgh-mb-romi-dr002, is_bidirectional: false, speed_limit: 0, undock_name: '{"description":
+          {"end_waypoint": "Exit_DSOT"}, "mission_name": "rmf_move_to_position", "dock_name":
+          "exit_dsot"}'}
+    - - 84
+      - 64
       - {speed_limit: 0}
-    - - 67
-      - 87
+    - - 64
+      - 84
       - {speed_limit: 0}
-    - - 87
-      - 85
+    - - 84
+      - 82
       - {dock_name: '{"description": {"end_waypoint": "Entry_DSOT"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dsot"}', is_bidirectional: false,
         speed_limit: 0}
-    - - 88
-      - 64
+    - - 85
+      - 86
       - {dock_name: '{"description": {"end_waypoint": "SCM_in"}, "mission_name": "rmf_move_to_position",
           "dock_name": "enter_scm"}', is_bidirectional: false, speed_limit: 0}
-    - - 63
-      - 88
+    - - 87
+      - 85
       - {is_bidirectional: false, speed_limit: 0, undock_name: '{"description": {"end_waypoint":
           "SCM_out"}, "mission_name": "rmf_move_to_position", "dock_name": "exit_scm"}'}
-    - - 88
+    - - 85
       - 7
       - {speed_limit: 0}
     - - 7
-      - 88
+      - 85
       - {speed_limit: 0}
     - - 39
-      - 89
+      - 88
       - {speed_limit: 0}
-    - - 89
+    - - 88
       - 39
       - {speed_limit: 0}
-    - - 89
-      - 90
+    - - 88
+      - 89
       - {dock_name: '{"description": {"end_waypoint": "SCM_Parking_1"}, "mission_name":
           "rmf_move_to_position", "dock_name": "park_979"}', speed_limit: 0.001}
-    - - 90
-      - 89
+    - - 89
+      - 88
       - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "SCM_Parking_1"},
           "mission_name": "rmf_move_to_position", "dock_name": "park_979"}'}
+    - - 86
+      - 90
+      - {dock_name: '{"description": {"end_waypoint": "L3_SCM_entry"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_into_scm"}', door_name: cgh-mb-romi-dr001,
+        is_bidirectional: false, speed_limit: 0, undock_name: '{"description": {"end_waypoint":
+          "SCM_in"}, "mission_name": "rmf_move_to_position", "dock_name": "enter_scm"}'}
+    - - 42
+      - 91
+      - {is_bidirectional: false, speed_limit: 0}
+    - - 91
+      - 87
+      - {dock_name: '{"description": {"end_waypoint": "SCM_out"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "exit_scm"}', door_name: cgh-mb-romi-dr001,
+        is_bidirectional: false, speed_limit: 0}
+    - - 90
+      - 42
+      - {is_bidirectional: false, speed_limit: 0, undock_name: '{"description": {"end_waypoint":
+          "L3_SCM_entry"}, "mission_name": "rmf_move_to_position", "dock_name": "enter_into_scm"}'}
     vertices:
     - - 46.77626457179257
       - -38.39256927632381
@@ -848,7 +848,7 @@ levels:
     - - 46.77916580570877
       - -41.32575864771316
       - {dock_name: '{"description": {"end_waypoint": "L3_Lift_Exit"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "exit_lift_L3"}', name: L3_Lift_Exit}
+          "rmf_exit_lift", "dock_name": "exit_lift_L3"}', name: L3_Lift_Exit}
     - - 44.26353809945308
       - -41.31248207581138
       - {name: ''}
@@ -996,8 +996,8 @@ levels:
       - -36.65381071622698
       - {dock_name: '{"description": {"end_waypoint": "SCM-A"}, "mission_name": "rmf_move_to_position",
           "dock_name": "enter_dock_981"}', dropoff_ingestor: SCM-A, name: SCM-A}
-    - - 13.690887749017712
-      - -35.28820836899358
+    - - 13.690801255330069
+      - -35.29474974983012
       - {name: SCM-A_Pickup, pickup_dispenser: SCM-A}
     - - 69.5137570847885
       - -29.57370373440754
@@ -1070,23 +1070,12 @@ levels:
     - - 100.45045903213665
       - -15.314843432501418
       - {name: DSOT_Pickup, pickup_dispenser: DSOT}
-    - - 14.581785573497726
-      - -35.290304870362
-      - {is_holding_point: false, name: L3_SCM}
-    - - 17.052533255082395
-      - -35.77622736627533
-      - {dock_name: '{"description": {"end_waypoint": "SCM_out"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "exit_scm"}', name: SCM_out}
-    - - 16.952507696603252
-      - -33.788884147564
-      - {dock_name: '{"description": {"end_waypoint": "SCM_in"}, "mission_name": "rmf_move_to_position",
-          "dock_name": "enter_scm"}', name: SCM_in}
     - - 13.397841540790768
       - -33.92957221438882
       - {dock_name: '{"description": {"end_waypoint": "SCM-C"}, "mission_name": "rmf_move_to_position",
           "dock_name": "enter_dock_1024"}', dropoff_ingestor: SCM-C, name: SCM-C}
-    - - 13.384778936901387
-      - -35.28749305620669
+    - - 13.384701180309357
+      - -35.29294416139811
       - {name: SCM-C_Pickup, pickup_dispenser: SCM-C}
     - - 68.3769258819857
       - -21.02006571102239
@@ -1142,8 +1131,8 @@ levels:
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-A"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_1045"}', dropoff_ingestor: OT_LiftLobby-A,
         name: OT_LiftLobby-A}
-    - - 12.610613936328612
-      - -35.28568461897416
+    - - 12.610558568544121
+      - -35.28834189282493
       - {name: ''}
     - - 10.449587905832459
       - -34.48570315152605
@@ -1174,6 +1163,14 @@ levels:
     - - 18.764818516267187
       - -34.432673125527
       - {name: ''}
+    - - 16.952507696603252
+      - -33.788884147564
+      - {dock_name: '{"description": {"end_waypoint": "SCM_in"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_scm"}', name: SCM_in}
+    - - 17.052533255082395
+      - -35.77622736627533
+      - {dock_name: '{"description": {"end_waypoint": "SCM_out"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "exit_scm"}', name: SCM_out}
     - - 10.702975046638468
       - -35.86531730564263
       - {name: ''}
@@ -1182,6 +1179,13 @@ levels:
       - {dock_name: '{"description": {"end_waypoint": "SCM_Parking_1"}, "mission_name":
           "rmf_move_to_position", "dock_name": "park_979"}', dropoff_ingestor: '',
         is_holding_point: true, name: SCM_Parking_1}
+    - - 15.23717904255005
+      - -35.3038708548313
+      - {dock_name: '{"description": {"end_waypoint": "L3_SCM_entry"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_into_scm"}', name: L3_SCM_entry}
+    - - 14.387942057521062
+      - -35.29887124548051
+      - {name: L3_SCM}
 lifts:
   cgh-mb-romi-lf001:
     dims: [1.536, 2.346]
