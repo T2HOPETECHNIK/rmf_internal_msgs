@@ -174,6 +174,7 @@ class RobotAdapterMiR:
         self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
         self.retries = pickup_config.get('retries', 10)
         self.refresh_interval = pickup_config.get('lot_refresh_interval', 10)  # minutes
+        self.abandon_on_cancel = pickup_config.get('abandon_on_cancel', False)
 
         self.web_api = web_api
         self.pickup = None
@@ -251,7 +252,6 @@ class RobotAdapterMiR:
                 self.dropoff = None
 
         # Clear error on updates
-        # TODO(XY): any issues with this? any reason we shouldn't keep clearing errors?
         if status is not None and 'errors' in status.response and len(status.response['errors']) > 0:
             self.api.clear_error()
         if status is not None and (status.response['state_id'] == MiRStateCode.PAUSE or status.response['state_id'] == MiRStateCode.ERROR):
@@ -273,13 +273,29 @@ class RobotAdapterMiR:
             # This mission is already finished, so we return early
             return
 
+        if not mission.execution.okay() and self.abandon_on_cancel:
+            if not self.pickup and not self.dropoff:
+                # This mission was cancelled outside of the fleet adapter, we check if the robot is carrying
+                # any carts. If so we'll queue a dropoff mission and abandon the cart wherever it is.
+                latch_open = self.api.read_plc(self.latch_plc_id)['value']
+                if int(latch_open) == 1:
+                    self.node.get_logger().info(f'Task is cancelled while robot [{self.name}] is carrying a cart, '
+                                                f'queueing cart dropoff mission...')
+                    abandon_queue_id = self.api.queue_mission_by_name(self.api.dropoff_mission)
+                    if not abandon_queue_id:
+                        self.node.get_logger().error(f'Mission {self.api.dropoff_mission} not supported, ignoring...')
+                    mission.execution.finished()
+                    mission.execution = None
+                    mission.done = True
+                    return
+
         mission_status = self.api.mission_queue_id_get(mission.mission_queue_id)
         executing_mission = status.response.get('mission_queue_id')
         if executing_mission == mission.mission_queue_id:
             # The current mission is still being executed, so we don't
             # need to change anything
             if mission.charge:
-                # TODO(XY): check if we can verify that a robot is charging via mode_id insteads
+                # TODO(XY): check if we can verify that a robot is charging via mode_id instead
                 if status.response.get('mission_text') == "Charging... Waiting for new mission...":
                     self.node.get_logger().info(f'Robot [{self.name}] has begun charging...')
                     mission.execution.finished()
@@ -318,7 +334,8 @@ class RobotAdapterMiR:
             tier = Tier.Error
             category = mission_status['state']
             detail = {
-                'mission_queue_id': mission.mission_queue_id # TODO: figure out what would be best to put in here
+                'mission_queue_id': mission.mission_queue_id,
+                'message': 'Mission has been aborted.'
             }
             # Save the issue ticket somewhere so that we can resolve it later
             self.nav_issue_ticket = self.update_handle.more().create_issue(tier, category, detail)
@@ -499,9 +516,6 @@ class RobotAdapterMiR:
         mission.set_mission_queue_id(mission_queue_id)
 
     def perform_action(self, category, description, execution):
-        # TODO(@mxgrey): Implement this for the types of actions that we want
-        # to support
-
         task_id = self.update_handle.more().current_task_id()
 
         # If custom delivery pickup
@@ -700,7 +714,8 @@ class RobotAdapterMiR:
                 if seconds_passed > self.search_timeout:
                     # Mark mission as completed, but we'll know that cart is missing since ID read is 0
                     # Delete mission from mir first
-                    # TODO
+                    self.api.mission_queue_id_delete(pickup.mission_queue_id)
+                    self.node.get_logger().info(f'Dock to cart mission {pickup.mission_queue_id} timed out! Configured search timeout is {self.search_timeout} seconds.')
                     pickup.state = PickupState.DOCK_COMPLETED
                 return
             case PickupState.DOCK_COMPLETED:

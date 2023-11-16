@@ -191,10 +191,12 @@ class MirAPI:
 
     def dock(self, mission_name, start_waypoint, end_waypoint):
         mission_params = None
-        self.update_known_positions()
 
         # Get parameters for start and end waypoints
         end_wp = self.known_positions.get(end_waypoint)
+        if not end_wp:
+            self.update_known_positions()
+            end_wp = self.known_positions.get(end_waypoint)
         assert end_wp is not None
         end_wp_guid = end_wp.get('guid')
         assert end_wp_guid is not None
@@ -204,8 +206,12 @@ class MirAPI:
         # Start waypoint is optional
         if start_waypoint is not None:
             start_wp = self.known_positions.get(start_waypoint)
+            if not start_wp:
+                self.update_known_positions()
+                start_wp = self.known_positions.get(start_waypoint)
             assert start_wp is not None
             start_wp_guid = start_wp.get('guid')
+            assert start_wp_guid is not None
             start_param = self.get_mission_params_with_value(mission_name, 'move', 'start_waypoint', start_wp_guid)
             mission_params = start_param + end_param
 
