@@ -3858,6 +3858,15 @@ levels:
       - [292, 256, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [942, 1017, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1017, 1018, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+  CGH:
+    drawing:
+      filename: outside.png
+    elevation: 20
+    fiducials:
+      - [1496.066, 1194.943, lift_top_left]
+      - [1496.373, 1262.7, lift_bottom_left]
+    layers:
+      {}
 lifts:
   cgh-mb-romi-lf001:
     depth: 2.3460000000000001
