@@ -1,5 +1,8 @@
 building_name: cgh
 levels:
+  CGH:
+    lanes: []
+    vertices: []
   CSSD_OT-B1:
     lanes:
     - - 0
@@ -845,15 +848,15 @@ levels:
       - {dock_name: '{"description": {"start_waypoint": "Lift_L3_to_B1_Stop", "end_waypoint":
           "MOT_L3_to_B1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift_L3"}',
         lift: cgh-mb-romi-lf001, lift_cabin: cgh-mb-romi-lf001, name: MOT_Lift}
-    - - 46.77916580570877
-      - -41.32575864771316
+    - - 46.71930446861828
+      - -41.94585598720375
       - {dock_name: '{"description": {"end_waypoint": "L3_Lift_Exit"}, "mission_name":
           "rmf_exit_lift", "dock_name": "exit_lift_L3"}', name: L3_Lift_Exit}
-    - - 44.26353809945308
-      - -41.31248207581138
+    - - 44.25917020102697
+      - -41.929821230334255
       - {name: ''}
-    - - 44.25643949185429
-      - -42.31734908332668
+    - - 44.2526579142694
+      - -42.853019231738074
       - {name: ''}
     - - 44.207568963406864
       - -49.22361574945081
@@ -861,8 +864,8 @@ levels:
     - - 44.16798150875684
       - -54.81840726970689
       - {name: Beacon_1}
-    - - 46.72538235975766
-      - -42.314168940419464
+    - - 46.704449342368875
+      - -42.872667048555755
       - {name: L3_Lift_Entry}
     - - 25.141856072343636
       - -34.46060667519892
@@ -1092,14 +1095,14 @@ levels:
     - - 44.234364313010225
       - -45.43770738951864
       - {name: OT_LiftLobby-D_Pickup, pickup_dispenser: OT_LiftLobby-D}
-    - - 46.697451580286454
-      - -43.358973282395766
+    - - 46.69661039260812
+      - -43.36189684537033
       - {name: OT_LiftLobby-A_Pickup, pickup_dispenser: OT_LiftLobby-A}
-    - - 46.69622465392313
-      - -44.383718005267035
+    - - 46.680309406379315
+      - -44.379842402713415
       - {name: OT_LiftLobby-B_Pickup, pickup_dispenser: OT_LiftLobby-B}
-    - - 46.698226646129896
-      - -45.44348188465073
+    - - 46.663271867531826
+      - -45.44292918261102
       - {name: OT_LiftLobby-C_Pickup, pickup_dispenser: OT_LiftLobby-C}
     - - 45.172632948344656
       - -43.34675390809777
