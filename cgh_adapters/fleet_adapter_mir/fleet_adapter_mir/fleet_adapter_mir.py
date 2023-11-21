@@ -16,7 +16,7 @@ import rmf_adapter
 import rmf_adapter.easy_full_control as rmf_easy
 from rmf_adapter import Transformation
 from icecream import ic
-from .robot_adapter_mir import RobotAdapterMiR
+from .robot_adapter_mir import RobotAdapterMiR, LotDispatcher
 from .web_api import RmfWebAPI
 
 ###############################################################################
@@ -146,6 +146,10 @@ def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
     update_frequency = config_yaml['rmf_fleet']['robot_state_update_frequency']
     debug = config_yaml['rmf_fleet']['debug']
 
+    dispatch_zones = pickup_config['zones']
+    refresh_interval = pickup_config.get('lot_refresh_interval', 2)  # hours
+    lot_dispatcher = LotDispatcher(dispatch_zones, refresh_interval)
+
     event_loop = asyncio.new_event_loop()
 
     web_api = RmfWebAPI(web_config['url'])
@@ -163,7 +167,8 @@ def create_fleet(fleet_config, config_yaml, cmd_node) -> FleetAdapterMiR:
             fleet_config,
             cmd_node,
             event_loop,
-            debug
+            lot_dispatcher,
+            debug,
         ))
 
     return FleetAdapterMiR(cmd_node, adapter, fleet_handle, robots_handles, update_frequency, event_loop)

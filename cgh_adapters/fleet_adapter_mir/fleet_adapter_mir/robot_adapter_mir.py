@@ -56,6 +56,35 @@ class Dropoff:
     mission_queue_id: str
 
 
+class LotDispatcher:
+    def __init__(self, dispatch_zones, refresh_interval):
+        self.dispatch_zones = dispatch_zones
+        self.refresh_interval = refresh_interval # hours
+        self.last_dispatched_lot_index = {}
+        self.pending_refresh = {}
+
+    def get_dispatch_zones(self):
+        return self.dispatch_zones
+
+    def get_next_lot(self, zone):
+        if zone not in self.dispatch_zones:
+            return None
+        if zone not in self.last_dispatched_lot_index:
+            next_lot = self.dispatch_zones[zone][0]
+            self.last_dispatched_lot_index[zone] = 0
+            return next_lot
+        new_index = 0
+        zone_lots = self.dispatch_zones[zone]
+        last_lot_idx = self.last_dispatched_lot_index[zone]
+        if last_lot_idx < len(zone_lots) - 1:
+            new_index = last_lot_idx + 1
+        self.last_dispatched_lot_index[zone] = new_index
+        return self.dispatch_zones[zone][new_index]
+
+    def refresh(self):
+        pass
+
+
 # Parallel processing solution derived from
 # https://stackoverflow.com/a/59385935
 def parallel(f):
@@ -109,6 +138,7 @@ class RobotAdapterMiR:
         fleet_config,
         node: Node,
         event_loop,
+        lot_dispatcher,
         debug=False
     ):
         self.name = name
@@ -163,8 +193,7 @@ class RobotAdapterMiR:
                 )
 
         # Delivery related params
-        self.pending_last_dispatch_refresh = False
-        self.last_dispatched_lot = {}
+        self.lot_dispatcher = lot_dispatcher
         self.scan_plc_id = pickup_config['scan_plc_id']
         self.latch_plc_id = pickup_config['latch_plc_id']
         self.unlatch_plc_id = pickup_config['unlatch_plc_id']
@@ -173,7 +202,6 @@ class RobotAdapterMiR:
         self.search_timeout = pickup_config.get('search_timeout', 60)  # seconds
         self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
         self.retries = pickup_config.get('retries', 10)
-        self.refresh_interval = pickup_config.get('lot_refresh_interval', 10)  # minutes
 
         self.web_api = web_api
         self.pickup = None
@@ -224,24 +252,6 @@ class RobotAdapterMiR:
                 f'Robot is localizing, ignore status update')
             return
         self.update_handle.update(status.state, self.activity)
-
-        # Check if we are past the 30 interval, if so we'll refresh the last dispatched lot
-        nanoseconds = float(self.node.get_clock().now().nanoseconds)
-        seconds = nanoseconds / 1e9
-        dt = datetime.datetime.fromtimestamp(seconds)
-        # We refresh the dispatched lots one minute before the 30-minute time block
-        if ((dt.minute + 1) % self.refresh_interval == 0) and len(self.last_dispatched_lot) > 0:
-            # Ideally the pickups should have completed by now
-            if self.pickup is not None:
-                self.pending_last_dispatch_refresh = True
-            else:
-                self.node.get_logger().info(f'Refreshing last dispatched lot!')
-                self.last_dispatched_lot = {}
-                self.pending_last_dispatch_refresh = False
-        elif self.pending_last_dispatch_refresh and self.pickup is None:
-            self.node.get_logger().info(f'Clearing pending last dispatched lot refresh.')
-            self.last_dispatched_lot = {}
-            self.pending_last_dispatch_refresh = False
 
         # Delivery related checks
         if self.pickup is not None:
@@ -591,14 +601,7 @@ class RobotAdapterMiR:
             # For sequential hunting, we only have one pickup point, which is
             # the next lot from the last dispatched lot
             if pickup_type == 'delivery_sequential_lot_pickup':
-                dispatched_idx = 0 # default - for new zones and zones that reached the last lot
-                if pickup_place in self.last_dispatched_lot:
-                    last_lot_idx = self.last_dispatched_lot[pickup_place]
-                    if last_lot_idx < len(zone_lots) - 1:
-                        # If not last lot, set as next lot instead
-                        dispatched_idx = last_lot_idx + 1
-                self.last_dispatched_lot[pickup_place] = dispatched_idx
-                pickup_pt = zone_lots[dispatched_idx]
+                pickup_pt = self.lot_dispatcher.get_next_lot(pickup_place)
                 pickup_points.append(pickup_pt)
             # For area hunting, we follow the standard list of pickup points
             elif pickup_type == 'delivery_area_pickup':
