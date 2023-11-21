@@ -23,6 +23,7 @@ from yaml import YAMLObject
 
 import rclpy
 from rclpy.node import Node
+from rclpy.duration import Duration
 from rclpy.qos import qos_profile_system_default
 from rclpy.qos import QoSProfile
 from rclpy.qos import QoSHistoryPolicy as History
@@ -44,9 +45,11 @@ class CGHLiftAdapter(Node):
         self.lift_request = None
 
         # Number of times to retry request
-        self.retries = 0
-        if 'retries' in config['fleet']:
-            self.retries = config['fleet']['retries']
+        self.retries = config['fleet'].get('retries', 0)
+
+        # Set start time for lift adapter to receive lift requests
+        start_gap = config['fleet'].get('start_gap', 5)
+        self.adapter_start_time = self.get_clock().now() + Duration(seconds=start_gap*60)
 
         # Initialize status
         self.get_logger().info('Initializing with status.')
@@ -140,6 +143,11 @@ class CGHLiftAdapter(Node):
 
     def lift_request_callback(self, msg):
         if msg.lift_name != self.lift_name:
+            return
+
+        # We don't entertain lift requests received until after a time gap after initializing
+        now = self.get_clock().now()
+        if now < self.adapter_start_time:
             return
 
         self.lift_request = msg

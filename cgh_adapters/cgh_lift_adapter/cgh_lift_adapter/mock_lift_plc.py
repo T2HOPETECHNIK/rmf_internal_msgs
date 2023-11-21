@@ -116,7 +116,7 @@ def main(argv=sys.argv):
         description="Configure and spin up the mock lift server")
     parser.add_argument("-c", "--config_file", type=str, required=True,
                         help="Path to the config.yaml file")
-    parser.add_argument("-r", "--react", type=bool, required=True,
+    parser.add_argument("-r", "--react", type=int, required=True,
                         help="Whether the lift reacts to a floor request")
     args = parser.parse_args(argv[1:])
     print(f"Starting mock lift server...")
