@@ -174,13 +174,13 @@ class RobotAdapterMiR:
         self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
         self.retries = pickup_config.get('retries', 10)
         self.refresh_interval = pickup_config.get('lot_refresh_interval', 10)  # minutes
-        self.abandon_on_cancel = pickup_config.get('abandon_on_cancel', False)
 
         self.web_api = web_api
         self.pickup = None
         self.dropoff = None
         self.nav_issue_ticket = None  # We should only have one issue ticket at a time to manage unsuccessful missions
         self.requested_replan = False
+        self.replan_counts = 0
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -273,22 +273,6 @@ class RobotAdapterMiR:
             # This mission is already finished, so we return early
             return
 
-        if not mission.execution.okay() and self.abandon_on_cancel:
-            if not self.pickup and not self.dropoff:
-                # This mission was cancelled outside of the fleet adapter, we check if the robot is carrying
-                # any carts. If so we'll queue a dropoff mission and abandon the cart wherever it is.
-                latch_open = self.api.read_plc(self.latch_plc_id)['value']
-                if int(latch_open) == 1:
-                    self.node.get_logger().info(f'Task is cancelled while robot [{self.name}] is carrying a cart, '
-                                                f'queueing cart dropoff mission...')
-                    abandon_queue_id = self.api.queue_mission_by_name(self.api.dropoff_mission)
-                    if not abandon_queue_id:
-                        self.node.get_logger().error(f'Mission {self.api.dropoff_mission} not supported, ignoring...')
-                    mission.execution.finished()
-                    mission.execution = None
-                    mission.done = True
-                    return
-
         mission_status = self.api.mission_queue_id_get(mission.mission_queue_id)
         executing_mission = status.response.get('mission_queue_id')
         if executing_mission == mission.mission_queue_id:
@@ -324,11 +308,18 @@ class RobotAdapterMiR:
                 self.nav_issue_ticket.resolve(msg)
                 self.nav_issue_ticket = None
                 self.node.get_logger().info(f'Issue ticket is resolved!')
-            # If there was a replan request, we trigger a replan again
-            if self.requested_replan:
-                self.update_handle.more().replan()
-                self.requested_replan = False
+                self.replan_counts = 0
         elif mission_status['state'] == 'Aborted':
+            # If we have replanned for the X-th time, we continue trying but also publish a warning
+            # alert to the web to request for manual intervention
+            if self.replan_counts >= self.retries:
+                self.publish_ros_alert(
+                    task_id=self.update_handle.more().current_task_id(),
+                    pickup=None,
+                    category=DeliveryAlertCategory.OBSTRUCTED,
+                    tier=DeliveryAlertTier.WARNING,
+                    detected_cart=None)
+
             # The robot is unable to perform the mission for some reason, so we
             # raise an issue and re-attempt the mission.
             tier = Tier.Error
@@ -344,6 +335,9 @@ class RobotAdapterMiR:
             # After issuing a ticket, let's request a replan
             mission.done = True
             self.update_handle.more().replan()
+            # We keep track of the number of times we are replanning for the same mission
+            self.replan_counts += 1
+            self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
 
 
     def _make_callbacks(self):
@@ -365,10 +359,6 @@ class RobotAdapterMiR:
 
     def navigate(self, destination, execution):
         mission = self.mission
-        # If there is a docking mission in progress, we don't replan and flag it
-        if mission is not None and mission.docking:
-            self.requested_replan = True
-            return
 
         # If the robot already has a mission, cancel it
         self.request_stop(self.mission)
@@ -573,8 +563,8 @@ class RobotAdapterMiR:
             self.pickup = None
 
         # Check if robot's latch is open
-        value = self.api.read_plc(self.latch_plc_id)['value']
-        if int(value) == 1:
+        value = self.api.read_plc(self.latch_plc_id)
+        if value:
             # Latch is open, unable to perform pickup
             self.node.get_logger().info(f'Cart latch is open, unable to perform pickup')
             return
@@ -723,8 +713,12 @@ class RobotAdapterMiR:
                     pickup.mission_start_time = None
 
                 # Check if ID is assigned
-                current_id = self.api.read_plc(self.scan_plc_id)['value']
-                current_cart = self.assign_cart(int(current_id))
+                current_id = self.api.read_plc(self.scan_plc_id)
+                if current_id is None:
+                    # HTTP call failed, we try reading until we get something from the robot
+                    self.node.get_logger().info(f'Unable to read cart ID from the robot, retrying...')
+                    return
+                current_cart = self.assign_cart(current_id)
 
                 # If correct ID, send pickup mission
                 if current_cart == pickup.cart_id:
@@ -786,8 +780,8 @@ class RobotAdapterMiR:
 
             case PickupState.PICKUP_REQUESTED:
                 # Wait for latch PLC to become open
-                value = self.api.read_plc(self.latch_plc_id)['value']
-                if int(value) == 1:
+                value = self.api.read_plc(self.latch_plc_id)
+                if value:
                     # Latch successfully opened!
                     pickup.state = PickupState.PICKUP_SUCCESS
                     pickup.latching = False
@@ -927,45 +921,61 @@ class RobotAdapterMiR:
     # Same as publish_alert but publishes to a ROS 2 topic instead of a POST call
     def publish_ros_alert(self,
                           task_id: str,
-                          pickup: Pickup,
+                          pickup: Pickup | None,
                           category: int,
                           tier: int,
                           detected_cart: str | None):
 
-        goal_cart = pickup.cart_id
-        pickup_type = pickup.type
-
-        pickup_place = ''
-        delivery_type = ''
-        if pickup_type == 'delivery_pickup':
-            delivery_type = 'a 1:1'
-            pickup_lot = pickup.pickup_points[0]
-            pickup_place = f'Lot [{pickup_lot}]'
-        elif pickup_type == 'delivery_sequential_lot_pickup':
-            delivery_type = 'a Sequential'
-            pickup_lot = pickup.pickup_points[0]
-            pickup_place = f'Lot [{pickup_lot}]'
-        elif pickup_type == 'delivery_area_pickup':
-            delivery_type = 'an Area'
-            pickup_zone = pickup.pickup_zone
-            pickup_place = f'Zone [{pickup_zone}]'
+        msg = ''
 
         category_msg = ''
         if category == DeliveryAlertCategory.MISSING:
             category_msg = f'No cart detected in lot. '
         elif category == DeliveryAlertCategory.WRONG:
             category_msg = f'Detected cart [{detected_cart}] instead. '
+        elif category == DeliveryAlertCategory.OBSTRUCTED:
+            category_msg = f'Its goal waypoint is obstructed. '
 
         tier_msg = ''
-        if tier == DeliveryAlertTier.WARNING:
+        if category == DeliveryAlertCategory.OBSTRUCTED and tier == DeliveryAlertTier.WARNING:
+            tier_msg = f'Please check and make sure that the robot\'s surrounding is clear and/or ' + \
+                       f'there is nothing blocking its dropoff point.'
+        elif tier == DeliveryAlertTier.WARNING:
             tier_msg = f'Please check and make sure that the correct cart is present and aligned ' + \
                        f'properly before resuming the task.'
         elif tier == DeliveryAlertTier.ERROR:
             tier_msg = f'Please check and make sure that the correct cart is present and aligned ' + \
                        f'properly before resubmitting the task. Task is cancelled.'
 
-        msg = f'Robot failed to pick up cart [{goal_cart}] at {pickup_place} during {delivery_type} delivery. ' + \
-              f'{category_msg}' + f'{tier_msg}'
+        if not pickup:
+            # If there's no pickup object, this DeliveryAlert is for generic warnings such as
+            # obstructed goal or cancellation behaviour
+            pass
+
+            msg = f'Robot [{self.name}] is unable to continue its task. ' + \
+                f'{category_msg}' + f'{tier_msg}'
+
+        else:
+            goal_cart = pickup.cart_id
+            pickup_type = pickup.type
+
+            pickup_place = ''
+            delivery_type = ''
+            if pickup_type == 'delivery_pickup':
+                delivery_type = 'a 1:1'
+                pickup_lot = pickup.pickup_points[0]
+                pickup_place = f'Lot [{pickup_lot}]'
+            elif pickup_type == 'delivery_sequential_lot_pickup':
+                delivery_type = 'a Sequential'
+                pickup_lot = pickup.pickup_points[0]
+                pickup_place = f'Lot [{pickup_lot}]'
+            elif pickup_type == 'delivery_area_pickup':
+                delivery_type = 'an Area'
+                pickup_zone = pickup.pickup_zone
+                pickup_place = f'Zone [{pickup_zone}]'
+
+            msg = f'Robot [{self.name}] failed to pick up cart [{goal_cart}] at {pickup_place} during {delivery_type} delivery. ' + \
+                f'{category_msg}' + f'{tier_msg}'
 
         alert_id = datetime.datetime.now().strftime("delivery-alert-%Y-%m-%d-%H-%M-%S")
         ros_msg = DeliveryAlert()
@@ -1043,8 +1053,8 @@ class RobotAdapterMiR:
 
     def release_cart(self):
         # If robot latch is open, close it
-        value = self.api.read_plc(self.latch_plc_id)['value']
-        if int(value) == 1:
+        value = self.api.read_plc(self.latch_plc_id)
+        if value:
             self.node.get_logger().info(f'Robot detected to have latch open, dropping off cart...')
             self.dropoff = Dropoff(
                 execution=None,
@@ -1052,9 +1062,8 @@ class RobotAdapterMiR:
             # Dropoff mission will take care of the lot exit, so we can return here
             return
         # If robot is under a cart, exit lot
-        current_id = self.api.read_plc(self.scan_plc_id)['value']
-        current_cart = self.assign_cart(int(current_id))
-        if current_cart is not None:
+        current_id = self.api.read_plc(self.scan_plc_id)
+        if current_id:
             self.node.get_logger().info(f'Cart detected above robot during a release call, exiting lot...')
             self.api.exit_lot()
 

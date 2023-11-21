@@ -661,7 +661,8 @@ class MirAPI:
             response = requests.get(self.prefix + f'registers/{register_id}', headers = self.headers, timeout = self.timeout)
             if self.debug:
                 print(f"Response: {response.headers}")
-            return response.json()
+            # Response value is string, return integer of value
+            return int(response.json().get('value', 0))
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
             return None
