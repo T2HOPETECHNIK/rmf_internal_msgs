@@ -148,7 +148,6 @@ rmf_delivery:
     #   end: 399
   retries: 5
   lot_refresh_interval: 30  # no. of minutes before refreshing the stored lots
-  abandon_on_cancel: True
 
 # RMF Web configuration
 rmf_web:

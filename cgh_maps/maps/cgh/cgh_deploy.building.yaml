@@ -24,7 +24,7 @@ levels:
     doors:
       - [11, 773, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mb-romi-dr003], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
     drawing:
-      filename: B1-cleaned-aligned-with-deploy.png
+      filename: CSSD_OT-B1.png
     elevation: 0
     features:
       - {id: "{3b2d3b25-56a3-4b26-8285-c98961a64134}", name: "", x: 1862.787, y: 1192.6320000000001}
@@ -58,6 +58,7 @@ levels:
       - [768, 753, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [762, 753, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [763, 753, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [755, 774, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       {}
     measurements:
@@ -820,7 +821,7 @@ levels:
       - [1505.008, 1106.287, 0, B1_Lift_PreEntry, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"B1_Lift_PreEntry\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"pre_enter_lift_B1\"}"]}]
       - [1818.1110000000001, 1101.7349999999999, 0, B1_CSSD]
       - [1791.4459999999999, 941.33699999999999, 0, CSSD_Sterile_Zone-1, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-1\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_754\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-1]}]
-      - [1658.8499999999999, 1104.05, 0, ""]
+      - [1576.7270000000001, 1105.2439999999999, 0, ""]
       - [1505.1679999999999, 1149.9369999999999, 0, B1_Lift_Exit, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"B1_Lift_Exit\"}, \"mission_name\": \"rmf_exit_lift\", \"dock_name\": \"exit_lift_B1\"}"]}]
       - [1551.857, 1150.097, 0, B1_Lift_PostExit, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"B1_Lift_PostExit\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"post_exit_lift_B1\"}"]}]
       - [1790.8330000000001, 910.91800000000001, 0, CSSD_Sterile_Zone-2, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-2\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_759\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-2]}]
@@ -839,6 +840,7 @@ levels:
       - [1475.336, 1198.7639999999999, 0, ""]
       - [1528.8779999999999, 1199.816, 0, ""]
       - [1859.9829999999999, 980.18700000000001, 0, ""]
+      - [1494.855, 1127.905, 0, CSSD_Emergency-1, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Emergency-1\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_774\"}"]}]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [2, 3, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
