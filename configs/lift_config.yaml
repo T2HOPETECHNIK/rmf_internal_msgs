@@ -2,6 +2,8 @@ lift:
   name: "cgh-mb-romi-lf001"
   timeout: 10 # no. of minutes from last fleet call to release lift automatically
   door_close: 10 # no. of seconds from release control request for lift to set door as closed
+  update_gap: 0.5 # seconds
+  release_call_gap: 1.0 # seconds
 fleet:
   name: "mir"
   retries: 3

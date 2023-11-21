@@ -38,6 +38,11 @@
     </include>
   </group>
 
+  <!-- Mutex Groups -->
+  <group>
+    <node pkg="rmf_fleet_adapter" exec="mutex_group_supervisor" output="both" />
+  </group>
+
   <!-- Door Supervisor -->
   <group>
     <node pkg="rmf_fleet_adapter" exec="door_supervisor">
