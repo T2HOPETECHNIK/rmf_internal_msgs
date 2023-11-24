@@ -771,7 +771,7 @@ levels:
     - - 82
       - 83
       - {dock_name: '{"description": {"end_waypoint": "SCM_in"}, "mission_name": "rmf_move_to_position",
-          "dock_name": "enter_scm"}', is_bidirectional: false, mutex: storage_room_entry}
+          "dock_name": "enter_scm"}', is_bidirectional: false, mutex: storage_room_enter_1}
     - - 84
       - 82
       - {is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "SCM_out"},
@@ -801,12 +801,15 @@ levels:
       - 87
       - {dock_name: '{"description": {"end_waypoint": "L3_SCM_entry"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_into_scm"}', door_name: cgh-mb-romi-dr001,
-        is_bidirectional: false, mutex: storage_room, undock_name: '{"description":
+        is_bidirectional: false, mutex: storage_room_enter_0, undock_name: '{"description":
           {"end_waypoint": "SCM_in"}, "mission_name": "rmf_move_to_position", "dock_name":
           "enter_scm"}'}
     - - 40
       - 88
-      - {is_bidirectional: false, mutex: storage_room}
+      - {mutex: storage_room}
+    - - 88
+      - 40
+      - {mutex: storage_room}
     - - 88
       - 84
       - {dock_name: '{"description": {"end_waypoint": "SCM_out"}, "mission_name":
@@ -1182,11 +1185,11 @@ levels:
       - {name: ''}
     - - 18.764818516267187
       - -34.432673125527
-      - {name: ''}
+      - {mutex: storage_room_enter_1, name: ''}
     - - 16.952507696603252
       - -33.788884147564
       - {dock_name: '{"description": {"end_waypoint": "SCM_in"}, "mission_name": "rmf_move_to_position",
-          "dock_name": "enter_scm"}', mutex: storage_room_entry, name: SCM_in}
+          "dock_name": "enter_scm"}', mutex: storage_room_enter_0, name: SCM_in}
     - - 17.052533255082395
       - -35.77622736627533
       - {dock_name: '{"description": {"end_waypoint": "SCM_out"}, "mission_name":
