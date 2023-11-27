@@ -1,4 +1,20 @@
 building_name: cgh
+doors:
+  cgh-mb-romi-dr001:
+    endpoints:
+    - [15.975741070083476, -36.70410302556727]
+    - [15.97975170534291, -33.48666141236674]
+    map: CSSD_OT-L3
+  cgh-mb-romi-dr002:
+    endpoints:
+    - [70.31156032497297, -13.610690062277234]
+    - [70.2469783385101, -16.707708254679243]
+    map: CSSD_OT-L3
+  cgh-mb-romi-dr003:
+    endpoints:
+    - [55.817321346815824, -30.425723970871445]
+    - [57.73953779714745, -30.427990113228223]
+    map: CSSD_OT-B1
 levels:
   CGH:
     lanes: []
@@ -7,162 +23,174 @@ levels:
     lanes:
     - - 0
       - 1
-      - {undock_name: '{"description": {"end_waypoint": "B1_Lift_PreEntry"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "pre_enter_lift_B1"}'}
-    - - 1
-      - 0
-      - {dock_name: '{"description": {"end_waypoint": "B1_Lift_PreEntry"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "pre_enter_lift_B1"}'}
-    - - 1
-      - 2
-      - {}
-    - - 2
-      - 1
-      - {}
-    - - 3
-      - 4
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_Exit"}, "mission_name":
           "rmf_exit_lift", "dock_name": "exit_lift_B1"}', is_bidirectional: false,
         undock_name: '{"description": {"start_waypoint": "B1_Lift_Entry", "end_waypoint":
           "CSSD_B1_to_L3_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift_B1"}'}
-    - - 4
-      - 5
+    - - 1
+      - 2
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_PostExit"}, "mission_name":
           "rmf_move_to_position", "dock_name": "post_exit_lift_B1"}', is_bidirectional: false,
         undock_name: '{"description": {"end_waypoint": "B1_Lift_Exit"}, "mission_name":
           "rmf_exit_lift", "dock_name": "exit_lift_B1"}'}
-    - - 0
-      - 3
+    - - 3
+      - 0
       - {dock_name: '{"description": {"start_waypoint": "B1_Lift_Entry", "end_waypoint":
           "CSSD_B1_to_L3_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift_B1"}',
-        is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "B1_Lift_PreEntry"},
-          "mission_name": "rmf_move_to_position", "dock_name": "pre_enter_lift_B1"}'}
+        is_bidirectional: false, mutex: B1_lift_lobby, undock_name: '{"description":
+          {"end_waypoint": "B1_Lift_PreEntry"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "pre_enter_lift_B1"}'}
+    - - 4
+      - 5
+      - {mutex: CSSD_sterile_zone}
+    - - 5
+      - 4
+      - {mutex: CSSD_sterile_zone}
+    - - 5
+      - 6
+      - {mutex: CSSD_sterile_zone}
+    - - 6
+      - 5
+      - {mutex: CSSD_sterile_zone}
     - - 6
       - 7
-      - {}
+      - {mutex: CSSD_sterile_zone}
     - - 7
       - 6
-      - {}
+      - {mutex: CSSD_sterile_zone}
     - - 7
       - 8
-      - {}
+      - {mutex: CSSD_sterile_zone}
     - - 8
       - 7
-      - {}
+      - {mutex: CSSD_sterile_zone}
     - - 8
       - 9
-      - {}
-    - - 9
-      - 8
-      - {}
-    - - 9
-      - 10
-      - {}
-    - - 10
-      - 9
-      - {}
-    - - 10
-      - 11
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-5"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_762"}', speed_limit: 0.001}
-    - - 11
-      - 10
-      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-5"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_762"}'}
+          "rmf_move_to_position", "dock_name": "enter_dock_762"}', mutex: CSSD_sterile_zone,
+        speed_limit: 0.001}
     - - 9
-      - 12
-      - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-4"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_760"}', speed_limit: 0.001}
-    - - 12
-      - 9
-      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-4"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_760"}'}
-    - - 8
-      - 13
-      - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-3"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_761"}', speed_limit: 0.001}
-    - - 13
       - 8
-      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-3"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_761"}'}
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "CSSD_Sterile_Zone-5"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_762"}'}
     - - 7
-      - 14
-      - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-2"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_759"}', speed_limit: 0.001}
-    - - 14
+      - 10
+      - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-4"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_760"}', mutex: CSSD_sterile_zone,
+        speed_limit: 0.001}
+    - - 10
       - 7
-      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-2"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_759"}'}
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "CSSD_Sterile_Zone-4"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_760"}'}
     - - 6
-      - 15
-      - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-1"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_754"}', speed_limit: 0.001}
-    - - 15
+      - 11
+      - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-3"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_761"}', mutex: CSSD_sterile_zone,
+        speed_limit: 0.001}
+    - - 11
       - 6
-      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-1"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_754"}'}
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "CSSD_Sterile_Zone-3"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_761"}'}
+    - - 5
+      - 12
+      - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-2"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_759"}', mutex: CSSD_sterile_zone,
+        speed_limit: 0.001}
+    - - 12
+      - 5
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "CSSD_Sterile_Zone-2"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_759"}'}
+    - - 4
+      - 13
+      - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-1"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_754"}', mutex: CSSD_sterile_zone,
+        speed_limit: 0.001}
+    - - 13
+      - 4
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "CSSD_Sterile_Zone-1"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_754"}'}
+    - - 14
+      - 15
+      - {dock_name: '{"description": {"end_waypoint": "CSSD_LiftLobby-1"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_770"}', mutex: CSSD_sterile_zone_exit,
+        speed_limit: 0.001}
+    - - 15
+      - 14
+      - {mutex: CSSD_sterile_zone_exit, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "CSSD_LiftLobby-1"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_770"}'}
     - - 16
       - 17
-      - {dock_name: '{"description": {"end_waypoint": "CSSD_LiftLobby-1"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_770"}', speed_limit: 0.001}
+      - {dock_name: '{"description": {"end_waypoint": "CSSD_LiftLobby-2"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_771"}', mutex: CSSD_sterile_zone_exit,
+        speed_limit: 0.001}
     - - 17
       - 16
-      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "CSSD_LiftLobby-1"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_770"}'}
-    - - 18
-      - 19
-      - {dock_name: '{"description": {"end_waypoint": "CSSD_LiftLobby-2"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_771"}', speed_limit: 0.001}
-    - - 19
+      - {mutex: CSSD_sterile_zone_exit, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "CSSD_LiftLobby-2"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_771"}'}
+    - - 4
       - 18
-      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "CSSD_LiftLobby-2"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_771"}'}
-    - - 5
-      - 1
+      - {door_name: cgh-mb-romi-dr003, is_bidirectional: false, mutex: CSSD_sterile_zone}
+    - - 2
+      - 19
       - {is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "B1_Lift_PostExit"},
           "mission_name": "rmf_move_to_position", "dock_name": "post_exit_lift_B1"}'}
-    - - 16
-      - 2
+    - - 20
+      - 19
       - {}
-    - - 2
-      - 16
+    - - 19
+      - 20
       - {}
-    - - 18
-      - 2
-      - {}
-    - - 2
+    - - 21
       - 18
       - {}
-    - - 6
-      - 2
-      - {door_name: cgh-mb-romi-dr003}
+    - - 18
+      - 21
+      - {}
+    - - 21
+      - 4
+      - {door_name: cgh-mb-romi-dr003, is_bidirectional: false, mutex: CSSD_sterile_zone_queue_0}
     - - 2
-      - 6
-      - {door_name: cgh-mb-romi-dr003}
-    - - 1
+      - 22
+      - {is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "B1_Lift_PostExit"},
+          "mission_name": "rmf_move_to_position", "dock_name": "post_exit_lift_B1"}'}
+    - - 22
+      - 21
+      - {mutex: CSSD_sterile_zone_queue_1}
+    - - 21
+      - 22
+      - {mutex: CSSD_sterile_zone_queue_1}
+    - - 14
+      - 18
+      - {is_bidirectional: false, mutex: CSSD_sterile_zone_exit}
+    - - 16
+      - 18
+      - {is_bidirectional: false, mutex: CSSD_sterile_zone_exit}
+    - - 3
+      - 22
+      - {is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "B1_Lift_PreEntry"},
+          "mission_name": "rmf_move_to_position", "dock_name": "pre_enter_lift_B1"}'}
+    - - 18
       - 20
-      - {dock_name: '{"description": {"end_waypoint": "CSSD_Emergency-1"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_774"}'}
+      - {is_bidirectional: false}
     - - 20
-      - 1
-      - {undock_name: '{"description": {"end_waypoint": "CSSD_Emergency-1"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_774"}'}
-    vertices:
-    - - 46.72003254922722
-      - -34.34251821172175
+      - 3
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_PreEntry"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "pre_enter_lift_B1"}', name: B1_Lift_PreEntry}
-    - - 48.946408764103175
-      - -34.31014031476118
-      - {name: ''}
-    - - 56.439703375734915
-      - -34.201210266405795
-      - {name: B1_CSSD}
+          "rmf_move_to_position", "dock_name": "pre_enter_lift_B1"}', is_bidirectional: false,
+        mutex: B1_lift_lobby_queue}
+    vertices:
     - - 46.75712898917726
       - -38.394039272139565
       - {dock_name: '{"description": {"start_waypoint": "B1_Lift_Entry", "end_waypoint":
           "CSSD_B1_to_L3_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift_B1"}',
-        lift: cgh-mb-romi-lf001, lift_cabin: cgh-mb-romi-lf001, name: CSSD_Lift}
+        lift: cgh-mb-romi-lf001, lift_cabin: cgh-mb-romi-lf001, mutex: B1_lift_lobby,
+        name: CSSD_Lift}
     - - 46.72499943658455
       - -35.69754716889259
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_Exit"}, "mission_name":
@@ -171,49 +199,53 @@ levels:
       - -35.70251405624992
       - {dock_name: '{"description": {"end_waypoint": "B1_Lift_PostExit"}, "mission_name":
           "rmf_move_to_position", "dock_name": "post_exit_lift_B1"}', name: B1_Lift_PostExit}
+    - - 46.72003254922722
+      - -34.34251821172175
+      - {dock_name: '{"description": {"end_waypoint": "B1_Lift_PreEntry"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "pre_enter_lift_B1"}', name: B1_Lift_PreEntry}
     - - 56.905007591978524
       - -29.227245094594362
-      - {name: CSSD_Sterile_Zone-1_Pickup, pickup_dispenser: CSSD_Sterile_Zone-1}
+      - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-1_Pickup, pickup_dispenser: CSSD_Sterile_Zone-1}
     - - 56.90084782381676
       - -28.23939328531394
-      - {name: CSSD_Sterile_Zone-2_Pickup, pickup_dispenser: CSSD_Sterile_Zone-2}
+      - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-2_Pickup, pickup_dispenser: CSSD_Sterile_Zone-2}
     - - 56.89665701260902
       - -27.241235184767064
-      - {name: CSSD_Sterile_Zone-3_Pickup, pickup_dispenser: CSSD_Sterile_Zone-3}
+      - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-3_Pickup, pickup_dispenser: CSSD_Sterile_Zone-3}
     - - 56.89255933053923
       - -26.265086603822347
-      - {name: CSSD_Sterile_Zone-4_Pickup, pickup_dispenser: CSSD_Sterile_Zone-4}
+      - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-4_Pickup, pickup_dispenser: CSSD_Sterile_Zone-4}
     - - 56.888368519331486
       - -25.270529496609534
-      - {name: CSSD_Sterile_Zone-5_Pickup, pickup_dispenser: CSSD_Sterile_Zone-5}
+      - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-5_Pickup, pickup_dispenser: CSSD_Sterile_Zone-5}
     - - 55.630969941778105
       - -25.322837029091385
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-5"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_762"}', dropoff_ingestor: CSSD_Sterile_Zone-5,
-        name: CSSD_Sterile_Zone-5}
+        mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-5}
     - - 55.66524146454366
       - -26.27098478255917
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-4"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_760"}', dropoff_ingestor: CSSD_Sterile_Zone-4,
-        name: CSSD_Sterile_Zone-4}
+        mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-4}
     - - 55.62715164712216
       - -27.253373015746536
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-3"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_761"}', dropoff_ingestor: CSSD_Sterile_Zone-3,
-        name: CSSD_Sterile_Zone-3}
+        mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-3}
     - - 55.59291116740259
       - -28.277669361011345
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-2"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_759"}', dropoff_ingestor: CSSD_Sterile_Zone-2,
-        name: CSSD_Sterile_Zone-2}
+        mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-2}
     - - 55.61194055459035
       - -29.221967776777202
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-1"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_754"}', dropoff_ingestor: CSSD_Sterile_Zone-1,
-        name: CSSD_Sterile_Zone-1}
+        mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-1}
     - - 55.445425655935956
       - -32.611961527290994
-      - {name: CSSD_LiftLobby-1_Pickup, pickup_dispenser: CSSD_LiftLobby-1}
+      - {mutex: CSSD_sterile_zone_exit, name: CSSD_LiftLobby-1_Pickup, pickup_dispenser: CSSD_LiftLobby-1}
     - - 54.24613966046331
       - -32.61494165970539
       - {dock_name: '{"description": {"end_waypoint": "CSSD_LiftLobby-1"}, "mission_name":
@@ -221,16 +253,27 @@ levels:
         name: CSSD_LiftLobby-1}
     - - 55.445425655935956
       - -31.582760380760824
-      - {name: CSSD_LiftLobby-2_Pickup, pickup_dispenser: CSSD_LiftLobby-2}
+      - {mutex: CSSD_sterile_zone_exit, name: CSSD_LiftLobby-2_Pickup, pickup_dispenser: CSSD_LiftLobby-2}
     - - 54.23179777321903
       - -31.585988857543086
       - {dock_name: '{"description": {"end_waypoint": "CSSD_LiftLobby-2"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_771"}', dropoff_ingestor: CSSD_LiftLobby-2,
         name: CSSD_LiftLobby-2}
+    - - 55.50685984393689
+      - -34.301262003609956
+      - {mutex: CSSD_sterile_zone_exit, name: B1_CSSD}
     - - 46.404852503358825
       - -35.01360677978863
-      - {dock_name: '{"description": {"end_waypoint": "CSSD_Emergency-1"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_774"}', name: CSSD_Emergency-1}
+      - {dock_name: '', name: CSSD_Emergency-1}
+    - - 49.13983798362509
+      - -34.39401862500804
+      - {mutex: B1_lift_lobby_queue, name: ''}
+    - - 56.46503450125728
+      - -34.812696186184745
+      - {mutex: CSSD_sterile_zone_queue_0, name: ''}
+    - - 49.32181231917916
+      - -35.553910995127886
+      - {mutex: CSSD_sterile_zone_queue_1, name: ''}
   CSSD_OT-L3:
     lanes:
     - - 0
@@ -253,7 +296,7 @@ levels:
       - 0
       - {dock_name: '{"description": {"start_waypoint": "Lift_L3_to_B1_Stop", "end_waypoint":
           "MOT_L3_to_B1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift_L3"}',
-        is_bidirectional: false}
+        is_bidirectional: false, mutex: L3_lift_lobby}
     - - 5
       - 6
       - {}
@@ -600,10 +643,7 @@ levels:
       - {}
     - - 3
       - 4
-      - {}
-    - - 4
-      - 3
-      - {}
+      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
     - - 59
       - 60
       - {mutex: storage_room, speed_limit: 0.001, undock_name: '{"description": {"end_waypoint":
@@ -632,16 +672,16 @@ levels:
       - {}
     - - 3
       - 62
-      - {}
+      - {mutex: L3_lift_lobby_queue}
     - - 62
       - 3
-      - {}
+      - {mutex: L3_lift_lobby_queue}
     - - 62
       - 63
-      - {}
+      - {mutex: L3_lift_lobby_queue}
     - - 63
       - 62
-      - {}
+      - {mutex: L3_lift_lobby_queue}
     - - 63
       - 64
       - {}
@@ -663,11 +703,12 @@ levels:
     - - 62
       - 68
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-F"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1040"}'}
+          "rmf_move_to_position", "dock_name": "enter_dock_1040"}', mutex: L3_lift_lobby_queue}
     - - 68
       - 62
-      - {undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-F"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1040"}'}
+      - {mutex: L3_lift_lobby_queue, undock_name: '{"description": {"end_waypoint":
+          "OT_LiftLobby-F"}, "mission_name": "rmf_move_to_position", "dock_name":
+          "enter_dock_1040"}'}
     - - 63
       - 69
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-E"}, "mission_name":
@@ -868,6 +909,12 @@ levels:
     - - 58
       - 79
       - {}
+    - - 4
+      - 93
+      - {is_bidirectional: false, mutex: L3_lift_lobby}
+    - - 93
+      - 2
+      - {is_bidirectional: false}
     vertices:
     - - 46.77626457179257
       - -38.39256927632381
@@ -883,10 +930,10 @@ levels:
       - {name: ''}
     - - 44.2526579142694
       - -42.853019231738074
-      - {name: ''}
+      - {mutex: L3_lift_lobby_queue, name: ''}
     - - 46.704449342368875
       - -42.872667048555755
-      - {name: L3_Lift_Entry}
+      - {mutex: L3_lift_lobby, name: L3_Lift_Entry}
     - - 25.141856072343636
       - -34.46060667519892
       - {name: OT3-4_PrepRm-A_Pickup, pickup_dispenser: OT3-4_PrepRm-A}
@@ -1105,7 +1152,7 @@ levels:
       - {name: Beacon_2_holding_point}
     - - 44.2492316705602
       - -43.33584453640611
-      - {name: OT_LiftLobby-F_Pickup, pickup_dispenser: OT_LiftLobby-F}
+      - {mutex: L3_lift_lobby_queue, name: OT_LiftLobby-F_Pickup, pickup_dispenser: OT_LiftLobby-F}
     - - 44.2419460345082
       - -44.364050256949966
       - {name: OT_LiftLobby-E_Pickup, pickup_dispenser: OT_LiftLobby-E}
@@ -1114,18 +1161,18 @@ levels:
       - {name: OT_LiftLobby-D_Pickup, pickup_dispenser: OT_LiftLobby-D}
     - - 46.69661039260812
       - -43.36189684537033
-      - {name: OT_LiftLobby-A_Pickup, pickup_dispenser: OT_LiftLobby-A}
+      - {mutex: L3_lift_lobby, name: OT_LiftLobby-A_Pickup, pickup_dispenser: OT_LiftLobby-A}
     - - 46.680309406379315
       - -44.379842402713415
-      - {name: OT_LiftLobby-B_Pickup, pickup_dispenser: OT_LiftLobby-B}
+      - {mutex: L3_lift_lobby, name: OT_LiftLobby-B_Pickup, pickup_dispenser: OT_LiftLobby-B}
     - - 46.663271867531826
       - -45.44292918261102
-      - {name: OT_LiftLobby-C_Pickup, pickup_dispenser: OT_LiftLobby-C}
+      - {mutex: L3_lift_lobby, name: OT_LiftLobby-C_Pickup, pickup_dispenser: OT_LiftLobby-C}
     - - 45.172632948344656
       - -43.34675390809777
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-F"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_1040"}', dropoff_ingestor: OT_LiftLobby-F,
-        name: OT_LiftLobby-F}
+        mutex: L3_lift_lobby_queue, name: OT_LiftLobby-F}
     - - 45.15735277073272
       - -44.381880590015726
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-E"}, "mission_name":
@@ -1158,13 +1205,13 @@ levels:
       - -34.48570315152605
       - {dock_name: '{"description": {"end_waypoint": "24V_Charger_2"}, "mission_name":
           "rmf_dock_and_charge", "dock_name": "charge_965"}', is_charger: true, is_holding_point: true,
-        is_parking_spot: true, name: 24V_Charger_2, spawn_robot_name: deliveryRobot_2,
+        is_parking_spot: true, merge_radius: 0.25, name: 24V_Charger_2, spawn_robot_name: deliveryRobot_2,
         spawn_robot_type: deliveryRobot}
     - - 10.880524259097427
       - -33.39155325334513
       - {dock_name: '{"description": {"end_waypoint": "24V_Charger_1"}, "mission_name":
           "rmf_dock_and_charge", "dock_name": "charge_944"}', is_charger: true, is_holding_point: true,
-        is_parking_spot: true, name: 24V_Charger_1, spawn_robot_name: deliveryRobot_1,
+        is_parking_spot: true, merge_radius: 0.25, name: 24V_Charger_1, spawn_robot_name: deliveryRobot_1,
         spawn_robot_type: MIRRobot}
     - - 12.12537952150187
       - -33.97566423431835
@@ -1201,7 +1248,7 @@ levels:
       - -36.49479807414646
       - {dock_name: '{"description": {"end_waypoint": "SCM_Parking_1"}, "mission_name":
           "rmf_move_to_position", "dock_name": "park_979"}', dropoff_ingestor: '',
-        is_holding_point: true, name: SCM_Parking_1}
+        is_holding_point: true, merge_radius: 0.25, name: SCM_Parking_1}
     - - 15.23717904255005
       - -35.3038708548313
       - {dock_name: '{"description": {"end_waypoint": "L3_SCM_entry"}, "mission_name":
@@ -1225,6 +1272,9 @@ levels:
       - -13.374766474984325
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-C"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_1045"}', name: OT_Emergency-C}
+    - - 45.551230545685144
+      - -41.93823318122374
+      - {name: ''}
 lifts:
   cgh-mb-romi-lf001:
     dims: [1.536, 2.346]

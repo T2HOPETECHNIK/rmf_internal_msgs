@@ -187,7 +187,9 @@ class MirAPI:
         return self.queue_mission_by_name(self.move_mission, mission_params)
 
     def go_to_known_position(self, position_name):
-        self.dock(self.go_to, None, position_name)
+        if not position_name in self.known_positions:
+            return None
+        return self.dock(self.go_to, None, position_name)
 
     def dock(self, mission_name, start_waypoint, end_waypoint):
         mission_params = None

@@ -309,6 +309,8 @@ class RobotAdapterMiR:
             # The mission has finished so let's trigger execution.finished() and
             # then clear it out
             mission.execution.finished()
+            self.node.get_logger().info(f'MiR [{self.name}] has completed mission {mission.mission_queue_id}, '
+                                        f'marking ActionExecution object as finished.')
             mission.execution = None
             mission.docking = False
             mission.done = True
@@ -368,7 +370,15 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
-        mission = self.mission
+        # If destination is practically same waypoint as current position, we ignore the command
+        if destination.map == self.current_map and \
+                (self.dist(destination.position, self.last_known_status.state.position) <
+                self.update_handle.max_merge_waypoint_distance()):
+            self.node.get_logger().info(f'Ignoring navigation command for [{self.name}] because '
+                                        f'it is within the merge waypoint distance of the robot\'s '
+                                        f'current position.')
+            execution.finished()
+            return
 
         # If the robot already has a mission, cancel it
         self.request_stop(self.mission)
@@ -423,7 +433,10 @@ class RobotAdapterMiR:
         destination,
         mission_handle: MissionHandle
     ):
-        mission_queue_id = self.api.navigate(destination.position)
+        if destination.name:
+            mission_queue_id = self.api.go_to_known_position(destination.name)
+        else:
+            mission_queue_id = self.api.navigate(destination.position)
         mission_handle.set_mission_queue_id(mission_queue_id)
 
     @parallel
@@ -473,13 +486,6 @@ class RobotAdapterMiR:
             with mission.mutex:
                 if mission.mission_queue_id is not None and not mission.do_not_cancel:
                     self.api.mission_queue_id_delete(mission.mission_queue_id)
-        # If this is not a mission issued by the fleet adapter, we cancel it
-        else:
-            mission_queue = self.api.mission_queue_get()
-            if mission_queue is not None:
-                last_mission = mission_queue[-1]
-                if last_mission['state'] == 'Executing':
-                    self.api.mission_queue_id_delete(last_mission['id'])
 
     def localize(self, estimate, execution):
         self.mission = MissionHandle(execution, localize=True)
@@ -576,7 +582,18 @@ class RobotAdapterMiR:
         value = self.api.read_plc(self.latch_plc_id)
         if value:
             # Latch is open, unable to perform pickup
-            self.node.get_logger().info(f'Cart latch is open, unable to perform pickup')
+            self.node.get_logger().info(f'Robot latch is open, unable to perform pickup, '
+                                        f'publishing alert to web.')
+            task_id = self.update_handle.more().current_task_id()
+            self.cancel_task(None,
+                             task_id,
+                             f'Robot [{self.name}] latch is open, unable to perform pickup.')
+            # TODO(XY): publish alert to web
+            # self.publish_ros_alert(task_id=task_id,
+            #                        pickup=None,
+            #                        category=DeliveryAlertCategory.CANCELLED,
+            #                        tier=DeliveryAlertTier.ERROR,
+            #                        detected_cart=None)
             return
 
         self.node.get_logger().info(f'New pickup requested for cart [{cart_id}]')
@@ -930,6 +947,7 @@ class RobotAdapterMiR:
                           detected_cart: str | None):
 
         msg = ''
+        reason = None
 
         category_msg = ''
         if category == DeliveryAlertCategory.MISSING:
@@ -937,12 +955,18 @@ class RobotAdapterMiR:
         elif category == DeliveryAlertCategory.WRONG:
             category_msg = f'Detected cart [{detected_cart}] instead. '
         elif category == DeliveryAlertCategory.OBSTRUCTED:
-            category_msg = f'Its goal waypoint is obstructed. '
+            category_msg = f'Robot [{self.name}] goal waypoint is obstructed. '
+        elif category == DeliveryAlertCategory.CANCELLED:
+            category_msg = f'Robot [{self.name}] task is cancelled. '
 
         tier_msg = ''
         if category == DeliveryAlertCategory.OBSTRUCTED and tier == DeliveryAlertTier.WARNING:
             tier_msg = f'Please check and make sure that the robot\'s surrounding is clear and/or ' + \
                        f'there is nothing blocking its dropoff point.'
+        # TODO(XY): find a better way to update the alert message for cancelled tasks
+        elif category == DeliveryAlertCategory.CANCELLED and tier == DeliveryAlertTier.ERROR \
+                and reason is not None:
+            tier_msg = reason
         elif tier == DeliveryAlertTier.WARNING:
             tier_msg = f'Please check and make sure that the correct cart is present and aligned ' + \
                        f'properly before resuming the task.'
