@@ -144,9 +144,8 @@ class LiftAPI:
     def lift_door_state(self) -> Optional[int]:
         ''' Returns the state of the lift door, based on the static enum
             LiftState.DOOR_*, or None the query failed'''
-        # If we don't get an update for some time, set it to close
-        now = time.time()
-        if now - self.last_update_time > self.lift_refresh_timeout:
+        # If we don't have control of the lift, set the door to closed
+        if not self.session_id:
             return LiftState.DOOR_CLOSED
         if self.data() is not None:
             lift_status = self.data()
