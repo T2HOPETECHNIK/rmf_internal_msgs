@@ -237,21 +237,30 @@ class RobotAdapterMiR:
 
     @parallel
     def request_update(self):
+        # Retrieve the latest MiR status from robot
         status = self.api.status_get()
         if status is None:
             self.node.get_logger().warn(f'Unable to retrieve status from the robot!')
             return
-        self.last_known_status = status
-        self.update_mission_status(status, self.mission)
         more = self.update_handle.more()
         if more is not None:
             more.unstable_debug_positions(self.debug)
+
+        # Update the stored mission status from MiR
         mission = self.mission
-        if mission is not None and mission.localize and not mission.done:
+        self.update_mission_status(status, mission)
+
+        # Update RMF with the latest RobotState
+        if mission is None or (mission.localize and mission.done) or not mission.localize:
+            self.update_handle.update(status.state, self.activity)
+            self.last_known_status = status
+        else:
             self.node.get_logger().info(
-                f'Robot is localizing, ignore status update')
-            return
-        self.update_handle.update(status.state, self.activity)
+                f'Mission is None / Robot is localizing, ignore status update')
+
+        # Update RMF to mark the ActionExecution as finished
+        if mission is not None and mission.done:
+            self.update_rmf_finished(mission)
 
         # Delivery related checks
         if self.pickup is not None:
@@ -273,6 +282,12 @@ class RobotAdapterMiR:
     def get_user_action(self, alert_id):
         return self.alert_id_action_dict.get(alert_id)
 
+    def update_rmf_finished(self, mission: MissionHandle):
+        if not mission.execution:
+            return
+        mission.execution.finished()
+        mission.execution = None
+
     def update_mission_status(self, status: MirStatus, mission: MissionHandle):
         if mission is None or mission.mission_queue_id is None:
             # Either we don't have a mission or we don't know the
@@ -292,8 +307,6 @@ class RobotAdapterMiR:
                 # TODO(XY): check if we can verify that a robot is charging via mode_id instead
                 if status.response.get('mission_text') == "Charging... Waiting for new mission...":
                     self.node.get_logger().info(f'Robot [{self.name}] has begun charging...')
-                    mission.execution.finished()
-                    mission.execution = None
                     mission.docking = False
                     mission.done = True
             return
@@ -308,10 +321,8 @@ class RobotAdapterMiR:
         if mission_status['state'] == 'Done':
             # The mission has finished so let's trigger execution.finished() and
             # then clear it out
-            mission.execution.finished()
             self.node.get_logger().info(f'MiR [{self.name}] has completed mission {mission.mission_queue_id}, '
                                         f'marking ActionExecution object as finished.')
-            mission.execution = None
             mission.docking = False
             mission.done = True
             # If the mission previously issued a ticket, let's resolve that ticket
@@ -433,9 +444,12 @@ class RobotAdapterMiR:
         destination,
         mission_handle: MissionHandle
     ):
+        mission_queue_id = None
         if destination.name:
+            self.node.get_logger().info(f'[{self.name}] is going to MiR position {destination.name}')
             mission_queue_id = self.api.go_to_known_position(destination.name)
-        else:
+        if mission_queue_id is None:
+            self.node.get_logger().info(f'[{self.name}] is going to MiR coordinates [{destination.position}]')
             mission_queue_id = self.api.navigate(destination.position)
         mission_handle.set_mission_queue_id(mission_queue_id)
 

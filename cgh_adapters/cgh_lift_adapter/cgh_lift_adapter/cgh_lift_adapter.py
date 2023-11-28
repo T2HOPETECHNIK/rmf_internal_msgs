@@ -48,8 +48,9 @@ class CGHLiftAdapter(Node):
         self.retries = config['fleet'].get('retries', 0)
 
         # Set start time for lift adapter to receive lift requests
-        start_gap = config['fleet'].get('start_gap', 5)
-        self.adapter_start_time = self.get_clock().now() + Duration(seconds=start_gap*60)
+        start_gap = config['fleet'].get('start_gap', 5)  # minutes
+        self.start_gap_sec = start_gap * 60  # seconds
+        # self.adapter_start_time = self.get_clock().now() + Duration(seconds=start_gap*60)
 
         # Initialize status
         self.get_logger().info('Initializing with status.')
@@ -146,8 +147,9 @@ class CGHLiftAdapter(Node):
             return
 
         # We don't entertain lift requests received until after a time gap after initializing
-        now = self.get_clock().now()
-        if now < self.adapter_start_time:
+        seconds, nanoseconds = self.get_clock().now().seconds_nanoseconds()
+        if msg.request_time.sec + self.start_gap_sec < seconds:
+            self.get_logger().info(f'Ignoring outdated lift request messages')
             return
 
         self.lift_request = msg
