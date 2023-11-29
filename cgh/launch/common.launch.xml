@@ -10,6 +10,7 @@
   <arg name="headless" default="false" description="do not launch rviz; launch gazebo in headless mode"/>
   <arg name="bidding_time_window" description="Time window in seconds for task bidding process" default="2.0"/>
   <arg name="use_rmf_panel" default="false" description="launch web and api server for rmf_demos_panel"/>
+  <arg name="use_timestamp_for_task_id" default="true" description="use timestamp when generating task IDs"/>
 
   <!-- Traffic Schedule  -->
   <node pkg="rmf_traffic_ros2" exec="rmf_traffic_schedule" output="both" name="rmf_traffic_schedule_primary">
@@ -62,16 +63,17 @@
     <node pkg="rmf_task_ros2" exec="rmf_task_dispatcher"  output="screen">
       <param name="use_sim_time" value="$(var use_sim_time)"/>
       <param name="bidding_time_window" value="$(var bidding_time_window)"/>
+      <param name="use_timestamp_for_task_id" value="$(var use_timestamp_for_task_id)"/>
     </node>
   </group>
 
-  
+
   <group if="$(var use_rmf_panel)">
     <include file="$(find-pkg-share rmf_demos)/dashboard.launch.xml">
       <arg name="use_sim_time" value="$(var use_sim_time)"/>
       <arg name="dashboard_config_file" value ="$(var dashboard_config_file)"/>
     </include>
   </group>
- 
+
 
 </launch>
