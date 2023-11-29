@@ -146,12 +146,6 @@ class CGHLiftAdapter(Node):
         if msg.lift_name != self.lift_name:
             return
 
-        # We don't entertain lift requests received until after a time gap after initializing
-        seconds, nanoseconds = self.get_clock().now().seconds_nanoseconds()
-        if msg.request_time.sec + self.start_gap_sec < seconds:
-            self.get_logger().info(f'Ignoring outdated lift request messages')
-            return
-
         self.lift_request = msg
 
         # As long as an end session request comes in, we'll release control
@@ -160,6 +154,12 @@ class CGHLiftAdapter(Node):
             self.get_logger().info(
                 f'Lift request ended, lift adapter released control of '
                 f'lift [{self.lift_name}]')
+            return
+
+        # We don't entertain lift requests received until after a time gap after initializing
+        seconds, nanoseconds = self.get_clock().now().seconds_nanoseconds()
+        if msg.request_time.sec + self.start_gap_sec < seconds:
+            self.get_logger().info(f'Ignoring outdated lift request messages')
             return
 
         # Request for lift control
