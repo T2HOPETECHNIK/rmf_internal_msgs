@@ -1,49 +1,49 @@
 mir:
   "00:00": { mir001: 24V_Charger_1, mir002: 24V_Charger_2, mir003: SCM_Parking_1 }
 
-  "01:50": { mir003: SCM_in }
-  "01:55": { mir002: SCM_Parking_1 }
+  "01:57": { mir003: SCM_Holding }
+  "01:58": { mir002: SCM_Parking_1 }
   "02:00": { mir003: 24V_Charger_2 }
 
-  "03:50": { mir002: SCM_in }
-  "03:55": { mir001: SCM_Parking_1 }
+  "03:57": { mir002: SCM_Holding }
+  "03:58": { mir001: SCM_Parking_1 }
   "04:00": { mir002: 24V_Charger_1 }
 
-  "05:50": { mir001: SCM_in }
-  "05:55": { mir003: SCM_Parking_1 }
+  "05:57": { mir001: SCM_Holding }
+  "05:58": { mir003: SCM_Parking_1 }
   "06:00": { mir001: 24V_Charger_2 }
 
-  "07:50": { mir003: SCM_in }
-  "07:55": { mir002: SCM_Parking_1 }
+  "07:57": { mir003: SCM_Holding }
+  "07:58": { mir002: SCM_Parking_1 }
   "08:00": { mir003: 24V_Charger_1 }
 
-  "09:50": { mir002: SCM_in }
-  "09:55": { mir001: SCM_Parking_1 }
+  "09:57": { mir002: SCM_Holding }
+  "09:58": { mir001: SCM_Parking_1 }
   "10:00": { mir002: 24V_Charger_2 }
 
-  "11:50": { mir001: SCM_in }
-  "11:55": { mir003: SCM_Parking_1 }
+  "11:57": { mir001: SCM_Holding }
+  "11:58": { mir003: SCM_Parking_1 }
   "12:00": { mir001: 24V_Charger_1 }
 
-  "13:50": { mir003: SCM_in }
-  "13:55": { mir002: SCM_Parking_1 }
+  "13:57": { mir003: SCM_Holding }
+  "13:58": { mir002: SCM_Parking_1 }
   "14:00": { mir003: 24V_Charger_2 }
 
-  "15:50": { mir002: SCM_in }
-  "15:55": { mir001: SCM_Parking_1 }
+  "15:57": { mir002: SCM_Holding }
+  "15:58": { mir001: SCM_Parking_1 }
   "16:00": { mir002: 24V_Charger_1 }
 
-  "17:50": { mir001: SCM_in }
-  "17:55": { mir003: SCM_Parking_1 }
+  "17:57": { mir001: SCM_Holding }
+  "17:58": { mir003: SCM_Parking_1 }
   "18:00": { mir001: 24V_Charger_2 }
 
-  "19:50": { mir003: SCM_in }
-  "19:55": { mir002: SCM_Parking_1 }
+  "19:57": { mir003: SCM_Holding }
+  "19:58": { mir002: SCM_Parking_1 }
   "20:00": { mir003: 24V_Charger_1 }
 
-  "21:50": { mir002: SCM_in }
-  "21:55": { mir001: SCM_Parking_1 }
+  "21:57": { mir002: SCM_Holding }
+  "21:58": { mir001: SCM_Parking_1 }
   "22:00": { mir002: 24V_Charger_2 }
 
-  "23:50": { mir001: SCM_in }
-  "23:55": { mir003: SCM_Parking_1 }
+  "23:57": { mir001: SCM_Holding }
+  "23:58": { mir003: SCM_Parking_1 }
