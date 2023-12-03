@@ -86,7 +86,7 @@ rmf_fleet:
     delivery: True
     clean: False
   finishing_request: "charge" # [park, charge, nothing]
-  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff"]
+  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "check_latch"]
   robots:
     mir003:
       charger: "24V_Charger_1"
@@ -135,11 +135,8 @@ rmf_delivery:
               "CSSD_Sterile_Zone-5"]
   cart_assignment:
     SCM:
-      # for testing purposes only
-      start: 0
-      end: 99
-      # start: 101
-      # end: 199
+      start: 101
+      end: 199
     CSSD:
       start: 201
       end: 299

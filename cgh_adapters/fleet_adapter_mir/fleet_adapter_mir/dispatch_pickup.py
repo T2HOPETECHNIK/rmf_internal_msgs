@@ -115,6 +115,39 @@ class TaskRequester(Node):
             pickup_key = "pickup_lot"
             pickup_place = f'{self.args.pickup_place}_Pickup'
 
+        # Note: This is hardcoded - we don't really hav
+        emergency_lots = [{"waypoint": "OT_Emergency-A"},
+                         {"waypoint": "OT_Emergency-B"},
+                         {"waypoint": "OT_Emergency-C"},
+                         {"waypoint": "OT_Emergency-D"},
+                         {"waypoint": "CSSD_Emergency-1"}]
+        cancellation_desc = {
+            'one_of': emergency_lots,
+            'constraints': [{
+                "category": "same_floor",
+                "description": ""
+            }]
+        }
+        cancellation_activities = []
+        cancellation_activities.append({"category": "perform_action",
+                                        "description": {
+                                            "unix_millis_action_duration_estimate": 60000,
+                                            "category": "check_latch",
+                                            "description": {}
+                                            }})
+        cancellation_activities.append({"category": "go_to_place",
+                                        "description": cancellation_desc})
+        cancellation_activities.append({"category": "perform_action",
+                                        "description": {
+                                            "unix_millis_action_duration_estimate": 60000,
+                                            "category": "delivery_dropoff",
+                                            "description": {}
+                                            }})
+        on_cancel = []
+        on_cancel.append(
+            {"category": "sequence",
+             "description": cancellation_activities})
+
         # Add activities
         activities.append({"category": "go_to_place",
                            "description": pickup_place})
@@ -127,7 +160,8 @@ class TaskRequester(Node):
                                     pickup_key: self.args.pickup_place
                                }}})
         activities.append({"category": "go_to_place",
-                           "description": self.args.dropoff_lot})
+                           "description": self.args.dropoff_lot,
+                           "on_cancel": on_cancel})
         activities.append({"category": "perform_action",
                            "description": {
                                "unix_millis_action_duration_estimate": 60000,
@@ -137,7 +171,8 @@ class TaskRequester(Node):
         # Add activities to phases
         description["phases"].append(
             {"activity": {"category": "sequence",
-                          "description": {"activities": activities}}})
+                          "description": {"activities": activities}},
+            "on_cancel": on_cancel})
         request["description"] = description
         payload["request"] = request
         msg.json_msg = json.dumps(payload)

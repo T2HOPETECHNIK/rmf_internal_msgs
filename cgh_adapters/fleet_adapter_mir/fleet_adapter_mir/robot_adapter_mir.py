@@ -98,11 +98,11 @@ def parallel(f):
 
 
 class MissionHandle:
-    def __init__(self, execution, docking=False, localize=False, charge=False):
+    def __init__(self, execution, docking=False, localize=False, charger=None):
         self.execution = execution
         self.docking = docking
         self.localize = localize
-        self.charge = charge
+        self.charger = charger
         self.done = False
         # mission_queue_id gets set asynchronously
         self.mission_queue_id = None
@@ -202,6 +202,7 @@ class RobotAdapterMiR:
         self.search_timeout = pickup_config.get('search_timeout', 60)  # seconds
         self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
         self.retries = pickup_config.get('retries', 10)
+        self.ignore_action = False
 
         self.web_api = web_api
         self.pickup = None
@@ -282,6 +283,12 @@ class RobotAdapterMiR:
     def get_user_action(self, alert_id):
         return self.alert_id_action_dict.get(alert_id)
 
+    def is_charging(self, status: MirStatus):
+        # TODO(XY): check if we can verify that a robot is charging via mode_id instead
+        if status.response.get('mission_text') == "Charging... Waiting for new mission...":
+            return True
+        return False
+
     def update_rmf_finished(self, mission: MissionHandle):
         if not mission.execution:
             return
@@ -303,12 +310,10 @@ class RobotAdapterMiR:
         if executing_mission == mission.mission_queue_id:
             # The current mission is still being executed, so we don't
             # need to change anything
-            if mission.charge:
-                # TODO(XY): check if we can verify that a robot is charging via mode_id instead
-                if status.response.get('mission_text') == "Charging... Waiting for new mission...":
-                    self.node.get_logger().info(f'Robot [{self.name}] has begun charging...')
-                    mission.docking = False
-                    mission.done = True
+            if mission.charger is not None and self.is_charging(status):
+                self.node.get_logger().info(f'Robot [{self.name}] has begun charging...')
+                mission.docking = False
+                mission.done = True
             return
 
         # The mission is not being executed according to the status, so either
@@ -362,6 +367,14 @@ class RobotAdapterMiR:
             self.replan_counts += 1
             self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
 
+        # Ensure that robot is charging
+        if mission.done and mission.charger is not None and not self.is_charging(status):
+            # Charging mission is marked as done but robot is not charging. Let's send
+            # the robot to the charger again.
+            mission.done = False
+            self.update_handle.more().replan()
+            self.replan_counts += 1
+            self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
 
     def _make_callbacks(self):
         callbacks = rmf_easy.RobotCallbacks(
@@ -381,15 +394,36 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
-        # If destination is practically same waypoint as current position, we ignore the command
-        if destination.map == self.current_map and \
-                (self.dist(destination.position, self.last_known_status.state.position) <
-                self.update_handle.max_merge_waypoint_distance()):
-            self.node.get_logger().info(f'Ignoring navigation command for [{self.name}] because '
-                                        f'it is within the merge waypoint distance of the robot\'s '
-                                        f'current position.')
+        # If this is a cancellation behavior command, we check if we're meant to ignore it.
+        if self.ignore_action:
+            self.node.get_logger().info(f'Ignoring navigation command, ignore action flag is '
+                                        f'raised after checking latch.')
             execution.finished()
             return
+
+        # If the nav command coming in is to bring the robot to a charger, but the robot is
+        # already charging at the same charger, we ignore this nav command
+        status = self.last_known_status
+        if status and self.is_charging(status):
+            ignore_charging_cmd = False
+            mission = self.mission
+            # If the robot's previous mission was a charging mission to the same charger
+            if mission and  mission.charger is not None and destination.name == mission.charger:
+                ignore_charging_cmd = True
+            # If the robot was already charging at the same charger before any missions were
+            # sent/stored
+            elif destination.map == self.current_map and \
+                    (self.dist(destination.position, status.state.position) <
+                     self.update_handle.max_merge_waypoint_distance()):
+                ignore_charging_cmd = True
+
+            if ignore_charging_cmd:
+                self.node.get_logger().info(f'[{self.name}] Received navigation command to dock to '
+                                            f'charger {destination.name} when robot is already charging '
+                                            f'at the same charger, ignoring command and marking it as '
+                                            f'finished.')
+                execution.finished()
+                return
 
         # If the robot already has a mission, cancel it
         self.request_stop(self.mission)
@@ -398,7 +432,7 @@ class RobotAdapterMiR:
         if destination.dock is not None:
             dock_json = json.loads(destination.dock)
             if dock_json.get('mission_name') == self.api.dock_and_charge_mission:
-                self.mission = MissionHandle(execution, charge=True)
+                self.mission = MissionHandle(execution, charger=destination.name)
             else:
                 self.mission = MissionHandle(execution)
             self.request_dock(dock_json, self.mission)
@@ -572,8 +606,14 @@ class RobotAdapterMiR:
             self.cart_pickup(execution, category, cart_id, pickup_zone)
             return
         elif category == 'delivery_dropoff':
+            if self.ignore_action:
+                self.node.get_logger().info(f'[{self.name}] Ignoring dropoff mission as ignore '
+                                            f'action flag is raised.')
+                execution.finished()
+                return
             if self.dropoff is not None:
                 self.node.get_logger().info(f'Robot is busy with a dropoff mission')
+                execution.finished()
                 return
             self.node.get_logger().info(f'Received dropoff request!')
             # Set Dropoff object
@@ -581,6 +621,28 @@ class RobotAdapterMiR:
                 execution=execution,
                 mission_queue_id=None
             )
+            return
+        elif category == 'check_latch':
+            # TODO(XY) check if latch open. if yes/no, toggle an "ignore" parameter for future
+            # actions to take note
+            latch = self.api.read_plc(self.latch_plc_id)
+            cart = self.api.read_plc(self.scan_plc_id)
+            if latch:
+                # The robot is latched onto a cart. We will continue with the cancellation
+                # behaviour and bring it to an emergency lot.
+                self.node.get_logger().info(f'Detected latch open, sending robot to the nearest '
+                                            f'emergency lot to dropoff current cart.')
+            else:
+                if cart:
+                    # The robot's latch is not opened, but it is under a cart. We will get out from
+                    # under the cart.
+                    self.api.exit_lot()
+                # We can let the robot go back to its charger and ignore all subsequent cancellation
+                # activities.
+                self.ignore_action = True
+                self.node.get_logger().info(f'Robot latch is not open, ignoring subsequent '
+                                            f'cancellation activities.')
+            execution.finished()
             return
         raise NotImplementedError
 
@@ -948,6 +1010,10 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(f'Dropoff mission completed!')
                 if dropoff.execution is not None:
                     dropoff.execution.finished()
+                if self.ignore_action:
+                    self.node.get_logger().info(f'[{self.name}] completed cancellation dropoff, '
+                                                f'setting ignore action flag to False.')
+                    self.ignore_action = False
                 return True
             else:
                 self.node.get_logger().info(f'Dropoff mission in progress...')
@@ -980,7 +1046,8 @@ class RobotAdapterMiR:
         # TODO(XY): find a better way to update the alert message for cancelled tasks
         elif category == DeliveryAlertCategory.CANCELLED and tier == DeliveryAlertTier.ERROR \
                 and reason is not None:
-            tier_msg = reason
+            tier_msg = f'Task has been automatically cancelled by RoMi-H due to robot failure to ' + \
+                       f'perform the task. Please re-submit delivery task for cart [{detected_cart}].'
         elif tier == DeliveryAlertTier.WARNING:
             tier_msg = f'Please check and make sure that the correct cart is present and aligned ' + \
                        f'properly before resuming the task.'
