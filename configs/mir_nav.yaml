@@ -1176,7 +1176,7 @@ levels:
           "rmf_move_to_position", "dock_name": "enter_dsot"}', name: Entry_DSOT}
     - - 76.29064702888024
       - -14.511356942391844
-      - {name: ''}
+      - {name: PreExit_DSOT}
     - - 72.7450381398439
       - -14.486998369979405
       - {dock_name: '{"description": {"end_waypoint": "Exit_DSOT"}, "mission_name":
