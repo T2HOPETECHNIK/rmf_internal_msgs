@@ -171,6 +171,28 @@ class LiftAPI:
                 return LiftState.MOTION_UNKNOWN
         return None
 
+    def current_mode(self) -> Optional[int]:
+        ''' Returns the lift current mode'''
+        if self.data() is not None:
+            lift_status = self.data()
+            # 0: normal
+            # 1: out of service
+            # 2: fire
+            # 3: emergency
+            # 4: agv
+            # 5: offline
+            if lift_status['current_mode'] == 0:
+                return LiftState.MODE_HUMAN
+            elif lift_status['current_mode'] == 1 or lift_status['current_mode'] == 5:
+                return LiftState.MODE_OFFLINE
+            elif lift_status['current_mode'] == 2:
+                return LiftState.MODE_FIRE
+            elif lift_status['current_mode'] == 3:
+                return LiftState.MODE_EMERGENCY
+            elif lift_status['current_mode'] == 4:
+                return LiftState.MODE_AGV
+        return LiftState.MODE_UNKNOWN
+
     def control_lift(self, session_id: str, request: bool) -> bool:
         self.session_id = session_id
         msg = {

@@ -31,6 +31,8 @@ from rclpy.qos import QoSDurabilityPolicy as Durability
 from rclpy.qos import QoSReliabilityPolicy as Reliability
 from rmf_lift_msgs.msg import LiftState, LiftRequest
 
+from std_msgs.msg import Bool
+
 from .LiftClientAPI import LiftAPI
 
 
@@ -75,6 +77,10 @@ class CGHLiftAdapter(Node):
             'lift_requests',
             self.lift_request_callback,
             qos_profile=transient_qos)
+        self.fire_alarm_pub = self.create_publisher(
+            Bool,
+            'fire_alarm_trigger',
+            qos_profile=qos_profile_system_default)
         self.update_timer = self.create_timer(0.5, self.update_callback)
         self.pub_state_timer = self.create_timer(1.0, self.publish_state)
         self.get_logger().info('Running CGHLiftAdapter')
@@ -125,8 +131,18 @@ class CGHLiftAdapter(Node):
             return _retrieve_fail_error('motion_state')
         new_state.motion_state = motion_state
 
-        new_state.available_modes = [LiftState.MODE_HUMAN, LiftState.MODE_AGV]
-        new_state.current_mode = LiftState.MODE_AGV
+        new_state.available_modes = [LiftState.MODE_UNKNOWN,
+                                     LiftState.MODE_HUMAN,
+                                     LiftState.MODE_AGV,
+                                     LiftState.MODE_FIRE,
+                                     LiftState.MODE_OFFLINE,
+                                     LiftState.MODE_EMERGENCY]
+        current_mode = self.lift_api.current_mode()
+        new_state.current_mode = current_mode
+        if current_mode == LiftState.MODE_EMERGENCY or current_mode == LiftState.MODE_FIRE:
+            alarm_msg = Bool()
+            alarm_msg.data = True
+            self.fire_alarm_pub.publish(alarm_msg)
 
         if self.lift_request is not None:
             if self.lift_request.request_type == \
