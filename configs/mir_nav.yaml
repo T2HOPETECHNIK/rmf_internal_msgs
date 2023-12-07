@@ -1101,11 +1101,11 @@ levels:
       - -15.41485085015165
       - {dock_name: '{"description": {"end_waypoint": "DSOT"}, "mission_name": "rmf_move_to_position",
           "dock_name": "enter_dock_1011"}', dropoff_ingestor: DSOT, name: DSOT}
-    - - 100.45045903213665
-      - -15.314843432501418
+    - - 99.36027869507821
+      - -15.532319752045732
       - {name: DSOT_Pickup, pickup_dispenser: DSOT}
-    - - 98.5161540825404
-      - -14.664011787621016
+    - - 97.3147707118857
+      - -15.266885987928534
       - {name: Beacon_5}
     - - 13.397841540790768
       - -33.92957221438882
@@ -1174,11 +1174,11 @@ levels:
       - -14.453389783488051
       - {dock_name: '{"description": {"end_waypoint": "Entry_DSOT"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dsot"}', name: Entry_DSOT}
-    - - 76.29064702888024
-      - -14.511356942391844
-      - {name: PreExit_DSOT}
-    - - 72.7450381398439
-      - -14.486998369979405
+    - - 78.17220887318683
+      - -15.07685525372221
+      - {name: ''}
+    - - 72.4717097280522
+      - -14.61360509092838
       - {dock_name: '{"description": {"end_waypoint": "Exit_DSOT"}, "mission_name":
           "rmf_move_to_position", "dock_name": "exit_dsot"}', name: Exit_DSOT}
     - - 67.83075177764253
