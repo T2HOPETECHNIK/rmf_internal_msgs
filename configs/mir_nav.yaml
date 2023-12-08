@@ -1168,7 +1168,7 @@ levels:
       - -34.48570315152605
       - {dock_name: '{"description": {"end_waypoint": "24V_Charger_2"}, "mission_name":
           "rmf_dock_and_charge", "dock_name": "charge_961"}', is_charger: true, is_holding_point: true,
-        is_parking_spot: true, merge_radius: 0.25, name: 24V_Charger_2, spawn_robot_name: deliveryRobot_2,
+        is_parking_spot: true, merge_radius: 0, name: 24V_Charger_2, spawn_robot_name: deliveryRobot_2,
         spawn_robot_type: deliveryRobot}
     - - 67.85381239149325
       - -14.453389783488051
