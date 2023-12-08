@@ -869,27 +869,24 @@ levels:
     - - 3
       - 93
       - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
-    - - 93
-      - 94
-      - {is_bidirectional: false}
-    - - 94
-      - 49
-      - {is_bidirectional: false, mutex: OT9_queue}
     - - 49
-      - 95
+      - 94
       - {is_bidirectional: false, mutex: OT9}
-    - - 95
+    - - 94
       - 3
       - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
-    - - 93
-      - 96
-      - {is_bidirectional: false}
-    - - 96
-      - 45
-      - {is_bidirectional: false, mutex: EOT_queue}
     - - 45
-      - 95
+      - 94
       - {is_bidirectional: false, mutex: EOT}
+    - - 80
+      - 5
+      - {is_bidirectional: false}
+    - - 93
+      - 49
+      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
+    - - 93
+      - 45
+      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
     vertices:
     - - 46.77626457179257
       - -38.39256927632381
@@ -1187,8 +1184,8 @@ levels:
     - - 67.83075177764253
       - -15.80462028410705
       - {name: ''}
-    - - 18.764818516267187
-      - -34.432673125527
+    - - 18.779088608759196
+      - -34.07208750710808
       - {mutex: storage_room_enter_1, name: ''}
     - - 16.952507696603252
       - -33.788884147564
@@ -1242,16 +1239,10 @@ levels:
       - {name: ''}
     - - 43.085790605022254
       - -54.80424916082401
-      - {name: Beacon_1}
-    - - 42.04669802217879
-      - -54.79064086693596
-      - {mutex: OT9_queue, name: OT9_queue}
+      - {mutex: L3_lift_lobby_queue, name: Beacon_1}
     - - 43.676555588410864
       - -52.99693108003135
       - {name: L3_lift_lobby_queue}
-    - - 44.1037601893783
-      - -54.817551889028714
-      - {mutex: EOT_queue, name: EOT_queue}
 lifts:
   cgh-mb-romi-lf001:
     dims: [1.536, 2.346]
