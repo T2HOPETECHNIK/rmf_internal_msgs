@@ -865,10 +865,10 @@ levels:
       - {is_bidirectional: false, mutex: storage_room_enter_1}
     - - 92
       - 49
-      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
+      - {is_bidirectional: false, mutex: Beacon_1_queue}
     - - 92
       - 45
-      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
+      - {is_bidirectional: false, mutex: Beacon_1_queue}
     - - 14
       - 94
       - {}
@@ -1242,10 +1242,10 @@ levels:
       - {name: SCM_Holding}
     - - 43.085790605022254
       - -54.80424916082401
-      - {mutex: L3_lift_lobby_queue, name: Beacon_1}
+      - {mutex: Beacon_1_queue, name: Beacon_1}
     - - 43.676555588410864
       - -52.99693108003135
-      - {name: L3_lift_lobby_queue}
+      - {mutex: L3_lift_lobby_queue, name: L3_lift_lobby_queue}
     - - 62.42335007044734
       - -34.62389235156364
       - {name: ''}
