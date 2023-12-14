@@ -46,6 +46,8 @@ class CGHLiftAdapter(Node):
         self.lift_state = None
         self.lift_request = None
 
+        self.control_toggle = False
+
         # Number of times to retry request
         self.retries = config['fleet'].get('retries', 0)
 
@@ -167,9 +169,11 @@ class CGHLiftAdapter(Node):
         # As long as an end session request comes in, we'll release control
         if msg.request_type == LiftRequest.REQUEST_END_SESSION:
             self.lift_api.control_lift(msg.session_id, False)
-            self.get_logger().info(
-                f'Lift request ended, lift adapter released control of '
-                f'lift [{self.lift_name}]')
+            if self.control_toggle:
+                self.get_logger().info(
+                    f'Lift request ended, lift adapter released control of '
+                    f'lift [{self.lift_name}]')
+            self.control_toggle = False
             return
 
         # We don't entertain lift requests received until after a time gap after initializing
@@ -183,8 +187,9 @@ class CGHLiftAdapter(Node):
             self.get_logger().info(
                 f'Failed to request control for lift [{self.lift_name}]')
             return
-        self.get_logger().info(
-            f'Lift adapter is now in control of lift [{self.lift_name}]')
+        self.get_logger().debug(
+            f'Lift adapter is now in control of lift [{self.lift_name}] with session id [{msg.session_id}]')
+        self.control_toggle = True
         time.sleep(1)
 
         # Check if this is a repeated request
@@ -205,7 +210,7 @@ class CGHLiftAdapter(Node):
                 return
             time.sleep(0.5)
 
-        self.get_logger().info(f'Requested lift to {msg.destination_floor}.')
+        self.get_logger().info(f'Requested lift to {msg.destination_floor} with session id [{msg.session_id}].')
 
 
 def main(argv=sys.argv):
