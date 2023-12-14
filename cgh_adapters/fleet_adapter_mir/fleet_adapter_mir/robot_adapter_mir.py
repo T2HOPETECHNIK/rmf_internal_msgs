@@ -159,6 +159,8 @@ class RobotAdapterMiR:
         self.event_loop = event_loop
         self.debug = debug
 
+        self.disconnect = False
+
         prefix = mir_config['base_url']
         headers = {
             'Content-Type': mir_config['user'],
@@ -196,9 +198,11 @@ class RobotAdapterMiR:
         self.lot_dispatcher = lot_dispatcher
         self.scan_plc_id = pickup_config['scan_plc_id']
         self.latch_plc_id = pickup_config['latch_plc_id']
+        self.latching_plc_id = pickup_config['latching_plc_id']
         self.unlatch_plc_id = pickup_config['unlatch_plc_id']
         self.zone_waypoints = pickup_config['zones']
         self.cart_assignment = pickup_config['cart_assignment']
+        self.latch_timeout = pickup_config.get('latch_timeout', 20)  # seconds
         self.search_timeout = pickup_config.get('search_timeout', 60)  # seconds
         self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
         self.retries = pickup_config.get('retries', 10)
@@ -241,8 +245,12 @@ class RobotAdapterMiR:
         # Retrieve the latest MiR status from robot
         status = self.api.status_get()
         if status is None:
-            self.node.get_logger().warn(f'Unable to retrieve status from the robot!')
+            self.disconnect = True
+            self.node.get_logger().warn(f'Unable to retrieve status from robot [{self.name}]!')
             return
+        if self.disconnect:
+            self.node.get_logger().info(f'Robot [{self.name}] connectivity resumed, received status from robot successfully.')
+            self.disconnect = False
         more = self.update_handle.more()
         if more is not None:
             more.unstable_debug_positions(self.debug)
@@ -424,6 +432,7 @@ class RobotAdapterMiR:
                 return
 
         # If the robot already has a mission, cancel it
+        self.node.get_logger().info(f'[{self.name}] Calling stop for new navigation command.')
         self.request_stop(self.mission)
 
         # If this is a docking task, send the appropriate docking mission
@@ -462,6 +471,7 @@ class RobotAdapterMiR:
                             # We are already close enough to the point, so we
                             # will just have the robot stop and tell RMF to go
                             # ahead.
+                            self.node.get_logger().info(f'[{self.name}] Calling stop in the lift.')
                             self.request_stop(self.mission)
                             self.mission = None
                             execution.finished()
@@ -528,6 +538,7 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(f'Robot is performing docking mission, ignoring stop issued by RMF')
                 return
             if mission.execution is not None and activity.is_same(mission.execution.identifier):
+                self.node.get_logger().info(f'[{self.name}] Stop requested from RMF!')
                 self.request_stop(mission)
                 self.mission = None
         # Before replan, let's make sure the robot footprint is set correctly
@@ -828,6 +839,7 @@ class RobotAdapterMiR:
                         self.node.get_logger().error(error_str)
                         return
                     pickup.mission_queue_id = mission_queue_id
+                    pickup.mission_start_time = self.node.get_clock().now().nanoseconds / 1e9
                     pickup.latching = True
                     self.node.get_logger().info(f'Found the correct cart [{current_cart}]. Pickup mission requested with mission queue id {mission_queue_id}')
                     pickup.state = PickupState.PICKUP_REQUESTED
@@ -888,6 +900,21 @@ class RobotAdapterMiR:
                     self.api.exit_lot()
 
             case PickupState.PICKUP_REQUESTED:
+                # Check if robot takes too long to perform latching
+                latching = self.api.read_plc(self.latching_plc_id)
+                now = self.node.get_clock().now().nanoseconds / 1e9
+                seconds_passed = now - pickup.mission_start_time
+                if latching and seconds_passed > self.latch_timeout:
+                    # The robot spent too much time latching. We take it as it's stuck.
+                    # Publish an alert and call for help to reset.
+                    pickup.alert = self.publish_ros_alert(task_id,
+                                                          DeliveryAlertCategory.OBSTRUCTED,
+                                                          DeliveryAlertTier.WARNING,
+                                                          pickup=pickup,
+                                                          msg=f'Robot [{self.name}] latch is stuck, manual reset is required.')
+                    pickup.state = PickupState.WARNING_ALERT_PUBLISHED
+                    return
+
                 # Wait for latch PLC to become open
                 value = self.api.read_plc(self.latch_plc_id)
                 if value:

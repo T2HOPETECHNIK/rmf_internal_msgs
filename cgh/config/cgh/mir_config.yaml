@@ -121,6 +121,8 @@ rmf_delivery:
   scan_plc_id: 20 # PLC id used for RFID scanning
   latch_plc_id: 8 # PLC id used for cart latching (pickup status)
   unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
+  latching_plc_id: 14 # PLC id used for cart latching, set to 1 while opening and then reset to 0 after completed
+  latch_timeout: 15 # seconds, maximum duration allowed for pickup mission, otherwise we say latching failed
   search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
   wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
