@@ -90,28 +90,28 @@ rmf_fleet:
   robots:
     mir003:
       charger: "24V_Charger_1"
-      max_merge_waypoint_distance: 0.5
+      max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
-        base_url: "http://mir003/api/v2.0.0/"
+        base_url: "http://mir003-local/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    # mir002:
-    #   charger: "24V_Charger_2"
-    #   max_merge_waypoint_distance: 0.5
-    #   max_merge_lane_distance: 1.0
-    #   mir_config:
-    #     base_url: "http://mir002-local/api/v2.0.0/"
-    #     user: "application/json"
-    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    # mir001:
-    #   charger: "24V_Charger_2"
-    #   max_merge_waypoint_distance: 0.5
-    #   max_merge_lane_distance: 1.0
-    #   mir_config:
-    #     base_url: "http://mir001-local/api/v2.0.0/"
-    #     user: "application/json"
-    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    mir002:
+      charger: "24V_Charger_2"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "http://mir002-local/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    mir001:
+      charger: "24V_Charger_1"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "http://mir001-local/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
 
   robot_state_update_frequency: 1
   debug: False # whether to enable debug printouts from EasyFullControl
@@ -146,7 +146,7 @@ rmf_delivery:
     #   start: 301
     #   end: 399
   retries: 5
-  lot_refresh_interval: 2  # no. of hours before refreshing the stored lots
+  replan: 2
 
 # RMF Web configuration
 rmf_web:

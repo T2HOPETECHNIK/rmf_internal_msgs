@@ -379,11 +379,11 @@ levels:
     - - 10
       - 24
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-A"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_974"}', speed_limit: 0.001}
+          "rmf_move_to_position", "dock_name": "enter_dock_974"}'}
     - - 24
       - 10
-      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "OT_Emergency-A"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_974"}'}
+      - {undock_name: '{"description": {"end_waypoint": "OT_Emergency-A"}, "mission_name":
+          "rmf_move_to_position", "dock_name": "enter_dock_974"}'}
     - - 25
       - 26
       - {}
