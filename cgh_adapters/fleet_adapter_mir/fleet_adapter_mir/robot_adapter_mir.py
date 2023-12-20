@@ -214,6 +214,7 @@ class RobotAdapterMiR:
         self.nav_issue_ticket = None  # We should only have one issue ticket at a time to manage unsuccessful missions
         self.requested_replan = False
         self.replan_counts = 0
+        self.replan_limit = pickup_config.get('replan', 1)
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -348,7 +349,7 @@ class RobotAdapterMiR:
         elif mission_status['state'] == 'Aborted':
             # If we have replanned for the X-th time, we continue trying but also publish a warning
             # alert to the web to request for manual intervention
-            if self.replan_counts >= self.retries:
+            if self.replan_counts >= self.replan_limit:
                 self.publish_ros_alert(
                     task_id=self.update_handle.more().current_task_id(),
                     category=DeliveryAlertCategory.OBSTRUCTED,
@@ -938,6 +939,7 @@ class RobotAdapterMiR:
                     pickup.state = PickupState.DOCK_COMPLETED
                     return
                 now = self.node.get_clock().now().nanoseconds / 1e9
+                latching = self.api.read_plc(self.latching_plc_id)
                 if pickup.mission_start_time is None:
                     pickup.mission_start_time = now
                 # Check if time exceeded wait timeout, if yes we publish an error alert
@@ -945,7 +947,7 @@ class RobotAdapterMiR:
                 # Publish update every 10 seconds just to monitor
                 if round(seconds_passed)%30 == 0:
                     self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since warning alert was published.')
-                if seconds_passed > self.wait_timeout:
+                if not latching and seconds_passed > self.wait_timeout:
                     self.node.get_logger().info(f'No user responded to warning alert, publishing error alert instead')
                     #pickup.alert = self.publish_alert(task_id, pickup, AlertCategory(pickup.alert['category']), AlertTier.ERROR, None)
                     pickup.alert = self.publish_ros_alert(task_id,
