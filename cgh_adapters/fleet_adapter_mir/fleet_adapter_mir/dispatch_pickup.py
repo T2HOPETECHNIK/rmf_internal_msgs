@@ -122,10 +122,10 @@ class TaskRequester(Node):
                          {"waypoint": "OT_Emergency-D"},
                          {"waypoint": "CSSD_Emergency-1"}]
         cancellation_desc = {
-            'one_of': emergency_lots,
-            'constraints': [{
-                "category": "same_floor",
-                "description": ""
+            "one_of": emergency_lots,
+            "constraints": [{
+                "category": "prefer_same_map",
+                "description": "some description"
             }]
         }
         cancellation_activities = []
@@ -160,8 +160,7 @@ class TaskRequester(Node):
                                     pickup_key: self.args.pickup_place
                                }}})
         activities.append({"category": "go_to_place",
-                           "description": self.args.dropoff_lot,
-                           "on_cancel": on_cancel})
+                           "description": self.args.dropoff_lot})
         activities.append({"category": "perform_action",
                            "description": {
                                "unix_millis_action_duration_estimate": 60000,
