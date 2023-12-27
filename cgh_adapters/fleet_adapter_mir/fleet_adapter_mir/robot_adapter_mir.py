@@ -346,6 +346,13 @@ class RobotAdapterMiR:
                 self.nav_issue_ticket = None
                 self.node.get_logger().info(f'Issue ticket is resolved!')
                 self.replan_counts = 0
+            # If a replan warning alert was published, re-publish a resolved alert
+            if self.replan_counts >= self.replan_limit:
+                self.publish_ros_alert(
+                    task_id=self.update_handle.more().current_task_id(),
+                    category=DeliveryAlertCategory.OBSTRUCTED,
+                    tier=DeliveryAlertTier.WARNING,
+                    action=DeliveryAlert.RESUME)
         elif mission_status['state'] == 'Aborted':
             # If we have replanned for the X-th time, we continue trying but also publish a warning
             # alert to the web to request for manual intervention
@@ -639,7 +646,7 @@ class RobotAdapterMiR:
                 mission_queue_id=None
             )
             return
-        elif category == 'check_latch':
+        elif category == 'dropoff_if_carrying_payload':
             # TODO(XY) check if latch open. if yes/no, toggle an "ignore" parameter for future
             # actions to take note
             latch = self.api.read_plc(self.latch_plc_id)
@@ -1068,7 +1075,8 @@ class RobotAdapterMiR:
                           tier: int,
                           pickup=None,
                           detected_cart=None,
-                          msg=''):
+                          msg='',
+                          action=DeliveryAlertAction.WAITING):
 
         if not msg:
             category_msg = ''
@@ -1130,8 +1138,7 @@ class RobotAdapterMiR:
         ros_msg.category.value = category
         ros_msg.tier.value = tier
         ros_msg.task_id = task_id
-        # ros_msg.action has a dummy value, will be populated by web
-        ros_msg.action.value = DeliveryAlertAction.WAITING
+        ros_msg.action.value = action
         ros_msg.message = msg
         self.alert_publisher.publish(ros_msg)
         self.node.get_logger().info(f'Published alert to /delivery_alert topic!')
