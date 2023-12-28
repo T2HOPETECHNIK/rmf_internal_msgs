@@ -68,6 +68,7 @@ class MirAPI:
         self.mission_keys: dict = conversions['missions']
         self.mission_actions: dict = {}
         self.mission_action_types: dict = {}
+        self.footprint_keys: dict = conversions['footprints']
         self.attempt_connection()
 
     def attempt_connection(self):
@@ -162,6 +163,10 @@ class MirAPI:
 
         self.created_by_id = self.me_get()['guid']
 
+        # Set footprints
+        self.footprint = self.footprints_guid_get(self.footprint_keys['robot'])
+        self.footprint_with_cart = self.footprints_guid_get(self.footprint_keys['cart'])
+        self.update_footprint()
 
     def update_known_positions(self):
         self.known_positions = {}
@@ -754,6 +759,26 @@ class MirAPI:
             print(f"Other  error: {err}")
             return []
 
+    def footprints_get(self):
+        if not self.connected:
+            return
+        try:
+            response = requests.get(self.prefix + 'footprints', headers=self.headers, timeout=self.timeout)
+            if self.debug:
+                print(f"Response: {response.json()}")
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
+
+    def footprints_guid_get(self, footprint_name: str):
+        footprints = self.footprints_get()
+        for ft in footprints:
+            if ft['name'] == footprint_name:
+                return ft['guid']
+        return None
+
     def read_plc(self, register_id):
         if not self.connected:
             return None
@@ -796,7 +821,17 @@ class MirAPI:
     def exit_lot(self):
         if not self.connected:
             return None
+        # Set footprint to robot footprint before exiting lot
+        self.update_footprint()
         return self.queue_mission_by_name(self.exit_mission)
 
-    def update_footprint(self):
-        return self.queue_mission_by_name(self.footprint_mission)
+    def update_footprint(self, with_cart=False):
+        if with_cart:
+            ft_guid = self.footprint_with_cart
+        else:
+            ft_guid = self.footprint
+        ft_params = self.get_mission_params_with_value(self.footprint_mission,
+                                                       'set_footprint',
+                                                       'footprint',
+                                                       ft_guid)
+        return self.queue_mission_by_name(self.footprint_mission, ft_params)

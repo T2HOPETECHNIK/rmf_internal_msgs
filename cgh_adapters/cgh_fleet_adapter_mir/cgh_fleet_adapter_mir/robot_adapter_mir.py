@@ -547,7 +547,10 @@ class RobotAdapterMiR:
                 self.request_stop(mission)
                 self.mission = None
         # Before replan, let's make sure the robot footprint is set correctly
-        self.api.update_footprint()
+        if self.api.read_plc(self.latch_plc_id):
+            self.api.update_footprint(with_cart=True)
+        else:
+            self.api.update_footprint()
 
     @parallel
     def request_stop(self, mission: MissionHandle):
@@ -785,6 +788,7 @@ class RobotAdapterMiR:
                                                                         'docking',
                                                                         'cart_marker',
                                                                         cart_marker_guid)
+                self.api.update_footprint()
                 mission_queue_id = self.api.queue_mission_by_name(self.api.dock_to_cart_mission, mission_params)
                 if not mission_queue_id:
                     error_str = f'Mission {self.api.dock_to_cart_mission} not supported, ignoring'
@@ -926,12 +930,12 @@ class RobotAdapterMiR:
 
             case PickupState.PICKUP_SUCCESS:
                 # Correct ID, we can end the delivery now
-                # If this is a PerformAction, we end the action
-                if pickup.execution is not None:
-                    pickup.execution.finished()
                 self.node.get_logger().info(f'Successfully received cart, ending mission.')
                 self.node.get_logger().info(f'Exiting lot with cart.')
                 self.api.exit_lot()
+                # If this is a PerformAction, we end the action
+                if pickup.execution is not None:
+                    pickup.execution.finished()
                 return True
 
             case PickupState.WARNING_ALERT_PUBLISHED:
