@@ -147,7 +147,3 @@ rmf_delivery:
     #   end: 399
   retries: 5
   replan: 2
-
-# RMF Web configuration
-rmf_web:
-  url: "http://localhost:8000/" # must have backslash

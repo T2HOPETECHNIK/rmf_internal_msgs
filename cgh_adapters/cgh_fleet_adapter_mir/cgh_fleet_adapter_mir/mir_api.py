@@ -84,7 +84,10 @@ class MirAPI:
 
         self.load_missions()
         self.load_maps()
-        self.create_rmf_missions()
+        # TODO(XY): parse this in better
+        with open('/home/xiyuoh/ws_osrf/cgh_ws/src/fleet_adapter_mir/fleet_adapter_mir/fleet_adapter_mir/test_missions.json', 'r') as f:
+            mission_json = json.load(f)
+        self.create_rmf_missions(mission_json)
 
         move_key = 'move'
         assert move_key in self.mission_keys, (
@@ -178,17 +181,16 @@ class MirAPI:
                 )
 
     def create_rmf_missions(self, rmf_missions: dict):
-        rmf_mission_group_id = 'some_id' #TODO create a group id
+        rmf_mission_group_id = '7a598e12-8fe4-11ed-b65c-de29d2dc0efa' #TODO create a group id
         for mission_name, mission_json in rmf_missions.items():
             if mission_name not in self.known_missions:
                 # Create the relevant mission on MiR
-                mission_id = self.missions_post(mission_name, rmf_mission_group_id)
+                mission = self.missions_post(mission_name, rmf_mission_group_id)
+                self.known_missions[mission['name']] = mission
                 # Fill in mission actions
-                self.create_rmf_mission_actions(mission_name, mission_id, mission_json)
+                self.create_rmf_mission_actions(mission_name, mission['guid'], mission_json)
 
     def create_rmf_mission_actions(self, mission_name: str, mission_id: str, mission_json: list[dict]):
-        mission_actions = []
-
         for action in mission_json:
             # Find schema for action type
             action_type = action.get('action_type')
@@ -210,7 +212,7 @@ class MirAPI:
                 # If the input type is a position, we would need a valid GUID for the value field
                 # Let's find a placeholder position GUID from the list of known positions
                 if param_body['id'] == 'position' or param_body['id'] == 'entry_position':
-                    default_pos = list(self.known_positions.items())[0]['guid']
+                    default_pos = self.positions_get()[0]['guid']
                     param_body['value'] = default_pos
 
                 action_body_param.append(param_body)
@@ -237,10 +239,8 @@ class MirAPI:
             action_body['action_type'] = action_type
             action_body['priority'] = action.get('priority')
             action_body['parameters'] = action_body_param
-
-            mission_actions.append(action_body)
-
-        action_guid = self.missions_mission_id_actions_post(mission_id, mission_actions)
+            action_body['mission_id'] = mission_id
+            self.missions_mission_id_actions_post(mission_id, action_body)
 
     def navigate(self, position):
         pos_x = round(position[0], 3)
@@ -631,11 +631,16 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
-    def missions_post(self, mission):
+    def missions_post(self, mission, mission_group_id):
         if not self.connected:
             return
+        data = {
+            'name': mission,
+            'hidden': False,
+            'group_id': mission_group_id
+        }
         try:
-            response = requests.post(self.prefix + 'missions' , headers = self.headers, data=mission, timeout = self.timeout)
+            response = requests.post(self.prefix + 'missions' , headers = self.headers, data=json.dumps(data), timeout = self.timeout)
             if self.debug:
                 print(f"Response: {response.json()}")
             return response.json()
