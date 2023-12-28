@@ -40,9 +40,24 @@ conversions:
     dock_and_charge: "rmf_dock_and_charge" # This mission must be predefined
     localize: "rmf_localize"
     dock_to_cart: "rmf_dock_to_cart"
-    pickup: "rmf_pickup_cart"
-    dropoff: "rmf_dropoff_cart"
+    pickup: "rmf_pickup_cart_top"
+    dropoff: "rmf_dropoff_cart_top"
     exit_lot: "rmf_exit_lot"
+    go_to: "rmf_move_to_position"
+    check_footprint: "rmf_update_footprint"
+
+  cart:
+    plc:
+      latch: 8
+      unlatch: 7
+      latching: 14
+    io:
+      latch: 3
+      unlatch: 2
+
+  footprints:
+    robot: "MiR250"
+    cart: "MiR250 shelf footprint"
 
 # RMF Fleet parameters
 rmf_fleet:
@@ -75,7 +90,7 @@ rmf_fleet:
     delivery: True
     clean: False
   finishing_request: "nothing" # [park, charge, nothing]
-  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff"]
+  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
   robots:
     mir_robot_1:
       charger: "host_1A"
@@ -86,20 +101,36 @@ rmf_fleet:
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
 
   robot_state_update_frequency: 1
+  debug: False # whether to enable debug printouts from EasyFullControl
 
 # Delivery configuration
 rmf_delivery:
   scan_plc_id: 20 # PLC id used for RFID scanning
   latch_plc_id: 8 # PLC id used for cart latching (pickup status)
   unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
+  latching_plc_id: 14 # PLC id used for cart latching, set to 1 while opening and then reset to 0 after completed
+  latch_timeout: 15 # seconds, maximum duration allowed for pickup mission, otherwise we say latching failed
   search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
-  wait_timeout: 30 # seconds, duration to wait till manual intervention
+  wait_timeout: 300 # seconds, duration to wait till manual intervention
   zones:
     # RMF waypoint names
-    L1_Pixel: ["host_1B",
-               "host_1C"]
-
-# RMF Web configuration
-rmf_web:
-  url: "localhost"
-  port: 8000
+    L3_SCM: ["SCM-A",
+             "SCM-B",
+             "SCM-C"]
+    B1_CSSD: ["CSSD_Sterile_Zone-1",
+              "CSSD_Sterile_Zone-2",
+              "CSSD_Sterile_Zone-3",
+              "CSSD_Sterile_Zone-4",
+              "CSSD_Sterile_Zone-5"]
+  cart_assignment:
+    SCM:
+      start: 101
+      end: 199
+    CSSD:
+      start: 201
+      end: 299
+    # Linen:
+    #   start: 301
+    #   end: 399
+  retries: 5
+  replan: 2
