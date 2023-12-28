@@ -1,6 +1,6 @@
 from setuptools import setup
 
-package_name = 'fleet_adapter_mir'
+package_name = 'cgh_fleet_adapter_mir'
 
 setup(
     name=package_name,
@@ -19,9 +19,9 @@ setup(
     license='Apache License 2.0',
     entry_points={
         'console_scripts': [
-            'fleet_adapter_mir=fleet_adapter_mir.fleet_adapter_mir:main',
-            'dispatch_pickup=fleet_adapter_mir.dispatch_pickup:main',
-            'dispatch_dropoff=fleet_adapter_mir.dispatch_dropoff:main',
+            'cgh_fleet_adapter_mir=cgh_fleet_adapter_mir.cgh_fleet_adapter_mir:main',
+            'dispatch_pickup=cgh_fleet_adapter_mir.dispatch_pickup:main',
+            'dispatch_dropoff=cgh_fleet_adapter_mir.dispatch_dropoff:main',
         ],
     },
 )

@@ -67,6 +67,7 @@ class MirAPI:
         self.known_maps = {}
         self.mission_keys: dict = conversions['missions']
         self.mission_actions: dict = {}
+        self.mission_action_types: dict = {}
         self.attempt_connection()
 
     def attempt_connection(self):
@@ -83,6 +84,7 @@ class MirAPI:
 
         self.load_missions()
         self.load_maps()
+        self.create_rmf_missions()
 
         move_key = 'move'
         assert move_key in self.mission_keys, (
@@ -174,6 +176,71 @@ class MirAPI:
                 self.known_positions[pos['name']] = (
                     self.positions_guid_get(pos['guid'])
                 )
+
+    def create_rmf_missions(self, rmf_missions: dict):
+        rmf_mission_group_id = 'some_id' #TODO create a group id
+        for mission_name, mission_json in rmf_missions.items():
+            if mission_name not in self.known_missions:
+                # Create the relevant mission on MiR
+                mission_id = self.missions_post(mission_name, rmf_mission_group_id)
+                # Fill in mission actions
+                self.create_rmf_mission_actions(mission_name, mission_id, mission_json)
+
+    def create_rmf_mission_actions(self, mission_name: str, mission_id: str, mission_json: list[dict]):
+        mission_actions = []
+
+        for action in mission_json:
+            # Find schema for action type
+            action_type = action.get('action_type')
+            action_type_schema = self.mission_action_types.get(action_type)
+            if action_type_schema is None:
+                action_type_schema = self.action_type_get(action_type)
+                self.mission_action_types[action_type] = action_type_schema
+
+            action_body_param = []
+            id_tracker = []
+            # First, add the parameters that we have customized for RMF
+            for param in action['parameters']:
+                id_tracker.append(param['id'])
+                param_body = {}
+                param_body['id'] = param['id']
+                param_body['input_name'] = param['input_name']
+                param_body['value'] = param['value']
+
+                # If the input type is a position, we would need a valid GUID for the value field
+                # Let's find a placeholder position GUID from the list of known positions
+                if param_body['id'] == 'position' or param_body['id'] == 'entry_position':
+                    default_pos = list(self.known_positions.items())[0]['guid']
+                    param_body['value'] = default_pos
+
+                action_body_param.append(param_body)
+
+            # Next, add the default parameters that come with this action
+            for param in action_type_schema['parameters']:
+                # TODO: skip if this parameter has already been included in the json provided in rmf missions
+                #       e.g. "position" in rmf_move_to_position
+                if param['id'] in id_tracker:
+                    continue
+                id_tracker.append(param['id'])
+
+                param_body = {}
+                param_body['id'] = param['id']
+                param_body['input_name'] = param.get('input_name')
+
+                default_value = None
+                if 'constraints' in param and 'default' in param['constraints']:
+                    default_value = param['constraints']['default']
+                param_body['value'] = default_value
+                action_body_param.append(param_body)
+
+            action_body = {}
+            action_body['action_type'] = action_type
+            action_body['priority'] = action.get('priority')
+            action_body['parameters'] = action_body_param
+
+            mission_actions.append(action_body)
+
+        action_guid = self.missions_mission_id_actions_post(mission_id, mission_actions)
 
     def navigate(self, position):
         pos_x = round(position[0], 3)
@@ -440,6 +507,32 @@ class MirAPI:
             print(f'HTTP error: {http_err}')
         except Exception as err:
             print(f'Other error: {err}')
+
+    def actions_get(self):
+        if not self.connected:
+            return
+        try:
+            response = requests.get(self.prefix + 'actions', headers=self.headers, timeout=self.timeout)
+            if self.debug:
+                print(f"Response: {response.json()}")
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
+
+    def action_type_get(self, action_type: str):
+        if not self.connected:
+            return
+        try:
+            response = requests.get(self.prefix + f'actions/{action_type}', headers=self.headers, timeout=self.timeout)
+            if self.debug:
+                print(f"Response: {response.json()}")
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
 
     def missions_get(self):
         if not self.connected:

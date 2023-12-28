@@ -19,7 +19,7 @@ RUN apt-get update \
     && rosdep install --from-paths src --ignore-src --rosdistro $ROS_DISTRO -yr
 
 RUN . /opt/ros/$ROS_DISTRO/setup.sh \
-  && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release --packages-up-to fleet_adapter_mir cgh cgh_maps
+  && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release --packages-up-to cgh_fleet_adapter_mir cgh cgh_maps
 
 RUN cd /root/cgh_ws/
 RUN ["chmod", "+x", "/root/cgh_ws/src/cgh_adapters/scripts/fleet_adapter_entrypoint.sh"]

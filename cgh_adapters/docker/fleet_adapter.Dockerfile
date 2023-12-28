@@ -2,7 +2,7 @@ FROM ros:humble AS cgh_fleet_adapter
 
 RUN mkdir -p /root/cgh_ws/src/configs/
 COPY scripts /root/cgh_ws/src/scripts
-COPY fleet_adapter_mir /root/cgh_ws/src/fleet_adapter_mir
+COPY cgh_fleet_adapter_mir /root/cgh_ws/src/cgh_fleet_adapter_mir
 
 SHELL ["bash", "-c"]
 
@@ -14,7 +14,7 @@ RUN cd /root/cgh_ws && sudo rosdep update --rosdistro $ROS_DISTRO && sudo rosdep
 RUN colcon mixin update default
 RUN export CXX=clang++
 RUN export CC=clang
-RUN cd /root/cgh_ws && colcon build --mixin release lld --packages-up-to fleet_adapter_mir cgh cgh_maps
+RUN cd /root/cgh_ws && colcon build --mixin release lld --packages-up-to cgh_fleet_adapter_mir cgh cgh_maps
 
 RUN cd /root/cgh_ws/
 RUN ["chmod", "+x", "/root/cgh_ws/src/scripts/fleet_adapter_entrypoint.sh"]
