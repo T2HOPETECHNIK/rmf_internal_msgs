@@ -51,6 +51,8 @@ class TaskRequester(Node):
                             type=str, help='Pick up place')
         parser.add_argument('-d', '--dropoff_lot', required=True,
                             type=str, help='Dropoff lot waypoint name')
+        parser.add_argument('-e', '--emergency_lots', required=False, default='',
+                            type=str, nargs='+', help='Emergency waypoints')
         parser.add_argument('-st', '--start_time',
                             help='Start time from now in secs, default: 0',
                             type=int, default=0)
@@ -115,38 +117,36 @@ class TaskRequester(Node):
             pickup_key = "pickup_lot"
             pickup_place = f'{self.args.pickup_place}_Pickup'
 
-        # Note: This is hardcoded - we don't really hav
-        emergency_lots = [{"waypoint": "OT_Emergency-A"},
-                         {"waypoint": "OT_Emergency-B"},
-                         {"waypoint": "OT_Emergency-C"},
-                         {"waypoint": "OT_Emergency-D"},
-                         {"waypoint": "CSSD_Emergency-1"}]
-        cancellation_desc = {
-            "one_of": emergency_lots,
-            "constraints": [{
-                "category": "prefer_same_map",
-                "description": "some description"
-            }]
-        }
-        cancellation_activities = []
-        cancellation_activities.append({"category": "perform_action",
-                                        "description": {
-                                            "unix_millis_action_duration_estimate": 60000,
-                                            "category": "check_latch",
-                                            "description": {}
-                                            }})
-        cancellation_activities.append({"category": "go_to_place",
-                                        "description": cancellation_desc})
-        cancellation_activities.append({"category": "perform_action",
-                                        "description": {
-                                            "unix_millis_action_duration_estimate": 60000,
-                                            "category": "delivery_dropoff",
-                                            "description": {}
-                                            }})
         on_cancel = []
-        on_cancel.append(
-            {"category": "sequence",
-             "description": cancellation_activities})
+        emergency_lots = []
+        if self.args.emergency_lots:
+            for lot in self.args.emergency_lots:
+                emergency_lots.append({"waypoint": lot})
+            cancellation_desc = {
+                "one_of": emergency_lots,
+                "constraints": [{
+                    "category": "prefer_same_map",
+                    "description": "some description"
+                }]
+            }
+            cancellation_activities = []
+            cancellation_activities.append({"category": "perform_action",
+                                            "description": {
+                                                "unix_millis_action_duration_estimate": 60000,
+                                                "category": "check_latch",
+                                                "description": {}
+                                                }})
+            cancellation_activities.append({"category": "go_to_place",
+                                            "description": cancellation_desc})
+            cancellation_activities.append({"category": "perform_action",
+                                            "description": {
+                                                "unix_millis_action_duration_estimate": 60000,
+                                                "category": "delivery_dropoff",
+                                                "description": {}
+                                                }})
+            on_cancel.append(
+                {"category": "sequence",
+                "description": cancellation_activities})
 
         # Add activities
         activities.append({"category": "go_to_place",
