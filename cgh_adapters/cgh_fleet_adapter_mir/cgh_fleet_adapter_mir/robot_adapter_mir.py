@@ -132,6 +132,7 @@ class RobotAdapterMiR:
         mir_config: dict,
         pickup_config: dict,
         conversions: dict,
+        rmf_missions: dict,
         fleet_handle,
         fleet_config,
         node: Node,
@@ -164,7 +165,7 @@ class RobotAdapterMiR:
             'Content-Type': mir_config['user'],
             'Authorization': mir_config['password'],
         }
-        self.api: MirAPI = MirAPI(prefix, headers, conversions)
+        self.api: MirAPI = MirAPI(prefix, headers, conversions, rmf_missions)
 
         status = self.api.status_get()
         while self.api.status_get() is None:
@@ -194,12 +195,9 @@ class RobotAdapterMiR:
 
         # Delivery related params
         self.lot_dispatcher = lot_dispatcher
-        self.scan_plc_id = pickup_config['scan_plc_id']
-        self.latch_plc_id = pickup_config['latch_plc_id']
-        self.latching_plc_id = pickup_config['latching_plc_id']
-        self.unlatch_plc_id = pickup_config['unlatch_plc_id']
         self.zone_waypoints = pickup_config['zones']
         self.cart_assignment = pickup_config['cart_assignment']
+        self.mock_cart_scan = pickup_config.get('mock_cart_scan', False)
         self.latch_timeout = pickup_config.get('latch_timeout', 20)  # seconds
         self.search_timeout = pickup_config.get('search_timeout', 60)  # seconds
         self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
@@ -547,7 +545,7 @@ class RobotAdapterMiR:
                 self.request_stop(mission)
                 self.mission = None
         # Before replan, let's make sure the robot footprint is set correctly
-        if self.api.read_plc(self.latch_plc_id):
+        if self.api.is_latch_open():
             self.api.update_footprint(with_cart=True)
         else:
             self.api.update_footprint()
@@ -647,17 +645,13 @@ class RobotAdapterMiR:
             )
             return
         elif category == 'dropoff_if_carrying_payload':
-            # TODO(XY) check if latch open. if yes/no, toggle an "ignore" parameter for future
-            # actions to take note
-            latch = self.api.read_plc(self.latch_plc_id)
-            cart = self.api.read_plc(self.scan_plc_id)
-            if latch:
+            if self.api.is_latch_open():
                 # The robot is latched onto a cart. We will continue with the cancellation
                 # behaviour and bring it to an emergency lot.
                 self.node.get_logger().info(f'Detected latch open, sending robot to the nearest '
                                             f'emergency lot to dropoff current cart.')
             else:
-                if cart:
+                if self.api.scan_cart():
                     # The robot's latch is not opened, but it is under a cart. We will get out from
                     # under the cart.
                     self.api.exit_lot()
@@ -679,8 +673,7 @@ class RobotAdapterMiR:
             self.pickup = None
 
         # Check if robot's latch is open
-        value = self.api.read_plc(self.latch_plc_id)
-        if value:
+        if self.api.is_latch_open():
             # Latch is open, unable to perform pickup
             self.node.get_logger().info(f'Robot latch is open, unable to perform pickup, '
                                         f'publishing alert to web.')
@@ -832,7 +825,7 @@ class RobotAdapterMiR:
                     pickup.mission_start_time = None
 
                 # Check if ID is assigned
-                current_id = self.api.read_plc(self.scan_plc_id)
+                current_id = self.api.scan_cart()
                 if current_id is None:
                     # HTTP call failed, we try reading until we get something from the robot
                     self.node.get_logger().info(f'Unable to read cart ID from the robot, retrying...')
@@ -840,7 +833,7 @@ class RobotAdapterMiR:
                 current_cart = self.assign_cart(current_id)
 
                 # If correct ID, send pickup mission
-                if current_cart == pickup.cart_id:
+                if current_cart == pickup.cart_id or self.mock_cart_scan:
                     assert self.api.pickup_mission is not None
                     mission_queue_id = self.api.queue_mission_by_name(self.api.pickup_mission)
                     if not mission_queue_id:
@@ -907,7 +900,7 @@ class RobotAdapterMiR:
 
             case PickupState.PICKUP_REQUESTED:
                 # Check if robot takes too long to perform latching
-                latching = self.api.read_plc(self.latching_plc_id)
+                latching = self.api.is_latching()
                 now = self.node.get_clock().now().nanoseconds / 1e9
                 seconds_passed = now - pickup.mission_start_time
                 if latching and seconds_passed > self.latch_timeout:
@@ -922,8 +915,7 @@ class RobotAdapterMiR:
                     return
 
                 # Wait for latch PLC to become open
-                value = self.api.read_plc(self.latch_plc_id)
-                if value:
+                if self.api.is_latch_open():
                     # Latch successfully opened!
                     pickup.state = PickupState.PICKUP_SUCCESS
                     pickup.latching = False
@@ -944,7 +936,7 @@ class RobotAdapterMiR:
                     pickup.state = PickupState.DOCK_COMPLETED
                     return
                 now = self.node.get_clock().now().nanoseconds / 1e9
-                latching = self.api.read_plc(self.latching_plc_id)
+                latching = self.api.is_latching()
                 if pickup.mission_start_time is None:
                     pickup.mission_start_time = now
                 # Check if time exceeded wait timeout, if yes we publish an error alert
@@ -1154,8 +1146,7 @@ class RobotAdapterMiR:
 
     def release_cart(self):
         # If robot latch is open, close it
-        value = self.api.read_plc(self.latch_plc_id)
-        if value:
+        if self.api.is_latch_open():
             self.node.get_logger().info(f'Robot detected to have latch open, dropping off cart...')
             self.dropoff = Dropoff(
                 execution=None,
@@ -1163,8 +1154,7 @@ class RobotAdapterMiR:
             # Dropoff mission will take care of the lot exit, so we can return here
             return
         # If robot is under a cart, exit lot
-        current_id = self.api.read_plc(self.scan_plc_id)
-        if current_id:
+        if self.api.scan_cart():
             self.node.get_logger().info(f'Cart detected above robot during a release call, exiting lot...')
             self.api.exit_lot()
 

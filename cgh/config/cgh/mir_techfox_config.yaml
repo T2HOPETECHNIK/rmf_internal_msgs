@@ -46,14 +46,16 @@ conversions:
     go_to: "rmf_move_to_position"
     check_footprint: "rmf_update_footprint"
 
-  cart:
-    plc:
-      latch: 8
-      unlatch: 7
-      latching: 14
-    io:
-      latch: 3
-      unlatch: 2
+  cart: # either register or io
+    scan: 20 # for scanning cart RFID
+    # type: "register"
+    # latch: 8
+    # unlatch: 7
+    # latching: 14
+    type: "io"
+    description: "MiR internal IOs"
+    latch: 3
+    unlatch: 2
 
   footprints:
     robot: "MiR250"
@@ -105,10 +107,7 @@ rmf_fleet:
 
 # Delivery configuration
 rmf_delivery:
-  scan_plc_id: 20 # PLC id used for RFID scanning
-  latch_plc_id: 8 # PLC id used for cart latching (pickup status)
-  unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
-  latching_plc_id: 14 # PLC id used for cart latching, set to 1 while opening and then reset to 0 after completed
+  mock_cart_scan: True # ignore cart RFID reading and latch regardless
   latch_timeout: 15 # seconds, maximum duration allowed for pickup mission, otherwise we say latching failed
   search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
   wait_timeout: 300 # seconds, duration to wait till manual intervention

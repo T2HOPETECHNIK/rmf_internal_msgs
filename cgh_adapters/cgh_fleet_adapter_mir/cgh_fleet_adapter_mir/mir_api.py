@@ -42,6 +42,16 @@ class MapConversions:
         self.mir_to_rmf = {v: k for k, v in rmf_to_mir.items()}
 
 
+class CartConversions:
+    def __init__(self, cart_reading: dict):
+        self.latch_type = cart_reading['type']
+        self.description = cart_reading.get('description')
+        self.latch_pin = cart_reading['latch']
+        self.unlatch_pin = cart_reading['unlatch']
+        self.latching_pin = cart_reading.get('latching')
+        self.scan_pin = cart_reading.get('scan')
+
+
 class MirStatus:
     def __init__(self, response: dict, map_conversions: MapConversions, map_name: str):
         self.response = response
@@ -54,13 +64,14 @@ class MirStatus:
 
 
 class MirAPI:
-    def __init__(self, prefix, headers, conversions, timeout=10.0, debug=False):
+    def __init__(self, prefix, headers, conversions, rmf_missions, timeout=10.0, debug=False):
         #HTTP connection
         self.prefix =  prefix
         self.debug = False
         self.headers = headers
         self.timeout = timeout
         self.connected = False
+        self.rmf_missions = rmf_missions
         self.map_conversions = MapConversions(conversions['maps'])
         self.known_missions = {}
         self.known_positions = {}
@@ -69,6 +80,10 @@ class MirAPI:
         self.mission_actions: dict = {}
         self.mission_action_types: dict = {}
         self.footprint_keys: dict = conversions['footprints']
+
+        # Cart specific params
+        self.cart_conversions = CartConversions(conversions['cart'])
+
         self.attempt_connection()
 
     def attempt_connection(self):
@@ -85,10 +100,7 @@ class MirAPI:
 
         self.load_missions()
         self.load_maps()
-        # TODO(XY): parse this in better
-        with open('/home/xiyuoh/ws_osrf/cgh_ws/src/fleet_adapter_mir/fleet_adapter_mir/fleet_adapter_mir/test_missions.json', 'r') as f:
-            mission_json = json.load(f)
-        self.create_rmf_missions(mission_json)
+        self.create_rmf_missions()
 
         move_key = 'move'
         assert move_key in self.mission_keys, (
@@ -185,9 +197,25 @@ class MirAPI:
                     self.positions_guid_get(pos['guid'])
                 )
 
-    def create_rmf_missions(self, rmf_missions: dict):
-        rmf_mission_group_id = '7a598e12-8fe4-11ed-b65c-de29d2dc0efa' #TODO create a group id
-        for mission_name, mission_json in rmf_missions.items():
+    def create_rmf_missions(self):
+        if self.rmf_missions is None:
+            return
+
+        # Retrieve the RMF group id if it already exists
+        mission_groups = self.mission_groups_get()
+        rmf_mission_group_id = None
+        mission_group_name = 'RMF'
+        for group in mission_groups:
+            if group['name'] == mission_group_name:
+                rmf_mission_group_id = group['guid']
+                break
+        # If the RMF mission group doesn't exist, create one
+        if rmf_mission_group_id is None:
+            mission_group = self.mission_groups_post(mission_group_name)
+            rmf_mission_group_id = mission_group['guid']
+
+        # Create RMF missions if they don't exist on the robot
+        for mission_name, mission_json in self.rmf_missions.items():
             if mission_name not in self.known_missions:
                 # Create the relevant mission on MiR
                 mission = self.missions_post(mission_name, rmf_mission_group_id)
@@ -224,8 +252,6 @@ class MirAPI:
 
             # Next, add the default parameters that come with this action
             for param in action_type_schema['parameters']:
-                # TODO: skip if this parameter has already been included in the json provided in rmf missions
-                #       e.g. "position" in rmf_move_to_position
                 if param['id'] in id_tracker:
                     continue
                 id_tracker.append(param['id'])
@@ -503,6 +529,8 @@ class MirAPI:
             self.known_maps[map['name']] = map['guid']
 
     def me_get(self):
+        if not self.connected:
+            return
         try:
             response = requests.get(self.prefix + 'users/me', headers=self.headers, timeout=self.timeout)
             if self.debug:
@@ -512,6 +540,17 @@ class MirAPI:
             print(f'HTTP error: {http_err}')
         except Exception as err:
             print(f'Other error: {err}')
+
+    def mission_groups_get(self):
+        if not self.connected:
+            return
+        try:
+            response = requests.get(self.prefix + f'mission_groups', headers = self.headers, timeout=self.timeout)
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other here error: {err}")
 
     def actions_get(self):
         if not self.connected:
@@ -608,7 +647,7 @@ class MirAPI:
         except Exception as err:
             print(f"Other here error: {err}")
 
-    def missions_mission_id_actions_post(self,mission_id,body):
+    def missions_mission_id_actions_post(self, mission_id, body):
         if not self.connected:
             return
         try:
@@ -630,6 +669,25 @@ class MirAPI:
             if self.debug:
                 print(f"Response: {response.json()}")
                 print(response.status_code)
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
+
+    def mission_groups_post(self, group_name):
+        if not self.connected:
+            return
+        data = {
+            'name': group_name,
+            'priority': 0,
+            'feature': 'default',
+            'icon': ''
+        }
+        try:
+            response = requests.post(self.prefix + 'mission_groups' , headers = self.headers, data=json.dumps(data), timeout = self.timeout)
+            if self.debug:
+                print(f"Response: {response.json()}")
             return response.json()
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
@@ -779,11 +837,139 @@ class MirAPI:
                 return ft['guid']
         return None
 
-    def read_plc(self, register_id):
+    def is_latch_open(self):
+        if not self.connected:
+            return None
+
+        # PLC register
+        if self.cart_conversions.latch_type == 'register':
+            try:
+                response = requests.get(self.prefix + f'registers/{self.cart_conversions.latch_pin}', headers = self.headers, timeout = self.timeout)
+                if self.debug:
+                    print(f"Response: {response.headers}")
+                # Response value is string, return integer of value
+                return int(response.json().get('value', 0))
+            except HTTPError as http_err:
+                print(f"HTTP error: {http_err}")
+                return None
+            except Exception as err:
+                print(f"Other  error: {err}")
+                return None
+
+        # IO module
+        elif self.cart_conversions.latch_type == 'io':
+            io_modules = self.io_modules_get()
+            for io in io_modules:
+                if io['name'] == self.cart_conversions.description:
+                    io_guid = io['guid']
+                    break
+            if io_guid is None:
+                return None
+            try:
+                response = requests.get(self.prefix + f'io_modules/{io_guid}/status', headers = self.headers, timeout = self.timeout)
+                if self.debug:
+                    print(f"Response: {response.headers}")
+                if 'input_state' not in response.json():
+                    return None
+                input_idx = self.cart_conversions.latch_pin
+                return response.json()['input_state'][input_idx]
+            except HTTPError as http_err:
+                print(f"HTTP error: {http_err}")
+                return None
+            except Exception as err:
+                print(f"Other  error: {err}")
+                return None
+        return None
+
+    def is_latch_closed(self):
+        if not self.connected:
+            return None
+
+        # PLC register
+        if self.cart_conversions.latch_type == 'register':
+            try:
+                response = requests.get(self.prefix + f'registers/{self.cart_conversions.unlatch_pin}', headers = self.headers, timeout = self.timeout)
+                if self.debug:
+                    print(f"Response: {response.headers}")
+                # Response value is string, return integer of value
+                return int(response.json().get('value', 0))
+            except HTTPError as http_err:
+                print(f"HTTP error: {http_err}")
+                return None
+            except Exception as err:
+                print(f"Other  error: {err}")
+                return None
+
+        # IO module
+        elif self.cart_conversions.latch_type == 'io':
+            io_modules = self.io_modules_get()
+            for io in io_modules:
+                if io['name'] == self.cart_conversions.description:
+                    io_guid = io['guid']
+                    break
+            if io_guid is None:
+                return None
+            try:
+                response = requests.get(self.prefix + f'io_modules/{io_guid}/status', headers = self.headers, timeout = self.timeout)
+                if self.debug:
+                    print(f"Response: {response.headers}")
+                if 'input_state' not in response.json():
+                    return None
+                input_idx = self.cart_conversions.unlatch_pin - 1
+                return response.json()['input_state'][input_idx]
+            except HTTPError as http_err:
+                print(f"HTTP error: {http_err}")
+                return None
+            except Exception as err:
+                print(f"Other  error: {err}")
+                return None
+        return None
+
+    def is_latching(self):
+        if not self.connected:
+            return None
+        if self.cart_conversions.latching_pin is None:
+            return None
+
+        # PLC register
+        if self.cart_conversions.latch_type == 'register':
+            try:
+                response = requests.get(self.prefix + f'registers/{self.cart_conversions.latching_pin}', headers = self.headers, timeout = self.timeout)
+                if self.debug:
+                    print(f"Response: {response.headers}")
+                # Response value is string, return integer of value
+                return int(response.json().get('value', 0))
+            except HTTPError as http_err:
+                print(f"HTTP error: {http_err}")
+                return None
+            except Exception as err:
+                print(f"Other  error: {err}")
+                return None
+        return None
+
+    def io_modules_get(self):
         if not self.connected:
             return None
         try:
-            response = requests.get(self.prefix + f'registers/{register_id}', headers = self.headers, timeout = self.timeout)
+            response = requests.get(self.prefix + f'io_modules', headers = self.headers, timeout = self.timeout)
+            if self.debug:
+                print(f"Response: {response.headers}")
+            # Response value is string, return integer of value
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+            return None
+        except Exception as err:
+            print(f"Other  error: {err}")
+            return None
+
+    def scan_cart(self):
+        if not self.connected:
+            return None
+        if self.cart_conversions.scan_pin is None:
+            return None
+        try:
+            response = requests.get(self.prefix + f'registers/{self.cart_conversions.scan_pin}', headers = self.headers, timeout = self.timeout)
             if self.debug:
                 print(f"Response: {response.headers}")
             # Response value is string, return integer of value

@@ -19,6 +19,7 @@
       <arg name="use_sim_time" value="$(var use_sim_time)"/>
       <arg name="nav_graph_file" value="$(find-pkg-share cgh_maps)/maps/mir_host_office/nav_graphs/0.yaml" />
       <arg name="config_file" value="$(find-pkg-share cgh)/config/cgh/mir_techfox_config.yaml"/>
+      <arg name="missions_file" value="$(find-pkg-share cgh)/config/cgh/test_rmf_missions.json"/>
     </include>
   </group>
 

@@ -34,6 +34,8 @@ levels:
       - [10, 9, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [3, 11, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [11, 10, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [10, 12, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [12, 13, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       {}
     measurements:
@@ -51,6 +53,8 @@ levels:
       - [203.37200000000001, 220.72499999999999, 0, host_1C, {dock_name: [1, ""], dropoff_ingestor: [1, host_1C]}]
       - [204.03800000000001, 249.505, 0, host_1C_Pickup, {pickup_dispenser: [1, host_1C]}]
       - [181.767, 243.839, 0, L1_Pixel]
+      - [249.14400000000001, 261.11700000000002, 0, host_1D_Pickup]
+      - [248.999, 297.99700000000001, 0, host_1D]
   L2:
     drawing:
       filename: host_office.png
