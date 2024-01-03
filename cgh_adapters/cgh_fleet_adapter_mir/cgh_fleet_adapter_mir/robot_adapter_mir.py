@@ -334,6 +334,13 @@ class RobotAdapterMiR:
                                         f'marking ActionExecution object as finished.')
             mission.docking = False
             mission.done = True
+            # If a replan warning alert was published, re-publish a resolved alert
+            if self.replan_counts >= self.replan_limit:
+                self.publish_ros_alert(
+                    task_id=self.update_handle.more().current_task_id(),
+                    category=DeliveryAlertCategory.OBSTRUCTED,
+                    tier=DeliveryAlertTier.WARNING,
+                    action=DeliveryAlertAction.RESUME)
             # If the mission previously issued a ticket, let's resolve that ticket
             if self.nav_issue_ticket is not None:
                 msg = {}
@@ -341,13 +348,6 @@ class RobotAdapterMiR:
                 self.nav_issue_ticket = None
                 self.node.get_logger().info(f'Issue ticket is resolved!')
                 self.replan_counts = 0
-            # If a replan warning alert was published, re-publish a resolved alert
-            if self.replan_counts >= self.replan_limit:
-                self.publish_ros_alert(
-                    task_id=self.update_handle.more().current_task_id(),
-                    category=DeliveryAlertCategory.OBSTRUCTED,
-                    tier=DeliveryAlertTier.WARNING,
-                    action=DeliveryAlert.RESUME)
         elif mission_status['state'] == 'Aborted':
             # If we have replanned for the X-th time, we continue trying but also publish a warning
             # alert to the web to request for manual intervention
