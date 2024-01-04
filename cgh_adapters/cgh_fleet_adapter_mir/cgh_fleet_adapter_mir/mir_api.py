@@ -247,6 +247,11 @@ class MirAPI:
                 if param_body['id'] == 'position' or param_body['id'] == 'entry_position':
                     default_pos = self.positions_get()[0]['guid']
                     param_body['value'] = default_pos
+                # Similarly, if the input type is a marker type, we'll need to find a placeholder
+                # marker type GUID from the list of known marker types
+                if param_body['id'] == 'marker_type':
+                    default_marker = self.docking_offsets_get()[0]['guid']
+                    param_body['value'] = default_marker
 
                 action_body_param.append(param_body)
 
@@ -816,6 +821,32 @@ class MirAPI:
         except Exception as err:
             print(f"Other  error: {err}")
             return []
+
+    def docking_offsets_get(self):
+        if not self.connected:
+            return
+        try:
+            response = requests.get(self.prefix + 'docking_offsets', headers=self.headers, timeout=self.timeout)
+            if self.debug:
+                print(f"Response: {response.json()}")
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
+
+    def docking_offsets_guid_get(self, guid: str):
+        if not self.connected:
+            return
+        try:
+            response = requests.get(self.prefix + f'docking_offsets/{guid}', headers=self.headers, timeout=self.timeout)
+            if self.debug:
+                print(f"Response: {response.json()}")
+            return response.json()
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+        except Exception as err:
+            print(f"Other error: {err}")
 
     def footprints_get(self):
         if not self.connected:

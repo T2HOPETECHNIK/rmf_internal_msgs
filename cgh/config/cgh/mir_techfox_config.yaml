@@ -48,11 +48,7 @@ conversions:
 
   cart: # either register or io
     scan: 20 # for scanning cart RFID
-    # type: "register"
-    # latch: 8
-    # unlatch: 7
-    # latching: 14
-    type: "io"
+    type: "io" # [register, io]
     description: "MiR internal IOs"
     latch: 3
     unlatch: 2

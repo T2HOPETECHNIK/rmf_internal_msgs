@@ -681,10 +681,13 @@ class RobotAdapterMiR:
             self.cancel_task(None,
                              task_id,
                              f'Robot [{self.name}] latch is open, unable to perform pickup.')
-            # TODO(XY): publish alert to web
-            # self.publish_ros_alert(task_id=task_id,
-            #                        category=DeliveryAlertCategory.CANCELLED,
-            #                        tier=DeliveryAlertTier.ERROR)
+            # Publish alert to web
+            self.publish_ros_alert(task_id=task_id,
+                                   category=DeliveryAlertCategory.CANCELLED,
+                                   tier=DeliveryAlertTier.ERROR,
+                                   msg=f'Requested robot [{self.name}] to pick up cart but ' + \
+                                       f'robot\'s latch is currently open. Cancelling task, ' + \
+                                       f'please resubmit again after checking that latch is closed.')
             return
 
         self.node.get_logger().info(f'New pickup requested for cart [{cart_id}]')

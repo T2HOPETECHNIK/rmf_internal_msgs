@@ -54,6 +54,16 @@ conversions:
       CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
 
+  cart:
+    scan: 20 # for scanning cart RFID
+    type: "register" # [register, io]
+    latch: 8
+    unlatch: 7
+    latching: 14
+
+  footprints:
+    robot: "MiR100-200"
+    cart: "HostShelfCart800"
 
 # RMF Fleet parameters
 rmf_fleet:
@@ -118,10 +128,6 @@ rmf_fleet:
 
 # Delivery configuration
 rmf_delivery:
-  scan_plc_id: 20 # PLC id used for RFID scanning
-  latch_plc_id: 8 # PLC id used for cart latching (pickup status)
-  unlatch_plc_id: 7 # PLC id used for cart latching (dropoff status)
-  latching_plc_id: 14 # PLC id used for cart latching, set to 1 while opening and then reset to 0 after completed
   latch_timeout: 15 # seconds, maximum duration allowed for pickup mission, otherwise we say latching failed
   search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
   wait_timeout: 300 # seconds, duration to wait till manual intervention
@@ -145,5 +151,5 @@ rmf_delivery:
     # Linen:
     #   start: 301
     #   end: 399
-  retries: 5
-  replan: 2
+  retries: 600 # 600 seconds to request localize
+  replan: 2 # number of replans allowed before sending an alert to the web to seek human intervention to remove obstacles
