@@ -181,9 +181,11 @@ class LiftAPI:
             # 3: emergency
             # 4: agv
             # 5: offline
-            if lift_status['current_mode'] == 0:
+            if lift_status['current_mode'] == 0 or lift_status['current_mode'] == 5:
+                # Return human mode if lift is indicated to be in human mode or offline
+                # because Fujitec doesn't provide lift state when lift is not in AGV Mode
                 return LiftState.MODE_HUMAN
-            elif lift_status['current_mode'] == 1 or lift_status['current_mode'] == 5:
+            elif lift_status['current_mode'] == 1:
                 return LiftState.MODE_OFFLINE
             elif lift_status['current_mode'] == 2:
                 return LiftState.MODE_FIRE

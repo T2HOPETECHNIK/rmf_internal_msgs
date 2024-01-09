@@ -247,7 +247,7 @@ levels:
         mutex: CSSD_sterile_zone, name: CSSD_LiftLobby-2}
     - - 46.404852503358825
       - -35.01360677978863
-      - {dock_name: '', name: CSSD_Emergency-1}
+      - {dock_name: '', is_parking_spot: true, name: CSSD_Emergency-1}
     - - 48.11237524766997
       - -34.36223054592115
       - {mutex: B1_lift_lobby_queue, name: B1_Lift_Entry_Queue}
@@ -979,7 +979,8 @@ levels:
     - - 45.65600822314205
       - -36.01079532697985
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-A"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_974"}', name: OT_Emergency-A}
+          "rmf_move_to_position", "dock_name": "enter_dock_974"}', is_parking_spot: true,
+        name: OT_Emergency-A}
     - - 32.62569191072255
       - -34.49338907762426
       - {name: OT5-6_PrepRm-D_Pickup, pickup_dispenser: OT5-6_PrepRm-D}
@@ -1206,7 +1207,7 @@ levels:
       - -36.49479807414646
       - {dock_name: '{"description": {"end_waypoint": "SCM_Parking_1"}, "mission_name":
           "rmf_move_to_position", "dock_name": "park_975"}', dropoff_ingestor: '',
-        is_holding_point: true, merge_radius: 0.25, name: SCM_Parking_1}
+        is_holding_point: true, is_parking_spot: true, merge_radius: 0.25, name: SCM_Parking_1}
     - - 15.23717904255005
       - -35.3038708548313
       - {dock_name: '', mutex: storage_room, name: L3_SCM_entry}
@@ -1219,15 +1220,18 @@ levels:
     - - 69.47413318966709
       - -24.364702758520004
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-B"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1044"}', name: OT_Emergency-B}
+          "rmf_move_to_position", "dock_name": "enter_dock_1044"}', is_parking_spot: true,
+        name: OT_Emergency-B}
     - - 101.90307292821814
       - -16.65408224521815
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-D"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1046"}', name: OT_Emergency-D}
+          "rmf_move_to_position", "dock_name": "enter_dock_1046"}', is_parking_spot: true,
+        name: OT_Emergency-D}
     - - 67.42451195979162
       - -13.374766474984325
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-C"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1045"}', name: OT_Emergency-C}
+          "rmf_move_to_position", "dock_name": "enter_dock_1045"}', is_parking_spot: true,
+        name: OT_Emergency-C}
     - - 45.551230545685144
       - -41.93823318122374
       - {name: ''}
