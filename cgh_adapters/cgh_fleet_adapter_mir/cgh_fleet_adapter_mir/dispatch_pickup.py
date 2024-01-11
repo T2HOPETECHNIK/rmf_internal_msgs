@@ -133,7 +133,7 @@ class TaskRequester(Node):
             cancellation_activities.append({"category": "perform_action",
                                             "description": {
                                                 "unix_millis_action_duration_estimate": 60000,
-                                                "category": "check_latch",
+                                                "category": "dropoff_if_carrying_cart",
                                                 "description": {}
                                                 }})
             cancellation_activities.append({"category": "go_to_place",
