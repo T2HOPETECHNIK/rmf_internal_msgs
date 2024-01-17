@@ -1,6 +1,3 @@
-# -------------------------------
-# TO BE UPLOADED TO DOOR ADAPTER
-# -------------------------------
 door_adapter:
   door_subscriber:
     topic_name: "adapter_door_requests"
@@ -8,7 +5,7 @@ door_adapter:
     topic_name: "door_states"
     door_state_publish_period: 1.0 # Seconds
   mqtt:
-    server_url: "localhost"
+    server_url: "cghromivsapp01"
     user: "orio"
     password: "oriopw"
   doors:
