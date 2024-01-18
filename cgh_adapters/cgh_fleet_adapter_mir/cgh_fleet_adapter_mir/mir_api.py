@@ -23,11 +23,13 @@ class MiRStateCode(enum.IntEnum):
     MANUAL_CONTROL = 11
     ERROR = 12
 
-
+# --------------------------------------------
+# UPDATE ACCORDINGLY
+# --------------------------------------------
 class MiRPositionTypes(enum.IntEnum):
     ROBOT = 0
     SHELF = 5
-    CHARGING_STATION = 7
+    CHARGING_STATION = 20 # 7 for MiR200, 20 for MiR250
     CHARGING_STATION_ENTRY = 8
     CART = 22
     LIFT = 25
@@ -80,6 +82,7 @@ class MirAPI:
         self.mission_actions: dict = {}
         self.mission_action_types: dict = {}
         self.footprint_keys: dict = conversions['footprints']
+        self.marker_type_keys: dict = conversions['marker_types']
 
         # Cart specific params
         self.cart_conversions = CartConversions(conversions['cart'])
@@ -252,6 +255,10 @@ class MirAPI:
                 if param_body['id'] == 'marker_type':
                     default_marker = self.docking_offsets_get()[0]['guid']
                     param_body['value'] = default_marker
+                # If the input type is a footprint, we'll also use a placeholder footprint GUID
+                if param_body['id'] == 'footprint':
+                    default_footprint = self.footprints_get()[0]['guid']
+                    param_body['value'] = default_footprint
 
                 action_body_param.append(param_body)
 
@@ -322,7 +329,10 @@ class MirAPI:
 
         # Check whether we should dock into this end waypoint or not (for charging)
         elif dock_param:
-            mission_params = end_param + dock_param
+            charger_marker_type = self.marker_type_keys['charger']
+            charger_marker_type_guid = self.docking_offsets_guid_get(charger_marker_type)
+            marker_param = self.get_mission_params_with_value(mission_name, 'docking', 'charger_marker_type', charger_marker_type_guid)
+            mission_params = end_param + dock_param + marker_param
         else:
             mission_params = end_param
         return self.queue_mission_by_name(mission_name, mission_params)
@@ -835,18 +845,12 @@ class MirAPI:
         except Exception as err:
             print(f"Other error: {err}")
 
-    def docking_offsets_guid_get(self, guid: str):
-        if not self.connected:
-            return
-        try:
-            response = requests.get(self.prefix + f'docking_offsets/{guid}', headers=self.headers, timeout=self.timeout)
-            if self.debug:
-                print(f"Response: {response.json()}")
-            return response.json()
-        except HTTPError as http_err:
-            print(f"HTTP error: {http_err}")
-        except Exception as err:
-            print(f"Other error: {err}")
+    def docking_offsets_guid_get(self, offset_name: str):
+        offsets = self.docking_offsets_get()
+        for offs in offsets:
+            if offs['name'] == offset_name:
+                return offs['guid']
+        return None
 
     def footprints_get(self):
         if not self.connected:

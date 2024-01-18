@@ -210,6 +210,7 @@ class RobotAdapterMiR:
         self.requested_replan = False
         self.replan_counts = 0
         self.replan_limit = pickup_config.get('replan', 1)
+        self.cart_marker_type = pickup_config['cart_marker_type']
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -780,10 +781,10 @@ class RobotAdapterMiR:
                 assert self.api.dock_to_cart_mission is not None
                 current_wp_name = pickup.pickup_points[0]
                 cart_marker_guid = self.api.known_positions[current_wp_name]['guid']
-                mission_params = self.api.get_mission_params_with_value(self.api.dock_to_cart_mission,
-                                                                        'docking',
-                                                                        'cart_marker',
-                                                                        cart_marker_guid)
+                cart_marker_param = self.api.get_mission_params_with_value(self.api.dock_to_cart_mission, 'docking', 'cart_marker', cart_marker_guid)
+                cart_marker_type_guid = self.api.docking_offsets_guid_get(self.cart_marker_type)
+                marker_type_param = self.api.get_mission_params_with_value(self.api.dock_to_cart_mission, 'docking', 'cart_marker_type', cart_marker_type_guid)
+                mission_params = cart_marker_param + marker_type_param
                 self.api.update_footprint()
                 mission_queue_id = self.api.queue_mission_by_name(self.api.dock_to_cart_mission, mission_params)
                 if not mission_queue_id:
