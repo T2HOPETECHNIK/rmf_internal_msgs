@@ -47,6 +47,7 @@ class CGHLiftAdapter(Node):
         self.lift_request = None
 
         self.control_toggle = False
+        self.fire_alarm_toggle = False
 
         # Number of times to retry request
         self.retries = config['fleet'].get('retries', 0)
@@ -141,10 +142,17 @@ class CGHLiftAdapter(Node):
                                      LiftState.MODE_EMERGENCY]
         current_mode = self.lift_api.current_mode()
         new_state.current_mode = current_mode
+        # Fire alarm toggle
         if current_mode == LiftState.MODE_EMERGENCY or current_mode == LiftState.MODE_FIRE:
             alarm_msg = Bool()
             alarm_msg.data = True
             self.fire_alarm_pub.publish(alarm_msg)
+            self.fire_alarm_toggle = True
+        elif self.fire_alarm_toggle:
+            alarm_msg = Bool()
+            alarm_msg.data = False
+            self.fire_alarm_pub.publish(alarm_msg)
+            self.fire_alarm_toggle = False
 
         if self.lift_request is not None:
             if self.lift_request.request_type == \
