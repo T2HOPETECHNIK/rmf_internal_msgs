@@ -1099,11 +1099,11 @@ levels:
           "dock_name": "enter_dock_962"}', dropoff_ingestor: OT9-A, mutex: OT9, name: OT9-A}
     - - 68.18878024628505
       - -37.88647794185069
-      - {name: PACU-A_Pickup, pickup_dispenser: PACU-A}
+      - {name: PACU_A_Pickup, pickup_dispenser: PACU_A}
     - - 69.33305860696264
       - -37.895647796741834
       - {dock_name: '{"description": {"end_waypoint": "PACU_A"}, "mission_name": "rmf_move_to_position",
-          "dock_name": "enter_dock_1009"}', dropoff_ingestor: PACU-A, name: PACU_A}
+          "dock_name": "enter_dock_1009"}', dropoff_ingestor: PACU_A, name: PACU_A}
     - - 101.90489425835213
       - -15.41485085015165
       - {dock_name: '{"description": {"end_waypoint": "DSOT"}, "mission_name": "rmf_move_to_position",
