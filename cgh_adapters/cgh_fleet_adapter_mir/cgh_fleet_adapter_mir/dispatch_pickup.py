@@ -130,12 +130,6 @@ class TaskRequester(Node):
                 }]
             }
             cancellation_activities = []
-            # cancellation_activities.append({"category": "perform_action",
-            #                                 "description": {
-            #                                     "unix_millis_action_duration_estimate": 60000,
-            #                                     "category": "dropoff_if_carrying_cart",
-            #                                     "description": {}
-            #                                     }})
             cancellation_activities.append({"category": "go_to_place",
                                             "description": cancellation_desc})
             cancellation_activities.append({"category": "perform_action",
