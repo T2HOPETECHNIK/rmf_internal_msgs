@@ -1,25 +1,18 @@
 lift:
   name: "cgh-mb-romi-lf001"
   timeout: 10 # no. of minutes from last fleet call to release lift automatically
-  door_close: 10 # no. of seconds from release control request for lift to set door as closed
+  door_close: 30 # no. of seconds from release control request for lift to set door as closed
   update_gap: 0.5 # seconds
   release_call_gap: 1.0 # seconds
 fleet:
   name: "mir"
   retries: 3
   start_gap: 2 # No. of minutes from startup before accepting lift requests
-hal:
-  user: "host"
-  password: "hostpassword"
-  prefix: "https://10.1.10.124:8080"
-  expiry: 15 # token expiry in minutes
-  refresh: 2 # refresh x minutes before expiry
-  retry: 5 # number of times to retry login if HAL is not yet online
 mqtt:
   connect:
     username: "orio"
     password: "oriopw"
-    server_url: "localhost"
+    server_url: "cghromivsapp01"
   topic:
     state_machine_request: "orio/cgh-mb-romi-lf001/sm_request_topic"
     state_machine_response: "orio/cgh-mb-romi-lf001/sm_response_topic"
