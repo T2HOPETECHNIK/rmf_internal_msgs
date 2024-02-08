@@ -666,21 +666,23 @@ levels:
     - - 62
       - 67
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-E"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1041"}', mutex: L3_lift_lobby_queue}
+          "rmf_move_to_position", "dock_name": "enter_dock_1041"}', mutex: L3_lift_lobby_queue,
+        speed_limit: 0.001}
     - - 67
       - 62
-      - {mutex: L3_lift_lobby_queue, undock_name: '{"description": {"end_waypoint":
-          "OT_LiftLobby-E"}, "mission_name": "rmf_move_to_position", "dock_name":
-          "enter_dock_1041"}'}
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "OT_LiftLobby-E"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_1041"}'}
     - - 63
       - 68
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-D"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1042"}', mutex: L3_lift_lobby_queue}
+          "rmf_move_to_position", "dock_name": "enter_dock_1042"}', mutex: L3_lift_lobby_queue,
+        speed_limit: 0.001}
     - - 68
       - 63
-      - {mutex: L3_lift_lobby_queue, undock_name: '{"description": {"end_waypoint":
-          "OT_LiftLobby-D"}, "mission_name": "rmf_move_to_position", "dock_name":
-          "enter_dock_1042"}'}
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001, undock_name: '{"description":
+          {"end_waypoint": "OT_LiftLobby-D"}, "mission_name": "rmf_move_to_position",
+          "dock_name": "enter_dock_1042"}'}
     - - 66
       - 69
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-C"}, "mission_name":
@@ -700,11 +702,13 @@ levels:
     - - 64
       - 71
       - {dock_name: '{"description": {"end_waypoint": "OT_LiftLobby-A"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1045"}', mutex: L3_lift_lobby}
+          "rmf_move_to_position", "dock_name": "enter_dock_1045"}', mutex: L3_lift_lobby,
+        speed_limit: 0.001}
     - - 71
       - 64
-      - {mutex: L3_lift_lobby, undock_name: '{"description": {"end_waypoint": "OT_LiftLobby-A"},
-          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1045"}'}
+      - {mutex: L3_lift_lobby, speed_limit: 0.001, undock_name: '{"description": {"end_waypoint":
+          "OT_LiftLobby-A"}, "mission_name": "rmf_move_to_position", "dock_name":
+          "enter_dock_1045"}'}
     - - 37
       - 72
       - {mutex: storage_room}
@@ -1069,18 +1073,18 @@ levels:
       - {dock_name: '{"description": {"end_waypoint": "DSOT_PrepRm-D"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_956"}', dropoff_ingestor: DSOT_PrepRm-D,
         name: DSOT_PrepRm-D}
-    - - 45.25225075043995
-      - -54.8325820336783
+    - - 45.45265758852883
+      - -54.834119878839786
       - {mutex: EOT, name: EOT-A_Pickup, pickup_dispenser: EOT-A}
-    - - 46.22020585081532
-      - -54.845245449823906
+    - - 46.523745950710705
+      - -54.84760976962452
       - {mutex: EOT, name: EOT-B_Pickup, pickup_dispenser: EOT-B}
-    - - 46.21442381325776
-      - -53.72994586963479
+    - - 46.50884393747776
+      - -53.79888448361593
       - {dock_name: '{"description": {"end_waypoint": "EOT-B"}, "mission_name": "rmf_move_to_position",
           "dock_name": "enter_dock_961"}', dropoff_ingestor: EOT-B, mutex: EOT, name: EOT-B}
-    - - 45.23132733467234
-      - -53.76990658703142
+    - - 45.455178688947385
+      - -53.78819193324617
       - {dock_name: '{"description": {"end_waypoint": "EOT-A"}, "mission_name": "rmf_move_to_position",
           "dock_name": "enter_dock_1004"}', dropoff_ingestor: EOT-A, mutex: EOT, name: EOT-A}
     - - 40.559997165041445
