@@ -7,7 +7,7 @@ crowd_sim:
   enable: 0
   goal_sets: []
   model_types: []
-  obstacle_set: {class: 1, file_name: CSSD_OT-B1_navmesh.nav, type: nav_mesh}
+  obstacle_set: {class: 1, file_name: CGH_navmesh.nav, type: nav_mesh}
   states:
     - {final: 1, goal_set: -1, name: external_static, navmesh_file_name: ""}
   transitions: []
@@ -15,6 +15,25 @@ crowd_sim:
 graphs:
   {}
 levels:
+  CGH:
+    drawing:
+      filename: outside.png
+    elevation: 20
+    fiducials:
+      - [1496.066, 1194.943, lift_top_left]
+      - [1496.373, 1262.7, lift_bottom_left]
+    layers:
+      {}
+    vertices:
+      - [297.74599999999998, 7.633, 0, ""]
+      - [300.24700000000001, 2082.7649999999999, 0, ""]
+      - [3081.4810000000002, 2082.7649999999999, 0, ""]
+      - [3081.4810000000002, 9.4809999999999999, 0, ""]
+    walls:
+      - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [2, 3, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [3, 0, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
   CSSD_OT-B1:
     constraints:
       - {ids: ["{cf996587-abdb-41b0-9454-d7cccbce0e95}", "{3b2d3b25-56a3-4b26-8285-c98961a64134}"]}
@@ -59,9 +78,10 @@ levels:
       - [762, 753, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, CSSD_sterile_zone], orientation: [1, ""], speed_limit: [3, 0]}]
       - [752, 775, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [755, 752, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, B1_lift_lobby_queue], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [763, 753, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, CSSD_sterile_zone], orientation: [1, ""], speed_limit: [3, 0]}]
       - [775, 753, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, CSSD_sterile_zone_queue], orientation: [1, ""], speed_limit: [3, 0]}]
       - [753, 755, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, CSSD_sterile_zone], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [763, 776, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, CSSD_sterile_zone], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [776, 753, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, CSSD_sterile_zone], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       {}
     measurements:
@@ -822,21 +842,21 @@ levels:
       - [1488.0260000000001, 1181.614, 0, ""]
       - [1529.5740000000001, 1181.7919999999999, 0, ""]
       - [1505.008, 1106.287, 0, B1_Lift_PreEntry, {dock_name: [1, ""], mutex: [1, B1_lift_lobby]}]
-      - [1808.424, 1107.2439999999999, 0, B1_CSSD, {mutex: [1, CSSD_sterile_zone]}]
-      - [1791.4459999999999, 941.33699999999999, 0, CSSD_Sterile_Zone-1, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-1\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_754\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-1], mutex: [1, CSSD_sterile_zone]}]
+      - [1808.424, 1107.2439999999999, 0, B1_CSSD_Entry, {mutex: [1, CSSD_sterile_zone]}]
+      - [1790.605, 932.09000000000003, 0, CSSD_Sterile_Zone-1, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-1\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_754\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-1], mutex: [1, CSSD_sterile_zone]}]
       - [1549.8599999999999, 1106.922, 0, B1_Lift_Entry_Queue, {mutex: [1, B1_lift_lobby_queue]}]
       - [1505.1679999999999, 1149.9369999999999, 0, B1_Lift_Exit, {dock_name: [1, ""]}]
       - [1551.857, 1150.097, 0, B1_Lift_PostExit, {dock_name: [1, ""]}]
-      - [1790.8330000000001, 910.91800000000001, 0, CSSD_Sterile_Zone-2, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-2\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_759\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-2], mutex: [1, CSSD_sterile_zone]}]
-      - [1793.163, 846.27599999999995, 0, CSSD_Sterile_Zone-4, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-4\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_760\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-4], mutex: [1, CSSD_sterile_zone]}]
-      - [1791.9359999999999, 877.92200000000003, 0, CSSD_Sterile_Zone-3, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-3\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_761\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-3], mutex: [1, CSSD_sterile_zone]}]
-      - [1792.059, 815.73299999999995, 0, CSSD_Sterile_Zone-5, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-5\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_762\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-5], mutex: [1, CSSD_sterile_zone]}]
+      - [1790.605, 901.62800000000004, 0, CSSD_Sterile_Zone-2, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-2\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_759\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-2], mutex: [1, CSSD_sterile_zone]}]
+      - [1791.7090000000001, 838.94000000000005, 0, CSSD_Sterile_Zone-4, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-4\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_760\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-4], mutex: [1, CSSD_sterile_zone]}]
+      - [1790.826, 870.726, 0, CSSD_Sterile_Zone-3, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-3\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_761\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-3], mutex: [1, CSSD_sterile_zone]}]
+      - [1791.2670000000001, 806.71199999999999, 0, CSSD_Sterile_Zone-5, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_Sterile_Zone-5\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_762\"}"], dropoff_ingestor: [1, CSSD_Sterile_Zone-5], mutex: [1, CSSD_sterile_zone]}]
       - [1786.0820000000001, 1017.386, 0, CSSD_LiftLobby-2_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_LiftLobby-2]}]
-      - [1833.0999999999999, 941.50699999999995, 0, CSSD_Sterile_Zone-1_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-1]}]
-      - [1832.9659999999999, 909.68499999999995, 0, CSSD_Sterile_Zone-2_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-2]}]
-      - [1832.8309999999999, 877.53099999999995, 0, CSSD_Sterile_Zone-3_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-3]}]
-      - [1832.6990000000001, 846.08600000000001, 0, CSSD_Sterile_Zone-4_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-4]}]
-      - [1832.5640000000001, 814.048, 0, CSSD_Sterile_Zone-5_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-5]}]
+      - [1833.8130000000001, 932.75, 0, CSSD_Sterile_Zone-1_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-1]}]
+      - [1833.607, 901.404, 0, CSSD_Sterile_Zone-2_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-2]}]
+      - [1833.404, 870.50199999999995, 0, CSSD_Sterile_Zone-3_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-3]}]
+      - [1833.1959999999999, 838.71600000000001, 0, CSSD_Sterile_Zone-4_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-4]}]
+      - [1832.9860000000001, 806.71199999999999, 0, CSSD_Sterile_Zone-5_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_Sterile_Zone-5]}]
       - [1786.0820000000001, 1050.54, 0, CSSD_LiftLobby-1_Pickup, {mutex: [1, CSSD_sterile_zone], pickup_dispenser: [1, CSSD_LiftLobby-1]}]
       - [1747.4490000000001, 1050.636, 0, CSSD_LiftLobby-1, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_LiftLobby-1\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_770\"}"], dropoff_ingestor: [1, CSSD_LiftLobby-1], mutex: [1, CSSD_sterile_zone]}]
       - [1746.9870000000001, 1017.49, 0, CSSD_LiftLobby-2, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"CSSD_LiftLobby-2\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_771\"}"], dropoff_ingestor: [1, CSSD_LiftLobby-2], mutex: [1, CSSD_sterile_zone]}]
@@ -845,6 +865,7 @@ levels:
       - [1859.9829999999999, 980.18700000000001, 0, ""]
       - [1494.855, 1127.905, 0, CSSD_Emergency-1, {dock_name: [1, ""], is_parking_spot: [4, true]}]
       - [1586.633, 1127.691, 0, B1_Queue, {mutex: [1, CSSD_sterile_zone_queue]}]
+      - [1833.9369999999999, 951.66999999999996, 0, B1_CSSD, {mutex: [1, CSSD_sterile_zone]}]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [2, 3, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -1798,6 +1819,7 @@ levels:
       - [956, 999, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, L3_lift_lobby_queue], orientation: [1, ""], speed_limit: [3, 0]}]
       - [988, 1003, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1003, 987, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [956, 1039, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       L3_bottom:
         color: [1, 1, 0, 0.5]
@@ -2850,24 +2872,24 @@ levels:
       - [499.30500000000001, 1183.749, 0, SCM-B, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM-B\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_980\"}"], dropoff_ingestor: [1, SCM-B], mutex: [1, storage_room]}]
       - [552.827, 1185.5989999999999, 0, SCM-A, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"SCM-A\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_981\"}"], dropoff_ingestor: [1, SCM-A], mutex: [1, storage_room]}]
       - [888.83299999999997, 1118.5350000000001, 0, OT3-4_PrepRm-A_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-A]}]
-      - [920.00900000000001, 1118.4590000000001, 0, OT3-4_PrepRm-B_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-B]}]
-      - [1138.2439999999999, 1117.924, 0, OT5-6_PrepRm-C_Pickup, {pickup_dispenser: [1, OT5-6_PrepRm-C]}]
-      - [1185.394, 1117.808, 0, OT5-6_PrepRm-B_Pickup, {pickup_dispenser: [1, OT5-6_PrepRm-B]}]
-      - [1451.453, 1117.1559999999999, 0, Beacon_2]
-      - [1491.384, 1117.058, 0, ""]
-      - [1803.585, 1116.2929999999999, 0, OT1-2_PrepRm-A_Pickup, {pickup_dispenser: [1, OT1-2_PrepRm-A]}]
-      - [1860.5509999999999, 1116.154, 0, OT1-2_PrepRm-B_Pickup, {pickup_dispenser: [1, OT1-2_PrepRm-B]}]
-      - [1889.1030000000001, 1116.0840000000001, 0, OT7-8_PrepRm-A_Pickup, {pickup_dispenser: [1, OT7-8_PrepRm-A]}]
-      - [1922.7329999999999, 1116.001, 0, OT7-8_PrepRm-B_Pickup, {pickup_dispenser: [1, OT7-8_PrepRm-B]}]
-      - [2155.1089999999999, 1115.432, 0, Beacon_3]
-      - [2153.768, 964.86099999999999, 0, DSOT_PrepRm-A_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-A]}]
-      - [2153.8719999999998, 931.73599999999999, 0, DSOT_PrepRm-B_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-B]}]
-      - [2154.0360000000001, 879.28700000000003, 0, DSOT_PrepRm-C_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-C]}]
-      - [2154.136, 847.63499999999999, 0, DSOT_PrepRm-D_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-D]}]
-      - [1108.481, 1117.9970000000001, 0, OT5-6_PrepRm-D_Pickup, {pickup_dispenser: [1, OT5-6_PrepRm-D]}]
-      - [1122.8489999999999, 1117.962, 0, OT5-6_PrepRm-A_Pickup, {pickup_dispenser: [1, OT5-6_PrepRm-A]}]
-      - [978.51199999999994, 1118.3150000000001, 0, OT3-4_PrepRm-C_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-C]}]
-      - [986.404, 1118.296, 0, OT3-4_PrepRm-D_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-D]}]
+      - [920.00900000000001, 1118.4280000000001, 0, OT3-4_PrepRm-B_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-B]}]
+      - [1138.2429999999999, 1117.681, 0, OT5-6_PrepRm-C_Pickup, {pickup_dispenser: [1, OT5-6_PrepRm-C]}]
+      - [1185.393, 1117.519, 0, OT5-6_PrepRm-B_Pickup, {pickup_dispenser: [1, OT5-6_PrepRm-B]}]
+      - [1451.451, 1116.6079999999999, 0, Beacon_2]
+      - [1491.3820000000001, 1116.471, 0, ""]
+      - [1803.5820000000001, 1115.402, 0, OT1-2_PrepRm-A_Pickup, {pickup_dispenser: [1, OT1-2_PrepRm-A]}]
+      - [1860.548, 1115.2070000000001, 0, OT1-2_PrepRm-B_Pickup, {pickup_dispenser: [1, OT1-2_PrepRm-B]}]
+      - [1889.0999999999999, 1115.1089999999999, 0, OT7-8_PrepRm-A_Pickup, {pickup_dispenser: [1, OT7-8_PrepRm-A]}]
+      - [1922.73, 1114.9939999999999, 0, OT7-8_PrepRm-B_Pickup, {pickup_dispenser: [1, OT7-8_PrepRm-B]}]
+      - [2141.1390000000001, 1114.2460000000001, 0, Beacon_3]
+      - [2142.9209999999998, 965.85599999999999, 0, DSOT_PrepRm-A_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-A]}]
+      - [2143.3139999999999, 933.11400000000003, 0, DSOT_PrepRm-B_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-B]}]
+      - [2143.9229999999998, 882.33600000000001, 0, DSOT_PrepRm-C_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-C]}]
+      - [2144.3310000000001, 848.33600000000001, 0, DSOT_PrepRm-D_Pickup, {pickup_dispenser: [1, DSOT_PrepRm-D]}]
+      - [1108.48, 1117.7829999999999, 0, OT5-6_PrepRm-D_Pickup, {pickup_dispenser: [1, OT5-6_PrepRm-D]}]
+      - [1122.848, 1117.7339999999999, 0, OT5-6_PrepRm-A_Pickup, {pickup_dispenser: [1, OT5-6_PrepRm-A]}]
+      - [978.51199999999994, 1118.2280000000001, 0, OT3-4_PrepRm-C_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-C]}]
+      - [986.404, 1118.201, 0, OT3-4_PrepRm-D_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-D]}]
       - [499.56900000000002, 1145.8209999999999, 0, SCM-B_Pickup, {mutex: [1, storage_room], pickup_dispenser: [1, SCM-B]}]
       - [552.69200000000001, 1145.71, 0, SCM-A_Pickup, {mutex: [1, storage_room], pickup_dispenser: [1, SCM-A]}]
       - [2137.6590000000001, 521.30799999999999, 0, Entry_DSOT, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"Entry_DSOT\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dsot\"}"]}]
@@ -2875,7 +2897,7 @@ levels:
       - [1346.1089999999999, 1710.9939999999999, 0, OT9-A_Pickup, {mutex: [1, OT9], pickup_dispenser: [1, OT9-A]}]
       - [1255.2729999999999, 1710.5329999999999, 0, OT10-A_Pickup, {mutex: [1, OT9], pickup_dispenser: [1, OT10-A]}]
       - [2189.9450000000002, 1103.4970000000001, 0, PACU_A, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"PACU_A\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_1009\"}"], dropoff_ingestor: [1, PACU_A]}]
-      - [2154.7860000000001, 1103.175, 0, PACU_A_Pickup, {pickup_dispenser: [1, PACU_A]}]
+      - [2141.2739999999999, 1102.998, 0, PACU_A_Pickup, {pickup_dispenser: [1, PACU_A]}]
       - [3137.2330000000002, 541.51700000000005, 0, DSOT, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"DSOT\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_1011\"}"], dropoff_ingestor: [1, DSOT]}]
       - [3002.4850000000001, 538.25400000000002, 0, Beacon_5]
       - [2440.6350000000002, 537.17899999999997, 0, ""]
@@ -2907,13 +2929,13 @@ levels:
       - [465.404, 1163.1569999999999, 0, "", {mutex: [1, storage_room]}]
       - [598.34400000000005, 1145.6130000000001, 0, L3_SCM_entry, {dock_name: [1, ""], mutex: [1, storage_room]}]
       - [573.41899999999998, 1145.6659999999999, 0, L3_SCM, {mutex: [1, storage_room]}]
-      - [2154.248, 812.00699999999995, 0, ""]
+      - [2144.761, 812.53099999999995, 0, ""]
       - [2187.5439999999999, 811.80899999999997, 0, OT_Emergency-B, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"OT_Emergency-B\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_1044\"}"], is_parking_spot: [4, true]}]
       - [2124.806, 489.75299999999999, 0, OT_Emergency-C, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"OT_Emergency-C\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_1045\"}"], is_parking_spot: [4, true]}]
       - [3137.471, 577.88699999999994, 0, OT_Emergency-D, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"OT_Emergency-D\"}, \"mission_name\": \"rmf_move_to_position\", \"dock_name\": \"enter_dock_1046\"}"], is_parking_spot: [4, true]}]
       - [1489.576, 1333.192, 0, ""]
       - [573.42600000000004, 1106.8920000000001, 0, SCM_Holding]
-      - [1983.03, 1115.854, 0, ""]
+      - [1983.0260000000001, 1114.788, 0, ""]
       - [789.81299999999999, 1100.079, 0, SCM_Entry]
       - [1450.952, 1711.162, 0, Beacon_1, {mutex: [1, Beacon_1]}]
     walls:
@@ -3854,25 +3876,6 @@ levels:
       - [292, 256, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [942, 1012, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1012, 1013, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-  CGH:
-    drawing:
-      filename: outside.png
-    elevation: 20
-    fiducials:
-      - [1496.066, 1194.943, lift_top_left]
-      - [1496.373, 1262.7, lift_bottom_left]
-    layers:
-      {}
-    vertices:
-      - [297.74599999999998, 7.633, 0, ""]
-      - [300.24700000000001, 2082.7649999999999, 0, ""]
-      - [3081.4810000000002, 2082.7649999999999, 0, ""]
-      - [3081.4810000000002, 9.4809999999999999, 0, ""]
-    walls:
-      - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [2, 3, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [3, 0, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
 lifts:
   cgh-mb-romi-lf001:
     depth: 2.3460000000000001
@@ -3902,3 +3905,4 @@ lifts:
     y: 1237
     yaw: 0
 name: cgh
+reference_level_name: CSSD_OT-B1

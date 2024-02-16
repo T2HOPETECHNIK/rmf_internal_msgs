@@ -142,12 +142,12 @@ class RobotAdapterMiR:
     ):
         self.name = name
         self.node = node
-        self.alert_publisher = self.node.create_publisher(DeliveryAlert, '/delivery_alert_request', 10)
         transient_qos = QoSProfile(
             history=History.KEEP_LAST,
             depth=10,
             reliability=Reliability.RELIABLE,
             durability=Durability.TRANSIENT_LOCAL)
+        self.alert_publisher = self.node.create_publisher(DeliveryAlert, '/delivery_alert_request', transient_qos)
         self.alert_id_action_dict = {}
         self.alert_sub = self.node.create_subscription(
                 DeliveryAlert,
@@ -944,9 +944,6 @@ class RobotAdapterMiR:
                     pickup.mission_start_time = now
                 # Check if time exceeded wait timeout, if yes we publish an error alert
                 seconds_passed = now - pickup.mission_start_time
-                # Publish update every 10 seconds just to monitor
-                if round(seconds_passed)%30 == 0:
-                    self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since warning alert was published.')
                 if not latching and seconds_passed > self.wait_timeout:
                     self.node.get_logger().info(f'No user responded to warning alert, publishing error alert instead')
                     pickup.alert = self.publish_ros_alert(task_id,
@@ -965,6 +962,13 @@ class RobotAdapterMiR:
                     # No response yet, return
                     return
                 if user_action == DeliveryAlertAction.WAITING:
+                    # Re-publish delivery alert every 30 seconds
+                    if round(seconds_passed)%30 == 0 and not latching:
+                        self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since warning alert was published, re-publishing alert.')
+                        pickup.alert = self.publish_ros_alert(task_id,
+                                                              pickup.alert.category.value,
+                                                              DeliveryAlertTier.WARNING,
+                                                              pickup=pickup)
                     # User has not responded to the alert, continue waiting...
                     return
                 elif user_action == DeliveryAlertAction.CANCEL:

@@ -138,7 +138,7 @@ class LiftAPI:
                 self.last_update_time = time.time()
                 return self.all_floors[destination]
             else:
-                return '99'  # no destination
+                return 'n/a'  # no destination
         return None
 
     def lift_door_state(self) -> Optional[int]:
