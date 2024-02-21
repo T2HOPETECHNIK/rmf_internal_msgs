@@ -206,43 +206,43 @@ levels:
     - - 46.72003254922722
       - -34.34251821172175
       - {dock_name: '', mutex: B1_lift_lobby, name: B1_Lift_PreEntry}
-    - - 56.92714128376462
-      - -28.955401140918646
+    - - 56.92850717778788
+      - -29.20383863792296
       - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-1_Pickup, pickup_dispenser: CSSD_Sterile_Zone-1}
-    - - 56.920746416292054
-      - -27.982325821526274
+    - - 56.92009451232641
+      - -28.055804711368733
       - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-2_Pickup, pickup_dispenser: CSSD_Sterile_Zone-2}
-    - - 56.91444467795745
+    - - 56.91252000910649
       - -27.02303361455048
       - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-3_Pickup, pickup_dispenser: CSSD_Sterile_Zone-3}
-    - - 56.90798772439292
-      - -26.03629935492546
+    - - 56.90323813835747
+      - -25.75346616297166
       - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-4_Pickup, pickup_dispenser: CSSD_Sterile_Zone-4}
-    - - 56.901468684736436
-      - -25.04279771127608
+    - - 56.8944529563442
+      - -24.55691195554554
       - {mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-5_Pickup, pickup_dispenser: CSSD_Sterile_Zone-5}
-    - - 55.60638384935934
-      - -25.04279771127608
+    - - 55.54004486009304
+      - -24.55691195554554
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-5"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_762"}', dropoff_ingestor: CSSD_Sterile_Zone-5,
         mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-5}
-    - - 55.62010487568396
-      - -26.04325299722572
+    - - 55.53250139991909
+      - -25.745798530613783
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-4"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_760"}', dropoff_ingestor: CSSD_Sterile_Zone-4,
         mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-4}
-    - - 55.5926938660807
-      - -27.02998725685074
+    - - 55.53250139991909
+      - -27.032501743575388
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-3"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_761"}', dropoff_ingestor: CSSD_Sterile_Zone-3,
         mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-3}
-    - - 55.5858333529184
-      - -27.989279463826534
+    - - 55.56618310481097
+      - -28.045560506194246
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-2"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_759"}', dropoff_ingestor: CSSD_Sterile_Zone-2,
         mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-2}
-    - - 55.5858333529184
-      - -28.93491273056967
+    - - 55.54004486009304
+      - -29.199585740623245
       - {dock_name: '{"description": {"end_waypoint": "CSSD_Sterile_Zone-1"}, "mission_name":
           "rmf_move_to_position", "dock_name": "enter_dock_754"}', dropoff_ingestor: CSSD_Sterile_Zone-1,
         mutex: CSSD_sterile_zone, name: CSSD_Sterile_Zone-1}
@@ -933,8 +933,8 @@ levels:
     - - 44.24938129332275
       - -43.31717356598326
       - {mutex: L3_lift_lobby_queue, name: L3_lift_lobby_queue}
-    - - 46.689827746714535
-      - -43.14530665791079
+    - - 46.68512680202949
+      - -43.281221460783655
       - {mutex: L3_lift_lobby, name: L3_Lift_Entry}
     - - 25.141856072343636
       - -34.46060667519892
@@ -1145,14 +1145,14 @@ levels:
     - - 44.234364313010225
       - -45.43770738951864
       - {mutex: L3_lift_lobby_queue, name: OT_LiftLobby-D_Pickup, pickup_dispenser: OT_LiftLobby-D}
-    - - 46.687581001353415
-      - -43.36189263352503
+    - - 46.68441238775976
+      - -43.361867241340875
       - {mutex: L3_lift_lobby, name: OT_LiftLobby-A_Pickup, pickup_dispenser: OT_LiftLobby-A}
-    - - 46.677004235295776
-      - -44.379849989506205
+    - - 46.67519846625853
+      - -44.379835518691586
       - {mutex: L3_lift_lobby, name: OT_LiftLobby-B_Pickup, pickup_dispenser: OT_LiftLobby-B}
-    - - 46.66596321249651
-      - -45.44298482342974
+    - - 46.665588430243496
+      - -45.44298182005313
       - {mutex: L3_lift_lobby, name: OT_LiftLobby-C_Pickup, pickup_dispenser: OT_LiftLobby-C}
     - - 45.15735277073272
       - -44.381880590015726
