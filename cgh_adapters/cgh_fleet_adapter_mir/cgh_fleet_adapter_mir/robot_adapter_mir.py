@@ -210,6 +210,9 @@ class RobotAdapterMiR:
         self.requested_replan = False
         self.replan_counts = 0
         self.replan_limit = pickup_config.get('replan', 1)
+        self.inside_lift = False
+        self.exit_lift = False
+        self.with_cart = False
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -270,9 +273,11 @@ class RobotAdapterMiR:
         # Delivery related checks
         if self.pickup is not None:
             if self.check_pickup(self.pickup):
+                self.with_cart = True
                 self.pickup = None
         if self.dropoff is not None:
             if self.check_dropoff(self.dropoff):
+                self.with_cart = False
                 self.dropoff = None
 
         # Clear error on updates
@@ -348,6 +353,12 @@ class RobotAdapterMiR:
                 self.nav_issue_ticket = None
                 self.node.get_logger().info(f'Issue ticket is resolved!')
                 self.replan_counts = 0
+            # If this was a lift exit mission and the robot is with cart, update footprint and reset
+            # inside lift
+            if self.exit_lift and self.with_cart:
+                self.api.update_footprint(with_cart=True)
+                self.exit_lift = False
+                self.inside_lift = False
         elif mission_status['state'] == 'Aborted':
             # If we have replanned for the X-th time, we continue trying but also publish a warning
             # alert to the web to request for manual intervention
@@ -445,6 +456,8 @@ class RobotAdapterMiR:
                 self.mission = MissionHandle(execution, charger=destination.name)
             else:
                 self.mission = MissionHandle(execution)
+                if dock_json.get('dock_name') == 'enter_lift':
+                    self.inside_lift = True
             self.request_dock(dock_json, self.mission)
             return
         # TODO(XY): remove this hack and make sure dock missions are passed properly to
@@ -500,6 +513,10 @@ class RobotAdapterMiR:
         if destination.name:
             self.node.get_logger().info(f'[{self.name}] is going to MiR position {destination.name}')
             mission_queue_id = self.api.go_to_known_position(destination.name)
+            # TODO(XY): use dock name to store this instead. Figure out why providing dock name
+            # results in the robot going backwards into the lift position on the other map
+            if '_Lift_Exit' in destination.name:
+                self.exit_lift = True
         if mission_queue_id is None:
             self.node.get_logger().info(f'[{self.name}] is going to MiR coordinates [{destination.position}]')
             mission_queue_id = self.api.navigate(destination.position)
@@ -545,9 +562,13 @@ class RobotAdapterMiR:
                 self.request_stop(mission)
                 self.mission = None
         # Before replan, let's make sure the robot footprint is set correctly
-        if self.api.is_latch_open():
+        if self.inside_lift:
+            self.node.get_logger().info(f'Robot [{self.name}] is inside the lift, skipping footprint update on replan...')
+        elif self.with_cart:
+            self.node.get_logger().info(f'Robot [{self.name}] is carrying a cart, setting footprint guid to {self.api.footprint_with_cart}')
             self.api.update_footprint(with_cart=True)
         else:
+            self.node.get_logger().info(f'Setting robot [{self.name}] footprint guid to {self.api.footprint}')
             self.api.update_footprint()
 
     @parallel
@@ -784,7 +805,6 @@ class RobotAdapterMiR:
                                                                         'docking',
                                                                         'cart_marker',
                                                                         cart_marker_guid)
-                self.api.update_footprint()
                 mission_queue_id = self.api.queue_mission_by_name(self.api.dock_to_cart_mission, mission_params)
                 if not mission_queue_id:
                     error_str = f'Mission {self.api.dock_to_cart_mission} not supported, ignoring'
