@@ -2,13 +2,13 @@
 
 <launch>
   <arg name="use_sim_time" default="false"/>
-  <arg name="initial_map" default="L3" description="Initial map name for the visualizer"/>
+  <arg name="initial_map" default="CSSD_OT-L3" description="Initial map name for the visualizer"/>
 
   <!-- Common launch -->
   <include file="$(find-pkg-share cgh)/common.launch.xml">
     <arg name="use_sim_time" value="$(var use_sim_time)"/>
     <arg name="viz_config_file" value ="$(find-pkg-share cgh)/include/cgh/cgh.rviz"/>
-    <arg name="config_file" value="$(find-pkg-share cgh_maps)/cgh/cgh.building.yaml"/>
+    <arg name="config_file" value="$(find-pkg-share cgh_maps)/cgh/cgh_deploy.building.yaml"/>
     <arg name="initial_map" value="$(var initial_map)"/>
     <!-- arg name="dashboard_config_file" value="$(find-pkg-share cgh)/cgh/dashboard_config.json"/ -->
   </include>
@@ -17,7 +17,7 @@
   <group>
     <include file="$(find-pkg-share rmf_demos_fleet_adapter)/launch/fleet_adapter.launch.xml">
       <arg name="use_sim_time" value="$(var use_sim_time)"/>
-      <arg name="nav_graph_file" value="$(find-pkg-share cgh_maps)/maps/cgh/nav_graphs/0.yaml" />
+      <arg name="nav_graph_file" value="$(find-pkg-share cgh_maps)/maps/cgh_deploy/nav_graphs/0.yaml" />
       <arg name="config_file" value="$(find-pkg-share cgh)/config/cgh/deliveryRobot_config.yaml"/>
     </include>
   </group>
