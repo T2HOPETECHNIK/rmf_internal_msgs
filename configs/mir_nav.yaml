@@ -919,8 +919,8 @@ levels:
       - 62
       - {mutex: L3_lift_lobby, speed_limit: 0.001}
     vertices:
-    - - 46.77626457179257
-      - -38.39256927632381
+    - - 46.77217631115758
+      - -38.39250244110132
       - {dock_name: '{"description": {"start_waypoint": "Lift_L3_to_B1_Stop", "end_waypoint":
           "MOT_L3_to_B1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
         lift: cgh-mb-romi-lf001, lift_cabin: cgh-mb-romi-lf001, name: MOT_L3_to_B1_Lift}
@@ -933,8 +933,8 @@ levels:
     - - 44.24938129332275
       - -43.31717356598326
       - {mutex: L3_lift_lobby_queue, name: L3_lift_lobby_queue}
-    - - 46.68512680202949
-      - -43.281221460783655
+    - - 46.702551458803235
+      - -43.07123104311687
       - {mutex: L3_lift_lobby, name: L3_Lift_Entry}
     - - 25.141856072343636
       - -34.46060667519892
@@ -1145,14 +1145,14 @@ levels:
     - - 44.234364313010225
       - -45.43770738951864
       - {mutex: L3_lift_lobby_queue, name: OT_LiftLobby-D_Pickup, pickup_dispenser: OT_LiftLobby-D}
-    - - 46.68441238775976
-      - -43.361867241340875
+    - - 46.69824444090463
+      - -43.36208030658332
       - {mutex: L3_lift_lobby, name: OT_LiftLobby-A_Pickup, pickup_dispenser: OT_LiftLobby-A}
-    - - 46.67519846625853
-      - -44.379835518691586
+    - - 46.68306834750332
+      - -44.37996673182844
       - {mutex: L3_lift_lobby, name: OT_LiftLobby-B_Pickup, pickup_dispenser: OT_LiftLobby-B}
-    - - 46.665588430243496
-      - -45.44298182005313
+    - - 46.6672579148251
+      - -45.4429951987308
       - {mutex: L3_lift_lobby, name: OT_LiftLobby-C_Pickup, pickup_dispenser: OT_LiftLobby-C}
     - - 45.15735277073272
       - -44.381880590015726
