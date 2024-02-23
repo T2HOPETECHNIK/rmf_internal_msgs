@@ -213,6 +213,7 @@ class RobotAdapterMiR:
         self.inside_lift = False
         self.exit_lift = False
         self.with_cart = False
+        self.update_footprint_with_rmf = pickup_config.get('rmf_update_footprint', False)
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -355,10 +356,11 @@ class RobotAdapterMiR:
                 self.replan_counts = 0
             # If this was a lift exit mission and the robot is with cart, update footprint and reset
             # inside lift
-            if self.exit_lift and self.with_cart:
-                self.api.update_footprint(with_cart=True)
-                self.exit_lift = False
-                self.inside_lift = False
+            if self.update_footprint_with_rmf:
+                if self.exit_lift and self.with_cart:
+                    self.api.update_footprint(with_cart=True)
+                    self.exit_lift = False
+                    self.inside_lift = False
         elif mission_status['state'] == 'Aborted':
             # If we have replanned for the X-th time, we continue trying but also publish a warning
             # alert to the web to request for manual intervention
@@ -561,15 +563,16 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(f'[{self.name}] Stop requested from RMF!')
                 self.request_stop(mission)
                 self.mission = None
-        # Before replan, let's make sure the robot footprint is set correctly
-        if self.inside_lift:
-            self.node.get_logger().info(f'Robot [{self.name}] is inside the lift, skipping footprint update on replan...')
-        elif self.with_cart:
-            self.node.get_logger().info(f'Robot [{self.name}] is carrying a cart, setting footprint guid to {self.api.footprint_with_cart}')
-            self.api.update_footprint(with_cart=True)
-        else:
-            self.node.get_logger().info(f'Setting robot [{self.name}] footprint guid to {self.api.footprint}')
-            self.api.update_footprint()
+        if self.update_footprint_with_rmf:
+            # Before replan, let's make sure the robot footprint is set correctly
+            if self.inside_lift:
+                self.node.get_logger().info(f'Robot [{self.name}] is inside the lift, skipping footprint update on replan...')
+            elif self.with_cart:
+                self.node.get_logger().info(f'Robot [{self.name}] is carrying a cart, setting footprint guid to {self.api.footprint_with_cart}')
+                self.api.update_footprint(with_cart=True)
+            else:
+                self.node.get_logger().info(f'Setting robot [{self.name}] footprint guid to {self.api.footprint}')
+                self.api.update_footprint()
 
     @parallel
     def request_stop(self, mission: MissionHandle):
