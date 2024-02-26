@@ -399,11 +399,11 @@ levels:
     - - 10
       - 23
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-A"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_974"}'}
+          "rmf_move_to_position", "dock_name": "enter_dock_974"}', speed_limit: 0.001}
     - - 23
       - 10
-      - {undock_name: '{"description": {"end_waypoint": "OT_Emergency-A"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_974"}'}
+      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "OT_Emergency-A"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_974"}'}
     - - 24
       - 25
       - {}
@@ -789,19 +789,19 @@ levels:
     - - 81
       - 82
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-B"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1044"}'}
+          "rmf_move_to_position", "dock_name": "enter_dock_1044"}', speed_limit: 0.001}
     - - 82
       - 81
-      - {undock_name: '{"description": {"end_waypoint": "OT_Emergency-B"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1044"}'}
+      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "OT_Emergency-B"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1044"}'}
     - - 54
       - 83
       - {dock_name: '{"description": {"end_waypoint": "OT_Emergency-D"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1046"}'}
+          "rmf_move_to_position", "dock_name": "enter_dock_1046"}', speed_limit: 0.001}
     - - 83
       - 54
-      - {undock_name: '{"description": {"end_waypoint": "OT_Emergency-D"}, "mission_name":
-          "rmf_move_to_position", "dock_name": "enter_dock_1046"}'}
+      - {speed_limit: 0.001, undock_name: '{"description": {"end_waypoint": "OT_Emergency-D"},
+          "mission_name": "rmf_move_to_position", "dock_name": "enter_dock_1046"}'}
     - - 73
       - 81
       - {}
@@ -1187,7 +1187,7 @@ levels:
       - {dock_name: '{"description": {"end_waypoint": "24V_Charger_2"}, "mission_name":
           "rmf_dock_and_charge", "dock_name": "charge_961"}', is_charger: true, is_holding_point: true,
         is_parking_spot: true, merge_radius: 0, name: 24V_Charger_2, spawn_robot_name: deliveryRobot_2,
-        spawn_robot_type: deliveryRobot}
+        spawn_robot_type: MIRRobot}
     - - 67.85381239149325
       - -14.453389783488051
       - {dock_name: '{"description": {"end_waypoint": "Entry_DSOT"}, "mission_name":
