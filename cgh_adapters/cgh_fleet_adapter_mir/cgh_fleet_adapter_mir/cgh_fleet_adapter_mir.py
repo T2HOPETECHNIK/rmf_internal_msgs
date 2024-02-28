@@ -119,7 +119,7 @@ class FleetAdapterMiR:
         rclpy.shutdown()
 
 
-def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdapterMiR:
+def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_uri) -> FleetAdapterMiR:
     """Create RMF Adapter and fleet handle"""
     for level, coords in config_yaml['conversions']['reference_coordinates'].items():
         tf = compute_transforms(level, coords, cmd_node)
@@ -130,10 +130,13 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdap
     assert adapter, ("Adapter could not be init! "
                      "Ensure a ROS2 scheduler node is running")
 
-    cmd_node.declare_parameter('server_uri', '')
-    server_uri = cmd_node.get_parameter(
-        'server_uri'
-    ).get_parameter_value().string_value
+    if arg_server_uri:
+        server_uri = arg_server_uri
+    else:
+        cmd_node.declare_parameter('server_uri', '')
+        server_uri = cmd_node.get_parameter(
+            'server_uri'
+        ).get_parameter_value().string_value
     if server_uri == '':
         server_uri = None
 
@@ -191,6 +194,8 @@ def main(argv=sys.argv):
                         help="Input config.yaml file to process")
     parser.add_argument("-n", "--nav_graph", type=str, required=True,
                     help="Path to the nav_graph for this fleet adapter")
+    parser.add_argument("-s", "--server_uri", type=str, required=False, default='',
+                    help="Server uri")
     parser.add_argument("-a", "--actions", type=str, required=False, default='',
                     help="Path to the RMF mission actions to be created")
     parser.add_argument("-m", "--mock", action='store_true',
@@ -222,6 +227,9 @@ def main(argv=sys.argv):
             rmf_missions = json.load(g)
 
     dry_run = args.dry_run  # For testing
+    server_uri = None
+    if args.server_uri:
+        server_uri = args.server_uri
 
     if dry_run:
         print('Dry run finished')
@@ -241,7 +249,7 @@ def main(argv=sys.argv):
     cmd_node = rclpy.node.Node(config_yaml['node_names']['robot_command_handle'])
 
     # Create the fleet, including the robots that are in the config file
-    fleet = create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions)
+    fleet = create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, server_uri)
 
     # GO!
     fleet.start()

@@ -50,7 +50,7 @@ conversions:
     cgh-romi-mb-lf001:
       CSSD_OT-B1:
         name: "CSSD_B1_to_L3_Lift"
-        # tolerance: 0.3
+        tolerance: 0.3
       CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
 
@@ -62,8 +62,8 @@ conversions:
     latching: 14
 
   footprints:
-    robot: "MiR100-200"
-    cart: "HostShelfCart800"
+    robot: "CGH MIR200"
+    cart: "HostShelfCart850"
 
 
 # RMF Fleet parameters
@@ -79,7 +79,7 @@ rmf_fleet:
   battery_system:
     voltage: 24.0
     capacity: 40.0
-    charging_current: 26.4  
+    charging_current: 26.4
   mechanical_system:
     mass: 80.0
     moment_of_inertia: 20.0
@@ -88,7 +88,7 @@ rmf_fleet:
     power: 20.0
   tool_system:
     power: 650.0
-  recharge_threshold: 0.2
+  recharge_threshold: 0.5
   recharge_soc: 1.0
   account_for_battery_drain: True
   max_delay: 300.0
@@ -101,7 +101,7 @@ rmf_fleet:
   actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
   robots:
     mir003:
-      #charger: "24V_Charger_1"
+      #charger: "SCM_Parking_1"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
@@ -116,14 +116,14 @@ rmf_fleet:
         base_url: "https://mir002/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    mir001:
-      #charger: "24V_Charger_2"
-      max_merge_waypoint_distance: 0.25
-      max_merge_lane_distance: 1.0
-      mir_config:
-        base_url: "https://mir001/api/v2.0.0/"
-        user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    #mir001:
+    #  #charger: "24V_Charger_1"
+    #  max_merge_waypoint_distance: 0.25
+    #  max_merge_lane_distance: 1.0
+    #  mir_config:
+    #    base_url: "https://mir001/api/v2.0.0/"
+    #    user: "application/json"
+    #    password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
 
   robot_state_update_frequency: 1
   debug: False
@@ -138,11 +138,11 @@ rmf_delivery:
     L3_SCM: ["SCM-A",
              "SCM-B",
              "SCM-C"]
-    B1_CSSD: ["CSSD_Sterile_Zone-1",
-              "CSSD_Sterile_Zone-2",
-              "CSSD_Sterile_Zone-3",
-              "CSSD_Sterile_Zone-4",
-              "CSSD_Sterile_Zone-5"]
+    B1_CSSD_Sterile: ["CSSD_Sterile_Zone-1",
+                      "CSSD_Sterile_Zone-2",
+                      "CSSD_Sterile_Zone-3",
+                      "CSSD_Sterile_Zone-4",
+                      "CSSD_Sterile_Zone-5"]
   cart_assignment:
     SCM:
       start: 101
@@ -151,4 +151,5 @@ rmf_delivery:
       start: 201
       end: 299
   retries: 600
-  replan: 2 # number of replans allowed before sending an alert to the web to seek human intervention to remove obstacles
+  replan: 1 # number of replans allowed before sending an alert to the web to seek human intervention to remove obstacles
+  rmf_update_footprint: False # whether RMF tracks robot mission and updates footprint
