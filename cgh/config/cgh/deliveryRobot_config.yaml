@@ -32,44 +32,13 @@ rmf_fleet:
     delivery: True
     clean: False
   finishing_request: "park" # [park, charge, nothing]
-  actions: ["attach_cart", "detach_cart"]
+  actions: ["delivery_pickup", "delivery_dropoff"]
 # DeliveryRobot CONFIG =================================================================
   robots:
-    # Here the user is expected to append the configuration for each robot in the
-    # fleet.
-    # Configuration for deliveryRobot_0
     deliveryRobot_1:
-      # robot_config:
-      #   max_delay: 15.0 # allowed seconds of delay of the current itinerary before it gets interrupted and replanned
-      # rmf_config:
-      #   robot_state_update_frequency: 10.0
-      #   start:
-      #     map_name: "CSSD_OT-L3"
-      #     waypoint: "24V_Charger_1"
-      #     orientation: 0.0 # radians
         charger: "24V_Charger_1"
-    # Configuration for deliveryRobot_1
     deliveryRobot_2:
-      # robot_config:
-      #   max_delay: 15.0 # allowed seconds of delay of the current itinerary before it gets interrupted and replanned
-      # rmf_config:
-      #   robot_state_update_frequency: 10.0
-      #   start:
-      #     map_name: "CSSD_OT-L3"
-      #     waypoint: "24V_Charger_2"
-      #     orientation: 0.0 # radians
         charger: "24V_Charger_2"
-    # deliveryRobot_2:
-    #   robot_config:
-    #     max_delay: 15.0 # allowed seconds of delay of the current itinerary before it gets interrupted and replanned
-    #   rmf_config
-    #     robot_state_update_frequency: 10.0
-    #     start:
-    #       map_name: "CSSD_OT-L3"
-    #       waypoint: "SCM_Parking_1"
-    #       orientation: 0.0 # radians
-    #     charger:
-    #       waypoint: "SCM_Parking_1"
 
 
 fleet_manager:
@@ -77,3 +46,4 @@ fleet_manager:
   port: 22012
   user: "some_user"
   password: "some_password"
+  ignore_speed_limit: True
