@@ -46,7 +46,6 @@ class LiftAPI:
         self.lift_request_id = None
         self.session_id = None
         self.last_update_time = time.time()
-        self.lift_refresh_timeout = config['lift']['door_close']  # seconds
 
         # Set up MQTT
         mqtt_config = config['mqtt']
