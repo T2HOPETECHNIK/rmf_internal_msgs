@@ -1,0 +1,100 @@
+# To init the ROS2 node names used in the script
+node_names:
+  robot_command_handle: "rmf_mir_fleet_command_handler"
+  fleet_state_publisher: "rmf_mir_fleet_state_publisher"
+  rmf_fleet_adapter: "CGHDeliveryAdapter"
+
+
+# Conversions between RMF data and MiR data
+conversions:
+  reference_coordinates:
+    CSSD_MC-B1:
+      rmf: [[277.742, -191.877], # MC_Linen_Charger_1
+            [275.85, -193.65], # Linen_Store_Entry
+            [327.35, -239.93], # lift-exit
+            [326.29, -237.11]] # lift-entry-queue-2
+
+      mir: [[93.779, 48.137], # MC_Linen_Charger_1
+            [92.45, 46.45], # Linen_Store_Entry
+            [141.739, 3.329], # lift-exit
+            [140.379, 7.214]] # lift-entry-queue-2
+
+    # CSSD_MC-L1:
+    #   rmf: [[14.35, -35.42], # Exit_CR
+    #         [45.63, -36.00], # Fire_Case_1
+    #         [69.3, -37.67], # PACU
+    #         [101.71, -14.95]] # DSOT
+
+    #   mir: [[52.187, 130.064], # Exit_CR
+    #         [51.540, 97.070], # Fire_Case_1
+    #         [49.918, 71.763], # PACU
+    #         [73.505, 38.147]] # DSOT
+
+  # RMF to MIR map names
+  maps:
+    # CSSD_MC-L1: "CGH MOT Level 3"
+    CSSD_MC-B1: "CGH MC Basement 1"
+
+  missions:
+    move: "rmf_move" # This mission must be predefined
+    dock_and_charge: "rmf_dock_and_charge" # This mission must be predefined
+    localize: "rmf_localize"
+    go_to: "rmf_move_to_position"
+
+  # lift_positions:
+  #   lift_1: # Name of lift matching the navigation graph
+  #     L1:
+  #       name: "Level_1_Lift" # Name of lift position stored on the robot on this map
+  #       # tolerance: 0.3
+  #     L2:
+  #       name: "Level_2_Lift"
+
+  marker_types:
+    "charger": "Narrow asymmetric MiR500/1000 shelf"
+
+
+# RMF Fleet parameters
+rmf_fleet:
+  name: "mir"
+  limits:
+    linear: [0.7, 0.3] # velocity, acceleration
+    angular: [1.0, 0.45]
+  profile: # Robot profile is modelled as a circle
+    footprint: 0.25
+    vicinity: 0.25
+  reversible: False
+  battery_system:
+    voltage: 24.0
+    capacity: 40.0
+    charging_current: 26.4
+  mechanical_system:
+    mass: 80.0
+    moment_of_inertia: 20.0
+    friction_coefficient: 0.20
+  ambient_system:
+    power: 20.0
+  tool_system:
+    power: 650.0
+  recharge_threshold: 0.5
+  recharge_soc: 1.0
+  account_for_battery_drain: True
+  max_delay: 300.0
+  publish_fleet_state: 1.0 # Publish frequency (Hz) for the fleet state
+  task_capabilities: # Specify the types of RMF Tasks that robots in this fleet are capable of performing
+    loop: True
+    delivery: True
+    clean: False
+  finishing_request: "charge" # [park, charge, nothing]
+  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
+  robots:
+    mir003:
+      charger: "MC_Linen_Charger_1"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "https://mir250-1/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+
+  robot_state_update_frequency: 1
+  debug: False
