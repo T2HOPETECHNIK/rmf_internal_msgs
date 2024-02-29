@@ -55,7 +55,6 @@ class CGHLiftAdapter(Node):
         # Set start time for lift adapter to receive lift requests
         start_gap = config['fleet'].get('start_gap', 5)  # minutes
         self.start_gap_sec = start_gap * 60  # seconds
-        # self.adapter_start_time = self.get_clock().now() + Duration(seconds=start_gap*60)
 
         # Initialize status
         self.get_logger().info('Initializing with status.')
