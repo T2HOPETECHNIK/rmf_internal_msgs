@@ -29,7 +29,7 @@ Panels:
     Name: Selection
   - Class: rmf_visualization_rviz2_plugins/SchedulePanel
     Finish: 600
-    Map: CSSD_OT-L3
+    Map: CSSD_MC-B1
     Name: SchedulePanel
     Topic: /rmf_visualization/parameters
 Visualization Manager:
@@ -86,9 +86,9 @@ Visualization Manager:
       Enabled: true
       Name: MarkerArray
       Namespaces:
-        mir/labels/CSSD_OT-L3: true
-        mir/lanes/CSSD_OT-L3: true
-        mir/waypoints/CSSD_OT-L3: true
+        mir_linen/labels/CSSD_MC-B1: true
+        mir_linen/lanes/CSSD_MC-B1: true
+        mir_linen/waypoints/CSSD_MC-B1: true
       Topic:
         Depth: 5
         Durability Policy: Transient Local

@@ -36,24 +36,29 @@ levels:
       - [3, 0, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
   CSSD_MC-B1:
     constraints:
-      - {ids: ["{630e1340-ff8b-45c7-8c7c-5fe21d6653ba}", "{d93c8186-7dc0-440e-be66-c40ac8ad5b53}"]}
-      - {ids: ["{37c97ba0-8813-4a2a-af97-e5cc42f610c2}", "{5fd959da-8fbc-4951-9268-4f78fae20fcc}"]}
-      - {ids: ["{b12ddfa9-5142-454c-a006-38ccdfb49bf0}", "{5de472ae-8d1c-4004-a643-a7cdda28bbac}"]}
-      - {ids: ["{159d5a7d-580e-45cb-bd48-6a5d063bd3ab}", "{45af0b65-d373-4c0d-b08b-fece8fa820fd}"]}
-      - {ids: ["{118ba126-db75-4a1a-89a6-49573dae980f}", "{b5a6a15f-edcf-41f7-885a-5c0c5d553626}"]}
-      - {ids: ["{2ce84454-8bde-4e31-8976-4d2ce6c7d74c}", "{23c8547b-8ba3-44e2-98fc-9842c6e0b4b1}"]}
-      - {ids: ["{0354b426-96ee-44e3-a732-399518cab366}", "{68ede067-a957-48ff-b135-fbcc038bf0bc}"]}
-      - {ids: ["{5f261235-4baa-4b9a-b3ce-bd69e6742a3f}", "{e0eae512-7a41-4b75-b0f3-e894af1a275f}"]}
-      - {ids: ["{21764a07-8859-41e2-bdc8-acb27cfb4e07}", "{8ffc8482-c6b6-4a66-8e28-aa707857c975}"]}
-      - {ids: ["{44c0b24e-fa43-47f0-b7cd-a28ab6e312ea}", "{8ffc8482-c6b6-4a66-8e28-aa707857c975}"]}
-      - {ids: ["{f75696e3-6912-4097-8fde-eb070f4ac36a}", "{2b5106f3-0802-4b41-a9a0-f12b68bbaebd}"]}
-      - {ids: ["{2ce84454-8bde-4e31-8976-4d2ce6c7d74c}", "{bc17ea33-fd52-4b24-b0c6-abf4d6352c70}"]}
-      - {ids: ["{68ede067-a957-48ff-b135-fbcc038bf0bc}", "{0307024b-5e11-44d5-af19-0c7ebed9b150}"]}
-      - {ids: ["{bb7b95d6-63db-46c9-bee7-dfb55638d2a2}", "{316dc18a-e25c-4581-af7e-eeb9a343e59e}"]}
-      - {ids: ["{7d2808f2-1ade-4c87-8674-ee98818d7ab9}", "{cf5951ec-16f6-4fbd-b78d-6b0cc5d77de9}"]}
-      - {ids: ["{3ff5ac17-a364-4b4c-bed6-1beaf655c788}", "{2392e4ca-63a8-4fbe-b429-1c957ec08d3e}"]}
-      - {ids: ["{c1b5fa14-a2a9-4bfc-b6af-f5ff8699e0fa}", "{54388fa3-0fdb-495e-a722-310f8fa19870}"]}
-      - {ids: ["{1f3866a0-c616-4770-8c9e-78bf21cb6d86}", "{489cc004-153c-4411-b383-6f542c0b1101}"]}
+      - {ids: ["{6eeb61e0-1bef-4041-abfe-e54e81479f85}", "{e2d0c383-419f-43d1-853d-18ab2e76d1fc}"]}
+      - {ids: ["{31a66e7b-00d9-4b0b-83d2-0759bb7adcc4}", "{f8a9f2f1-8896-4a48-a989-0048dcbd2c3e}"]}
+      - {ids: ["{fc6b1b03-2d62-40f3-bfa1-3ff406ccf3ff}", "{1d2f9b47-e713-4f0f-8b52-854f034597a3}"]}
+      - {ids: ["{3df102c5-e37d-44df-8e7b-b65ef5d3da08}", "{e5a77d38-4c9c-49de-87be-d5b992834a9a}"]}
+      - {ids: ["{b1a86855-7dd1-425f-a2c7-7113be636391}", "{62ba85c9-8297-4b53-a515-000231166128}"]}
+      - {ids: ["{0f0185a8-eada-4693-a41b-769d5d09608a}", "{9ae47dd3-363d-4473-ba4d-d0722411d94b}"]}
+      - {ids: ["{12ae1f2a-0d8a-47e1-b74a-8eb0d47a6274}", "{c9cd20e4-e581-4b60-9c7e-8391045940ed}"]}
+      - {ids: ["{b39bc373-49e3-4031-a621-1b6fd9a9ec6d}", "{9182f27d-b651-40e1-881a-cfed33d28202}"]}
+      - {ids: ["{896a1f93-2147-4e2b-a2d8-28bdfcea04b0}", "{3d2814ed-6432-4be4-8556-31044c7de909}"]}
+      - {ids: ["{3181bde3-9102-4403-be31-e37c393ea442}", "{1a6269a3-e977-4c7c-a99f-33f7da3c2c20}"]}
+      - {ids: ["{7ac71f7e-4cb9-4ce6-b7b7-806c6c946ca1}", "{4e31b9de-5d6c-41c4-9dfb-770a25b6bf78}"]}
+      - {ids: ["{f6fbdab9-1d82-413b-9750-6f87abec80d6}", "{00e6217f-bf72-4563-a5de-26c1897d4e7f}"]}
+      - {ids: ["{18bea628-d88d-4b98-aad1-3d96a50bdcfc}", "{fb277b88-f612-4251-8014-4c33ba60fd1d}"]}
+      - {ids: ["{3b6f59a4-4d59-4c28-9d23-a46efda60d0e}", "{d26b3aa0-ab8f-4ede-8cc7-7d73548f4592}"]}
+      - {ids: ["{588c775c-b8bc-4b1c-b093-17b89227ee30}", "{6732c8ee-2bff-4703-aa72-e3c791bea6f0}"]}
+      - {ids: ["{8b91d80c-3ef5-4967-8d77-c6c2dac4dc40}", "{ccb1fef1-4439-4596-aeda-88b0dd454773}"]}
+      - {ids: ["{8161dad0-8fa6-46d2-80f3-12705902ce19}", "{182f865a-6863-403d-9556-9b1df8681375}"]}
+      - {ids: ["{be24cb77-acf2-444b-8f68-eba3353aa84a}", "{bdfb6228-97b3-4697-a9b6-b61582cb93d7}"]}
+      - {ids: ["{4d424244-f02c-446f-bbff-0f4f6ded7a23}", "{006e4c36-88af-4b37-b975-888cb68df7f6}"]}
+      - {ids: ["{ae90a02e-45e8-40df-ba9c-be4bf856e482}", "{eb1561d8-449c-4c67-a204-0ae28a809144}"]}
+      - {ids: ["{30f56746-2320-4412-81ee-1fb26787246d}", "{20a9c246-6a76-46de-ab1b-12df3471bff5}"]}
+      - {ids: ["{b8b8cc35-49ea-4303-8381-1c37a1e1e596}", "{3a523569-b236-4590-a57c-94d9842cd00a}"]}
+      - {ids: ["{f83c560b-522c-4663-9d4d-636eaec3873a}", "{e44543f1-bd53-46f9-b463-f1a579ac02ad}"]}
     doors:
       - [116, 115, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [79, 81, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
@@ -63,96 +68,118 @@ levels:
       filename: CGH-MC-MB-B1-400dpi-gimp-export.png
     elevation: 30
     features:
-      - {id: "{37c97ba0-8813-4a2a-af97-e5cc42f610c2}", name: "", x: 8724.1900000000005, y: 6563.5510000000004}
-      - {id: "{630e1340-ff8b-45c7-8c7c-5fe21d6653ba}", name: "", x: 8708.1000000000004, y: 5783.1890000000003}
-      - {id: "{8ffc8482-c6b6-4a66-8e28-aa707857c975}", name: "", x: 9554.9459999999999, y: 6562.9859999999999}
-      - {id: "{b5a6a15f-edcf-41f7-885a-5c0c5d553626}", name: "", x: 10577.98, y: 7855.04}
-      - {id: "{159d5a7d-580e-45cb-bd48-6a5d063bd3ab}", name: "", x: 10473.138000000001, y: 7855.5590000000002}
-      - {id: "{b12ddfa9-5142-454c-a006-38ccdfb49bf0}", name: "", x: 10473.529, y: 7548.5550000000003}
-      - {id: "{2ce84454-8bde-4e31-8976-4d2ce6c7d74c}", name: "", x: 10264.012000000001, y: 7515.1310000000003}
-      - {id: "{68ede067-a957-48ff-b135-fbcc038bf0bc}", name: "", x: 10307.028, y: 7514.0500000000002}
-      - {id: "{e0eae512-7a41-4b75-b0f3-e894af1a275f}", name: "", x: 10563.057000000001, y: 7515.3580000000002}
-      - {id: "{3e8f07cf-f1ca-4d43-801a-d63c215cc7d2}", name: "", x: 10563.304, y: 7543.7960000000003}
-      - {id: "{2b5106f3-0802-4b41-a9a0-f12b68bbaebd}", name: "", x: 9683.4789999999994, y: 6432.4669999999996}
-      - {id: "{2392e4ca-63a8-4fbe-b429-1c957ec08d3e}", name: "", x: 8831.5480000000007, y: 6044.0889999999999}
-      - {id: "{eda558a7-5246-49f7-b896-c1ea1a576389}", name: "", x: 8802.4760000000006, y: 6072.4059999999999}
-      - {id: "{bb7b95d6-63db-46c9-bee7-dfb55638d2a2}", name: "", x: 8800.7720000000008, y: 5750.4769999999999}
-      - {id: "{7d2808f2-1ade-4c87-8674-ee98818d7ab9}", name: "", x: 8830.6849999999995, y: 5779.9499999999998}
-      - {id: "{54388fa3-0fdb-495e-a722-310f8fa19870}", name: "", x: 8831.1499999999996, y: 6333.5720000000001}
-      - {id: "{489cc004-153c-4411-b383-6f542c0b1101}", name: "", x: 8831.3179999999993, y: 6373.21}
+      - {id: "{e2d0c383-419f-43d1-853d-18ab2e76d1fc}", name: "", x: 8925.4629999999997, y: 6371.7359999999999}
+      - {id: "{31a66e7b-00d9-4b0b-83d2-0759bb7adcc4}", name: "", x: 9097.2970000000005, y: 6370.6530000000002}
+      - {id: "{b39bc373-49e3-4031-a621-1b6fd9a9ec6d}", name: "", x: 6578.4489999999996, y: 1306.826}
+      - {id: "{579f98f1-7b27-4d67-8bd7-b326de5c85e8}", name: "", x: 6855.1490000000003, y: 1304.4649999999999}
+      - {id: "{62ba85c9-8297-4b53-a515-000231166128}", name: "", x: 6669.5559999999996, y: 2142.4009999999998}
+      - {id: "{1d2f9b47-e713-4f0f-8b52-854f034597a3}", name: "", x: 7462.8119999999999, y: 2253.4859999999999}
+      - {id: "{e5a77d38-4c9c-49de-87be-d5b992834a9a}", name: "", x: 7575.5320000000002, y: 2258.2669999999998}
+      - {id: "{0f0185a8-eada-4693-a41b-769d5d09608a}", name: "", x: 8534.8829999999998, y: 2122.6010000000001}
+      - {id: "{12ae1f2a-0d8a-47e1-b74a-8eb0d47a6274}", name: "", x: 8597.2520000000004, y: 2121.087}
+      - {id: "{896a1f93-2147-4e2b-a2d8-28bdfcea04b0}", name: "", x: 6671.5439999999999, y: 1688.771}
+      - {id: "{3181bde3-9102-4403-be31-e37c393ea442}", name: "", x: 8495.2939999999999, y: 4611.0879999999997}
+      - {id: "{4e31b9de-5d6c-41c4-9dfb-770a25b6bf78}", name: "", x: 8604.616, y: 4611.9520000000002}
+      - {id: "{00e6217f-bf72-4563-a5de-26c1897d4e7f}", name: "", x: 8442.518, y: 4498.4340000000002}
+      - {id: "{fb277b88-f612-4251-8014-4c33ba60fd1d}", name: "", x: 8496.9089999999997, y: 4498.4340000000002}
+      - {id: "{d26b3aa0-ab8f-4ede-8cc7-7d73548f4592}", name: "", x: 8037.0290000000005, y: 4142.049}
+      - {id: "{588c775c-b8bc-4b1c-b093-17b89227ee30}", name: "", x: 8077.3140000000003, y: 4105.4269999999997}
+      - {id: "{ccb1fef1-4439-4596-aeda-88b0dd454773}", name: "", x: 7460.0469999999996, y: 3758.0900000000001}
+      - {id: "{bdfb6228-97b3-4697-a9b6-b61582cb93d7}", name: "", x: 8708.8089999999993, y: 5958.4639999999999}
+      - {id: "{182f865a-6863-403d-9556-9b1df8681375}", name: "", x: 8708.7990000000009, y: 5783.2259999999997}
+      - {id: "{4d424244-f02c-446f-bbff-0f4f6ded7a23}", name: "", x: 8309.4670000000006, y: 5387.7070000000003}
+      - {id: "{eb1561d8-449c-4c67-a204-0ae28a809144}", name: "", x: 8505.6270000000004, y: 5188.5749999999998}
+      - {id: "{b8b8cc35-49ea-4303-8381-1c37a1e1e596}", name: "", x: 9682.9779999999992, y: 6434.1729999999998}
+      - {id: "{30f56746-2320-4412-81ee-1fb26787246d}", name: "", x: 9095.8019999999997, y: 6433.6189999999997}
+      - {id: "{e44543f1-bd53-46f9-b463-f1a579ac02ad}", name: "", x: 9553.8639999999996, y: 6563.2929999999997}
     fiducials:
       - [10582.597, 7827.116, MC_lift_bottom_left]
       - [10714.489, 7706.3609999999999, MC_lift_top_right]
+      - [1475.5999999999999, 1198.8530000000001, lift_top_left]
+      - [1475.3199999999999, 1274.143, lift_bottom_left]
     lanes:
-      - [148, 149, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [149, 150, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [150, 151, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [151, 152, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [152, 153, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [153, 154, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [149, 154, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [151, 155, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [150, 156, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [148, 172, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [172, 173, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [143, 144, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [145, 143, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [143, 146, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [173, 174, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [174, 175, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [175, 176, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [176, 177, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [177, 174, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [174, 178, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [177, 179, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [179, 180, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [180, 157, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [180, 181, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [181, 182, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [182, 183, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [183, 184, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [184, 185, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [143, 180, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
-      MC_B1_lift_lobby:
-        color: [0, 1, 0, 0.5]
+      MB_B1_cssd_charger:
+        color: [1, 0.33300000000000002, 1, 0.5]
         features:
-          - {id: "{45af0b65-d373-4c0d-b08b-fece8fa820fd}", name: "", x: 781.67200000000003, y: 961.31500000000005}
-          - {id: "{118ba126-db75-4a1a-89a6-49573dae980f}", name: "", x: 894.12900000000002, y: 960.08399999999995}
-          - {id: "{5de472ae-8d1c-4004-a643-a7cdda28bbac}", name: "", x: 772.23299999999995, y: 619.84199999999998}
-          - {id: "{23c8547b-8ba3-44e2-98fc-9842c6e0b4b1}", name: "", x: 514.17200000000003, y: 593.75599999999997}
-          - {id: "{0354b426-96ee-44e3-a732-399518cab366}", name: "", x: 565.63099999999997, y: 593.15200000000004}
-          - {id: "{cf4a2e01-36a9-4049-9574-ba24d2500caa}", name: "", x: 874.06299999999999, y: 613.64800000000002}
-          - {id: "{5f261235-4baa-4b9a-b3ce-bd69e6742a3f}", name: "", x: 875.92700000000002, y: 577.20899999999995}
-        filename: MC_B1_lift_lobby.png
+          - {id: "{9182f27d-b651-40e1-881a-cfed33d28202}", name: "", x: 348.95699999999999, y: 100.863}
+          - {id: "{3d2814ed-6432-4be4-8556-31044c7de909}", name: "", x: 453.12700000000001, y: 556.84500000000003}
+        filename: MB_B1_cssd_charger.png
         transform:
-          scale: 0.027126372999993677
-          translation_x: 305.24032540350339
-          translation_y: 216.57708010023856
-          yaw: -0.048331108762120455
-        visible: false
-      MC_B1_lift_to_linen:
+          scale: 0.025772489879810921
+          translation_x: 192.68663405325555
+          translation_y: 37.602573505171776
+          yaw: 0.014479931418993362
+        visible: true
+      MB_B1_horizontal_hallway:
         color: [0, 0, 1, 0.5]
         features:
-          - {id: "{f75696e3-6912-4097-8fde-eb070f4ac36a}", name: "", x: 785.35500000000002, y: 163.834}
-          - {id: "{44c0b24e-fa43-47f0-b7cd-a28ab6e312ea}", name: "", x: 712.96699999999998, y: 236.62299999999999}
-          - {id: "{bc17ea33-fd52-4b24-b0c6-abf4d6352c70}", name: "", x: 1151.5550000000001, y: 805.03099999999995}
-          - {id: "{0307024b-5e11-44d5-af19-0c7ebed9b150}", name: "", x: 1174.46, y: 802.97799999999995}
-          - {id: "{c1b5fa14-a2a9-4bfc-b6af-f5ff8699e0fa}", name: "", x: 266.65199999999999, y: 107.098}
-          - {id: "{1f3866a0-c616-4770-8c9e-78bf21cb6d86}", name: "", x: 266.94600000000003, y: 131.25}
-        filename: MC_B1_lift_to_linen.png
+          - {id: "{fc6b1b03-2d62-40f3-bfa1-3ff406ccf3ff}", name: "", x: 749.70799999999997, y: 376.601}
+          - {id: "{3df102c5-e37d-44df-8e7b-b65ef5d3da08}", name: "", x: 816.76900000000001, y: 378.41399999999999}
+          - {id: "{b1a86855-7dd1-425f-a2c7-7113be636391}", name: "", x: 275.86700000000002, y: 304.35199999999998}
+          - {id: "{9ae47dd3-363d-4473-ba4d-d0722411d94b}", name: "", x: 1394.7670000000001, y: 311.70600000000002}
+          - {id: "{c9cd20e4-e581-4b60-9c7e-8391045940ed}", name: "", x: 1434.221, y: 313.37099999999998}
+        filename: MB_B1_horizontal_hallway.png
         transform:
-          scale: 0.051281149767735991
-          translation_x: 260.50177650293256
-          translation_y: 190.7819036995312
-          yaw: -0.020319226831982166
-        visible: false
-      MC_B1_linen_store:
-        color: [1, 0, 0, 0.5]
+          scale: 0.051069291217308452
+          translation_x: 190.15501387323008
+          translation_y: 50.558206395581571
+          yaw: 0.019428415190273631
+        visible: true
+      MC_B1_fat_linkway:
+        color: [0, 1, 1, 0.5]
         features:
-          - {id: "{d93c8186-7dc0-440e-be66-c40ac8ad5b53}", name: "", x: 183.34999999999999, y: 247.34200000000001}
-          - {id: "{5fd959da-8fbc-4951-9268-4f78fae20fcc}", name: "", x: 179.184, y: 716.904}
-          - {id: "{21764a07-8859-41e2-bdc8-acb27cfb4e07}", name: "", x: 702.029, y: 706.90700000000004}
-          - {id: "{316dc18a-e25c-4581-af7e-eeb9a343e59e}", name: "", x: 239.845, y: 229.893}
-          - {id: "{cf5951ec-16f6-4fbd-b78d-6b0cc5d77de9}", name: "", x: 256.33100000000002, y: 246.71100000000001}
-          - {id: "{31aac0d7-a8f5-427d-9618-8615e1019e73}", name: "", x: 238.642, y: 421.404}
-          - {id: "{3ff5ac17-a364-4b4c-bed6-1beaf655c788}", name: "", x: 254.52099999999999, y: 406.78199999999998}
+          - {id: "{8161dad0-8fa6-46d2-80f3-12705902ce19}", name: "", x: 524.13099999999997, y: 477.38999999999999}
+          - {id: "{be24cb77-acf2-444b-8f68-eba3353aa84a}", name: "", x: 524.46600000000001, y: 569.23599999999999}
+          - {id: "{ae90a02e-45e8-40df-ba9c-be4bf856e482}", name: "", x: 395.81400000000002, y: 134.506}
+          - {id: "{006e4c36-88af-4b37-b975-888cb68df7f6}", name: "", x: 290.779, y: 238.387}
+          - {id: "{20a9c246-6a76-46de-ab1b-12df3471bff5}", name: "", x: 757.86500000000001, y: 866.13}
+          - {id: "{3a523569-b236-4590-a57c-94d9842cd00a}", name: "", x: 1115.866, y: 863.12800000000004}
+          - {id: "{f83c560b-522c-4663-9d4d-636eaec3873a}", name: "", x: 1042.4400000000001, y: 935.572}
         filename: MC_B1_linen_store.png
         transform:
-          scale: 0.051362819960659903
-          translation_x: 261.13464541143964
-          translation_y: 166.80305420458336
-          yaw: -0.0059812657948460522
-        visible: false
+          scale: 0.051264043143390531
+          translation_x: 240.35618332229453
+          translation_y: 152.56954207869958
+          yaw: -0.011776641047521989
+        visible: true
+      MC_B1_linkway:
+        color: [0, 0.66700000000000004, 0, 0.5]
+        features:
+          - {id: "{1a6269a3-e977-4c7c-a99f-33f7da3c2c20}", name: "", x: 927.87699999999995, y: 873.02700000000004}
+          - {id: "{7ac71f7e-4cb9-4ce6-b7b7-806c6c946ca1}", name: "", x: 982.65099999999995, y: 872}
+          - {id: "{f6fbdab9-1d82-413b-9750-6f87abec80d6}", name: "", x: 886.45899999999995, y: 811.005}
+          - {id: "{18bea628-d88d-4b98-aad1-3d96a50bdcfc}", name: "", x: 920.36400000000003, y: 810.42600000000004}
+          - {id: "{6732c8ee-2bff-4703-aa72-e3c791bea6f0}", name: "", x: 670.81899999999996, y: 569.54499999999996}
+          - {id: "{3b6f59a4-4d59-4c28-9d23-a46efda60d0e}", name: "", x: 643.50199999999995, y: 598.06799999999998}
+          - {id: "{8b91d80c-3ef5-4967-8d77-c6c2dac4dc40}", name: "", x: 302.09500000000003, y: 365.46300000000002}
+        filename: MC_B1_slant.png
+        transform:
+          scale: 0.051309139995095759
+          translation_x: 213.34206786645723
+          translation_y: 96.420497721044754
+          yaw: -0.0017470957830709503
+        visible: true
+    measurements:
+      - [163, 164, {distance: [3, 0.81499999999999995]}]
+      - [165, 166, {distance: [3, 2.0899999999999999]}]
+      - [167, 168, {distance: [3, 1.1100000000000001]}]
+      - [169, 170, {distance: [3, 0.81000000000000005]}]
     vertices:
       - [10579.190000000001, 7736.3490000000002, 0, ""]
       - [10579.190000000001, 7705.8299999999999, 0, ""]
@@ -274,12 +301,7 @@ levels:
       - [7459.7439999999997, 3627.6210000000001, 0, ""]
       - [7459.7439999999997, 3758.116, 0, ""]
       - [6793.7309999999998, 3758.116, 0, ""]
-      - [8054.6599999999999, 4313.1859999999997, 0, ""]
-      - [7975.9340000000002, 4234.634, 0, ""]
-      - [7916.277, 4294.8159999999998, 0, ""]
-      - [7821.6300000000001, 4201.2190000000001, 0, ""]
-      - [7867.991, 4155.3829999999998, 0, ""]
-      - [7912.4279999999999, 4198.9449999999997, 0, ""]
+      - [7865.085, 4244.2049999999999, 0, ""]
       - [7938.8450000000003, 4173.4030000000002, 0, ""]
       - [7775.0940000000001, 4008.4270000000001, 0, ""]
       - [6794.6689999999999, 4008.4270000000001, 0, ""]
@@ -302,15 +324,10 @@ levels:
       - [7574.9939999999997, 3447.5920000000001, 0, ""]
       - [7633.674, 3505.75, 0, ""]
       - [7575.348, 3562.0529999999999, 0, ""]
-      - [8886.0229999999992, 6238.6239999999998, 0, Linen_Store_Entry]
-      - [9006.9089999999997, 6238.6229999999996, 0, ""]
-      - [9006.8250000000007, 6181.9809999999998, 0, ""]
-      - [9006.7710000000006, 6144.6710000000003, 0, ""]
-      - [9054.9339999999993, 6144.6710000000003, 0, MC_Linen_Point_A]
-      - [9054.9339999999993, 6295.6059999999998, 0, MC_Linen_Point_B]
-      - [9006.9930000000004, 6295.8280000000004, 0, MC_Linen_Point_C]
-      - [8948.0419999999995, 6144.6710000000003, 0, MC_Linen_Charger_2, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
-      - [8947.5969999999998, 6181.9809999999998, 0, MC_Linen_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [9046.973, 6143.3490000000002, 0, MC_Linen_Point_A]
+      - [9044.3719999999994, 6271.3969999999999, 0, MC_Linen_Point_B]
+      - [8945.6059999999998, 6146.0929999999998, 0, MC_Linen_Charger_2, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"MC_Linen_Charger_2\"}, \"mission_name\": \"rmf_dock_and_charge\", \"dock_name\": \"charger_2\"}"], is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [8945.3580000000002, 6192.143, 0, MC_Linen_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
       - [10555.312, 7780.8919999999998, 0, MC_B1_Lift_Exit]
       - [10511.611999999999, 7638.683, 0, ""]
       - [8925.8359999999993, 5977.1819999999998, 0, ""]
@@ -326,15 +343,45 @@ levels:
       - [8831.2420000000002, 6331.8270000000002, 0, ""]
       - [8831.2420000000002, 6371.0959999999995, 0, ""]
       - [8803.4400000000005, 6370.8490000000002, 0, ""]
-      - [8886.0229999999992, 6513.4970000000003, 0, ""]
-      - [9620.5040000000008, 6513.4970000000003, 0, ""]
-      - [9620.5040000000008, 6746.1880000000001, 0, ""]
-      - [10124.174999999999, 6746.1880000000001, 0, ""]
-      - [10124.174999999999, 7462.4769999999999, 0, ""]
-      - [10518.437, 7462.4769999999999, 0, ""]
       - [10651.222, 7776.8329999999996, 0, ""]
-      - [10518.437, 7668.7510000000002, 0, ""]
-      - [10552.985000000001, 7668.7510000000002, 0, ""]
+      - [9095.0619999999999, 6074.5569999999998, 0, ""]
+      - [9124.6679999999997, 6074.5569999999998, 0, ""]
+      - [8917.7199999999993, 6191.5749999999998, 0, ""]
+      - [8917.7199999999993, 6267.7920000000004, 0, ""]
+      - [8839.0300000000007, 6331.0060000000003, 0, ""]
+      - [8839.0300000000007, 6372.0829999999996, 0, ""]
+      - [8838.6830000000009, 6045.0609999999997, 0, ""]
+      - [8838.6830000000009, 6074.3900000000003, 0, ""]
+      - [1475.336, 1198.7639999999999, 0, ""]
+      - [1475.125, 1274.067, 0, ""]
+      - [6621.9359999999997, 1317.162, 0, MC_CSSD_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [6621.9359999999997, 1390.8530000000001, 0, ""]
+      - [6591.7719999999999, 1390.8530000000001, 0, MC_CSSD_Charger_3, {is_charger: [4, true], is_holding_point: [4, false], is_parking_spot: [4, true]}]
+      - [6660.1170000000002, 1318.6890000000001, 0, MC_CSSD_Charger_2, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [6660.4989999999998, 1390.471, 0, ""]
+      - [6621.9359999999997, 1600.8520000000001, 0, ""]
+      - [6660.4989999999998, 1603.9069999999999, 0, ""]
+      - [9004.7109999999993, 6233.3710000000001, 0, ""]
+      - [8862.4760000000006, 6233.2380000000003, 0, Linen_Store_Entry]
+      - [8861.7829999999994, 5890.8450000000003, 0, Test_Near_Wall]
+      - [8861.7420000000002, 5680.0209999999997, 0, Test_Turn]
+      - [8600.8400000000001, 5431.018, 0, Test_Mid_Point]
+      - [8405.482, 5241.1019999999999, 0, Test_End_Point]
+      - [7900.0159999999996, 4282.692, 0, ""]
+      - [7573.6509999999998, 3705.4459999999999, 0, ""]
+      - [7620.1360000000004, 3759.6750000000002, 0, ""]
+      - [7674.0469999999996, 3759.9940000000001, 0, ""]
+      - [7687.7629999999999, 3746.915, 0, ""]
+      - [6806.9539999999997, 1304.8879999999999, 0, ""]
+      - [6577.1149999999998, 1304.8879999999999, 0, ""]
+      - [6577.1149999999998, 1409.0650000000001, 0, ""]
+      - [6562.9269999999997, 1409.0650000000001, 0, ""]
+      - [6562.9269999999997, 2051.9360000000001, 0, ""]
+      - [6490.6480000000001, 2051.9360000000001, 0, ""]
+      - [6856.6360000000004, 1379.096, 0, ""]
+      - [6714.4179999999997, 1379.096, 0, ""]
+      - [6714.4179999999997, 1614.454, 0, ""]
+      - [6751.674, 1614.454, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -436,7 +483,6 @@ levels:
       - [110, 111, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [111, 112, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [112, 113, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [113, 114, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [114, 115, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [116, 117, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [117, 118, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -444,17 +490,17 @@ levels:
       - [120, 121, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [121, 122, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [122, 123, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [123, 124, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [117, 124, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [124, 125, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [125, 126, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [126, 127, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [127, 128, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [117, 129, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [129, 130, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [128, 129, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [130, 131, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [131, 132, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [132, 133, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [133, 134, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [134, 135, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [135, 136, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [136, 137, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [137, 138, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -462,30 +508,40 @@ levels:
       - [139, 140, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [140, 141, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [141, 142, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [142, 143, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [143, 144, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [144, 145, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [145, 146, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [146, 147, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [147, 114, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [142, 114, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [13, 11, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [43, 159, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [43, 149, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [149, 150, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [150, 41, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [149, 151, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [42, 152, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [17, 153, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [153, 16, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [154, 155, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [155, 156, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [156, 157, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [157, 154, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [154, 158, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [158, 159, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [159, 160, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [160, 41, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [159, 161, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [42, 162, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [17, 163, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [163, 16, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [164, 165, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [165, 166, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [166, 167, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [167, 164, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [164, 168, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [168, 169, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [169, 170, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [170, 171, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [171, 168, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
-      - [171, 163, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [160, 161, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [161, 158, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [161, 153, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [120, 186, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [186, 56, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [114, 187, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [187, 188, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [188, 189, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [189, 190, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [190, 113, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [191, 192, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [192, 193, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [193, 194, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [194, 195, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [195, 196, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [197, 198, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [198, 199, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [199, 200, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
   CSSD_MC-L1:
     doors:
       - [1, 2, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
@@ -1825,7 +1881,7 @@ levels:
       - [771, 772, {distance: [3, 1.5900000000000001]}]
     vertices:
       - [1475.365, 1181.97, 0, ""]
-      - [1474.296, 1277.7270000000001, 0, ""]
+      - [1475.125, 1274.067, 0, ""]
       - [1545.623, 1279.154, 0, ""]
       - [1546.1579999999999, 1182.327, 0, ""]
       - [1506.203, 1236.8, 0, CSSD_B1_to_L3_Lift, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"B1_Lift_Entry\", \"end_waypoint\": \"CSSD_B1_to_L3_Lift\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift\"}"], lift_cabin: [1, cgh-mb-romi-lf001], mutex: [1, ""]}]
