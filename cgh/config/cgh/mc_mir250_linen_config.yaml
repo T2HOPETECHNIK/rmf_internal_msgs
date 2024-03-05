@@ -9,26 +9,25 @@ node_names:
 conversions:
   reference_coordinates:
     CSSD_MC-B1:
-      rmf: [[277.944, -188.833], # MC_Linen_Point_A
-            [203.585, -40.853], # MC_CSSD_Charger_1
-            [324.215, -239.029], # lift-exit
-            [202.665, -43.091]] # MC_CSSD_Charger_3
-
-      mir: [[97.2, 49.25], # MC_Linen_Point_A
-            [28.016, 188.270], # MC_CSSD_Charger_1
-            [141.739, 3.329], # lift-exit
-            [26.868, 186.130]] # MC_CSSD_Charger_3
-
-    # CSSD_MC-L1:
-    #   rmf: [[14.35, -35.42], # Exit_CR
-    #         [45.63, -36.00], # Fire_Case_1
-    #         [69.3, -37.67], # PACU
-    #         [101.71, -14.95]] # DSOT
-
-    #   mir: [[52.187, 130.064], # Exit_CR
-    #         [51.540, 97.070], # Fire_Case_1
-    #         [49.918, 71.763], # PACU
-    #         [73.505, 38.147]] # DSOT
+      rotation: 0.00423
+      scale: 0.93728
+      translation: [-163.019, 225.013]
+    CSSD_MC-L1:
+      rotation: 0.00803
+      scale: 1.15434
+      translation: [-52.31441, 109.00313]
+    CSSD_MC-L2:
+      rotation: 0.00308
+      scale: 1.15136
+      translation: [-16.13869, 95.69888]
+    CSSD_MC-L3:
+      rotation: 0.00084
+      scale: 1.15301
+      translation: [-12.63607, 109.93704]
+    CSSD_MC-L4:
+      rotation: 0.00315
+      scale: 0.94523
+      translation: [-13.46249, 84.42191]
 
   # RMF to MIR map names
   maps:
@@ -85,7 +84,7 @@ rmf_fleet:
     delivery: True
     clean: False
   finishing_request: "charge" # [park, charge, nothing]
-  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
+  actions: ["delivery_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
   robots:
     mir003:
       charger: "MC_Linen_Charger_2"
