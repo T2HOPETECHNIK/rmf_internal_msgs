@@ -59,6 +59,19 @@ levels:
       - {ids: ["{30f56746-2320-4412-81ee-1fb26787246d}", "{20a9c246-6a76-46de-ab1b-12df3471bff5}"]}
       - {ids: ["{b8b8cc35-49ea-4303-8381-1c37a1e1e596}", "{3a523569-b236-4590-a57c-94d9842cd00a}"]}
       - {ids: ["{f83c560b-522c-4663-9d4d-636eaec3873a}", "{e44543f1-bd53-46f9-b463-f1a579ac02ad}"]}
+      - {ids: ["{f310825a-392b-4e1b-b19b-bdfed55387d1}", "{ee37a6df-125d-4a9c-a031-3ac1bfa4ccaa}"]}
+      - {ids: ["{c355d980-ec0d-4ea4-abea-da5c6c1a5f81}", "{edea6c85-e14c-4eec-b3e9-e4398e8d0ed4}"]}
+      - {ids: ["{fc6b1b03-2d62-40f3-bfa1-3ff406ccf3ff}", "{6e9e0b9c-07ad-459f-98ed-c36c3785edb8}"]}
+      - {ids: ["{2926a9df-a2f5-4160-932d-9435aa76da24}", "{efb4b328-8d53-4975-9f03-5ac0d26e7ab0}"]}
+      - {ids: ["{d1f030ac-4c91-4889-bac5-c611f4ac5cf0}", "{835cec82-0402-4277-8b6f-5f66e1177cac}"]}
+      - {ids: ["{f9ff342a-5f62-4437-826f-24ea399e6e95}", "{53acdcb1-6bfa-4b39-8bc0-794f59d68096}"]}
+      - {ids: ["{bb2668e8-2f51-4e29-99e2-a565fd274dbe}", "{45e5ecfc-40e9-42b1-a86e-e41c95dfaaa2}"]}
+      - {ids: ["{5a03f303-bc99-4a42-9a6d-ec207b9b546a}", "{588c775c-b8bc-4b1c-b093-17b89227ee30}"]}
+      - {ids: ["{afb26c4a-51b0-4b18-bae3-98e5710ceee8}", "{00e6217f-bf72-4563-a5de-26c1897d4e7f}"]}
+      - {ids: ["{fffe0d42-461c-497b-8dc5-c1f472a460c6}", "{6d59c9ec-d83c-4a2a-a3a2-ed1e512847db}"]}
+      - {ids: ["{1cb607e3-eb60-4f1f-a650-0e02caccca51}", "{b39bc373-49e3-4031-a621-1b6fd9a9ec6d}"]}
+      - {ids: ["{804f9da3-2c19-4d59-ab07-bb1983bcd61d}", "{2f1d0fd8-f817-4880-846a-1c18e5d16b82}"]}
+      - {ids: ["{ac52a288-61bf-4fa4-a6a1-f717e50106e3}", "{62897073-46ec-4892-8a16-9e0facff5f3d}"]}
     doors:
       - [116, 115, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [79, 81, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
@@ -92,6 +105,16 @@ levels:
       - {id: "{b8b8cc35-49ea-4303-8381-1c37a1e1e596}", name: "", x: 9682.9779999999992, y: 6434.1729999999998}
       - {id: "{30f56746-2320-4412-81ee-1fb26787246d}", name: "", x: 9095.8019999999997, y: 6433.6189999999997}
       - {id: "{e44543f1-bd53-46f9-b463-f1a579ac02ad}", name: "", x: 9553.8639999999996, y: 6563.2929999999997}
+      - {id: "{ee37a6df-125d-4a9c-a031-3ac1bfa4ccaa}", name: "", x: 7634.0069999999996, y: 3507.1799999999998}
+      - {id: "{4423dea7-2c85-441a-9932-a8ba02d4cbfa}", name: "", x: 11156.096, y: 7400.1700000000001}
+      - {id: "{c355d980-ec0d-4ea4-abea-da5c6c1a5f81}", name: "", x: 10473.364, y: 7854.9290000000001}
+      - {id: "{efb4b328-8d53-4975-9f03-5ac0d26e7ab0}", name: "", x: 8830.7189999999991, y: 6047.1779999999999}
+      - {id: "{d1f030ac-4c91-4889-bac5-c611f4ac5cf0}", name: "", x: 8327.7369999999992, y: 2245.8139999999999}
+      - {id: "{53acdcb1-6bfa-4b39-8bc0-794f59d68096}", name: "", x: 6576.3249999999998, y: 2054.2779999999998}
+      - {id: "{45e5ecfc-40e9-42b1-a86e-e41c95dfaaa2}", name: "", x: 6713.1589999999997, y: 1379.287}
+      - {id: "{fffe0d42-461c-497b-8dc5-c1f472a460c6}", name: "", x: 8496.2690000000002, y: 5046.8410000000003}
+      - {id: "{2f1d0fd8-f817-4880-846a-1c18e5d16b82}", name: "", x: 7938.777, y: 4173.4459999999999}
+      - {id: "{ac52a288-61bf-4fa4-a6a1-f717e50106e3}", name: "", x: 10572.564, y: 7698.3090000000002}
     fiducials:
       - [10582.597, 7827.116, MC_lift_bottom_left]
       - [10714.489, 7706.3609999999999, MC_lift_top_right]
@@ -114,6 +137,29 @@ levels:
       - [184, 185, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [143, 180, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
+      B1_full:
+        color: [0, 1, 1, 0.5]
+        features:
+          - {id: "{51f791ea-8930-4cd5-a9bc-a3bdf2badee2}", name: "", x: 2874.1030000000001, y: 3930.232}
+          - {id: "{edea6c85-e14c-4eec-b3e9-e4398e8d0ed4}", name: "", x: 2793.9349999999999, y: 4181.4920000000002}
+          - {id: "{6e9e0b9c-07ad-459f-98ed-c36c3785edb8}", name: "", x: 1031.8499999999999, y: 986.245}
+          - {id: "{2926a9df-a2f5-4160-932d-9435aa76da24}", name: "", x: 1820.0070000000001, y: 3171.9360000000001}
+          - {id: "{835cec82-0402-4277-8b6f-5f66e1177cac}", name: "", x: 1532.393, y: 987.24400000000003}
+          - {id: "{f9ff342a-5f62-4437-826f-24ea399e6e95}", name: "", x: 526.89700000000005, y: 864.99699999999996}
+          - {id: "{bb2668e8-2f51-4e29-99e2-a565fd274dbe}", name: "", x: 611.20399999999995, y: 476.22000000000003}
+          - {id: "{5a03f303-bc99-4a42-9a6d-ec207b9b546a}", name: "", x: 1381.26, y: 2051.643}
+          - {id: "{afb26c4a-51b0-4b18-bae3-98e5710ceee8}", name: "", x: 1588.1959999999999, y: 2281.8780000000002}
+          - {id: "{6d59c9ec-d83c-4a2a-a3a2-ed1e512847db}", name: "", x: 1630.818, y: 2598.7570000000001}
+          - {id: "{1cb607e3-eb60-4f1f-a650-0e02caccca51}", name: "", x: 536.96799999999996, y: 437.24099999999999}
+          - {id: "{804f9da3-2c19-4d59-ab07-bb1983bcd61d}", name: "", x: 1303.942, y: 2089.1379999999999}
+          - {id: "{62897073-46ec-4892-8a16-9e0facff5f3d}", name: "", x: 2844.9749999999999, y: 4100.1199999999999}
+        filename: CGH MC B1 Completed.png
+        transform:
+          scale: 0.053346000687718199
+          translation_x: 173.86038663525881
+          translation_y: 16.325704859528422
+          yaw: -0.0042269143359995173
+        visible: true
       MB_B1_cssd_charger:
         color: [1, 0.33300000000000002, 1, 0.5]
         features:
@@ -125,7 +171,7 @@ levels:
           translation_x: 192.68663405325555
           translation_y: 37.602573505171776
           yaw: 0.014479931418993362
-        visible: true
+        visible: false
       MB_B1_horizontal_hallway:
         color: [0, 0, 1, 0.5]
         features:
@@ -140,7 +186,7 @@ levels:
           translation_x: 190.15501387323008
           translation_y: 50.558206395581571
           yaw: 0.019428415190273631
-        visible: true
+        visible: false
       MC_B1_fat_linkway:
         color: [0, 1, 1, 0.5]
         features:
@@ -157,7 +203,7 @@ levels:
           translation_x: 240.35618332229453
           translation_y: 152.56954207869958
           yaw: -0.011776641047521989
-        visible: true
+        visible: false
       MC_B1_linkway:
         color: [0, 0.66700000000000004, 0, 0.5]
         features:
@@ -168,13 +214,14 @@ levels:
           - {id: "{6732c8ee-2bff-4703-aa72-e3c791bea6f0}", name: "", x: 670.81899999999996, y: 569.54499999999996}
           - {id: "{3b6f59a4-4d59-4c28-9d23-a46efda60d0e}", name: "", x: 643.50199999999995, y: 598.06799999999998}
           - {id: "{8b91d80c-3ef5-4967-8d77-c6c2dac4dc40}", name: "", x: 302.09500000000003, y: 365.46300000000002}
+          - {id: "{f310825a-392b-4e1b-b19b-bdfed55387d1}", name: "", x: 274.35599999999999, y: 311.94900000000001}
         filename: MC_B1_slant.png
         transform:
-          scale: 0.051309139995095759
-          translation_x: 213.34206786645723
-          translation_y: 96.420497721044754
-          yaw: -0.0017470957830709503
-        visible: true
+          scale: 0.050244230464273558
+          translation_x: 218.20379543152413
+          translation_y: 93.304458963897574
+          yaw: -0.097056889219500259
+        visible: false
     measurements:
       - [163, 164, {distance: [3, 0.81499999999999995]}]
       - [165, 166, {distance: [3, 2.0899999999999999]}]
@@ -185,7 +232,7 @@ levels:
       - [10579.190000000001, 7705.8299999999999, 0, ""]
       - [10718.973, 7705.8299999999999, 0, ""]
       - [10718.973, 7824.8779999999997, 0, ""]
-      - [10577.791999999999, 7824.8779999999997, 0, ""]
+      - [10564.807000000001, 7829.951, 0, ""]
       - [10577.791999999999, 7801.5810000000001, 0, ""]
       - [10577.791999999999, 7855.8630000000003, 0, ""]
       - [10473.188, 7855.8630000000003, 0, ""]
@@ -543,18 +590,35 @@ levels:
       - [198, 199, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [199, 200, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
   CSSD_MC-L1:
+    constraints:
+      - {ids: ["{e26a2b5b-b7c5-4963-a736-1b0a70cecca7}", "{09ad32f5-44eb-4190-bc09-ea0a266a5ff0}"]}
+      - {ids: ["{05b9168b-b70e-4498-8a2b-ff6526de1c34}", "{9d07dbd4-2e86-466c-bb01-6ce0830c01b0}"]}
     doors:
       - [1, 2, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [11, 12, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
     drawing:
       filename: CGH-MC-L1-400dpi-gimp-export.png
     elevation: 40
+    features:
+      - {id: "{09ad32f5-44eb-4190-bc09-ea0a266a5ff0}", name: "", x: 1963.375, y: 3022.9749999999999}
+      - {id: "{05b9168b-b70e-4498-8a2b-ff6526de1c34}", name: "", x: 1471.6510000000001, y: 2772.3229999999999}
     fiducials:
       - [2051.1610000000001, 3026.4549999999999, MC_lift_bottom_left]
       - [2160.8910000000001, 2923.1819999999998, MC_lift_top_right]
       - [3244.6489999999999, 1351.827, MC_building_top_right]
     layers:
-      {}
+      L1 completed:
+        color: [1, 0, 0, 0.5]
+        features:
+          - {id: "{e26a2b5b-b7c5-4963-a736-1b0a70cecca7}", name: "", x: 378.19299999999998, y: 225.08600000000001}
+          - {id: "{9d07dbd4-2e86-466c-bb01-6ce0830c01b0}", name: "", x: 24.350000000000001, y: 48.283999999999999}
+        filename: CGH MC L1 Completed.png
+        transform:
+          scale: 0.043314741598961579
+          translation_x: 44.646649662647988
+          translation_y: 83.961532499269012
+          yaw: -0.0080334679285615045
+        visible: true
     vertices:
       - [1962.568, 2847.3850000000002, 0, ""]
       - [1969.6079999999999, 2847.3850000000002, 0, ""]
@@ -618,6 +682,12 @@ levels:
       - [28, 29, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [29, 30, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
   CSSD_MC-L2:
+    constraints:
+      - {ids: ["{d8e0a96a-8b0f-4915-93ce-fa2b9dd7001f}", "{488d2215-3bd9-43cc-9922-f1ba79678e0c}"]}
+      - {ids: ["{36aedbc6-d14d-41c9-9f7a-ddb91f2d40c5}", "{64df922d-677d-448f-9b47-2d166d5789cc}"]}
+      - {ids: ["{d67fc871-bd85-4dd2-b25f-d9f9d0dc447a}", "{3c2cc43a-3ef8-4313-942a-ec4269f6a1fa}"]}
+      - {ids: ["{cd66e114-4278-43ee-8ea3-599eae4a1181}", "{b47d31f0-e113-433f-9fd7-49bc081d51ce}"]}
+      - {ids: ["{8e89cba9-517c-43b1-9322-6b0ec87fe883}", "{66f24c30-3c1c-4c44-98bb-60f91aa0959e}"]}
     doors:
       - [13, 12, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
       - [47, 48, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
@@ -628,12 +698,32 @@ levels:
     drawing:
       filename: CGH-MC-L2-400dpi-gimp-export.png
     elevation: 50
+    features:
+      - {id: "{d8e0a96a-8b0f-4915-93ce-fa2b9dd7001f}", name: "", x: 2034.3440000000001, y: 2647.7570000000001}
+      - {id: "{36aedbc6-d14d-41c9-9f7a-ddb91f2d40c5}", name: "", x: 802.08000000000004, y: 2043.2650000000001}
+      - {id: "{d67fc871-bd85-4dd2-b25f-d9f9d0dc447a}", name: "", x: 2856.9720000000002, y: 1025.45}
+      - {id: "{b47d31f0-e113-433f-9fd7-49bc081d51ce}", name: "", x: 3103.8739999999998, y: 1584.1179999999999}
+      - {id: "{66f24c30-3c1c-4c44-98bb-60f91aa0959e}", name: "", x: 3287.3389999999999, y: 2390.8870000000002}
     fiducials:
       - [2121.1170000000002, 2648.8420000000001, MC_lift_bottom_left]
       - [2232.6309999999999, 2547.527, MC_lift_top_right]
       - [3318.2399999999998, 968.35400000000004, MC_building_top_right]
     layers:
-      {}
+      L2 completed:
+        color: [1, 0, 0, 0.5]
+        features:
+          - {id: "{488d2215-3bd9-43cc-9922-f1ba79678e0c}", name: "", x: 1138.954, y: 1195.855}
+          - {id: "{64df922d-677d-448f-9b47-2d166d5789cc}", name: "", x: 256.99599999999998, y: 766.52499999999998}
+          - {id: "{3c2cc43a-3ef8-4313-942a-ec4269f6a1fa}", name: "", x: 1725.836, y: 27.155000000000001}
+          - {id: "{cd66e114-4278-43ee-8ea3-599eae4a1181}", name: "", x: 1896.7719999999999, y: 430.93000000000001}
+          - {id: "{8e89cba9-517c-43b1-9322-6b0ec87fe883}", name: "", x: 2027.395, y: 1010.825}
+        filename: CGH MC L2 Completed.png
+        transform:
+          scale: 0.043426771238097857
+          translation_x: 13.924112336514753
+          translation_y: 30.18024268541226
+          yaw: -0.0030807389784632969
+        visible: true
     vertices:
       - [2088.9180000000001, 2471.2939999999999, 0, ""]
       - [2083.875, 2471.2939999999999, 0, ""]
@@ -886,6 +976,10 @@ levels:
       - [126, 127, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [127, 5, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
   CSSD_MC-L3:
+    constraints:
+      - {ids: ["{21cf2fbd-08c8-4ca1-9d65-1c6ebd9dfc64}", "{e65488b3-ac00-4a4d-af2b-a825414a9cd4}"]}
+      - {ids: ["{94dc1204-9620-41fb-a811-6992f54a49d8}", "{440fd119-07ed-4b5f-a1c1-7d32a5a5f567}"]}
+      - {ids: ["{04598a14-19f4-4eeb-bbaa-9a691bfe473a}", "{0c967cf2-97ec-4ba9-95f4-48f9d157e844}"]}
     doors:
       - [55, 54, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, sliding]}]
       - [29, 65, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
@@ -899,12 +993,30 @@ levels:
     drawing:
       filename: CGH-MC-L3-400dpi-gimp-export.png
     elevation: 60
+    features:
+      - {id: "{4ca1f680-29a7-41e1-b41e-1c1272070231}", name: "", x: 1947.9200000000001, y: 3042.6660000000002}
+      - {id: "{440fd119-07ed-4b5f-a1c1-7d32a5a5f567}", name: "", x: 1328.5229999999999, y: 1224.864}
+      - {id: "{e65488b3-ac00-4a4d-af2b-a825414a9cd4}", name: "", x: 3148.8029999999999, y: 1198.232}
+      - {id: "{0c967cf2-97ec-4ba9-95f4-48f9d157e844}", name: "", x: 1791.9670000000001, y: 2841.663}
     fiducials:
       - [2038.854, 3043.6379999999999, MC_lift_bottom_left]
       - [2148.3620000000001, 2945.0590000000002, MC_lift_top_right]
       - [3229.8560000000002, 1370.588, MC_building_top_right]
     layers:
-      {}
+      L3 completed:
+        color: [1, 0, 0, 0.5]
+        features:
+          - {id: "{fff9c2d3-bfa5-43d8-82dd-76c6963939ca}", name: "", x: 1142.163, y: 1478.2249999999999}
+          - {id: "{94dc1204-9620-41fb-a811-6992f54a49d8}", name: "", x: 701.99599999999998, y: 183.148}
+          - {id: "{21cf2fbd-08c8-4ca1-9d65-1c6ebd9dfc64}", name: "", x: 2001.979, y: 158.41399999999999}
+          - {id: "{04598a14-19f4-4eeb-bbaa-9a691bfe473a}", name: "", x: 1028.9559999999999, y: 1339.3019999999999}
+        filename: CGH MC L3 Completed.png
+        transform:
+          scale: 0.0433645920106593
+          translation_x: 10.933975039276325
+          translation_y: 30.136298191345382
+          yaw: -0.00083591506049903895
+        visible: true
     vertices:
       - [2038.6900000000001, 2943.6149999999998, 0, ""]
       - [2005.1579999999999, 2943.6149999999998, 0, ""]
