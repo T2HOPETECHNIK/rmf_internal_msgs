@@ -294,7 +294,6 @@ class RobotAdapterMiR:
         return self.alert_id_action_dict.get(alert_id)
 
     def is_charging(self, status: MirStatus):
-        # TODO(XY): check if we can verify that a robot is charging via mode_id instead
         if status.response.get('mission_text') == "Charging... Waiting for new mission...":
             return True
         return False
@@ -416,6 +415,7 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
+        self.node.get_logger().info(f'New navigation command received for [{self.name}]')
         # If this is a cancellation behavior command, we check if we're meant to ignore it.
         if self.ignore_action:
             self.node.get_logger().info(f'Ignoring navigation command, ignore action flag is '
@@ -426,17 +426,11 @@ class RobotAdapterMiR:
         # If the nav command coming in is to bring the robot to a charger, but the robot is
         # already charging at the same charger, we ignore this nav command
         status = self.last_known_status
-        if status and self.is_charging(status):
+        if status and self.mission:
             ignore_charging_cmd = False
             mission = self.mission
             # If the robot's previous mission was a charging mission to the same charger
-            if mission and  mission.charger is not None and destination.name == mission.charger:
-                ignore_charging_cmd = True
-            # If the robot was already charging at the same charger before any missions were
-            # sent/stored
-            elif destination.map == self.current_map and \
-                    (self.dist(destination.position, status.state.position) <
-                     self.update_handle.max_merge_waypoint_distance()):
+            if mission.charger is not None and destination.name == mission.charger:
                 ignore_charging_cmd = True
 
             if ignore_charging_cmd:
@@ -460,6 +454,8 @@ class RobotAdapterMiR:
                 self.mission = MissionHandle(execution)
                 if dock_json.get('dock_name') == 'enter_lift':
                     self.inside_lift = True
+            mission_name = dock_json.get('mission_name')
+            self.node.get_logger().info(f'Requesting [{mission_name}] mission for [{self.name}].')
             self.request_dock(dock_json, self.mission)
             return
         # TODO(XY): remove this hack and make sure dock missions are passed properly to
@@ -468,6 +464,7 @@ class RobotAdapterMiR:
             self.mission = MissionHandle(execution, charger=destination.name)
             dock_json = {'description': {'end_waypoint': destination.name},
                          'mission_name': self.api.dock_and_charge_mission}
+            self.node.get_logger().info(f'Requesting dock_to_charge mission for [{self.name}] because there is [Charger] in the destination name.')
             self.request_dock(dock_json, self.mission)
 
         if destination.inside_lift is not None:
