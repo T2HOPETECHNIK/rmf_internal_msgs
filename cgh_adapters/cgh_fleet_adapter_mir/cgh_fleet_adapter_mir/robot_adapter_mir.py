@@ -303,6 +303,7 @@ class RobotAdapterMiR:
         if not mission.execution:
             return
         mission.execution.finished()
+        self.node.get_logger().info(f'[{self.name}] ActionExecution finished() is called.')
         mission.execution = None
 
     def update_mission_status(self, status: MirStatus, mission: MissionHandle):
@@ -336,8 +337,7 @@ class RobotAdapterMiR:
         if mission_status['state'] == 'Done':
             # The mission has finished so let's trigger execution.finished() and
             # then clear it out
-            self.node.get_logger().info(f'MiR [{self.name}] has completed mission {mission.mission_queue_id}, '
-                                        f'marking ActionExecution object as finished.')
+            self.node.get_logger().info(f'MiR [{self.name}] has completed mission {mission.mission_queue_id}!')
             mission.docking = False
             mission.done = True
             # If a replan warning alert was published, re-publish a resolved alert
