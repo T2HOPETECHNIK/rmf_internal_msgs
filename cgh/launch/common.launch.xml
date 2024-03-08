@@ -10,7 +10,7 @@
   <arg name="headless" default="false" description="do not launch rviz; launch gazebo in headless mode"/>
   <arg name="bidding_time_window" description="Time window in seconds for task bidding process" default="2.0"/>
   <arg name="use_rmf_panel" default="false" description="launch web and api server for rmf_demos_panel"/>
-  <arg name="use_timestamp_for_task_id" default="true" description="use timestamp when generating task IDs"/>
+  <arg name="use_timestamp_for_task_id" default="false" description="use timestamp when generating task IDs"/>
 
   <!-- Traffic Schedule  -->
   <node pkg="rmf_traffic_ros2" exec="rmf_traffic_schedule" output="both" name="rmf_traffic_schedule_primary">
