@@ -247,9 +247,15 @@ class RobotAdapterMiR:
         if status is None:
             self.disconnect = True
             self.node.get_logger().warn(f'Unable to retrieve status from robot [{self.name}]!')
+            more = self.update_handle.more()
+            if more is not None:
+                more.override_status("offline")
             return
         if self.disconnect:
             self.node.get_logger().info(f'Robot [{self.name}] connectivity resumed, received status from robot successfully.')
+            more = self.update_handle.more()
+            if more is not None:
+                more.override_status(None)
             self.disconnect = False
         more = self.update_handle.more()
         if more is not None:
