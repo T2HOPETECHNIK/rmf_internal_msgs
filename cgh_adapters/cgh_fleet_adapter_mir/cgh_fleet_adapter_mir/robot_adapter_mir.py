@@ -392,12 +392,12 @@ class RobotAdapterMiR:
         if mission.done and mission.charger is not None and not self.is_charging(status):
             self.node.get_logger().info(f'[{self.name}] charging mission is marked as Done, but robot has not started '
                                         f'charging! Triggering replan to send it back to the charger.')
-            # Charging mission is marked as done but robot is not charging. Let's send
-            # the robot to the charger again.
-            mission.done = False
-            self.update_handle.more().replan()
-            self.replan_counts += 1
-            self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
+            # # Charging mission is marked as done but robot is not charging. Let's send
+            # # the robot to the charger again.
+            # mission.done = False
+            # self.update_handle.more().replan()
+            # self.replan_counts += 1
+            # self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
 
     def _make_callbacks(self):
         callbacks = rmf_easy.RobotCallbacks(
@@ -452,6 +452,9 @@ class RobotAdapterMiR:
             dock_json = json.loads(destination.dock)
             if dock_json.get('mission_name') == self.api.dock_and_charge_mission:
                 self.mission = MissionHandle(execution, charger=destination.name)
+                # Clear the mission queue before requesting dock and charge
+                self.node.get_logger().info(f'Clearing mission queue for [{self.name}] before submitting a dock_and_charge mission.')
+                self.api.mission_queue_delete()
             else:
                 self.mission = MissionHandle(execution)
                 if dock_json.get('dock_name') == 'enter_lift':
@@ -467,7 +470,11 @@ class RobotAdapterMiR:
             dock_json = {'description': {'end_waypoint': destination.name},
                          'mission_name': self.api.dock_and_charge_mission}
             self.node.get_logger().info(f'Requesting dock_to_charge mission for [{self.name}] because there is [Charger] in the destination name.')
+            # Clear the mission queue before requesting dock and charge
+            self.node.get_logger().info(f'Clearing mission queue for [{self.name}] before submitting a dock_and_charge mission.')
+            self.api.mission_queue_delete()
             self.request_dock(dock_json, self.mission)
+            return
 
         if destination.inside_lift is not None:
             positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
