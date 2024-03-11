@@ -390,6 +390,8 @@ class RobotAdapterMiR:
 
         # Ensure that robot is charging
         if mission.done and mission.charger is not None and not self.is_charging(status):
+            self.node.get_logger().info(f'[{self.name}] charging mission is marked as Done, but robot has not started '
+                                        f'charging! Triggering replan to send it back to the charger.')
             # Charging mission is marked as done but robot is not charging. Let's send
             # the robot to the charger again.
             mission.done = False
@@ -800,6 +802,12 @@ class RobotAdapterMiR:
                 # Send rmf_dock_to_cart mission
                 assert self.api.dock_to_cart_mission is not None
                 current_wp_name = pickup.pickup_points[0]
+                # Check if current position exists in known positions
+                if not current_wp_name in self.api.known_positions:
+                    # We'll cancel the task as this position does not exist on MIR, hence we can't dock into it
+                    self.cancel_task(pickup,
+                                     task_id,
+                                     f'The robot position [{current_wp_name}] is not found on the robot [{self.name}], unable to send mission! Canceling task...')
                 cart_marker_guid = self.api.known_positions[current_wp_name]['guid']
                 mission_params = self.api.get_mission_params_with_value(self.api.dock_to_cart_mission,
                                                                         'docking',
