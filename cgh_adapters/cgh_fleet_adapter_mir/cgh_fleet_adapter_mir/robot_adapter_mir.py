@@ -393,17 +393,18 @@ class RobotAdapterMiR:
             # We keep track of the number of times we are replanning for the same mission
             self.replan_counts += 1
             self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
+            return
 
         # Ensure that robot is charging
         if mission.done and mission.charger is not None and not self.is_charging(status):
             self.node.get_logger().info(f'[{self.name}] charging mission is marked as Done, but robot has not started '
                                         f'charging! Triggering replan to send it back to the charger.')
-            # # Charging mission is marked as done but robot is not charging. Let's send
-            # # the robot to the charger again.
-            # mission.done = False
-            # self.update_handle.more().replan()
-            # self.replan_counts += 1
-            # self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
+            # Charging mission is marked as done but robot is not charging. Let's send
+            # the robot to the charger again.
+            mission.done = False
+            self.update_handle.more().replan()
+            self.replan_counts += 1
+            self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
 
     def _make_callbacks(self):
         callbacks = rmf_easy.RobotCallbacks(
@@ -438,7 +439,7 @@ class RobotAdapterMiR:
             ignore_charging_cmd = False
             mission = self.mission
             # If the robot's previous mission was a charging mission to the same charger
-            if mission.charger is not None and destination.name == mission.charger:
+            if mission.charger is not None and destination.name == mission.charger and self.is_charging(status):
                 ignore_charging_cmd = True
 
             if ignore_charging_cmd:
