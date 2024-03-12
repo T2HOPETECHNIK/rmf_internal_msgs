@@ -20,3 +20,10 @@ mqtt:
     state_machine_response: "orio/cgh-mb-romi-lf001/sm_response_topic"
     bridge_response: "orio/cgh-mb-romi-lf001/bridge_response_topic"
     fleet_manager: "orio/cgh-mb-romi-lf001/fleet_manager_topic"
+hal:
+  user: "rmf"
+  password: "rmfpassword"
+  prefix: "https://cgh-mb-romi-lf001:8080"
+  expiry: 15 # token expiry in minutes
+  refresh: 2 # refresh x minutes before expiry
+  retry: 5 # number of times to retry login if HAL is not yet online

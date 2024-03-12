@@ -247,9 +247,15 @@ class RobotAdapterMiR:
         if status is None:
             self.disconnect = True
             self.node.get_logger().warn(f'Unable to retrieve status from robot [{self.name}]!')
+            more = self.update_handle.more()
+            if more is not None:
+                more.override_status("offline")
             return
         if self.disconnect:
             self.node.get_logger().info(f'Robot [{self.name}] connectivity resumed, received status from robot successfully.')
+            more = self.update_handle.more()
+            if more is not None:
+                more.override_status(None)
             self.disconnect = False
         more = self.update_handle.more()
         if more is not None:
@@ -294,7 +300,6 @@ class RobotAdapterMiR:
         return self.alert_id_action_dict.get(alert_id)
 
     def is_charging(self, status: MirStatus):
-        # TODO(XY): check if we can verify that a robot is charging via mode_id instead
         if status.response.get('mission_text') == "Charging... Waiting for new mission...":
             return True
         return False
@@ -303,6 +308,7 @@ class RobotAdapterMiR:
         if not mission.execution:
             return
         mission.execution.finished()
+        self.node.get_logger().info(f'[{self.name}] ActionExecution finished() is called.')
         mission.execution = None
 
     def update_mission_status(self, status: MirStatus, mission: MissionHandle):
@@ -336,8 +342,7 @@ class RobotAdapterMiR:
         if mission_status['state'] == 'Done':
             # The mission has finished so let's trigger execution.finished() and
             # then clear it out
-            self.node.get_logger().info(f'MiR [{self.name}] has completed mission {mission.mission_queue_id}, '
-                                        f'marking ActionExecution object as finished.')
+            self.node.get_logger().info(f'MiR [{self.name}] has completed mission {mission.mission_queue_id}!')
             mission.docking = False
             mission.done = True
             # If a replan warning alert was published, re-publish a resolved alert
@@ -388,9 +393,12 @@ class RobotAdapterMiR:
             # We keep track of the number of times we are replanning for the same mission
             self.replan_counts += 1
             self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
+            return
 
         # Ensure that robot is charging
         if mission.done and mission.charger is not None and not self.is_charging(status):
+            self.node.get_logger().info(f'[{self.name}] charging mission is marked as Done, but robot has not started '
+                                        f'charging! Triggering replan to send it back to the charger.')
             # Charging mission is marked as done but robot is not charging. Let's send
             # the robot to the charger again.
             mission.done = False
@@ -416,6 +424,7 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
+        self.node.get_logger().info(f'New navigation command received for [{self.name}]')
         # If this is a cancellation behavior command, we check if we're meant to ignore it.
         if self.ignore_action:
             self.node.get_logger().info(f'Ignoring navigation command, ignore action flag is '
@@ -426,17 +435,11 @@ class RobotAdapterMiR:
         # If the nav command coming in is to bring the robot to a charger, but the robot is
         # already charging at the same charger, we ignore this nav command
         status = self.last_known_status
-        if status and self.is_charging(status):
+        if status and self.mission:
             ignore_charging_cmd = False
             mission = self.mission
             # If the robot's previous mission was a charging mission to the same charger
-            if mission and  mission.charger is not None and destination.name == mission.charger:
-                ignore_charging_cmd = True
-            # If the robot was already charging at the same charger before any missions were
-            # sent/stored
-            elif destination.map == self.current_map and \
-                    (self.dist(destination.position, status.state.position) <
-                     self.update_handle.max_merge_waypoint_distance()):
+            if mission.charger is not None and destination.name == mission.charger and self.is_charging(status):
                 ignore_charging_cmd = True
 
             if ignore_charging_cmd:
@@ -456,10 +459,15 @@ class RobotAdapterMiR:
             dock_json = json.loads(destination.dock)
             if dock_json.get('mission_name') == self.api.dock_and_charge_mission:
                 self.mission = MissionHandle(execution, charger=destination.name)
+                # Clear the mission queue before requesting dock and charge
+                self.node.get_logger().info(f'Clearing mission queue for [{self.name}] before submitting a dock_and_charge mission.')
+                self.api.mission_queue_delete()
             else:
                 self.mission = MissionHandle(execution)
                 if dock_json.get('dock_name') == 'enter_lift':
                     self.inside_lift = True
+            mission_name = dock_json.get('mission_name')
+            self.node.get_logger().info(f'Requesting [{mission_name}] mission for [{self.name}].')
             self.request_dock(dock_json, self.mission)
             return
         # TODO(XY): remove this hack and make sure dock missions are passed properly to
@@ -468,7 +476,12 @@ class RobotAdapterMiR:
             self.mission = MissionHandle(execution, charger=destination.name)
             dock_json = {'description': {'end_waypoint': destination.name},
                          'mission_name': self.api.dock_and_charge_mission}
+            self.node.get_logger().info(f'Requesting dock_to_charge mission for [{self.name}] because there is [Charger] in the destination name.')
+            # Clear the mission queue before requesting dock and charge
+            self.node.get_logger().info(f'Clearing mission queue for [{self.name}] before submitting a dock_and_charge mission.')
+            self.api.mission_queue_delete()
             self.request_dock(dock_json, self.mission)
+            return
 
         if destination.inside_lift is not None:
             positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
@@ -803,6 +816,12 @@ class RobotAdapterMiR:
                 # Send rmf_dock_to_cart mission
                 assert self.api.dock_to_cart_mission is not None
                 current_wp_name = pickup.pickup_points[0]
+                # Check if current position exists in known positions
+                if not current_wp_name in self.api.known_positions:
+                    # We'll cancel the task as this position does not exist on MIR, hence we can't dock into it
+                    self.cancel_task(pickup,
+                                     task_id,
+                                     f'The robot position [{current_wp_name}] is not found on the robot [{self.name}], unable to send mission! Canceling task...')
                 cart_marker_guid = self.api.known_positions[current_wp_name]['guid']
                 mission_params = self.api.get_mission_params_with_value(self.api.dock_to_cart_mission,
                                                                         'docking',
