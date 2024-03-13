@@ -102,16 +102,16 @@ levels:
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
     - - 2
       - 18
-      - {speed_limit: 0.001}
+      - {}
     - - 18
       - 2
-      - {speed_limit: 0.001}
+      - {}
     - - 19
       - 18
-      - {speed_limit: 0.001}
+      - {}
     - - 18
       - 19
-      - {speed_limit: 0.001}
+      - {}
     - - 2
       - 20
       - {is_bidirectional: false}
@@ -153,16 +153,16 @@ levels:
       - {door_name: cgh-mb-romi-dr003, mutex: CSSD_sterile_zone}
     - - 21
       - 23
-      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
+      - {mutex: CSSD_sterile_zone}
     - - 23
       - 21
-      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
+      - {mutex: CSSD_sterile_zone}
     - - 20
       - 24
-      - {speed_limit: 0.001}
+      - {}
     - - 24
       - 20
-      - {speed_limit: 0.001}
+      - {}
     vertices:
     - - 46.75712898917726
       - -38.394039272139565
@@ -355,10 +355,10 @@ levels:
       - {speed_limit: 0.001}
     - - 10
       - 23
-      - {speed_limit: 0.001}
+      - {}
     - - 23
       - 10
-      - {speed_limit: 0.001}
+      - {}
     - - 24
       - 25
       - {}
@@ -608,134 +608,119 @@ levels:
     - - 56
       - 68
       - {mutex: storage_room}
-    - - 69
-      - 36
-      - {is_bidirectional: false, mutex: storage_room}
     - - 4
       - 60
       - {mutex: L3_lift_lobby}
     - - 60
       - 4
       - {mutex: L3_lift_lobby}
+    - - 69
+      - 70
+      - {door_name: cgh-mb-romi-dr002, is_bidirectional: false}
     - - 70
       - 71
-      - {door_name: cgh-mb-romi-dr002, is_bidirectional: false}
+      - {is_bidirectional: false}
     - - 71
       - 72
-      - {is_bidirectional: false}
-    - - 72
-      - 73
       - {door_name: cgh-mb-romi-dr002, is_bidirectional: false}
-    - - 73
-      - 70
+    - - 72
+      - 69
       - {is_bidirectional: false}
-    - - 74
-      - 75
-      - {is_bidirectional: false, mutex: storage_room_enter_1}
-    - - 76
+    - - 73
       - 74
+      - {is_bidirectional: false, mutex: storage_room_enter_1}
+    - - 75
+      - 73
       - {is_bidirectional: false}
     - - 36
+      - 76
+      - {mutex: storage_room}
+    - - 76
+      - 36
+      - {mutex: storage_room}
+    - - 76
       - 77
       - {mutex: storage_room}
     - - 77
-      - 36
+      - 76
       - {mutex: storage_room}
-    - - 77
+    - - 74
       - 78
-      - {is_bidirectional: false, mutex: storage_room, speed_limit: 0.001}
-    - - 75
-      - 79
       - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, mutex: storage_room_enter_0}
     - - 39
-      - 80
+      - 79
       - {mutex: storage_room}
-    - - 80
+    - - 79
       - 39
       - {mutex: storage_room}
-    - - 80
-      - 76
-      - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, mutex: storage_room}
     - - 79
+      - 75
+      - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, mutex: storage_room}
+    - - 78
       - 39
       - {is_bidirectional: false, mutex: storage_room}
     - - 18
-      - 81
+      - 80
       - {}
-    - - 81
+    - - 80
       - 18
       - {}
-    - - 81
-      - 82
-      - {speed_limit: 0.001}
-    - - 82
-      - 81
-      - {speed_limit: 0.001}
-    - - 54
-      - 83
-      - {speed_limit: 0.001}
-    - - 83
-      - 54
-      - {speed_limit: 0.001}
-    - - 73
+    - - 80
       - 81
       - {}
     - - 81
-      - 73
+      - 80
       - {}
-    - - 84
-      - 73
-      - {speed_limit: 0.001}
-    - - 73
-      - 84
-      - {speed_limit: 0.001}
-    - - 71
+    - - 72
+      - 80
+      - {}
+    - - 80
+      - 72
+      - {}
+    - - 70
       - 54
       - {}
     - - 54
-      - 71
+      - 70
       - {}
     - - 4
-      - 85
+      - 82
       - {is_bidirectional: false, mutex: L3_lift_lobby}
-    - - 85
+    - - 82
       - 2
       - {is_bidirectional: false, mutex: L3_lift_lobby_hold}
-    - - 68
-      - 86
-      - {is_bidirectional: false, mutex: storage_room, speed_limit: 0.001}
-    - - 80
-      - 87
+    - - 79
+      - 83
       - {mutex: storage_room}
-    - - 87
-      - 80
+    - - 83
+      - 79
       - {mutex: storage_room}
-    - - 76
+    - - 75
       - 5
       - {is_bidirectional: false, mutex: storage_room_enter_1}
     - - 14
-      - 88
+      - 84
       - {}
-    - - 88
+    - - 84
       - 14
       - {}
-    - - 88
-      - 89
+    - - 84
+      - 85
       - {}
-    - - 89
-      - 88
+    - - 85
+      - 84
       - {}
     - - 5
-      - 90
+      - 86
       - {}
-    - - 90
+    - - 86
       - 5
       - {}
-    - - 90
-      - 74
+    - - 86
+      - 73
       - {mutex: storage_room_enter_1}
-    - - 74
-      - 90
+    - - 73
+      - 86
       - {mutex: storage_room_enter_1}
     - - 3
       - 58
@@ -744,12 +729,12 @@ levels:
       - 3
       - {mutex: L3_lift_lobby_queue}
     - - 46
-      - 91
+      - 87
       - {is_bidirectional: false, mutex: OT9}
     - - 45
       - 46
       - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
-    - - 91
+    - - 87
       - 45
       - {is_bidirectional: false, mutex: Beacon_1}
     - - 3
@@ -765,35 +750,50 @@ levels:
       - 15
       - {}
     - - 50
-      - 89
+      - 85
       - {}
-    - - 89
+    - - 85
       - 50
       - {}
     - - 3
-      - 85
+      - 82
       - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
     - - 3
-      - 92
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
-    - - 92
+      - 88
+      - {mutex: L3_lift_lobby_queue}
+    - - 88
       - 3
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+      - {mutex: L3_lift_lobby_queue}
     - - 62
-      - 93
-      - {mutex: L3_lift_lobby, speed_limit: 0.001}
-    - - 93
+      - 89
+      - {mutex: L3_lift_lobby}
+    - - 89
       - 62
-      - {mutex: L3_lift_lobby, speed_limit: 0.001}
-    - - 86
+      - {mutex: L3_lift_lobby}
+    - - 90
       - 68
-      - {is_bidirectional: false}
+      - {mutex: storage_room}
+    - - 68
+      - 90
+      - {mutex: storage_room}
+    - - 91
+      - 36
+      - {mutex: storage_room}
     - - 36
+      - 91
+      - {mutex: storage_room}
+    - - 69
+      - 92
+      - {}
+    - - 92
       - 69
-      - {is_bidirectional: false, speed_limit: 0.001}
-    - - 78
-      - 77
-      - {is_bidirectional: false}
+      - {}
+    - - 53
+      - 93
+      - {}
+    - - 93
+      - 53
+      - {}
     vertices:
     - - 46.77217631115758
       - -38.39250244110132
@@ -1010,10 +1010,6 @@ levels:
     - - 13.09393337958253
       - -35.291227367259395
       - {mutex: storage_room, name: ''}
-    - - 10.449587905832459
-      - -34.48570315152605
-      - {dock_name: '', is_charger: true, is_holding_point: true, is_parking_spot: true,
-        merge_radius: 0, name: 24V_Charger_2, spawn_robot_name: deliveryRobot_2, spawn_robot_type: MIRRobot}
     - - 67.85381239149325
       - -14.453389783488051
       - {dock_name: '', name: Entry_DSOT}
@@ -1054,19 +1050,9 @@ levels:
     - - 69.47413318966709
       - -24.364702758520004
       - {dock_name: '', is_parking_spot: true, name: OT_Emergency-B}
-    - - 101.90307292821814
-      - -16.65408224521815
-      - {dock_name: '', is_parking_spot: true, name: OT_Emergency-D}
-    - - 67.42451195979162
-      - -13.374766474984325
-      - {dock_name: '', is_parking_spot: true, name: OT_Emergency-C}
     - - 45.67646898264151
       - -41.99113043797975
       - {mutex: L3_lift_lobby_hold, name: L3_lift_lobby_hold}
-    - - 10.880524259097427
-      - -33.39155325334513
-      - {dock_name: '', is_charger: true, is_holding_point: true, is_parking_spot: true,
-        merge_radius: 0, name: 24V_Charger_1, spawn_robot_name: deliveryRobot_1, spawn_robot_type: MIRRobot}
     - - 14.39876718487179
       - -33.97779978596201
       - {name: SCM_Holding}
@@ -1084,10 +1070,24 @@ levels:
       - {mutex: Beacon_1, name: Beacon_1}
     - - 45.19812071518945
       - -43.33813317313672
-      - {is_parking_spot: true, name: OT_Emergency-E}
+      - {is_parking_spot: true, mutex: L3_lift_lobby_queue, name: OT_Emergency-E}
     - - 46.66296564077534
       - -45.7320046220461
       - {is_parking_spot: true, mutex: L3_lift_lobby, name: OT_Emergency-F}
+    - - 10.880524259097427
+      - -33.39155325334513
+      - {dock_name: '', is_charger: true, is_holding_point: true, is_parking_spot: true,
+        merge_radius: 0, name: 24V_Charger_1, spawn_robot_name: deliveryRobot_1, spawn_robot_type: MIRRobot}
+    - - 10.449587905832459
+      - -34.48570315152605
+      - {dock_name: '', is_charger: true, is_holding_point: true, is_parking_spot: true,
+        merge_radius: 0, name: 24V_Charger_2, spawn_robot_name: deliveryRobot_2, spawn_robot_type: MIRRobot}
+    - - 67.42451195979162
+      - -13.374766474984325
+      - {dock_name: '', is_parking_spot: true, name: OT_Emergency-C}
+    - - 101.90307292821814
+      - -16.65408224521815
+      - {dock_name: '', is_parking_spot: true, name: OT_Emergency-D}
 lifts:
   cgh-mb-romi-lf001:
     dims: [1.536, 2.346]
