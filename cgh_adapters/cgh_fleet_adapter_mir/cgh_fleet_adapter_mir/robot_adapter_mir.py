@@ -948,6 +948,8 @@ class RobotAdapterMiR:
                 latching = self.api.is_latching()
                 now = self.node.get_clock().now().nanoseconds / 1e9
                 seconds_passed = now - pickup.mission_start_time
+                if round(seconds_passed)%10 == 0:
+                    self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since latching timer started.')
                 if latching and seconds_passed > self.latch_timeout:
                     # The robot spent too much time latching. We take it as it's stuck.
                     # Publish an alert and call for help to reset.
