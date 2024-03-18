@@ -638,12 +638,6 @@ levels:
     - - 76
       - 74
       - {is_bidirectional: false}
-    - - 36
-      - 77
-      - {mutex: storage_room}
-    - - 77
-      - 36
-      - {mutex: storage_room}
     - - 77
       - 78
       - {mutex: storage_room, speed_limit: 0.001}
@@ -836,6 +830,12 @@ levels:
     - - 100
       - 45
       - {is_bidirectional: false, mutex: Beacon_1}
+    - - 77
+      - 68
+      - {mutex: storage_room}
+    - - 68
+      - 77
+      - {mutex: storage_room}
     vertices:
     - - 46.77217631115758
       - -38.39250244110132
