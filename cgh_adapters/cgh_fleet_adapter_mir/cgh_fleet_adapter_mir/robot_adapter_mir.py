@@ -97,11 +97,12 @@ def parallel(f):
 
 
 class MissionHandle:
-    def __init__(self, execution, docking=False, localize=False, charger=None):
+    def __init__(self, execution, docking=False, localize=False, charger=None, mission_start_time=None):
         self.execution = execution
         self.docking = docking
         self.localize = localize
         self.charger = charger
+        self.mission_start_time = mission_start_time
         self.done = False
         # mission_queue_id gets set asynchronously
         self.mission_queue_id = None
@@ -263,7 +264,8 @@ class RobotAdapterMiR:
 
         # Update the stored mission status from MiR
         mission = self.mission
-        self.update_mission_status(status, mission)
+        if mission is not None:
+            self.update_mission_status(status, mission)
 
         # Update RMF with the latest RobotState
         if mission is None or (mission.localize and mission.done) or not mission.localize:
@@ -315,10 +317,12 @@ class RobotAdapterMiR:
         if mission is None or mission.mission_queue_id is None:
             # Either we don't have a mission or we don't know the
             # mission_queue_id yet so just continue as normal for now
+            self.node.get_logger().info(f'Mission or mission queue id is None, returning...')
             return
 
         if mission.execution is None:
             # This mission is already finished, so we return early
+            self.node.get_logger().info(f'Mission execution is None, returning...')
             return
 
         mission_status = self.api.mission_queue_id_get(mission.mission_queue_id)
@@ -338,6 +342,7 @@ class RobotAdapterMiR:
         if mission_status is None or mission_status.get('state') is None:
             # It shouldn't come to here, but we'll prevent any potential crashes
             # with a check here
+            self.node.get_logger().info(f'Mission status retrieved is None, returning...')
             return
         if mission_status['state'] == 'Done':
             # The mission has finished so let's trigger execution.finished() and
@@ -394,6 +399,21 @@ class RobotAdapterMiR:
             self.replan_counts += 1
             self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
             return
+
+        # Additional check: if a rmf_move mission started a suspiciously long time ago
+        # log it here
+        if not self.is_charging(status) and mission.mission_start_time is not None:
+            now = self.node.get_clock().now().nanoseconds / 1e9
+            # Every minute that passed, we'll log here the mission start and end
+            # times from the mission status
+            seconds_passed = now - mission.mission_start_time
+            if seconds_passed > 0 and round(seconds_passed)%60 == 0:
+                min_passed = round(seconds_passed/60)
+                start_time = mission_status.get('started', 'n/a')
+                end_time = mission_status.get('finished', 'n/a')
+                state = mission_status['state']
+                self.node.get_logger().info(f'[{self.name}] Mission [{mission.mission_queue_id}] ongoing for {min_passed} minutes. '
+                                            f'Started at {start_time}, finished at {end_time}, state is {state}')
 
         # Ensure that robot is charging
         if mission.done and mission.charger is not None and not self.is_charging(status):
@@ -515,7 +535,8 @@ class RobotAdapterMiR:
                         return
 
         # If this is a move to task, send rmf_move mission
-        self.mission = MissionHandle(execution)
+        now = self.node.get_clock().now().nanoseconds / 1e9
+        self.mission = MissionHandle(execution, mission_start_time=now)
         self.request_navigate(destination, self.mission)
 
     @parallel
