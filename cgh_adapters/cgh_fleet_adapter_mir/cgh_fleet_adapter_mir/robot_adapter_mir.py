@@ -334,6 +334,9 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(f'Robot [{self.name}] has begun charging...')
                 mission.docking = False
                 mission.done = True
+                more = self.update_handle.more()
+                if more is not None:
+                    more.override_status('charging')
             return
 
         # The mission is not being executed according to the status, so either
@@ -473,6 +476,10 @@ class RobotAdapterMiR:
         # If the robot already has a mission, cancel it
         self.node.get_logger().info(f'[{self.name}] Calling stop for new navigation command.')
         self.request_stop(self.mission)
+        # If there was a charging status here, we remove it
+        more = self.update_handle.more()
+        if more is not None:
+            more.override_status(None)
 
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
