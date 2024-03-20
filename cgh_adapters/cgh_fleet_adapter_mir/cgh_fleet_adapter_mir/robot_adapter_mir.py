@@ -317,12 +317,13 @@ class RobotAdapterMiR:
         if mission is None or mission.mission_queue_id is None:
             # Either we don't have a mission or we don't know the
             # mission_queue_id yet so just continue as normal for now
-            self.node.get_logger().info(f'Mission or mission queue id is None, returning...')
+            self.node.get_logger().info(f'[{self.name}] Mission or mission queue id is None, returning...')
             return
 
         if mission.execution is None:
             # This mission is already finished, so we return early
-            self.node.get_logger().info(f'Mission execution is None, returning...')
+            if not mission.charger and not mission.done:
+                self.node.get_logger().info(f'[{self.name}] Mission execution is None, returning...')
             return
 
         mission_status = self.api.mission_queue_id_get(mission.mission_queue_id)
@@ -345,7 +346,7 @@ class RobotAdapterMiR:
         if mission_status is None or mission_status.get('state') is None:
             # It shouldn't come to here, but we'll prevent any potential crashes
             # with a check here
-            self.node.get_logger().info(f'Mission status retrieved is None, returning...')
+            self.node.get_logger().info(f'[{self.name}] Mission status retrieved is None, returning...')
             return
         if mission_status['state'] == 'Done':
             # The mission has finished so let's trigger execution.finished() and
@@ -365,7 +366,7 @@ class RobotAdapterMiR:
                 msg = {}
                 self.nav_issue_ticket.resolve(msg)
                 self.nav_issue_ticket = None
-                self.node.get_logger().info(f'Issue ticket is resolved!')
+                self.node.get_logger().info(f'[{self.name}] Issue ticket is resolved!')
                 self.replan_counts = 0
             # If this was a lift exit mission and the robot is with cart, update footprint and reset
             # inside lift
@@ -393,7 +394,7 @@ class RobotAdapterMiR:
             }
             # Save the issue ticket somewhere so that we can resolve it later
             self.nav_issue_ticket = self.update_handle.more().create_issue(tier, category, detail)
-            self.node.get_logger().info(f'Created [{category}] issue ticket for mission queue ID [{mission.mission_queue_id}]')
+            self.node.get_logger().info(f'Created [{category}] issue ticket for mission queue ID [{mission.mission_queue_id}] for robot [{self.name}]')
 
             # After issuing a ticket, let's request a replan
             mission.done = True
@@ -553,16 +554,33 @@ class RobotAdapterMiR:
         mission_handle: MissionHandle
     ):
         mission_queue_id = None
-        if destination.name:
-            self.node.get_logger().info(f'[{self.name}] is going to MiR position {destination.name}')
-            mission_queue_id = self.api.go_to_known_position(destination.name)
-            # TODO(XY): use dock name to store this instead. Figure out why providing dock name
-            # results in the robot going backwards into the lift position on the other map
-            if '_Lift_Exit' in destination.name:
-                self.exit_lift = True
-        if mission_queue_id is None:
-            self.node.get_logger().info(f'[{self.name}] is going to MiR coordinates [{destination.position}]')
-            mission_queue_id = self.api.navigate(destination.position)
+        count = 0
+        while count < self.retries and not mission_queue_id:
+            count += 1
+            try:
+                if destination.name:
+                    self.node.get_logger().info(f'[{self.name}] is going to MiR position {destination.name}')
+                    mission_queue_id = self.api.go_to_known_position(destination.name)
+                    # TODO(XY): use dock name to store this instead. Figure out why providing dock name
+                    # results in the robot going backwards into the lift position on the other map
+                    if '_Lift_Exit' in destination.name:
+                        self.exit_lift = True
+                if mission_queue_id is None:
+                    self.node.get_logger().info(f'[{self.name}] is going to MiR coordinates [{destination.position}]')
+                    mission_queue_id = self.api.navigate(destination.position)
+            except Exception as err:
+                self.node.get_logger().info(
+                    f'[{self.name}] Failed to request robot to move to destination: {err}. Retrying...'
+                )
+            time.sleep(1)
+
+        if not mission_queue_id:
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to move to destination.'
+                f' Maximum request navigate retries exceeded!')
+            mission_handle.execution.finished()
+            return
+
         mission_handle.set_mission_queue_id(mission_queue_id)
 
     @parallel
@@ -638,17 +656,17 @@ class RobotAdapterMiR:
                     estimate.map, estimate.position, estimate.graph_index
                 )
                 if mission_queue_id is not None:
-                    self.node.get_logger().info(f'Localize mission is successfully queued!')
+                    self.node.get_logger().info(f'[{self.name}] Localize mission is successfully queued!')
                     break
             except Exception as err:
                 self.node.get_logger().info(
-                    f'Failed to localize on map {estimate.map}: {err}. Retrying...'
+                    f'[{self.name}] Failed to localize on map {estimate.map}: {err}. Retrying...'
                 )
             time.sleep(1)
 
         if not mission_queue_id:
             self.node.get_logger().info(
-                f'Failed to localize on map {estimate.map}. Maximum localize retries exceeded!'
+                f'[{self.name}] Failed to localize on map {estimate.map}. Maximum localize retries exceeded!'
             )
             mission.execution.finished()
             mission_queue_id = None
