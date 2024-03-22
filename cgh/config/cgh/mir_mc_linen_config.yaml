@@ -9,25 +9,25 @@ node_names:
 conversions:
   reference_coordinates:
     CSSD_MC-B1:
-      rotation: 0.00423
-      scale: 0.93728
-      translation: [-163.019, 225.013]
+      rotation: 0.00593
+      scale: 0.93705
+      translation: [-163.25, 224.43]
     CSSD_MC-L1:
-      rotation: 0.00803
-      scale: 1.15434
-      translation: [-52.31441, 109.00313]
+      rotation: 0.0021
+      scale: 1.14613
+      translation: [-51.33, 108.717]
     CSSD_MC-L2:
-      rotation: 0.00308
-      scale: 1.15136
-      translation: [-16.13869, 95.69888]
+      rotation: 0.00392
+      scale: 1.15588
+      translation: [-16.269, 95.805]
     CSSD_MC-L3:
-      rotation: 0.00084
-      scale: 1.15301
-      translation: [-12.63607, 109.93704]
+      rotation: 0.00054
+      scale: 1.15223
+      translation: [9.772, 109.864]
     CSSD_MC-L4:
-      rotation: 0.00315
-      scale: 0.94523
-      translation: [-13.46249, 84.42191]
+      rotation: -0.00059
+      scale: 0.94775
+      translation: [-14.016, 84.861]
 
   # RMF to MIR map names
   maps:
@@ -94,7 +94,8 @@ rmf_fleet:
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
-        base_url: "http://192.168.1.103/api/v2.0.0/"
+        # base_url: "http://192.168.1.103/api/v2.0.0/"
+        base_url: "http://192.168.196.39/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
 

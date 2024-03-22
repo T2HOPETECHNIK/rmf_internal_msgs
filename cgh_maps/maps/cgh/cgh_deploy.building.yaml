@@ -43,6 +43,9 @@ levels:
       - {ids: ["{82788373-dac0-410a-81b0-d2118463592f}", "{3ae22a9c-b9f2-48f3-9234-041530dd25a1}"]}
       - {ids: ["{f25cf1de-0efc-456e-a322-0d67b3910f74}", "{08559414-d811-4400-9a16-bb0388656dc0}"]}
       - {ids: ["{24323736-0624-4fa1-9d98-2aed09beef05}", "{f79c7d92-69e6-42f0-a8ad-af8f924af89e}"]}
+      - {ids: ["{759e648a-9653-4d66-a421-f09a356bf04b}", "{6b8e35d5-e2f2-4db9-af71-9a853f560252}"]}
+      - {ids: ["{e61c13e0-a714-4d0f-88e0-5c956a38f41a}", "{c292313e-e9dc-4618-9962-eb6e4a046eb6}"]}
+      - {ids: ["{ea00922b-e37d-49cc-8914-e8777e75e7a0}", "{2cb7829f-e191-40b4-ac3b-402b1803c1a1}"]}
     doors:
       - [116, 115, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [79, 81, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
@@ -59,6 +62,8 @@ levels:
       - {id: "{82788373-dac0-410a-81b0-d2118463592f}", name: "", x: 7462.5020000000004, y: 2253.5720000000001}
       - {id: "{08559414-d811-4400-9a16-bb0388656dc0}", name: "", x: 6577.6149999999998, y: 1305.106}
       - {id: "{24323736-0624-4fa1-9d98-2aed09beef05}", name: "", x: 9684.9580000000005, y: 6668.9939999999997}
+      - {id: "{2cb7829f-e191-40b4-ac3b-402b1803c1a1}", name: "", x: 10579.925999999999, y: 7705.5929999999998}
+      - {id: "{759e648a-9653-4d66-a421-f09a356bf04b}", name: "", x: 10473.216, y: 7855.5540000000001}
     fiducials:
       - [10582.597, 7827.116, MC_lift_bottom_left]
       - [10714.489, 7706.3609999999999, MC_lift_top_right]
@@ -87,7 +92,6 @@ levels:
       - [193, 194, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [199, 193, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [192, 147, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [207, 208, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [208, 192, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [147, 209, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [209, 207, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -131,10 +135,26 @@ levels:
       - [204, 205, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [205, 206, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [206, 199, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [207, 208, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [208, 192, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [208, 147, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [207, 238, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [238, 208, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [207, 238, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [238, 208, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
+      MC_B1_Lift_Lobby:
+        color: [0, 1, 0, 0.5]
+        features:
+          - {id: "{6b8e35d5-e2f2-4db9-af71-9a853f560252}", name: "", x: 132.06399999999999, y: 790.91499999999996}
+          - {id: "{e61c13e0-a714-4d0f-88e0-5c956a38f41a}", name: "", x: 124.251, y: 106.467}
+          - {id: "{ea00922b-e37d-49cc-8914-e8777e75e7a0}", name: "", x: 370.18299999999999, y: 461.08600000000001}
+        filename: MC_B1_Lift_Lobby_20240322.png
+        transform:
+          scale: 0.013667324926080377
+          translation_x: 319.43837919378177
+          translation_y: 230.00531240255089
+          yaw: -0.0083828905739406715
+        visible: true
       MC_B1_full:
         color: [1, 0, 0, 0.5]
         features:
@@ -147,10 +167,10 @@ levels:
           - {id: "{f79c7d92-69e6-42f0-a8ad-af8f924af89e}", name: "", x: 2316.1170000000002, y: 3522.6089999999999}
         filename: CGH MC Basement 1.png
         transform:
-          scale: 0.0533591
-          translation_x: 174.13
-          translation_y: 16.007999999999999
-          yaw: -0.0059341194567807216
+          scale: 0.053359109242070185
+          translation_x: 174.13014610514293
+          translation_y: 16.008008535294589
+          yaw: -0.0059273723874977199
         visible: true
     measurements:
       - [162, 163, {distance: [3, 0.81499999999999995]}]
@@ -305,7 +325,7 @@ levels:
       - [9038.3130000000001, 6268.9040000000005, 0, MC_Linen_Point_B]
       - [8945.6059999999998, 6146.0929999999998, 0, MC_Linen_Charger_2, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"MC_Linen_Charger_2\"}, \"mission_name\": \"rmf_dock_and_charge\", \"dock_name\": \"charger_2\"}"], is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
       - [8945.3580000000002, 6192.143, 0, MC_Linen_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
-      - [10556.545, 7757.2920000000004, 0, MC_B1_Lift_Exit]
+      - [10558.598, 7786.8419999999996, 0, MC_B1_Lift_Exit]
       - [8925.8359999999993, 5977.1819999999998, 0, ""]
       - [9096.2759999999998, 5976.9229999999998, 0, ""]
       - [8925.8359999999993, 6191.2669999999998, 0, ""]
@@ -350,24 +370,24 @@ levels:
       - [6714.4179999999997, 1379.096, 0, ""]
       - [6714.4179999999997, 1614.454, 0, ""]
       - [6751.674, 1614.454, 0, ""]
-      - [10642.364, 7756.2209999999995, 0, MC_B1_Lift]
-      - [10521.172, 7446.9070000000002, 0, ""]
-      - [10144.093000000001, 7446.9070000000002, 0, ""]
-      - [10143.375, 6750.2950000000001, 0, ""]
-      - [9625.7759999999998, 6750.2950000000001, 0, ""]
+      - [10626.138000000001, 7780.4470000000001, 0, MC_B1_Lift]
+      - [10514.871999999999, 7441.6980000000003, 0, ""]
+      - [10157.074000000001, 7445.1019999999999, 0, ""]
+      - [10155.759, 6733.4480000000003, 0, ""]
+      - [9600.357, 6733.8699999999999, 0, ""]
       - [8862.4760000000006, 6508.2830000000004, 0, ""]
-      - [9622.8379999999997, 6508.2830000000004, 0, ""]
-      - [10521.585999999999, 7489.1270000000004, 0, ""]
+      - [9596.4480000000003, 6511.058, 0, ""]
+      - [10515.206, 7481.1090000000004, 0, ""]
       - [9039.4220000000005, 6229.6790000000001, 0, ""]
       - [8983.232, 6144.1660000000002, 0, ""]
       - [8989.4879999999994, 6188.8720000000003, 0, ""]
       - [9040.6839999999993, 6185.076, 0, ""]
-      - [10252.953, 7488.299, 0, ""]
-      - [10359.744000000001, 7488.6279999999997, 0, ""]
-      - [10458.669, 7488.933, 0, ""]
-      - [10520.915000000001, 7672.8710000000001, 0, ""]
-      - [10521.999, 7786.3190000000004, 0, MC_B1_Lift_Entry]
-      - [10556.102999999999, 7698.4939999999997, 0, MC_B1_Lift_PostExit]
+      - [10249.014999999999, 7480.107, 0, ""]
+      - [10360.234, 7480.4409999999998, 0, ""]
+      - [10439.389999999999, 7480.4409999999998, 0, ""]
+      - [10508.896000000001, 7641.9520000000002, 0, MC_B1_Lift_Entry_Queue_2]
+      - [10511.023999999999, 7787.6220000000003, 0, MC_B1_Lift_Entry]
+      - [10551.423000000001, 7732.2489999999998, 0, MC_B1_Lift_PostExit]
       - [10297.636, 7446.9070000000002, 0, ""]
       - [10188.272999999999, 7446.9070000000002, 0, ""]
       - [10188.272999999999, 6747.366, 0, ""]
@@ -396,6 +416,7 @@ levels:
       - [6661.3469999999998, 1356.653, 0, ""]
       - [6625.0680000000002, 1443.1320000000001, 0, ""]
       - [6593.3689999999997, 1443.1320000000001, 0, MC_CSSD_Charger_4, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [10509.620999999999, 7691.5500000000002, 0, MC_B1_Lift_Entry_Queue]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -1850,6 +1871,8 @@ levels:
       - [2702.0619999999999, 2843.4789999999998, MC_lift_bottom_left]
       - [2837.8049999999998, 2719.8380000000002, MC_lift_top_right]
       - [4146.6540000000005, 806.08500000000004, MC_building_top_right]
+      - [1475.5999999999999, 1198.8530000000001, lift_top_left]
+      - [1475.3199999999999, 1273.2139999999999, lift_bottom_left]
     lanes:
       - [185, 186, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [186, 187, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -1973,10 +1996,10 @@ levels:
           - {id: "{5f900561-7ab6-492d-80d5-f5fcd833f86a}", name: "", x: 420.31200000000001, y: 551.73500000000001}
         filename: CGH MC Level 4.png
         transform:
-          scale: 0.052750784680425308
-          translation_x: 14.795059850605
-          translation_y: 13.032143897873725
-          yaw: 0.00059113275455548555
+          scale: 0.052756376083900901
+          translation_x: 14.796682743962922
+          translation_y: 13.033561228668056
+          yaw: 0.00059103040701968096
         visible: true
     vertices:
       - [2593.9099999999999, 2843.5300000000002, 0, ""]
@@ -2132,7 +2155,7 @@ levels:
       - [2432.0729999999999, 2639.7150000000001, 0, ""]
       - [2432.0729999999999, 2843.3209999999999, 0, ""]
       - [1911.105, 2078.4780000000001, 0, ""]
-      - [1902.146, 2078.4780000000001, 0, ""]
+      - [1906.1300000000001, 2078.4679999999998, 0, ""]
       - [1838.1969999999999, 2078.4780000000001, 0, ""]
       - [1827.636, 2078.4780000000001, 0, ""]
       - [1826.0309999999999, 724.25699999999995, 0, ""]
@@ -2171,8 +2194,8 @@ levels:
       - [2035.981, 2603.5129999999999, 0, ""]
       - [1889.076, 2603.732, 0, ""]
       - [1888.6990000000001, 2232.913, 0, ""]
-      - [1867.7239999999999, 2121.1799999999998, 0, ""]
-      - [1867.7239999999999, 2037.3340000000001, 0, ""]
+      - [1882.807, 2140.5239999999999, 0, ""]
+      - [1883.0170000000001, 2015.74, 0, ""]
       - [1884.8620000000001, 1958.7629999999999, 0, ""]
       - [1884.8620000000001, 1747.8320000000001, 0, ""]
       - [1884.8620000000001, 1472.3030000000001, 0, ""]
@@ -2210,7 +2233,7 @@ levels:
       - [2756.1930000000002, 2784.0889999999999, 0, MC_L4_Lift]
       - [2671.2150000000001, 2749.7130000000002, 0, MC_L4_Lift_PostExit]
       - [2628.8820000000001, 2680.9650000000001, 0, ""]
-      - [2627.8760000000002, 2813.1320000000001, 0, MC_L4_Lift_Entry]
+      - [2627.8760000000002, 2813.1320000000001, 0, MC_L4_Lift_Entry, {is_charger: [4, true]}]
       - [2103.2220000000002, 2622.8180000000002, 0, MC_CSSD_4D_Clean]
       - [1694.8689999999999, 1747.8320000000001, 0, ""]
       - [1694.8689999999999, 1529.3150000000001, 0, ""]
@@ -2227,6 +2250,8 @@ levels:
       - [3889.297, 2615.8980000000001, 0, ""]
       - [3269.3910000000001, 2580.6640000000002, 0, MC_CSSD_4C_Clean]
       - [3192.6709999999998, 2601.7869999999998, 0, ""]
+      - [1475.336, 1198.7639999999999, 0, ""]
+      - [1475.125, 1274.067, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [2, 3, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
