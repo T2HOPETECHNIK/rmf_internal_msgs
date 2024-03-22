@@ -67,8 +67,6 @@ levels:
     fiducials:
       - [10582.597, 7827.116, MC_lift_bottom_left]
       - [10714.489, 7706.3609999999999, MC_lift_top_right]
-      - [1475.5999999999999, 1198.8530000000001, lift_top_left]
-      - [1475.3199999999999, 1274.143, lift_bottom_left]
     lanes:
       - [175, 176, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [194, 195, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -150,10 +148,10 @@ levels:
           - {id: "{ea00922b-e37d-49cc-8914-e8777e75e7a0}", name: "", x: 370.18299999999999, y: 461.08600000000001}
         filename: MC_B1_Lift_Lobby_20240322.png
         transform:
-          scale: 0.013667324926080377
-          translation_x: 319.43837919378177
-          translation_y: 230.00531240255089
-          yaw: -0.0083828905739406715
+          scale: 0.014207229633993415
+          translation_x: 332.05688871735856
+          translation_y: 239.09101387658936
+          yaw: -0.0083835654673805413
         visible: true
       MC_B1_full:
         color: [1, 0, 0, 0.5]
@@ -167,10 +165,10 @@ levels:
           - {id: "{f79c7d92-69e6-42f0-a8ad-af8f924af89e}", name: "", x: 2316.1170000000002, y: 3522.6089999999999}
         filename: CGH MC Basement 1.png
         transform:
-          scale: 0.053359109242070185
-          translation_x: 174.13014610514293
-          translation_y: 16.008008535294589
-          yaw: -0.0059273723874977199
+          scale: 0.055466910051327603
+          translation_x: 181.00866503715835
+          translation_y: 16.64036100245341
+          yaw: -0.0059273649263818628
         visible: true
     measurements:
       - [162, 163, {distance: [3, 0.81499999999999995]}]
@@ -622,10 +620,10 @@ levels:
           - {id: "{49e2f3f6-9d35-40ad-aa3a-2efe7cce97db}", name: "", x: 24.66, y: 136.291}
         filename: CGH MC Level 1.png
         transform:
-          scale: 0.04362511417260196
-          translation_x: 44.613273936353977
-          translation_y: 84.042891655051179
-          yaw: -0.0020950455346602243
+          scale: 0.05315779430308451
+          translation_x: 54.361849421668424
+          translation_y: 102.40737140782971
+          yaw: -0.0020933018736593971
         visible: true
     vertices:
       - [1962.568, 2847.3850000000002, 0, ""]
@@ -797,10 +795,10 @@ levels:
           - {id: "{9473544e-b340-4d31-b9d7-85fa1d1f557e}", name: "", x: 2006.49, y: 1025.9749999999999}
         filename: CGH MC Level 2.png
         transform:
-          scale: 0.043257155912667065
-          translation_x: 13.957593708844776
-          translation_y: 29.950250861371355
-          yaw: -0.0039170934822239049
+          scale: 0.052716320708199461
+          translation_x: 17.00963481143172
+          translation_y: 36.499527582206795
+          yaw: -0.0039177714491859493
         visible: true
     vertices:
       - [2088.9180000000001, 2471.2939999999999, 0, ""]
@@ -1249,10 +1247,10 @@ levels:
           - {id: "{132529ee-d286-4236-a21c-d01e2c9710bf}", name: "", x: 520.16600000000005, y: 675.22199999999998}
         filename: CGH MC Level 3.png
         transform:
-          scale: 0.043394286869904097
-          translation_x: -8.4971467444416309
-          translation_y: 30.07964928813524
-          yaw: -0.00054370785629802309
+          scale: 0.054076023966225004
+          translation_x: -10.588769661145209
+          translation_y: 37.483955519579105
+          yaw: -0.00054335971715539083
         visible: true
     vertices:
       - [2038.6900000000001, 2943.6149999999998, 0, ""]
@@ -1996,10 +1994,10 @@ levels:
           - {id: "{5f900561-7ab6-492d-80d5-f5fcd833f86a}", name: "", x: 420.31200000000001, y: 551.73500000000001}
         filename: CGH MC Level 4.png
         transform:
-          scale: 0.052756376083900901
-          translation_x: 14.796682743962922
-          translation_y: 13.033561228668056
-          yaw: 0.00059103040701968096
+          scale: 0.052750768256502094
+          translation_x: 14.795093633302461
+          translation_y: 13.032156777449611
+          yaw: 0.00059102041377572065
         visible: true
     vertices:
       - [2593.9099999999999, 2843.5300000000002, 0, ""]
@@ -2441,6 +2439,8 @@ levels:
     fiducials:
       - [1475.6959999999999, 1199.2929999999999, lift_top_left]
       - [1475.4369999999999, 1273.662, lift_bottom_left]
+      - [2702.0619999999999, 2843.4789999999998, MC_lift_bottom_left]
+      - [2837.8049999999998, 2719.8380000000002, MC_lift_top_right]
     floors:
       - parameters: {ceiling_scale: [3, 1], ceiling_texture: [1, blue_linoleum], indoor: [2, 0], texture_name: [1, blue_linoleum], texture_rotation: [3, 0], texture_scale: [3, 1]}
         vertices: [282, 293, 746, 747, 748, 749, 280]
@@ -6191,6 +6191,30 @@ lifts:
     width: 1.536
     x: 1508
     y: 1237
+    yaw: 0
+  cgh-mc-romi-lf001:
+    depth: 3
+    doors:
+      lift_door:
+        door_type: 2
+        motion_axis_orientation: 1.5700000000000001
+        width: 1.2
+        x: -2.2000000000000002
+        y: 0
+    highest_floor: CSSD_MC-L4
+    initial_floor_name: CSSD_MC-B1
+    level_doors:
+      CSSD_MC-B1: [lift_door]
+      CSSD_MC-L1: [lift_door]
+      CSSD_MC-L2: [lift_door]
+      CSSD_MC-L3: [lift_door]
+      CSSD_MC-L4: [lift_door]
+    lowest_floor: CSSD_MC-B1
+    plugins: true
+    reference_floor_name: CSSD_OT-B1
+    width: 4
+    x: 2775
+    y: 2782
     yaw: 0
 name: cgh
 reference_level_name: CSSD_OT-B1
