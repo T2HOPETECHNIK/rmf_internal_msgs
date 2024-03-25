@@ -75,6 +75,7 @@ levels:
       - [10714.489, 7706.3609999999999, MC_lift_top_right]
       - [6690.1049999999996, 1998.8820000000001, lift_top_left]
       - [6688.6459999999997, 2084.654, lift_bottom_left]
+      - [11460.903, 6505.2169999999996, MC_FIRE_LIFT]
     lanes:
       - [174, 175, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [192, 193, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -173,7 +174,7 @@ levels:
           translation_x: 155.58455284855472
           translation_y: 14.303087234192004
           yaw: -0.005927376467098267
-        visible: false
+        visible: true
       OT_B1_lift_lobby:
         color: [0, 0, 1, 0.5]
         features:
@@ -611,6 +612,7 @@ levels:
       - [2051.1610000000001, 3026.4549999999999, MC_lift_bottom_left]
       - [2160.8910000000001, 2923.1819999999998, MC_lift_top_right]
       - [3244.6489999999999, 1351.827, MC_building_top_right]
+      - [2760.8049999999998, 1959.9559999999999, MC_FIRE_LIFT]
     lanes:
       - [31, 32, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [32, 33, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -635,10 +637,10 @@ levels:
           - {id: "{49e2f3f6-9d35-40ad-aa3a-2efe7cce97db}", name: "", x: 24.66, y: 136.291}
         filename: CGH MC Level 1.png
         transform:
-          scale: 0.045691351181165518
-          translation_x: 46.726294223920668
-          translation_y: 88.023439780884956
-          yaw: -0.002093318629612114
+          scale: 0.047102370452468588
+          translation_x: 48.169267124911549
+          translation_y: 90.741725840399809
+          yaw: -0.0020932485164427213
         visible: true
     vertices:
       - [1962.568, 2847.3850000000002, 0, ""]
@@ -744,6 +746,7 @@ levels:
       - [2121.1170000000002, 2648.8420000000001, MC_lift_bottom_left]
       - [2232.6309999999999, 2547.527, MC_lift_top_right]
       - [3318.2399999999998, 968.35400000000004, MC_building_top_right]
+      - [2830.4360000000001, 1584.9559999999999, MC_FIRE_LIFT]
     lanes:
       - [127, 128, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0.01]}]
       - [129, 130, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -810,10 +813,10 @@ levels:
           - {id: "{9473544e-b340-4d31-b9d7-85fa1d1f557e}", name: "", x: 2006.49, y: 1025.9749999999999}
         filename: CGH MC Level 2.png
         transform:
-          scale: 0.045311893675063018
-          translation_x: 14.620493654019274
-          translation_y: 31.372876730393141
-          yaw: -0.0039177575403721359
+          scale: 0.046758026346060813
+          translation_x: 15.087109871207405
+          translation_y: 32.37414585836553
+          yaw: -0.003917769003637276
         visible: true
     vertices:
       - [2088.9180000000001, 2471.2939999999999, 0, ""]
@@ -1131,6 +1134,7 @@ levels:
       - [2038.854, 3043.6379999999999, MC_lift_bottom_left]
       - [2148.3620000000001, 2945.0590000000002, MC_lift_top_right]
       - [3229.8560000000002, 1370.588, MC_building_top_right]
+      - [2746.991, 1979.537, MC_FIRE_LIFT]
     lanes:
       - [260, 261, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [261, 262, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -1258,10 +1262,10 @@ levels:
           - {id: "{132529ee-d286-4236-a21c-d01e2c9710bf}", name: "", x: 520.16600000000005, y: 675.22199999999998}
         filename: CGH MC Level 3.png
         transform:
-          scale: 0.046480618466565211
-          translation_x: -9.101501039371545
-          translation_y: 32.219032076780017
-          yaw: -0.00054333243882802968
+          scale: 0.047230165735736511
+          translation_x: -9.2482696070570949
+          translation_y: 32.738598448426252
+          yaw: -0.00054334252500853387
         visible: true
     measurements:
       - [331, 332, {distance: [3, 1.3999999999999999]}]
@@ -1917,6 +1921,7 @@ levels:
       - [2702.0619999999999, 2843.4789999999998, MC_lift_bottom_left]
       - [2837.8049999999998, 2719.8380000000002, MC_lift_top_right]
       - [4146.6540000000005, 806.08500000000004, MC_building_top_right]
+      - [3564.8870000000002, 1550.068, MC_FIRE_LIFT]
     lanes:
       - [185, 186, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [186, 187, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -2034,10 +2039,10 @@ levels:
           - {id: "{152e579b-c7c1-4e23-893f-478b9d3175a9}", name: "", x: 993.77700000000004, y: 209.53800000000001}
         filename: M_L4_Bottom_Left_20240322.png
         transform:
-          scale: 0.029920329543325856
-          translation_x: 19.764414821126582
-          translation_y: 38.983175938438947
-          yaw: -0.0045764462877431866
+          scale: 0.03092400501591494
+          translation_x: 20.427412967004347
+          translation_y: 40.29086050570367
+          yaw: -0.0045765475169395105
         visible: true
       MC_L4_bottom_right:
         color: [0, 1, 1, 0.5]
@@ -2048,10 +2053,10 @@ levels:
           - {id: "{97d256f0-4c25-4fb8-b89a-4554e7680b65}", name: "", x: 1228.4490000000001, y: 260.53300000000002}
         filename: MC_L4_Bottom_Right_20240322.png
         transform:
-          scale: 0.029967974885613039
-          translation_x: 71.840202197590543
-          translation_y: 39.389872201947988
-          yaw: -0.0059225109227499162
+          scale: 0.030973253576322697
+          translation_x: 74.250069963737062
+          translation_y: 40.71119919060051
+          yaw: -0.0059225040319263803
         visible: true
       MC_L4_full:
         color: [1, 0, 0, 0.5]
@@ -2064,10 +2069,10 @@ levels:
           - {id: "{5f900561-7ab6-492d-80d5-f5fcd833f86a}", name: "", x: 420.31200000000001, y: 551.73500000000001}
         filename: CGH MC Level 4.png
         transform:
-          scale: 0.0453415000187
-          translation_x: 12.717005620008104
-          translation_y: 11.201687636679415
-          yaw: 0.00059102122944964326
+          scale: 0.046862471235356098
+          translation_x: 13.143602937168303
+          translation_y: 11.577455234792266
+          yaw: 0.00059102663062141948
         visible: true
       MC_L4_top_left:
         color: [0, 1, 0, 0.5]
@@ -2077,10 +2082,10 @@ levels:
           - {id: "{b1560ef5-7638-435f-9451-981bbd9a1431}", name: "", x: 920.60599999999999, y: 615.11199999999997}
         filename: MC_L4_Top_Left_20240322.png
         transform:
-          scale: 0.030043750361137593
-          translation_x: 21.828538085863094
-          translation_y: 10.914934105068523
-          yaw: -0.0022028234021758773
+          scale: 0.031051560618934094
+          translation_x: 22.560780632548919
+          translation_y: 11.281074905130387
+          yaw: -0.0022028839792841148
         visible: true
       MC_L4_top_right:
         color: [1, 1, 0, 0.5]
@@ -2093,10 +2098,10 @@ levels:
           - {id: "{93867511-cd77-4d7d-93eb-13659e687007}", name: "", x: 1325.5250000000001, y: 1056.1700000000001}
         filename: MC_L4_Top_Right_20240322.png
         transform:
-          scale: 0.029893742795806463
-          translation_x: 68.917276093422089
-          translation_y: 16.0031569366448
-          yaw: 0.0046900100497212554
+          scale: 0.030896526612783148
+          translation_x: 71.229100850695488
+          translation_y: 16.539981672302844
+          yaw: 0.0046900133268179362
         visible: true
     vertices:
       - [2593.9099999999999, 2843.5300000000002, 0, ""]
