@@ -10,23 +10,23 @@ conversions:
   reference_coordinates:
     CSSD_MC-B1:
       rotation: 0.00593
-      scale: 0.92558
+      scale: 1.0472
       translation: [-163.25, 224.43]
     CSSD_MC-L1:
       rotation: 0.0021
-      scale: 0.96579
+      scale: 1.09269
       translation: [-51.33, 108.717]
     CSSD_MC-L2:
       rotation: 0.00392
-      scale: 0.97387
+      scale: 1.10184
       translation: [-16.269, 95.805]
     CSSD_MC-L3:
       rotation: 0.00054
-      scale: 0.94939
+      scale: 1.07414
       translation: [9.772, 109.864]
     CSSD_MC-L4:
       rotation: -0.00059
-      scale: 0.97324
+      scale: 1.10113
       translation: [-14.016, 84.861]
 
   # RMF to MIR map names
