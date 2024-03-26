@@ -21,12 +21,12 @@ class MockMirRobot:
             'errors': [],
             'distance_to_next_target': 0.0,
             'battery_percentage': 95.0,
-            'map_id': 'B1',
+            'map_id': 'L2',
             'mission_text': 'some mission text',
             'state_id': 5,
             'position': {
-                'x': 140.437,
-                'y': 3.285,
+                'x': 35.759,
+                'y': 19.517,
                 'orientation': 0.0
             }
         }
