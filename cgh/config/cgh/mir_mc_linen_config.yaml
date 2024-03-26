@@ -38,7 +38,7 @@ conversions:
       scale: 1.06695
       # Before subtraction
       #translation: [-14.016, 84.861]
-      translation: [-14.016, 84.861]
+      translation: [229.656, 220.851]
       # NOTE: Add [-215.64, -135.99] to traffic editor map
 
   # RMF to MIR map names
