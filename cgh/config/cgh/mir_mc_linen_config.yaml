@@ -31,14 +31,14 @@ conversions:
       scale: 1.05865
       # Before subtraction
       #translation: [9.772, 109.864]
-      translation: [230.92, 221.43]
+      translation: [-211.37, -1.706]
       # NOTE: Add [-221.15, -111.57] to traffic editor map
     CSSD_MC-L4:
       rotation: -0.00059
       scale: 1.06695
       # Before subtraction
       #translation: [-14.016, 84.861]
-      translation: [229.656, 220.851]
+      translation: [-201.624, -51.13]
       # NOTE: Add [-215.64, -135.99] to traffic editor map
 
   # RMF to MIR map names
