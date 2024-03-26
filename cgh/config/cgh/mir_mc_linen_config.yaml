@@ -10,34 +10,36 @@ conversions:
   reference_coordinates:
     CSSD_MC-B1:
       rotation: 0.00593
-      # scale: 1.0472
       scale: 1.04874
-      # scale: 1.05316
       translation: [-163.25, 224.43]
     CSSD_MC-L1:
       rotation: 0.0021
-      # scale: 1.09269
-      # scale: 1.09430
       scale: 1.06152
+      # Before subtraction
+      # translation: [-51.33, 108.717]
       translation: [-51.33, 108.717]
+      # NOTE: Subtract [-221.14, -112.84] to traffic editor map
     CSSD_MC-L2:
       rotation: 0.00392
-      # scale: 1.10184
-      # scale: 1.10346
       scale: 1.06934
+      # Before subtraction
+      #translation: [-16.269, 95.805]
       translation: [-16.269, 95.805]
+      # NOTE: Add [-219.1, -125.59] to traffic editor map
     CSSD_MC-L3:
       rotation: 0.00054
-      # scale: 1.07414
-      # scale: 1.07572
       scale: 1.05865
-      translation: [9.772, 109.864]
+      # Before subtraction
+      #translation: [9.772, 109.864]
+      translation: [230.92, 221.43]
+      # NOTE: Add [-221.15, -111.57] to traffic editor map
     CSSD_MC-L4:
       rotation: -0.00059
-      # scale: 1.10113
-      # scale: 1.10274
       scale: 1.06695
+      # Before subtraction
+      #translation: [-14.016, 84.861]
       translation: [-14.016, 84.861]
+      # NOTE: Add [-215.64, -135.99] to traffic editor map
 
   # RMF to MIR map names
   maps:
