@@ -23,17 +23,20 @@ levels:
     lanes:
     - - 0
       - 1
-      - {is_bidirectional: false, undock_name: '{"description": {"start_waypoint":
-          "B1_Lift_Entry", "end_waypoint": "CSSD_B1_to_L3_Lift"}, "mission_name":
-          "rmf_follow_line", "dock_name": "enter_lift"}'}
-    - - 1
-      - 2
-      - {is_bidirectional: false}
-    - - 3
+      - {is_bidirectional: false, mutex: lift_entry_exit, undock_name: '{"description":
+          {"start_waypoint": "B1_Lift_Entry", "end_waypoint": "CSSD_B1_to_L3_Lift"},
+          "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}'}
+    - - 2
       - 0
       - {dock_name: '{"description": {"start_waypoint": "B1_Lift_Entry", "end_waypoint":
           "CSSD_B1_to_L3_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
-        is_bidirectional: false, mutex: B1_lift_lobby}
+        is_bidirectional: false, mutex: lift_entry_exit}
+    - - 3
+      - 4
+      - {mutex: CSSD_sterile_zone}
+    - - 4
+      - 3
+      - {mutex: CSSD_sterile_zone}
     - - 4
       - 5
       - {mutex: CSSD_sterile_zone}
@@ -54,57 +57,51 @@ levels:
       - {mutex: CSSD_sterile_zone}
     - - 7
       - 8
-      - {mutex: CSSD_sterile_zone}
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
     - - 8
       - 7
-      - {mutex: CSSD_sterile_zone}
-    - - 8
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
+    - - 6
       - 9
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
     - - 9
-      - 8
-      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 7
-      - 10
-      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 10
-      - 7
-      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 6
-      - 11
-      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 11
       - 6
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
     - - 5
-      - 12
+      - 10
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 12
+    - - 10
       - 5
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
     - - 4
-      - 13
+      - 11
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 13
+    - - 11
       - 4
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 14
-      - 15
+    - - 3
+      - 12
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 15
+    - - 12
+      - 3
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
+    - - 13
       - 14
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 16
-      - 17
+    - - 14
+      - 13
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 17
+    - - 15
       - 16
       - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
-    - - 2
+    - - 16
+      - 15
+      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
+    - - 17
       - 18
       - {speed_limit: 0.001}
     - - 18
-      - 2
+      - 17
       - {speed_limit: 0.001}
     - - 19
       - 18
@@ -112,26 +109,26 @@ levels:
     - - 18
       - 19
       - {speed_limit: 0.001}
+    - - 17
+      - 20
+      - {is_bidirectional: false}
+    - - 13
+      - 21
+      - {mutex: CSSD_sterile_zone}
+    - - 21
+      - 13
+      - {mutex: CSSD_sterile_zone}
+    - - 15
+      - 21
+      - {mutex: CSSD_sterile_zone}
+    - - 21
+      - 15
+      - {mutex: CSSD_sterile_zone}
     - - 2
       - 20
       - {is_bidirectional: false}
-    - - 14
-      - 21
-      - {mutex: CSSD_sterile_zone}
-    - - 21
-      - 14
-      - {mutex: CSSD_sterile_zone}
-    - - 16
-      - 21
-      - {mutex: CSSD_sterile_zone}
-    - - 21
-      - 16
-      - {mutex: CSSD_sterile_zone}
-    - - 3
-      - 20
-      - {is_bidirectional: false}
     - - 19
-      - 3
+      - 2
       - {is_bidirectional: false, mutex: B1_lift_lobby_queue}
     - - 20
       - 21
@@ -139,11 +136,11 @@ levels:
     - - 21
       - 19
       - {is_bidirectional: false, mutex: CSSD_sterile_zone}
-    - - 4
+    - - 3
       - 22
       - {mutex: CSSD_sterile_zone}
     - - 22
-      - 4
+      - 3
       - {mutex: CSSD_sterile_zone}
     - - 22
       - 21
@@ -163,18 +160,21 @@ levels:
     - - 24
       - 20
       - {speed_limit: 0.001}
+    - - 1
+      - 25
+      - {is_bidirectional: false}
+    - - 25
+      - 17
+      - {is_bidirectional: false}
     vertices:
     - - 46.75712898917726
       - -38.394039272139565
       - {dock_name: '{"description": {"start_waypoint": "B1_Lift_Entry", "end_waypoint":
           "CSSD_B1_to_L3_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
         lift: cgh-mb-romi-lf001, lift_cabin: cgh-mb-romi-lf001, mutex: '', name: CSSD_B1_to_L3_Lift}
-    - - 46.72499943658455
-      - -35.69754716889259
-      - {dock_name: '', name: B1_Lift_Exit}
-    - - 48.17436821049862
-      - -35.70251405624992
-      - {dock_name: '', name: B1_Lift_PostExit}
+    - - 46.73248081066652
+      - -35.70273135757181
+      - {dock_name: '', mutex: lift_entry_exit, name: B1_Lift_Exit}
     - - 46.72003254922722
       - -34.34251821172175
       - {dock_name: '', mutex: B1_lift_lobby, name: B1_Lift_PreEntry}
@@ -227,6 +227,9 @@ levels:
       - -31.585988857543086
       - {dock_name: '', dropoff_ingestor: CSSD_LiftLobby-2, mutex: CSSD_sterile_zone,
         name: CSSD_LiftLobby-2}
+    - - 48.17436821049862
+      - -35.70251405624992
+      - {dock_name: '', name: B1_Lift_PostExit}
     - - 46.404852503358825
       - -35.01360677978863
       - {dock_name: '', is_parking_spot: true, name: CSSD_Emergency-1}
@@ -248,27 +251,27 @@ levels:
     - - 51.562126861701614
       - -33.90611507128859
       - {is_parking_spot: true, name: CSSD_Emergency-2}
+    - - 47.6315805514807
+      - -35.70273135757181
+      - {name: ''}
   CSSD_OT-L3:
     lanes:
     - - 0
       - 1
-      - {is_bidirectional: false, undock_name: '{"description": {"start_waypoint":
-          "Lift_L3_to_B1_Stop", "end_waypoint": "MOT_L3_to_B1_Lift"}, "mission_name":
-          "rmf_follow_line", "dock_name": "enter_lift"}'}
+      - {is_bidirectional: false, mutex: lift_entry_exit, undock_name: '{"description":
+          {"start_waypoint": "Lift_L3_to_B1_Stop", "end_waypoint": "MOT_L3_to_B1_Lift"},
+          "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}'}
     - - 2
       - 3
       - {}
     - - 3
       - 2
       - {}
-    - - 1
-      - 2
-      - {is_bidirectional: false, mutex: L3_lift_lobby_hold}
     - - 4
       - 0
       - {dock_name: '{"description": {"start_waypoint": "Lift_L3_to_B1_Stop", "end_waypoint":
           "MOT_L3_to_B1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
-        is_bidirectional: false, mutex: L3_lift_lobby}
+        is_bidirectional: false, mutex: lift_entry_exit}
     - - 5
       - 6
       - {}
@@ -695,50 +698,44 @@ levels:
     - - 54
       - 71
       - {}
-    - - 4
-      - 85
-      - {is_bidirectional: false, mutex: L3_lift_lobby}
-    - - 85
-      - 2
-      - {is_bidirectional: false, mutex: L3_lift_lobby_hold}
     - - 68
-      - 86
+      - 85
       - {mutex: storage_room, speed_limit: 0.001}
-    - - 86
+    - - 85
       - 68
       - {mutex: storage_room, speed_limit: 0.001}
     - - 80
-      - 87
+      - 86
       - {mutex: storage_room}
-    - - 87
+    - - 86
       - 80
       - {mutex: storage_room}
     - - 76
       - 5
       - {is_bidirectional: false, mutex: storage_room_enter_1}
     - - 14
+      - 87
+      - {}
+    - - 87
+      - 14
+      - {}
+    - - 87
       - 88
       - {}
     - - 88
-      - 14
+      - 87
       - {}
-    - - 88
+    - - 5
       - 89
       - {}
     - - 89
-      - 88
-      - {}
-    - - 5
-      - 90
-      - {}
-    - - 90
       - 5
       - {}
-    - - 90
+    - - 89
       - 74
       - {mutex: storage_room_enter_1}
     - - 74
-      - 90
+      - 89
       - {mutex: storage_room_enter_1}
     - - 3
       - 58
@@ -747,87 +744,84 @@ levels:
       - 3
       - {mutex: L3_lift_lobby_queue}
     - - 46
-      - 91
+      - 90
       - {is_bidirectional: false, mutex: OT9}
     - - 45
       - 46
       - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
-    - - 91
+    - - 90
       - 45
       - {is_bidirectional: false, mutex: Beacon_1}
     - - 50
-      - 89
+      - 88
       - {}
-    - - 89
+    - - 88
       - 50
       - {}
     - - 3
-      - 85
-      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
-    - - 3
-      - 92
+      - 91
       - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
-    - - 92
+    - - 91
       - 3
       - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
     - - 62
-      - 93
+      - 92
       - {mutex: L3_lift_lobby, speed_limit: 0.001}
-    - - 93
+    - - 92
       - 62
       - {mutex: L3_lift_lobby, speed_limit: 0.001}
     - - 3
-      - 94
+      - 93
       - {mutex: L3_lift_lobby_queue}
-    - - 94
+    - - 93
       - 3
       - {mutex: L3_lift_lobby_queue}
-    - - 94
+    - - 93
       - 45
       - {mutex: L3_lift_lobby_queue}
     - - 45
-      - 94
+      - 93
       - {mutex: L3_lift_lobby_queue}
-    - - 94
-      - 95
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
-    - - 95
+    - - 93
       - 94
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+    - - 94
+      - 93
       - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
     - - 47
-      - 96
+      - 95
       - {mutex: OT9}
-    - - 96
+    - - 95
       - 47
       - {mutex: OT9}
-    - - 96
-      - 97
-      - {mutex: OT9, speed_limit: 0.001}
-    - - 97
+    - - 95
       - 96
       - {mutex: OT9, speed_limit: 0.001}
-    - - 98
-      - 99
-      - {speed_limit: 0.001}
-    - - 99
+    - - 96
+      - 95
+      - {mutex: OT9, speed_limit: 0.001}
+    - - 97
       - 98
       - {speed_limit: 0.001}
-    - - 99
+    - - 98
+      - 97
+      - {speed_limit: 0.001}
+    - - 98
       - 15
       - {}
     - - 15
-      - 99
+      - 98
       - {}
-    - - 99
+    - - 98
       - 50
       - {}
     - - 50
-      - 99
+      - 98
       - {}
-    - - 91
-      - 100
+    - - 90
+      - 99
       - {is_bidirectional: false}
-    - - 100
+    - - 99
       - 45
       - {is_bidirectional: false, mutex: Beacon_1}
     - - 77
@@ -836,23 +830,35 @@ levels:
     - - 68
       - 77
       - {mutex: storage_room}
+    - - 1
+      - 100
+      - {is_bidirectional: false}
+    - - 100
+      - 2
+      - {is_bidirectional: false}
+    - - 3
+      - 100
+      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
+    - - 4
+      - 100
+      - {is_bidirectional: false, mutex: L3_lift_lobby}
     vertices:
     - - 46.77217631115758
       - -38.39250244110132
       - {dock_name: '{"description": {"start_waypoint": "Lift_L3_to_B1_Stop", "end_waypoint":
           "MOT_L3_to_B1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
         lift: cgh-mb-romi-lf001, lift_cabin: cgh-mb-romi-lf001, name: MOT_L3_to_B1_Lift}
-    - - 46.71930446861828
-      - -41.94585598720375
-      - {dock_name: '', name: L3_Lift_Exit}
+    - - 46.77982508883872
+      - -42.00883141443593
+      - {dock_name: '', mutex: lift_entry_exit, name: L3_Lift_Exit}
     - - 44.4474665831748
       - -41.70780931250276
       - {name: L3_lift_lobby_wait}
     - - 44.24938129332275
       - -43.31717356598326
       - {mutex: L3_lift_lobby_queue, name: L3_lift_lobby_queue}
-    - - 46.702551458803235
-      - -43.07123104311687
+    - - 46.77686601892639
+      - -43.07114510851226
       - {mutex: L3_lift_lobby, name: L3_Lift_Entry}
     - - 25.141856072343636
       - -34.46060667519892
@@ -1102,9 +1108,6 @@ levels:
     - - 67.42451195979162
       - -13.374766474984325
       - {dock_name: '', is_parking_spot: true, name: OT_Emergency-C}
-    - - 45.67646898264151
-      - -41.99113043797975
-      - {mutex: L3_lift_lobby_hold, name: L3_lift_lobby_hold}
     - - 10.880524259097427
       - -33.39155325334513
       - {dock_name: '', is_charger: true, is_holding_point: true, is_parking_spot: true,
@@ -1151,6 +1154,9 @@ levels:
     - - 45.89407422105023
       - -54.81748584582428
       - {name: Beacon_1_detour}
+    - - 45.597205597008134
+      - -41.85617829221156
+      - {name: L3_lift_lobby_hold}
 lifts:
   cgh-mb-romi-lf001:
     dims: [1.536, 2.346]
