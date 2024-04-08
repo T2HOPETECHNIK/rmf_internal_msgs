@@ -105,10 +105,10 @@ levels:
       - {speed_limit: 0.001}
     - - 19
       - 18
-      - {speed_limit: 0.001}
+      - {}
     - - 18
       - 19
-      - {speed_limit: 0.001}
+      - {}
     - - 17
       - 20
       - {is_bidirectional: false}
@@ -150,16 +150,16 @@ levels:
       - {door_name: cgh-mb-romi-dr003, mutex: CSSD_sterile_zone}
     - - 21
       - 23
-      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
+      - {mutex: CSSD_sterile_zone}
     - - 23
       - 21
-      - {mutex: CSSD_sterile_zone, speed_limit: 0.001}
+      - {mutex: CSSD_sterile_zone}
     - - 20
       - 24
-      - {speed_limit: 0.001}
+      - {}
     - - 24
       - 20
-      - {speed_limit: 0.001}
+      - {}
     - - 1
       - 25
       - {is_bidirectional: false}
@@ -688,10 +688,10 @@ levels:
       - {}
     - - 84
       - 73
-      - {speed_limit: 0.001}
+      - {}
     - - 73
       - 84
-      - {speed_limit: 0.001}
+      - {}
     - - 71
       - 54
       - {}
@@ -760,16 +760,16 @@ levels:
       - {}
     - - 3
       - 91
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+      - {mutex: L3_lift_lobby_queue}
     - - 91
       - 3
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+      - {mutex: L3_lift_lobby_queue}
     - - 62
       - 92
-      - {mutex: L3_lift_lobby, speed_limit: 0.001}
+      - {mutex: L3_lift_lobby}
     - - 92
       - 62
-      - {mutex: L3_lift_lobby, speed_limit: 0.001}
+      - {mutex: L3_lift_lobby}
     - - 3
       - 93
       - {mutex: L3_lift_lobby_queue}
@@ -838,7 +838,7 @@ levels:
       - {is_bidirectional: false}
     - - 3
       - 100
-      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
+      - {is_bidirectional: false}
     - - 4
       - 100
       - {is_bidirectional: false, mutex: L3_lift_lobby}
