@@ -327,17 +327,17 @@ class MirAPI:
             mission_params = end_param
         return self.queue_mission_by_name(mission_name, mission_params)
 
-    def localize(self, map, estimate, index):
+    def localize(self, map, estimate, index, position_name=None):
         if self.localize_mission is None:
             raise Exception(
                 'The fleet was not configured with a localize mission'
             )
 
-        if index is not None:
-            position_name = f'cgh_1810_localize_{index}'
-        else:
-            p = estimate
-            position_name = f'cgh_1810_localize_{map}_{p[0]:.2f}_{p[1]:.2f}'
+        if position_name is None:
+            # We assume only one localize position on each floor
+            position_name = f'{map}_RMF_Localize_Lift'
+        ic(f'Retrieving position [{position_name}] from MiR')
+
         mir_map = self.map_conversions.rmf_to_mir[map]
         map_id = self.known_maps[mir_map]
         position_guid = self.get_position_guid(position_name, map_id, estimate)
@@ -347,6 +347,8 @@ class MirAPI:
         for param in mission_params:
             if param.get('input_name') == LocalizationParamPosition:
                 param['value'] = position_guid
+
+        ic(f'Localizing robot to position [{position_name}]')
 
         return self.queue_mission_by_name(
             self.localize_mission,
@@ -381,17 +383,23 @@ class MirAPI:
                 return True
 
             if position is None:
+                ic(f'No position named [{name}] found on MiR, attempting to post...')
                 # The position does not exist so we need to create a new one
                 position_guid = self.positions_post(name, map_id, location)
                 if position_guid is not None:
+                    ic(f'Successfully created position [{name}] on MiR with coordinates {location}')
                     return position_guid
                 # For some reason posting the new position failed. Maybe there
                 # was a timeout or an argument error. We will update the known
                 # positions and retry this loop.
+                ic(f'Failed to create position [{name}] on MiR with coordinates {location}')
                 self.update_known_positions()
             elif not position_matches(position):
+                ic(f'MiR position does not match location provided by RMF')
                 if self.positions_put(position['guid'], name, map_id, location):
+                    ic(f'Successfully updated position [{name}] on MiR to {location}')
                     return position['guid']
+                ic(f'Failed to update position [{name}] on MiR to {location}')
             else:
                 return position['guid']
 

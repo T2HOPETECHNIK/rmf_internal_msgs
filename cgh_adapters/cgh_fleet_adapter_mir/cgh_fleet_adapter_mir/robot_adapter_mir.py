@@ -653,7 +653,7 @@ class RobotAdapterMiR:
             count += 1
             try:
                 mission_queue_id = self.api.localize(
-                    estimate.map, estimate.position, estimate.graph_index
+                    estimate.map, estimate.position, estimate.graph_index, estimate.name
                 )
                 if mission_queue_id is not None:
                     self.node.get_logger().info(f'[{self.name}] Localize mission is successfully queued!')
