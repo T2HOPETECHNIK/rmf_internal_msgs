@@ -13,7 +13,7 @@
   <group>
     <node pkg="fleet_adapter_mir"
           exec="fleet_adapter_mir"
-          args="-c $(var config_file) -n $(var nav_graph_file) -a $(var missions_file)"
+          args="-c $(var config_file) -n $(var nav_graph_file) -r $(var missions_file)"
           output="both">
 
       <param name="use_sim_time" value="$(var use_sim_time)"/>

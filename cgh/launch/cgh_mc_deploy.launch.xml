@@ -22,6 +22,7 @@
       <arg name="nav_graph_file" value="$(find-pkg-share cgh_maps)/maps/cgh_deploy/nav_graphs/1.yaml" />
       <arg name="config_file" value="$(var mir_config_file)"/>
       <arg name="server_uri" value="$(var server_uri)"/>
+      <arg name="missions_file" value="/home/xiyuoh/ws_osrf/cgh_ws/src/fleet_adapter_mir/missions/rmf_missions.json"/>
     </include>
   </group>
 

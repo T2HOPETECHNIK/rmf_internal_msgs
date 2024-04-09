@@ -151,8 +151,8 @@ rmf_fleet:
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
-        base_url: "http://192.168.1.103/api/v2.0.0/"
-        # base_url: "http://192.168.161.39/api/v2.0.0/"
+        # base_url: "http://192.168.1.103/api/v2.0.0/"
+        base_url: "http://192.168.124.1/api/v2.0.0/"
         # base_url: "http://127.0.0.1:22022/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
@@ -163,6 +163,8 @@ rmf_fleet:
 
 plugins:
   rmf_cart_delivery:
+    module: "fleet_adapter_mir_actions.rmf_cart_delivery"
+    class: "CartDelivery"
     actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff"]
     missions:
       dock_to_cart: "rmf_dock_to_cart" # Name of MiR mission for robot to dock under a cart - to be created by fleet adapter upon launch
