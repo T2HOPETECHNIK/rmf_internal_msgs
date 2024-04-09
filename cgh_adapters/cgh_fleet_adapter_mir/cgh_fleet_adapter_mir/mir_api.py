@@ -394,12 +394,6 @@ class MirAPI:
                 # positions and retry this loop.
                 ic(f'Failed to create position [{name}] on MiR with coordinates {location}')
                 self.update_known_positions()
-            elif not position_matches(position):
-                ic(f'MiR position does not match location provided by RMF')
-                if self.positions_put(position['guid'], name, map_id, location):
-                    ic(f'Successfully updated position [{name}] on MiR to {location}')
-                    return position['guid']
-                ic(f'Failed to update position [{name}] on MiR to {location}')
             else:
                 return position['guid']
 

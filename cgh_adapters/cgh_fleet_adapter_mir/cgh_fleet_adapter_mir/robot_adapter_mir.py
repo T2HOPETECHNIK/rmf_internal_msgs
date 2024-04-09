@@ -649,6 +649,7 @@ class RobotAdapterMiR:
     def request_localize(self, estimate, mission: MissionHandle):
         count = 0
         mission_queue_id = None
+        self.node.get_logger().info(f'[{self.name}] requesting to localize to {estimate.name}')
         while count < self.retries and not mission_queue_id:
             count += 1
             try:
