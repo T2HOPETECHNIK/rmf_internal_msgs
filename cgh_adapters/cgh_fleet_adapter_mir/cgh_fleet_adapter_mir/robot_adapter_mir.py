@@ -467,15 +467,17 @@ class RobotAdapterMiR:
                 ignore_charging_cmd = True
 
             if ignore_charging_cmd:
-                self.node.get_logger().info(f'[{self.name}] Received navigation command to dock to '
-                                            f'charger {destination.name} when robot is already charging '
-                                            f'at the same charger, ignoring command and marking it as '
-                                            f'finished.')
+                self.node.get_logger().info(
+                    f'[{self.name}] Received navigation command to dock to '
+                    f'charger {destination.name} when robot is already charging '
+                    f'at the same charger, ignoring command and marking it as '
+                    f'finished.')
                 execution.finished()
                 return
 
         # If the robot already has a mission, cancel it
-        self.node.get_logger().info(f'[{self.name}] Calling stop for new navigation command.')
+        self.node.get_logger().info(
+            f'[{self.name}] Calling stop for new navigation command.')
         self.request_stop(self.mission)
         # If there was a charging status here, we remove it
         more = self.update_handle.more()
@@ -484,18 +486,26 @@ class RobotAdapterMiR:
 
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
+            self.node.get_logger().info(
+                f'[{self.name}] Dock name found in destination!')
             dock_json = json.loads(destination.dock)
             if dock_json.get('mission_name') == self.api.dock_and_charge_mission:
                 self.mission = MissionHandle(execution, charger=destination.name)
                 # Clear the mission queue before requesting dock and charge
-                self.node.get_logger().info(f'Clearing mission queue for [{self.name}] before submitting a dock_and_charge mission.')
+                self.node.get_logger().info(
+                    f'Clearing mission queue for [{self.name}] before '
+                    f'submitting a dock_and_charge mission.')
                 self.api.mission_queue_delete()
             else:
                 self.mission = MissionHandle(execution)
                 if dock_json.get('dock_name') == 'enter_lift':
+                    self.node.get_logger().info(
+                        f'[{self.name}] received navigation command to enter '
+                        f'the lift via docking mission.')
                     self.inside_lift = True
             mission_name = dock_json.get('mission_name')
-            self.node.get_logger().info(f'Requesting [{mission_name}] mission for [{self.name}].')
+            self.node.get_logger().info(
+                f'Requesting [{mission_name}] mission for [{self.name}].')
             self.request_dock(dock_json, self.mission)
             return
         # TODO(XY): remove this hack and make sure dock missions are passed properly to
@@ -504,21 +514,32 @@ class RobotAdapterMiR:
             self.mission = MissionHandle(execution, charger=destination.name)
             dock_json = {'description': {'end_waypoint': destination.name},
                          'mission_name': self.api.dock_and_charge_mission}
-            self.node.get_logger().info(f'Requesting dock_to_charge mission for [{self.name}] because there is [Charger] in the destination name.')
+            self.node.get_logger().info(
+                f'Requesting dock_to_charge mission for [{self.name}] '
+                f'because there is [Charger] in the destination name.')
             # Clear the mission queue before requesting dock and charge
-            self.node.get_logger().info(f'Clearing mission queue for [{self.name}] before submitting a dock_and_charge mission.')
+            self.node.get_logger().info(
+                f'Clearing mission queue for [{self.name}] before submitting a '
+                f'dock_and_charge mission.')
             self.api.mission_queue_delete()
             self.request_dock(dock_json, self.mission)
             return
 
         if destination.inside_lift is not None:
+            self.node.get_logger().info(
+                f'[{self.name}] Destination is found to be inside lift!')
             positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
                     position_name = position_info['name']
+                    self.node.get_logger().info(
+                        f'[{self.name}] Lift position name: {positions_for_lift}')
                     mir_pos = self.api.known_positions.get(position_name)
                     if mir_pos is not None:
+                        self.node.get_logger().info(
+                            f'[{self.name}] Lift position [{positions_for_lift}]'
+                            f' found in stored MiR positions')
                         p_x = mir_pos['pos_x']
                         p_y = mir_pos['pos_y']
                         r = self.last_known_status.response['position']
@@ -530,7 +551,9 @@ class RobotAdapterMiR:
                             # We are already close enough to the point, so we
                             # will just have the robot stop and tell RMF to go
                             # ahead.
-                            self.node.get_logger().info(f'[{self.name}] Calling stop in the lift.')
+                            self.node.get_logger().info(
+                                f'[{self.name}] Calling stop in the lift.'
+                            )
                             self.request_stop(self.mission)
                             self.mission = None
                             execution.finished()
@@ -541,6 +564,12 @@ class RobotAdapterMiR:
                         self.mission = MissionHandle(execution)
                         self.request_go_to_known_position(position_name, self.mission)
                         return
+                    else:
+                        self.node.get_logger().info(f'[{self.name}] Lift position [{positions_for_lift}] not found in stored MiR positions!')
+                else:
+                    self.node.get_logger().info(f'[{self.name}] Lift position info for {destination.map} not found!')
+            else:
+                self.node.get_logger().info(f'[{self.name}] Lift positions not found in config file!')
 
         # If this is a move to task, send rmf_move mission
         now = self.node.get_clock().now().nanoseconds / 1e9
