@@ -128,6 +128,12 @@ rmf_fleet:
 
   robot_state_update_frequency: 1
   debug: False
+  area_threshold_m: 5.0 # metres
+  robot_limit: 2 # robots
+  target_wp: "L3_lift_lobby"
+  target_wp_map: "CSSD_OT-L3"
+  lane_entry_wp: "L3_lift_lobby_queue"
+  lane_exit_wp: "L3_lift_lobby_wait"
 
 # Delivery configuration
 rmf_delivery:

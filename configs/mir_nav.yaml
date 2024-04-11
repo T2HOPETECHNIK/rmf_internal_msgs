@@ -263,10 +263,7 @@ levels:
           "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}'}
     - - 2
       - 3
-      - {}
-    - - 3
-      - 2
-      - {}
+      - {is_bidirectional: false}
     - - 4
       - 0
       - {dock_name: '{"description": {"start_waypoint": "Lift_L3_to_B1_Stop", "end_waypoint":
@@ -836,12 +833,18 @@ levels:
     - - 100
       - 2
       - {is_bidirectional: false}
-    - - 3
-      - 100
-      - {is_bidirectional: false}
     - - 4
       - 100
       - {is_bidirectional: false, mutex: L3_lift_lobby}
+    - - 3
+      - 101
+      - {is_bidirectional: false}
+    - - 101
+      - 100
+      - {is_bidirectional: false}
+    - - 3
+      - 2
+      - {is_bidirectional: false}
     vertices:
     - - 46.77217631115758
       - -38.39250244110132
@@ -1157,6 +1160,9 @@ levels:
     - - 45.597205597008134
       - -41.85617829221156
       - {name: L3_lift_lobby_hold}
+    - - 45.669335167967624
+      - -43.17897079463139
+      - {mutex: L3_lift_lobby, name: L3_lift_lobby}
 lifts:
   cgh-mb-romi-lf001:
     dims: [1.536, 2.346]

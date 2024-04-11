@@ -11,6 +11,7 @@ import datetime
 from rmf_adapter.robot_update_handle import Tier
 import rmf_adapter.easy_full_control as rmf_easy
 from rmf_fleet_msgs.msg import DeliveryAlert, DeliveryAlertCategory, DeliveryAlertTier, DeliveryAlertAction
+from rmf_fleet_msgs.msg import ClosedLanes
 import rclpy
 import rclpy.node as Node
 from rclpy.duration import Duration
@@ -84,6 +85,75 @@ class LotDispatcher:
         pass
 
 
+class AreaTracker:
+    def __init__(self,
+                 target_wp,
+                 target_wp_pos,
+                 target_lane,
+                 threshold,
+                 limit,
+                 publisher,
+                 fleet_handle,
+                 rmf_graph,
+                 closed_lanes):
+        self.target_wp = target_wp
+        self.target_wp_pos = target_wp_pos
+        self.target_lane = target_lane
+        self.threshold = threshold
+        self.robots_nearby = set()
+        self.closed_lanes_pub = publisher
+        self.limit = limit
+        self.fleet_handle = fleet_handle
+        self.fleet_name = fleet_handle.more().fleet_name
+        self.graph = rmf_graph
+        self.closed_lanes = closed_lanes
+
+    def am_i_near(self, robot_name, pos):
+        # Obtain location of target
+        if self.dist(self.target_wp_pos, pos) <= self.threshold:
+            self.i_am_near(robot_name)
+        else:
+            self.i_am_far(robot_name)
+
+    def i_am_near(self, robot_name):
+        if robot_name not in self.robots_nearby:
+            # ic(f'Robot [{robot_name}] is near to target waypoint {self.target_wp}, added to list')
+            self.robots_nearby.add(robot_name)
+            if len(self.robots_nearby) >= self.limit:
+                # ic(f'[{len(self.robots_nearby)}] in the area, >= the limit of [{self.limit}], closing lane [{self.target_lane}]')
+                self.close_lane()
+
+    def i_am_far(self, robot_name):
+        if robot_name in self.robots_nearby:
+            # ic(f'Robot [{robot_name}] is away from target waypoint {self.target_wp}, removed from list')
+            self.robots_nearby.remove(robot_name)
+            if len(self.robots_nearby) < self.limit:
+                # ic(f'Less than [{self.limit}] robots in the area, opening lane [{self.target_lane}]')
+                self.open_lane()
+
+    def close_lane(self):
+        self.fleet_handle.more().close_lanes([self.target_lane])
+        self.closed_lanes.add(self.target_lane)
+        state_msg = ClosedLanes()
+        state_msg.fleet_name = self.fleet_name
+        state_msg.closed_lanes = list(self.closed_lanes)
+        self.closed_lanes_pub.publish(state_msg)
+
+    def open_lane(self):
+        self.fleet_handle.more().open_lanes([self.target_lane])
+        if self.target_lane in self.closed_lanes:
+            self.closed_lanes.remove(self.target_lane)
+        state_msg = ClosedLanes()
+        state_msg.fleet_name = self.fleet_name
+        state_msg.closed_lanes = list(self.closed_lanes)
+        self.closed_lanes_pub.publish(state_msg)
+
+    def dist(self, A, B):
+        assert(len(A) > 1)
+        assert(len(B) > 1)
+        return math.sqrt((A[0] - B[0])**2 + (A[1] - B[1])**2)
+
+
 # Parallel processing solution derived from
 # https://stackoverflow.com/a/59385935
 def parallel(f):
@@ -139,6 +209,7 @@ class RobotAdapterMiR:
         node: Node,
         event_loop,
         lot_dispatcher,
+        area_tracker,
         debug=False
     ):
         self.name = name
@@ -175,6 +246,7 @@ class RobotAdapterMiR:
         self.last_known_status: MirStatus = status
         self.current_map = status.state.map
         self.fleet_config = fleet_config
+        self.area_tracker = area_tracker
 
         self.api.update_known_positions()
         self.api.positions_delete()
@@ -271,6 +343,8 @@ class RobotAdapterMiR:
         if mission is None or (mission.localize and mission.done) or not mission.localize:
             self.update_handle.update(status.state, self.activity)
             self.last_known_status = status
+            # Check if robot is within specified area
+            self.area_tracker.am_i_near(self.name, status.state.position)
         else:
             self.node.get_logger().info(
                 f'Mission is None / Robot is localizing, ignore status update')

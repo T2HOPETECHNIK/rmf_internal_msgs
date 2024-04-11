@@ -1729,7 +1729,7 @@ levels:
         vertices: [8, 2, 3, 4, 777, 778, 711, 779, 6, 7]
     lanes:
       - [442, 950, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, lift_entry_exit], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [949, 956, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [949, 956, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [951, 442, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, lift_entry_exit], orientation: [1, ""], speed_limit: [3, 0]}]
       - [977, 978, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [979, 980, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -1834,8 +1834,10 @@ levels:
       - [1032, 1030, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, storage_room], orientation: [1, ""], speed_limit: [3, 0]}]
       - [950, 1052, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1052, 949, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [956, 1052, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [951, 1052, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, L3_lift_lobby], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [956, 1053, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [1053, 1052, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [956, 949, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       L3_bottom:
         color: [1, 1, 0, 0.5]
@@ -2859,7 +2861,7 @@ levels:
       - [986.20500000000004, 1082.7809999999999, 0, OT3-4_PrepRm-D, {dock_name: [1, ""], dropoff_ingestor: [1, OT3-4_PrepRm-D]}]
       - [1804.5409999999999, 1149.8240000000001, 0, OT1-2_PrepRm-A, {dock_name: [1, ""], dropoff_ingestor: [1, OT1-2_PrepRm-A]}]
       - [648.33000000000004, 1100.7470000000001, 0, SCM_in, {dock_name: [1, ""], mutex: [1, storage_room_enter_0]}]
-      - [1457.1279999999999, 1326.6890000000001, 0, L3_lift_lobby_wait]
+      - [1453.1389999999999, 1326.8510000000001, 0, L3_lift_lobby_wait]
       - [1525.6500000000001, 1334.9749999999999, 0, L3_Lift_Exit, {dock_name: [1, ""], mutex: [1, lift_entry_exit]}]
       - [1525.8130000000001, 1366.153, 0, L3_Lift_Entry, {mutex: [1, L3_lift_lobby]}]
       - [1255.5719999999999, 1746.183, 0, OT10-A, {dock_name: [1, ""], dropoff_ingestor: [1, OT10-A], mutex: [1, OT9]}]
@@ -2962,7 +2964,8 @@ levels:
       - [2190.8850000000002, 1000.864, 0, DSOT_Standby, {dropoff_ingestor: [1, DSOT_Standby]}]
       - [2142.4960000000001, 1001.24, 0, DSOT_Standby_Pickup, {pickup_dispenser: [1, DSOT_Standby]}]
       - [1502.6669999999999, 1711.098, 0, Beacon_1_detour]
-      - [1490.9059999999999, 1330.7729999999999, 0, L3_lift_lobby_hold]
+      - [1490.8720000000001, 1331.079, 0, L3_lift_lobby_hold]
+      - [1493.3340000000001, 1369.578, 0, L3_lift_lobby, {mutex: [1, L3_lift_lobby]}]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [7, 8, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
