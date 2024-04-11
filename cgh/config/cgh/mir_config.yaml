@@ -50,9 +50,12 @@ conversions:
     cgh-romi-mb-lf001:
       CSSD_OT-B1:
         name: "CSSD_B1_to_L3_Lift"
-        tolerance: 0.3
+        localize_name: "CSSD_L3_to_B1_Lift"
+        tolerance: 0.5
       CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
+        localize_name: "MOT_B1_to_L3_Lift"
+        tolerance: 0.5
 
   cart:
     scan: 20 # for scanning cart RFID

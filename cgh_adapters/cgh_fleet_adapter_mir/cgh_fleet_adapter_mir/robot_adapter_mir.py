@@ -265,6 +265,7 @@ class RobotAdapterMiR:
                     f'MiR is missing the position [{position_name}] needed as '
                     f'a lift position on level [{level}] for lift [{lift}]'
                 )
+        ic(self.lift_positions)
 
         # Delivery related params
         self.lot_dispatcher = lot_dispatcher
@@ -601,7 +602,7 @@ class RobotAdapterMiR:
 
         if destination.inside_lift is not None:
             self.node.get_logger().info(
-                f'[{self.name}] Destination is found to be inside lift!')
+                f'[{self.name}] Destination is found to be inside lift [{destination.inside_lift.name}]!')
             positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
@@ -752,12 +753,40 @@ class RobotAdapterMiR:
     def request_localize(self, estimate, mission: MissionHandle):
         count = 0
         mission_queue_id = None
-        self.node.get_logger().info(f'[{self.name}] requesting to localize to {estimate.name}')
-        while count < self.retries and not mission_queue_id:
+        fail = False
+        self.node.get_logger().info(f'[{self.name}] requesting to localize to {estimate.map}')
+        while count < self.retries and not mission_queue_id and not fail:
+            # Find name of goal waypoint
+            # if not estimate.inside_lift:
+            #     self.node.get_logger().info(f'[{self.name}] requested map switch, but destination is not inside lift!!!')
+            #     fail = True
+            #     break
+            lift_name = 'cgh-romi-mb-lf001'
+            this_lift = self.lift_positions.get(lift_name)
+            if not this_lift:
+                self.node.get_logger().info(f'[{self.name}] No lift data found')
+                fail = True
+                break
+            if not this_lift.get(estimate.map):
+                self.node.get_logger().info(f'[{self.name}] No lift data found for map [{estimate.map}]')
+                fail = True
+                break
+            level_data = this_lift.get(estimate.map)
+            localize_exit_lift = level_data.get('localize_name')
+            localize_wp_name = None
+            if localize_exit_lift:
+                localize_wp_name = localize_exit_lift
+            # elif estimate.name:
+            #     localize_wp_name = estimate.name
+            if not localize_wp_name:
+                self.node.get_logger().info(f'[{self.name}] No localize waypoint name found for map [{estimate.map}]')
+                fail = True
+                break
+
             count += 1
             try:
                 mission_queue_id = self.api.localize(
-                    estimate.map, estimate.position, estimate.graph_index, estimate.name
+                    estimate.map, estimate.position, estimate.graph_index, localize_wp_name
                 )
                 if mission_queue_id is not None:
                     self.node.get_logger().info(f'[{self.name}] Localize mission is successfully queued!')

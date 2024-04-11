@@ -327,15 +327,14 @@ class MirAPI:
             mission_params = end_param
         return self.queue_mission_by_name(mission_name, mission_params)
 
-    def localize(self, map, estimate, index, position_name=None):
+    def localize(self, map, estimate, index, position_name):
         if self.localize_mission is None:
             raise Exception(
                 'The fleet was not configured with a localize mission'
             )
 
         if position_name is None:
-            # We assume only one localize position on each floor
-            position_name = f'{map}_RMF_Localize_Lift'
+            raise Exception('No localize position name provided!')
         ic(f'Retrieving position [{position_name}] from MiR')
 
         mir_map = self.map_conversions.rmf_to_mir[map]
@@ -357,10 +356,12 @@ class MirAPI:
 
 
     def get_position_guid(self, name, map_id, location):
+        if not name:
+            return None
         attempts = 0
         max_attempts = 10
-        while True:
-            attempts +=1
+        while attempts < max_attempts:
+            attempts += 1
             if attempts >= max_attempts:
                 print(
                     f'Too many attempts [{max_attempts}] to set a localization '
@@ -396,6 +397,12 @@ class MirAPI:
                 self.update_known_positions()
             else:
                 return position['guid']
+        if attempts >= max_attempts:
+            print(
+                f'Too many attempts [{max_attempts}] to set a localization '
+                'position.'
+            )
+            return None
 
 
     def queue_mission_by_name(self, mission_name, mission_params=None):
