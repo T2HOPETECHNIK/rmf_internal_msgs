@@ -409,6 +409,7 @@ class MirAPI:
     def queue_mission_by_name(self, mission_name, mission_params=None):
         mir_mission = self.known_missions.get(mission_name)
         if mir_mission is None:
+            ic(f'[{self.name}]: mir_mission name [{mission_name}] was not found in known missions')
             return None
         mission_guid = mir_mission['guid']
         mission_description = None
@@ -422,8 +423,16 @@ class MirAPI:
             }
 
         response = self.mission_queue_post(mission_guid, mission_description)
-        if response is None or 'id' not in response:
+        if response is None:
+            ic(f'[{self.name}]: response from mission_queue_post is None')
             return None
+        elif 'id' not in response:
+            ic(f'[{self.name}]: id not in response from mission_queue_post')
+            ic(f'[{self.name}]: response was {response}')
+            return None
+        # if response is None or 'id' not in response:
+        #     print(f'response from mission_queue_post ')
+        #     return None
         mission_queue_id = response['id']
         return mission_queue_id
 

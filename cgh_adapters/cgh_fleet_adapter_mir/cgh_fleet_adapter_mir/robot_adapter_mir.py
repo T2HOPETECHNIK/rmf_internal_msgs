@@ -807,7 +807,7 @@ class RobotAdapterMiR:
                 )
             time.sleep(1)
 
-        if not mission_queue_id:
+        if mission_queue_id is None:
             self.node.get_logger().info(
                 f'[{self.name}] Failed to localize on map {estimate.map}. Maximum localize retries exceeded!'
             )
