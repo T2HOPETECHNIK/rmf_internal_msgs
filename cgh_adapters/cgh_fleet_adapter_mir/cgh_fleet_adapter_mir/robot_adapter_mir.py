@@ -237,7 +237,7 @@ class RobotAdapterMiR:
             'Content-Type': mir_config['user'],
             'Authorization': mir_config['password'],
         }
-        self.api: MirAPI = MirAPI(prefix, headers, conversions, rmf_missions)
+        self.api: MirAPI = MirAPI(name, prefix, headers, conversions, rmf_missions)
 
         status = self.api.status_get()
         while self.api.status_get() is None:
@@ -603,7 +603,11 @@ class RobotAdapterMiR:
         if destination.inside_lift is not None:
             self.node.get_logger().info(
                 f'[{self.name}] Destination is found to be inside lift [{destination.inside_lift.name}]!')
-            positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
+            ic(self.lift_positions)
+            positions_for_lift_temp = self.lift_positions.get(destination.inside_lift.name)
+            ic(positions_for_lift_temp)
+            # TODO(XY) hack, to be removed
+            positions_for_lift = self.lift_positions.get('cgh-romi-mb-lf001')
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
@@ -660,7 +664,6 @@ class RobotAdapterMiR:
         mission_queue_id = None
         count = 0
         while count < self.retries and not mission_queue_id:
-            count += 1
             try:
                 if destination.name:
                     self.node.get_logger().info(f'[{self.name}] is going to MiR position {destination.name}')
@@ -672,10 +675,14 @@ class RobotAdapterMiR:
                 if mission_queue_id is None:
                     self.node.get_logger().info(f'[{self.name}] is going to MiR coordinates [{destination.position}]')
                     mission_queue_id = self.api.navigate(destination.position)
+                else:
+                    self.node.get_logger().info(f'[{self.name}] Move mission cannot be queued (no mission queue id provided), retrying...')
             except Exception as err:
                 self.node.get_logger().info(
                     f'[{self.name}] Failed to request robot to move to destination: {err}. Retrying...'
                 )
+            ic('navigate', count)
+            count += 1
             time.sleep(1)
 
         if not mission_queue_id:
@@ -756,11 +763,12 @@ class RobotAdapterMiR:
         fail = False
         self.node.get_logger().info(f'[{self.name}] requesting to localize to {estimate.map}')
         while count < self.retries and not mission_queue_id and not fail:
+            ic('localize', count)
             # Find name of goal waypoint
-            # if not estimate.inside_lift:
-            #     self.node.get_logger().info(f'[{self.name}] requested map switch, but destination is not inside lift!!!')
-            #     fail = True
-            #     break
+            if not estimate.inside_lift:
+                self.node.get_logger().info(f'Debug log: [{self.name}] requested map switch, but destination is not inside lift!!!')
+                # fail = True
+                # break
             lift_name = 'cgh-romi-mb-lf001'
             this_lift = self.lift_positions.get(lift_name)
             if not this_lift:
@@ -791,6 +799,8 @@ class RobotAdapterMiR:
                 if mission_queue_id is not None:
                     self.node.get_logger().info(f'[{self.name}] Localize mission is successfully queued!')
                     break
+                else:
+                    self.node.get_logger().info(f'[{self.name}] Localize mission cannot be queued (no mission queue id provided), retrying...')
             except Exception as err:
                 self.node.get_logger().info(
                     f'[{self.name}] Failed to localize on map {estimate.map}: {err}. Retrying...'

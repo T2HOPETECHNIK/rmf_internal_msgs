@@ -64,8 +64,9 @@ class MirStatus:
 
 
 class MirAPI:
-    def __init__(self, prefix, headers, conversions, rmf_missions, timeout=10.0, debug=False):
+    def __init__(self, name, prefix, headers, conversions, rmf_missions, timeout=10.0, debug=False):
         #HTTP connection
+        self.name = name
         self.prefix =  prefix
         self.debug = False
         self.headers = headers
@@ -335,7 +336,7 @@ class MirAPI:
 
         if position_name is None:
             raise Exception('No localize position name provided!')
-        ic(f'Retrieving position [{position_name}] from MiR')
+        ic(f'[{self.name}] Retrieving position [{position_name}] from MiR')
 
         mir_map = self.map_conversions.rmf_to_mir[map]
         map_id = self.known_maps[mir_map]
@@ -347,7 +348,7 @@ class MirAPI:
             if param.get('input_name') == LocalizationParamPosition:
                 param['value'] = position_guid
 
-        ic(f'Localizing robot to position [{position_name}]')
+        ic(f'[{self.name}] Localizing robot to position [{position_name}]')
 
         return self.queue_mission_by_name(
             self.localize_mission,
@@ -384,16 +385,16 @@ class MirAPI:
                 return True
 
             if position is None:
-                ic(f'No position named [{name}] found on MiR, attempting to post...')
+                ic(f'[{self.name}] No position named [{name}] found on MiR, attempting to post...')
                 # The position does not exist so we need to create a new one
                 position_guid = self.positions_post(name, map_id, location)
                 if position_guid is not None:
-                    ic(f'Successfully created position [{name}] on MiR with coordinates {location}')
+                    ic(f'[{self.name}] Successfully created position [{name}] on MiR with coordinates {location}')
                     return position_guid
                 # For some reason posting the new position failed. Maybe there
                 # was a timeout or an argument error. We will update the known
                 # positions and retry this loop.
-                ic(f'Failed to create position [{name}] on MiR with coordinates {location}')
+                ic(f'[{self.name}] Failed to create position [{name}] on MiR with coordinates {location}')
                 self.update_known_positions()
             else:
                 return position['guid']

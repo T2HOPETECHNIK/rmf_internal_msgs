@@ -160,6 +160,6 @@ rmf_delivery:
     CSSD:
       start: 201
       end: 299
-  retries: 600
+  retries: 5
   replan: 1 # number of replans allowed before sending an alert to the web to seek human intervention to remove obstacles
   rmf_update_footprint: False # whether RMF tracks robot mission and updates footprint
