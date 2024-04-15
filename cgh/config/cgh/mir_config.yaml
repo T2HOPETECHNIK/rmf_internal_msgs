@@ -45,6 +45,7 @@ conversions:
     exit_lot: "rmf_exit_lot"
     go_to: "rmf_move_to_position"
     check_footprint: "rmf_update_footprint"
+    cart_footprint: "rmf_cart_footprint"
 
   lift_positions:
     cgh-romi-mb-lf001:
@@ -160,4 +161,4 @@ rmf_delivery:
       end: 299
   retries: 10
   replan: 1 # number of replans allowed before sending an alert to the web to seek human intervention to remove obstacles
-  rmf_update_footprint: False # whether RMF tracks robot mission and updates footprint
+  # rmf_update_footprint: False # whether RMF tracks robot mission and updates footprint

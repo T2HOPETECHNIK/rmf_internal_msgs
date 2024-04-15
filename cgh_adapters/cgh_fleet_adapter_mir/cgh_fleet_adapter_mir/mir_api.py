@@ -142,6 +142,7 @@ class MirAPI:
         self.dropoff_mission: str | None = make_optional_mission('dropoff')
         self.exit_mission: str | None = make_optional_mission('exit_lot')
         self.footprint_mission: str | None = make_optional_mission('check_footprint')
+        self.cart_footprint_mission: str | None = make_optional_mission('cart_footprint')
         self.go_to: str | None = make_optional_mission('go_to')
 
         if self.localize_mission is not None:
@@ -1071,3 +1072,8 @@ class MirAPI:
                                                        'footprint',
                                                        ft_guid)
         return self.queue_mission_by_name(self.footprint_mission, ft_params)
+
+    def update_cart_footprint(self):
+        if not self.connected:
+            return None
+        return self.queue_mission_by_name(self.cart_footprint_mission)
