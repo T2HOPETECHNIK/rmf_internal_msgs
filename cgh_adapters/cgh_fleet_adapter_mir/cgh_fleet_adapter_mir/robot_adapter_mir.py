@@ -266,6 +266,7 @@ class RobotAdapterMiR:
                     f'a lift position on level [{level}] for lift [{lift}]'
                 )
         ic(self.lift_positions)
+        # Set lift localize positions here
 
         # Delivery related params
         self.lot_dispatcher = lot_dispatcher
@@ -603,21 +604,16 @@ class RobotAdapterMiR:
         if destination.inside_lift is not None:
             self.node.get_logger().info(
                 f'[{self.name}] Destination is found to be inside lift [{destination.inside_lift.name}]!')
-            ic(self.lift_positions)
-            positions_for_lift_temp = self.lift_positions.get(destination.inside_lift.name)
-            ic(positions_for_lift_temp)
+            positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
             # TODO(XY) hack, to be removed
-            positions_for_lift = self.lift_positions.get('cgh-romi-mb-lf001')
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
                     position_name = position_info['name']
-                    self.node.get_logger().info(
-                        f'[{self.name}] Lift position name: {positions_for_lift}')
                     mir_pos = self.api.known_positions.get(position_name)
                     if mir_pos is not None:
                         self.node.get_logger().info(
-                            f'[{self.name}] Lift position [{positions_for_lift}]'
+                            f'[{self.name}] Lift position [{position_name}]'
                             f' found in stored MiR positions')
                         p_x = mir_pos['pos_x']
                         p_y = mir_pos['pos_y']
@@ -644,7 +640,7 @@ class RobotAdapterMiR:
                         self.request_go_to_known_position(position_name, self.mission)
                         return
                     else:
-                        self.node.get_logger().info(f'[{self.name}] Lift position [{positions_for_lift}] not found in stored MiR positions!')
+                        self.node.get_logger().info(f'[{self.name}] Lift position [{position_name}] not found in stored MiR positions!')
                 else:
                     self.node.get_logger().info(f'[{self.name}] Lift position info for {destination.map} not found!')
             else:
@@ -780,12 +776,11 @@ class RobotAdapterMiR:
                 fail = True
                 break
             level_data = this_lift.get(estimate.map)
-            localize_exit_lift = level_data.get('localize_name')
-            localize_wp_name = None
-            if localize_exit_lift:
-                localize_wp_name = localize_exit_lift
-            # elif estimate.name:
-            #     localize_wp_name = estimate.name
+            # Determine which is the correct position to localize to based on orientation
+            status = self.api.status_get()
+            if not status:
+                continue
+            localize_wp_name = self.get_localize_position(status.state.position[2], level_data)
             if not localize_wp_name:
                 self.node.get_logger().info(f'[{self.name}] No localize waypoint name found for map [{estimate.map}]')
                 fail = True
@@ -1412,6 +1407,26 @@ class RobotAdapterMiR:
 
         self.node.get_logger().info(f'Detected cart number is not assigned yet!')
         return None
+
+    def get_localize_position(self, robot_ori, level_data):
+        if robot_ori is None or level_data is None:
+            return None
+        # TODO(XY): retrieve orientation of elevator positions via MiR instead of from config
+        lift_positions = level_data['localize']
+        localize_pos = None
+        ori_diff = 360
+        for pos_name, pos_data in lift_positions:
+            pos_ori = pos_data['orientation']
+            diff = pos_ori - robot_ori
+            while diff > 180:
+                diff -= 360
+            while diff < -180:
+                diff += 360
+            diff = abs(diff)
+            if diff < ori_diff:
+                ori_diff = diff
+                localize_pos = pos_name
+        return localize_pos
 
     def dist(self, A, B):
         assert(len(A) > 1)

@@ -47,14 +47,24 @@ conversions:
     check_footprint: "rmf_update_footprint"
 
   lift_positions:
-    cgh-romi-mb-lf001:
+    cgh-mb-romi-lf001:
       CSSD_OT-B1:
         name: "CSSD_B1_to_L3_Lift"
-        localize_name: "CSSD_L3_to_B1_Lift"
+        localize:
+          CSSD_L3_to_B1_Lift:
+            orientation: 90
+          CSSD_B1_to_L3_Lift:
+            orientation: -90
+        # localize_name: "CSSD_L3_to_B1_Lift"
         tolerance: 0.3
       CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
-        localize_name: "MOT_B1_to_L3_Lift"
+        localize:
+          MOT_B1_to_L3_Lift:
+            orientation: -180
+          MOT_L3_to_B1__Lift:
+            orientation: 0
+        # localize_name: "MOT_B1_to_L3_Lift"
         tolerance: 0.3
 
   cart:
