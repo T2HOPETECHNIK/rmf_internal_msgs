@@ -592,10 +592,10 @@ class RobotAdapterMiR:
             self.node.get_logger().info(
                 f'[{self.name}] Destination is found to be inside lift [{destination.inside_lift.name}]!')
             ic(self.lift_positions)
-            positions_for_lift_temp = self.lift_positions.get(destination.inside_lift.name)
-            ic(positions_for_lift_temp)
+            positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
             # TODO(XY) hack, to be removed
-            positions_for_lift = self.lift_positions.get('cgh-romi-mb-lf001')
+            if not positions_for_lift:
+                positions_for_lift = self.lift_positions.get('cgh-mb-romi-lf001')
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
@@ -738,12 +738,14 @@ class RobotAdapterMiR:
         self.node.get_logger().info(f'[{self.name}] requesting to localize to {estimate.map}')
         while count < self.retries and not mission_queue_id and not fail:
             ic('localize', count)
+            lift_name = 'cgh-mb-romi-lf001'
             # Find name of goal waypoint
             if not estimate.inside_lift:
                 self.node.get_logger().info(f'Debug log: [{self.name}] requested map switch, but destination is not inside lift!!!')
                 # fail = True
                 # break
-            lift_name = 'cgh-romi-mb-lf001'
+            else:
+                lift_name = estimate.inside_lift.name
             this_lift = self.lift_positions.get(lift_name)
             if not this_lift:
                 self.node.get_logger().info(f'[{self.name}] No lift data found')

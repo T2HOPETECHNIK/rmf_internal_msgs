@@ -48,7 +48,7 @@ conversions:
     cart_footprint: "rmf_cart_footprint"
 
   lift_positions:
-    cgh-romi-mb-lf001:
+    cgh-mb-romi-lf001:
       CSSD_OT-B1:
         name: "CSSD_B1_to_L3_Lift"
         localize_name: "CSSD_L3_to_B1_Lift"
@@ -161,4 +161,4 @@ rmf_delivery:
       end: 299
   retries: 10
   replan: 1 # number of replans allowed before sending an alert to the web to seek human intervention to remove obstacles
-  # rmf_update_footprint: False # whether RMF tracks robot mission and updates footprint
+  rmf_update_footprint: False # whether RMF tracks robot mission and updates footprint
