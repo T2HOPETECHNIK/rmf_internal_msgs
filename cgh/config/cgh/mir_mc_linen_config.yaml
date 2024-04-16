@@ -152,7 +152,7 @@ rmf_fleet:
       max_merge_lane_distance: 1.0
       mir_config:
         # base_url: "http://192.168.1.103/api/v2.0.0/"
-        base_url: "http://192.168.124.1/api/v2.0.0/"
+        base_url: "http://192.168.48.1/api/v2.0.0/"
         # base_url: "http://127.0.0.1:22022/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
@@ -173,7 +173,7 @@ plugins:
       exit_lot: "rmf_exit_lot" # Name of MiR mission for robot to exit from under a cart - to be created by fleet adapter upon launch
       update_footprint: "rmf_update_footprint" # Name of MiR mission for robot to update the footprint of a robot - to be created by fleet adapter upon launch
     footprints:
-      robot: "MiR250 Minimum" # Name of robot footprint stored on MiR
+      robot: "MiR 250 minimum" # Name of robot footprint stored on MiR
       cart: "CGH MC Linen Cart" # Name of cart footprint stored on MiR
     marker_types:
       cart: "CGH MC Linen Cart" # Name of cart marker type
