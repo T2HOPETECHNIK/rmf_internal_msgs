@@ -45,6 +45,7 @@ conversions:
     exit_lot: "rmf_exit_lot"
     go_to: "rmf_move_to_position"
     check_footprint: "rmf_update_footprint"
+    cart_footprint: "rmf_cart_footprint"
 
   lift_positions:
     cgh-mb-romi-lf001:

@@ -286,9 +286,6 @@ class RobotAdapterMiR:
         self.replan_counts = 0
         self.replan_limit = pickup_config.get('replan', 1)
         self.inside_lift = False
-        self.exit_lift = False
-        self.with_cart = False
-        self.update_footprint_with_rmf = pickup_config.get('rmf_update_footprint', False)
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -358,11 +355,9 @@ class RobotAdapterMiR:
         # Delivery related checks
         if self.pickup is not None:
             if self.check_pickup(self.pickup):
-                self.with_cart = True
                 self.pickup = None
         if self.dropoff is not None:
             if self.check_dropoff(self.dropoff):
-                self.with_cart = False
                 self.dropoff = None
 
         # Clear error on updates
@@ -444,13 +439,6 @@ class RobotAdapterMiR:
                 self.nav_issue_ticket = None
                 self.node.get_logger().info(f'[{self.name}] Issue ticket is resolved!')
                 self.replan_counts = 0
-            # If this was a lift exit mission and the robot is with cart, update footprint and reset
-            # inside lift
-            if self.update_footprint_with_rmf:
-                if self.exit_lift and self.with_cart:
-                    self.api.update_footprint(with_cart=True)
-                    self.exit_lift = False
-                    self.inside_lift = False
         elif mission_status['state'] == 'Aborted':
             # If we have replanned for the X-th time, we continue trying but also publish a warning
             # alert to the web to request for manual intervention
@@ -604,8 +592,11 @@ class RobotAdapterMiR:
         if destination.inside_lift is not None:
             self.node.get_logger().info(
                 f'[{self.name}] Destination is found to be inside lift [{destination.inside_lift.name}]!')
+            ic(self.lift_positions)
             positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
             # TODO(XY) hack, to be removed
+            if not positions_for_lift:
+                positions_for_lift = self.lift_positions.get('cgh-mb-romi-lf001')
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
@@ -664,10 +655,6 @@ class RobotAdapterMiR:
                 if destination.name:
                     self.node.get_logger().info(f'[{self.name}] is going to MiR position {destination.name}')
                     mission_queue_id = self.api.go_to_known_position(destination.name)
-                    # TODO(XY): use dock name to store this instead. Figure out why providing dock name
-                    # results in the robot going backwards into the lift position on the other map
-                    if '_Lift_Exit' in destination.name:
-                        self.exit_lift = True
                 if mission_queue_id is None:
                     self.node.get_logger().info(f'[{self.name}] is going to MiR coordinates [{destination.position}]')
                     mission_queue_id = self.api.navigate(destination.position)
@@ -729,16 +716,6 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(f'[{self.name}] Stop requested from RMF!')
                 self.request_stop(mission)
                 self.mission = None
-        if self.update_footprint_with_rmf:
-            # Before replan, let's make sure the robot footprint is set correctly
-            if self.inside_lift:
-                self.node.get_logger().info(f'Robot [{self.name}] is inside the lift, skipping footprint update on replan...')
-            elif self.with_cart:
-                self.node.get_logger().info(f'Robot [{self.name}] is carrying a cart, setting footprint guid to {self.api.footprint_with_cart}')
-                self.api.update_footprint(with_cart=True)
-            else:
-                self.node.get_logger().info(f'Setting robot [{self.name}] footprint guid to {self.api.footprint}')
-                self.api.update_footprint()
 
     @parallel
     def request_stop(self, mission: MissionHandle):
@@ -760,12 +737,14 @@ class RobotAdapterMiR:
         self.node.get_logger().info(f'[{self.name}] requesting to localize to {estimate.map}')
         while count < self.retries and not mission_queue_id and not fail:
             ic('localize', count)
+            lift_name = 'cgh-mb-romi-lf001'
             # Find name of goal waypoint
             if not estimate.inside_lift:
                 self.node.get_logger().info(f'Debug log: [{self.name}] requested map switch, but destination is not inside lift!!!')
                 # fail = True
                 # break
-            lift_name = 'cgh-romi-mb-lf001'
+            else:
+                lift_name = estimate.inside_lift.name
             this_lift = self.lift_positions.get(lift_name)
             if not this_lift:
                 self.node.get_logger().info(f'[{self.name}] No lift data found')
@@ -1156,6 +1135,7 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(f'Successfully received cart, ending mission.')
                 self.node.get_logger().info(f'Exiting lot with cart.')
                 self.api.exit_lot()
+                self.api.update_cart_footprint()
                 # If this is a PerformAction, we end the action
                 if pickup.execution is not None:
                     pickup.execution.finished()
