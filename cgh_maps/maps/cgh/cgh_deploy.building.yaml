@@ -1833,10 +1833,10 @@ levels:
       - [1051, 999, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, Beacon_1], orientation: [1, ""], speed_limit: [3, 0]}]
       - [1032, 1030, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, storage_room], orientation: [1, ""], speed_limit: [3, 0]}]
       - [950, 1052, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [1052, 949, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [1052, 949, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, L3_lift_lobby_hold], orientation: [1, ""], speed_limit: [3, 0]}]
       - [951, 1052, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, L3_lift_lobby], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [956, 1053, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [1053, 1052, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [956, 1053, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, L3_lift_lobby_queue], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [1053, 1052, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, L3_lift_lobby], orientation: [1, ""], speed_limit: [3, 0]}]
       - [956, 949, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       L3_bottom:
@@ -1852,7 +1852,7 @@ levels:
           translation_x: 47.312772581089938
           translation_y: 68.224638947031991
           yaw: 1.5763573607761314
-        visible: true
+        visible: false
       L3_dsot:
         color: [0, 1, 1, 0.5]
         features:
@@ -1907,7 +1907,7 @@ levels:
           translation_x: 20.143722956307915
           translation_y: 62.742598934606093
           yaw: 1.5703040644372945
-        visible: true
+        visible: false
     measurements:
       - [1008, 1009, {distance: [3, 3.7999999999999998]}]
       - [1010, 1011, {distance: [3, 1.5900000000000001]}]
