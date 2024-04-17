@@ -725,6 +725,13 @@ class RobotAdapterMiR:
                     self.api.mission_queue_id_delete(mission.mission_queue_id)
 
     def localize(self, estimate, execution):
+        # # TODO(XY): test first!!!!
+        # if not self.robot_in_lift():
+        #     self.node.get_logger().info(
+        #         f'[{self.name}] requested by RMF to localize but robot is not '
+        #         f'inside the lift, ignoring...')
+        #     execution.finished()
+        #     return
         self.mission = MissionHandle(execution, localize=True)
         self.mission.do_not_cancel = True
         self.request_localize(estimate, self.mission)
@@ -1418,6 +1425,25 @@ class RobotAdapterMiR:
         while ang < -180:
             ang += 360
         return ang
+
+    def robot_in_lift(self):
+        pos = self.last_known_status.state.position
+        for lift_name, level in self.lift_positions.items():
+            for level_name, level_data in level.items():
+                lift_pos_name = level_data['name']
+                lift_pos_data = self.api.known_positions.get(lift_pos_name)
+                if lift_pos_data is not None:
+                    p_x = lift_pos_data['pos_x']
+                    p_y = lift_pos_data['pos_y']
+                    dist = self.dist(pos, [p_x, p_y])
+                    tolerance = level_data.get('tolerance', 0.3)
+                    if dist < tolerance:
+                        self.node.get_logger().info(
+                            f'Robot [{self.name}] detected to be in lift '
+                            f'{lift_name} on position {lift_pos_name}.')
+                        return lift_pos_name
+        return None
+
 
     def dist(self, A, B):
         assert(len(A) > 1)
