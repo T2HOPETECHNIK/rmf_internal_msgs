@@ -755,18 +755,16 @@ class RobotAdapterMiR:
                 fail = True
                 break
             level_data = this_lift.get(estimate.map)
-            # Determine which is the correct position to localize to based on orientation
-            status = self.api.status_get()
-            if not status:
-                continue
-            localize_wp_name = self.get_localize_position(status.state.position[2], level_data)
-            if not localize_wp_name:
-                self.node.get_logger().info(f'[{self.name}] No localize waypoint name found for map [{estimate.map}]')
-                fail = True
-                break
-
             count += 1
             try:
+                # Determine which is the correct position to localize to based on orientation
+                localize_wp_name = self.get_localize_position(
+                    self.last_known_status.state, estimate.map, level_data)
+                ic(localize_wp_name)
+                if not localize_wp_name:
+                    self.node.get_logger().info(f'[{self.name}] localize name is None, retrying...')
+                    count -= 1
+                    continue
                 mission_queue_id = self.api.localize(
                     estimate.map, estimate.position, estimate.graph_index, localize_wp_name
                 )
@@ -1388,25 +1386,38 @@ class RobotAdapterMiR:
         self.node.get_logger().info(f'Detected cart number is not assigned yet!')
         return None
 
-    def get_localize_position(self, robot_ori, level_data):
-        if robot_ori is None or level_data is None:
+    def get_localize_position(self, robot_state, localize_map, level_data):
+        if robot_state is None or level_data is None:
             return None
+        robot_ori_deg = math.degrees(robot_state.position[2])
+        if robot_state.map != localize_map:
+            if robot_state.map == 'CSSD_OT-L3' and localize_map == 'CSSD_OT-B1':
+                robot_ori_deg += 90
+            elif robot_state.map == 'CSSD_OT-B1' and localize_map == 'CSSD_OT-L3':
+                robot_ori_deg -= 90
+        robot_ori_deg = self.wrap_in_180(robot_ori_deg)
         # TODO(XY): retrieve orientation of elevator positions via MiR instead of from config
         lift_positions = level_data['localize']
         localize_pos = None
         ori_diff = 360
-        for pos_name, pos_data in lift_positions:
+        ic(robot_ori_deg)
+        for pos_name, pos_data in lift_positions.items():
             pos_ori = pos_data['orientation']
-            diff = pos_ori - robot_ori
-            while diff > 180:
-                diff -= 360
-            while diff < -180:
-                diff += 360
+            ic(pos_name, pos_ori)
+            diff = pos_ori - robot_ori_deg
+            diff = self.wrap_in_180(diff)
             diff = abs(diff)
             if diff < ori_diff:
                 ori_diff = diff
                 localize_pos = pos_name
         return localize_pos
+    
+    def wrap_in_180(self, ang):
+        while ang > 180:
+            ang -= 360
+        while ang < -180:
+            ang += 360
+        return ang
 
     def dist(self, A, B):
         assert(len(A) > 1)

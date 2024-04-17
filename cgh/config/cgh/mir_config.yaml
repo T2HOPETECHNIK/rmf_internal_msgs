@@ -57,7 +57,7 @@ conversions:
           CSSD_B1_to_L3_Lift:
             orientation: -90
         # localize_name: "CSSD_L3_to_B1_Lift"
-        tolerance: 0.3
+        tolerance: 0.5
       CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
         localize:
@@ -66,7 +66,7 @@ conversions:
           MOT_L3_to_B1__Lift:
             orientation: 0
         # localize_name: "MOT_B1_to_L3_Lift"
-        tolerance: 0.3
+        tolerance: 0.5
 
   cart:
     scan: 20 # for scanning cart RFID
