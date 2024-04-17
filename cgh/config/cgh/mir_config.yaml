@@ -78,7 +78,7 @@ conversions:
   footprints:
     robot: "CGH MIR200"
     cart: "HostShelfCart850"
-    
+
 # RMF Fleet parameters
 rmf_fleet:
   name: "mir"
@@ -146,8 +146,8 @@ rmf_fleet:
   target_wp_map: "CSSD_OT-L3"
   lane_entry_wp: "L3_lift_lobby_queue"
   lane_exit_wp: "L3_lift_lobby_wait"
-  
-  # Delivery configuration
+
+# Delivery configuration
 rmf_delivery:
   latch_timeout: 15 # seconds, maximum duration allowed for pickup mission, otherwise we say latching failed
   search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
