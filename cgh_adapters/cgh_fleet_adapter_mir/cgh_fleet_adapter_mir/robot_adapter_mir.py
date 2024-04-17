@@ -648,9 +648,20 @@ class RobotAdapterMiR:
         destination,
         mission_handle: MissionHandle
     ):
+        # Used for exiting while loop early in the event that for whatever
+        # reason the robot starts performing a different mission, while the
+        # original navigation mission is ongoing
+        navigation_mission_identifier = mission_handle.execution.identifier
         mission_queue_id = None
         count = 0
         while count < self.retries and not mission_queue_id:
+            if navigation_mission_identifier != mission_handle.execution.identifier:
+                self.node.get_logger().info(
+                    f'[{self.name}] MissionHandle has changed to {mission_handle.execution.identifier}, '
+                    f'interrupting navigation mission {navigation_mission_identifier}. Stopping original '
+                    'navigation mission loop.')
+                break
+
             try:
                 if destination.name:
                     self.node.get_logger().info(f'[{self.name}] is going to MiR position {destination.name}')
@@ -668,7 +679,15 @@ class RobotAdapterMiR:
             count += 1
             time.sleep(1)
 
-        if not mission_queue_id:
+        if mission_queue_id is None and navigation_mission_identifier != mission_handle.execution.identifier:
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to move to destination. '
+                f'Navigation step {navigation_mission_identifier} interrupted by new mission '
+                f'{mission_handle.execution.identifier}.'
+            )
+            return
+
+        if mission_queue_id is None:
             self.node.get_logger().info(
                 f'[{self.name}] Failed to request robot to move to destination.'
                 f' Maximum request navigate retries exceeded!')
@@ -738,11 +757,22 @@ class RobotAdapterMiR:
 
     @parallel
     def request_localize(self, estimate, mission: MissionHandle):
+        # Used for exiting while loop early in the event that user interventions
+        # caused the robot to perform a different mission while localization is
+        # ongoing
+        localization_mission_identifier = mission.execution.identifier
         count = 0
         mission_queue_id = None
         fail = False
         self.node.get_logger().info(f'[{self.name}] requesting to localize to {estimate.map}')
         while count < self.retries and not mission_queue_id and not fail:
+            if localization_mission_identifier != mission.execution.identifier:
+                self.node.get_logger().info(
+                    f'[{self.name}]: MissionHandle has changed to {mission.execution.identifier}, '
+                    f'interrupting localization mission {localization_mission_identifier}. This is likely due '
+                    'to manual intervention, stopping localization loop.'
+                )
+                break
             ic('localize', count)
             lift_name = 'cgh-mb-romi-lf001'
             # Find name of goal waypoint
@@ -785,6 +815,13 @@ class RobotAdapterMiR:
                     f'[{self.name}] Failed to localize on map {estimate.map}: {err}. Retrying...'
                 )
             time.sleep(1)
+
+        if mission_queue_id is None and localization_mission_identifier != mission.execution.identifier:
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to localize on map {estimate.map}. '
+                f'Localization step {localization_mission_identifier} interupted by new mission {mission.execution.identifier}.'
+            )
+            return
 
         if mission_queue_id is None:
             self.node.get_logger().info(
