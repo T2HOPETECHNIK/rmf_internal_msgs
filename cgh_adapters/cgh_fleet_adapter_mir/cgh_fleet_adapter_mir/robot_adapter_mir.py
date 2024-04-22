@@ -167,11 +167,12 @@ def parallel(f):
 
 
 class MissionHandle:
-    def __init__(self, execution, docking=False, localize=False, charger=None, mission_start_time=None):
+    def __init__(self, execution, docking=False, localize=False, charger=None, exit_lift=None, mission_start_time=None):
         self.execution = execution
         self.docking = docking
         self.localize = localize
         self.charger = charger
+        self.exit_lift = exit_lift
         self.mission_start_time = mission_start_time
         self.done = False
         # mission_queue_id gets set asynchronously
@@ -285,7 +286,6 @@ class RobotAdapterMiR:
         self.requested_replan = False
         self.replan_counts = 0
         self.replan_limit = pickup_config.get('replan', 1)
-        self.inside_lift = False
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -439,6 +439,15 @@ class RobotAdapterMiR:
                 self.nav_issue_ticket = None
                 self.node.get_logger().info(f'[{self.name}] Issue ticket is resolved!')
                 self.replan_counts = 0
+            # If robot requested for a replan from a previous navigation, we trigger
+            # the replan here
+            if self.requested_replan:
+                self.node.get_logger().info(
+                    f'[{self.name}] triggering requested replan from fleet '
+                    f'adapter.'
+                )
+                self.update_handle.more.replan()
+                self.requested_replan = False
         elif mission_status['state'] == 'Aborted':
             # If we have replanned for the X-th time, we continue trying but also publish a warning
             # alert to the web to request for manual intervention
@@ -538,6 +547,19 @@ class RobotAdapterMiR:
                     f'finished.')
                 execution.finished()
                 return
+        # If the nav command coming in is to enter the lift, but the robot is
+        # currently in the middle of a lift exit, we ignore this nav command
+        # and trigger a replan later.
+        prev_mission = self.mission
+        if prev_mission.exit_lift and not prev_mission.done:
+            self.node.get_logger().info(
+                f'[{self.name}] received new navigation command while '
+                f'exiting the lift, ignoring command and triggering replan '
+                f'after the robot has completed lift exit.'
+            )
+            self.requested_replan = True
+            execution.finished()
+            return
 
         # If the robot already has a mission, cancel it
         self.node.get_logger().info(
@@ -548,6 +570,7 @@ class RobotAdapterMiR:
         if more is not None:
             more.override_status(None)
 
+        exit_lift = False
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
             self.node.get_logger().info(
@@ -566,14 +589,13 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(
                         f'[{self.name}] received navigation command to enter '
                         f'the lift via docking mission.')
-                    self.inside_lift = True
             mission_name = dock_json.get('mission_name')
             self.node.get_logger().info(
                 f'Requesting [{mission_name}] mission for [{self.name}].')
             self.request_dock(dock_json, self.mission)
             return
-        # TODO(XY): remove this hack and make sure dock missions are passed properly to
-        #           the nav command
+        # TODO(XY): remove this hack and make sure dock missions are passed
+        #           properly to the nav command
         elif destination.name and 'Charger' in destination.name:
             self.mission = MissionHandle(execution, charger=destination.name)
             dock_json = {'description': {'end_waypoint': destination.name},
@@ -588,6 +610,10 @@ class RobotAdapterMiR:
             self.api.mission_queue_delete()
             self.request_dock(dock_json, self.mission)
             return
+        # TODO(XY): also remove this hack and find another way to identify lift
+        #           exit
+        elif destination.name and '_Lift_Exit' in destination.name:
+            exit_lift = True
 
         if destination.inside_lift is not None:
             self.node.get_logger().info(
@@ -644,7 +670,9 @@ class RobotAdapterMiR:
 
         # If this is a move to task, send rmf_move mission
         now = self.node.get_clock().now().nanoseconds / 1e9
-        self.mission = MissionHandle(execution, mission_start_time=now)
+        self.mission = MissionHandle(execution,
+                                     mission_start_time=now,
+                                     exit_lift=exit_lift)
         self.request_navigate(destination, self.mission)
 
     @parallel
