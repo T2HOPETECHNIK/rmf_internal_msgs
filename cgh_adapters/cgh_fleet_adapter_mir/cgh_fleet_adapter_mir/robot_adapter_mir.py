@@ -346,7 +346,7 @@ class RobotAdapterMiR:
             self.area_tracker.am_i_near(self.name, status.state.position)
         else:
             self.node.get_logger().info(
-                f'Mission is None / Robot is localizing, ignore status update')
+                f'[{self.name}] Mission is None / Robot is localizing, ignore status update')
 
         # Update RMF to mark the ActionExecution as finished
         if mission is not None and mission.done:
@@ -744,13 +744,24 @@ class RobotAdapterMiR:
                     self.api.mission_queue_id_delete(mission.mission_queue_id)
 
     def localize(self, estimate, execution):
-        # # TODO(XY): test first!!!!
-        # if not self.robot_in_lift():
-        #     self.node.get_logger().info(
-        #         f'[{self.name}] requested by RMF to localize but robot is not '
-        #         f'inside the lift, ignoring...')
-        #     execution.finished()
-        #     return
+        # If robot is not inside the lift when localize mission is requested, do
+        # not localize
+        if not self.robot_in_lift():
+            self.node.get_logger().info(
+                f'[{self.name}] requested by RMF to localize but robot is not '
+                f'inside the lift, ignoring...')
+            execution.finished()
+            return
+        # If robot is on the correct map already, do not localize
+        elif estimate.map == self.current_map:
+            self.node.get_logger().info(
+                f'[{self.name}] received localize mission to [{estimate.map}] '
+                f'when robot is already on [{self.current_map}], ignoring and '
+                f'marking action as finished.'
+            )
+            execution.finished()
+            return
+
         self.mission = MissionHandle(execution, localize=True)
         self.mission.do_not_cancel = True
         self.request_localize(estimate, self.mission)
