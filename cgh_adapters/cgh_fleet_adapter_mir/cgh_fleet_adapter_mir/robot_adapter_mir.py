@@ -561,10 +561,6 @@ class RobotAdapterMiR:
             execution.finished()
             return
 
-        # If the robot already has a mission, cancel it
-        self.node.get_logger().info(
-            f'[{self.name}] Calling stop for new navigation command.')
-        self.request_stop(self.mission)
         # If there was a charging status here, we remove it
         more = self.update_handle.more()
         if more is not None:
@@ -573,8 +569,10 @@ class RobotAdapterMiR:
         exit_lift = False
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
+            # If the robot already has a mission, cancel it
             self.node.get_logger().info(
-                f'[{self.name}] Dock name found in destination!')
+                f'[{self.name}] Calling stop for new docking command.')
+            self.request_stop(self.mission)
             dock_json = json.loads(destination.dock)
             if dock_json.get('mission_name') == self.api.dock_and_charge_mission:
                 self.mission = MissionHandle(execution, charger=destination.name)
@@ -639,10 +637,10 @@ class RobotAdapterMiR:
                         dy = p_y - r['y']
                         dist = math.sqrt(dx*dx + dy*dy)
                         tolerance = position_info.get('tolerance', 0.3)
-                        if dist < tolerance:
+                        if dist < tolerance and prev_mission.done:
                             # We are already close enough to the point, so we
                             # will just have the robot stop and tell RMF to go
-                            # ahead.
+                            # ahead if there are no ongoing missions.
                             self.node.get_logger().info(
                                 f'[{self.name}] Calling stop in the lift.'
                             )
@@ -668,6 +666,10 @@ class RobotAdapterMiR:
             else:
                 self.node.get_logger().info(f'[{self.name}] Lift positions not found in config file!')
 
+        # If the robot already has a mission, cancel it
+        self.node.get_logger().info(
+            f'[{self.name}] Calling stop for new navigation command.')
+        self.request_stop(self.mission)
         # If this is a move to task, send rmf_move mission
         now = self.node.get_clock().now().nanoseconds / 1e9
         self.mission = MissionHandle(execution,
