@@ -2968,7 +2968,7 @@ levels:
       - [1502.6669999999999, 1711.098, 0, Beacon_1_detour]
       - [1490.8720000000001, 1331.079, 0, L3_lift_lobby_hold]
       - [1493.3340000000001, 1369.578, 0, L3_lift_lobby, {mutex: [1, L3_lift_lobby]}]
-      - [789.50300000000004, 1135.508, 0, SCM_Exit, {mutex: [1, storage_room_enter_1]}]
+      - [732.702, 1145.2139999999999, 0, SCM_Exit, {mutex: [1, storage_room_enter_1]}]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [7, 8, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
