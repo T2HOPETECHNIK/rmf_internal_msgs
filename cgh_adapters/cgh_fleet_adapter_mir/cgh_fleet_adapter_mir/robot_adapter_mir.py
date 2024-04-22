@@ -621,6 +621,11 @@ class RobotAdapterMiR:
                                 f'[{self.name}] Calling stop in the lift.'
                             )
                             self.request_stop(self.mission)
+                            self.node.get_logger().info(
+                                f'[{self.name}] is close enough to lift centre,'
+                                f' skipping RMF navigation command to '
+                                f'{position_name}.'
+                            )
                             self.mission = None
                             execution.finished()
                             return
