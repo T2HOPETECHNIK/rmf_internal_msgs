@@ -1433,7 +1433,10 @@ class RobotAdapterMiR:
         ros_msg.action.value = action
         ros_msg.message = msg
         self.alert_publisher.publish(ros_msg)
-        self.node.get_logger().info(f'Published alert to /delivery_alert topic!')
+        self.node.get_logger().info(
+            f'[{self.name}] Published alert to /delivery_alert topic: '
+            f'[{category}] [{tier}] [{action}] {msg}'
+        )
         return ros_msg
 
     def cancel_task(self, pickup: Pickup | None, task_id: str, label: str):
