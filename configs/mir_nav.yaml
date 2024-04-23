@@ -707,9 +707,6 @@ levels:
     - - 86
       - 80
       - {mutex: storage_room}
-    - - 76
-      - 5
-      - {is_bidirectional: false, mutex: storage_room_enter_1}
     - - 14
       - 87
       - {}
@@ -730,10 +727,7 @@ levels:
       - {}
     - - 89
       - 74
-      - {mutex: storage_room_enter_1}
-    - - 74
-      - 89
-      - {mutex: storage_room_enter_1}
+      - {is_bidirectional: false, mutex: storage_room_enter_2}
     - - 3
       - 58
       - {mutex: L3_lift_lobby_queue}
@@ -832,19 +826,28 @@ levels:
       - {is_bidirectional: false}
     - - 100
       - 2
-      - {is_bidirectional: false}
+      - {is_bidirectional: false, mutex: L3_lift_lobby_hold}
     - - 4
       - 100
       - {is_bidirectional: false, mutex: L3_lift_lobby}
     - - 3
       - 101
-      - {is_bidirectional: false}
+      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
     - - 101
       - 100
-      - {is_bidirectional: false}
+      - {is_bidirectional: false, mutex: L3_lift_lobby}
     - - 3
       - 2
       - {is_bidirectional: false}
+    - - 76
+      - 102
+      - {is_bidirectional: false, mutex: storage_room_enter_1}
+    - - 102
+      - 5
+      - {is_bidirectional: false, mutex: storage_room_enter_1}
+    - - 74
+      - 102
+      - {is_bidirectional: false, mutex: storage_room_enter_1}
     vertices:
     - - 46.77217631115758
       - -38.39250244110132
@@ -1126,7 +1129,7 @@ levels:
       - {name: Beacon_3}
     - - 21.773173492846094
       - -33.80475434660022
-      - {name: SCM_Entry}
+      - {mutex: storage_room_enter_2, name: SCM_Entry}
     - - 44.13206909098755
       - -54.80554643148417
       - {mutex: Beacon_1, name: Beacon_1}
@@ -1163,6 +1166,9 @@ levels:
     - - 45.669335167967624
       - -43.17897079463139
       - {mutex: L3_lift_lobby, name: L3_lift_lobby}
+    - - 19.81501470597189
+      - -35.326960814561964
+      - {mutex: storage_room_enter_1, name: SCM_Exit}
 lifts:
   cgh-mb-romi-lf001:
     dims: [1.536, 2.346]

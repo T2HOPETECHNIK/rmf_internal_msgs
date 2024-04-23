@@ -266,8 +266,6 @@ class RobotAdapterMiR:
                     f'MiR is missing the position [{position_name}] needed as '
                     f'a lift position on level [{level}] for lift [{lift}]'
                 )
-        ic(self.lift_positions)
-        # Set lift localize positions here
 
         # Delivery related params
         self.lot_dispatcher = lot_dispatcher
@@ -446,7 +444,7 @@ class RobotAdapterMiR:
                     f'[{self.name}] triggering requested replan from fleet '
                     f'adapter.'
                 )
-                self.update_handle.more.replan()
+                self.update_handle.more().replan()
                 self.requested_replan = False
         elif mission_status['state'] == 'Aborted':
             # If we have replanned for the X-th time, we continue trying but also publish a warning
@@ -551,14 +549,13 @@ class RobotAdapterMiR:
         # currently in the middle of a lift exit, we ignore this nav command
         # and trigger a replan later.
         prev_mission = self.mission
-        if prev_mission.exit_lift and not prev_mission.done:
+        if prev_mission and prev_mission.exit_lift and not prev_mission.done:
             self.node.get_logger().info(
                 f'[{self.name}] received new navigation command while '
                 f'exiting the lift, ignoring command and triggering replan '
                 f'after the robot has completed lift exit.'
             )
             self.requested_replan = True
-            execution.finished()
             return
 
         # If there was a charging status here, we remove it
@@ -610,17 +607,17 @@ class RobotAdapterMiR:
             return
         # TODO(XY): also remove this hack and find another way to identify lift
         #           exit
-        elif destination.name and '_Lift_Exit' in destination.name:
+        elif destination.inside_lift is None and self.robot_in_lift():
+        # elif destination.name and '_Lift_Exit' in destination.name:
             exit_lift = True
 
         if destination.inside_lift is not None:
             self.node.get_logger().info(
                 f'[{self.name}] Destination is found to be inside lift [{destination.inside_lift.name}]!')
-            ic(self.lift_positions)
             positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
             # TODO(XY) hack, to be removed
-            if not positions_for_lift:
-                positions_for_lift = self.lift_positions.get('cgh-mb-romi-lf001')
+            # if not positions_for_lift:
+            #     positions_for_lift = self.lift_positions.get('cgh-mb-romi-lf001')
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
@@ -637,7 +634,9 @@ class RobotAdapterMiR:
                         dy = p_y - r['y']
                         dist = math.sqrt(dx*dx + dy*dy)
                         tolerance = position_info.get('tolerance', 0.3)
-                        if dist < tolerance and prev_mission.done:
+                        ic(dist)
+                        ic(tolerance)
+                        if dist < tolerance and prev_mission and prev_mission.done:
                             # We are already close enough to the point, so we
                             # will just have the robot stop and tell RMF to go
                             # ahead if there are no ongoing missions.
@@ -656,6 +655,11 @@ class RobotAdapterMiR:
                         # We are inside the lift but not close enough to the
                         # desired center point, so we will ask the robot to
                         # simply move there
+                        self.node.get_logger().info(
+                            f'Robot [{self.name}] is inside lift but not close '
+                            f'enough to lift centre, requesting to go to '
+                            f'position {position_name}'
+                        )
                         self.mission = MissionHandle(execution)
                         self.request_go_to_known_position(position_name, self.mission)
                         return
@@ -781,6 +785,7 @@ class RobotAdapterMiR:
     def localize(self, estimate, execution):
         # If robot is not inside the lift when localize mission is requested, do
         # not localize
+        current_map = self.last_known_status.state.map
         if not self.robot_in_lift():
             self.node.get_logger().info(
                 f'[{self.name}] requested by RMF to localize but robot is not '
@@ -788,10 +793,10 @@ class RobotAdapterMiR:
             execution.finished()
             return
         # If robot is on the correct map already, do not localize
-        elif estimate.map == self.current_map:
+        elif estimate.map == current_map:
             self.node.get_logger().info(
                 f'[{self.name}] received localize mission to [{estimate.map}] '
-                f'when robot is already on [{self.current_map}], ignoring and '
+                f'when robot is already on [{current_map}], ignoring and '
                 f'marking action as finished.'
             )
             execution.finished()
