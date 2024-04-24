@@ -712,9 +712,8 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'[{self.name}] Move mission cannot be queued (no mission queue id provided), retrying...')
             except Exception as err:
                 self.node.get_logger().info(
-                    f'[{self.name}] Failed to request robot to move to destination: {err}. Retrying...'
+                    f'[{self.name}] Failed to request robot to move to destination: {err}. Retrying... ({count})'
                 )
-            ic('navigate', count)
             count += 1
             time.sleep(1)
 
@@ -824,7 +823,6 @@ class RobotAdapterMiR:
                     'to manual intervention, stopping localization loop.'
                 )
                 break
-            ic('localize', count)
             lift_name = 'cgh-mb-romi-lf001'
             # Find name of goal waypoint
             if not estimate.inside_lift:
@@ -863,7 +861,7 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(f'[{self.name}] Localize mission cannot be queued (no mission queue id provided), retrying...')
             except Exception as err:
                 self.node.get_logger().info(
-                    f'[{self.name}] Failed to localize on map {estimate.map}: {err}. Retrying...'
+                    f'[{self.name}] Failed to localize on map {estimate.map}: {err}. Retrying... ({count})'
                 )
             time.sleep(1)
 
@@ -1259,17 +1257,19 @@ class RobotAdapterMiR:
                 alert_id = pickup.alert.id
                 user_action = self.get_user_action(alert_id)
                 wrong_cart = pickup.alert.category.value == DeliveryAlertCategory.WRONG
-                if user_action is None:
-                    # No response yet, return
-                    return
-                if user_action == DeliveryAlertAction.WAITING:
+                if user_action is None or user_action == DeliveryAlertAction.WAITING:
                     # Re-publish delivery alert every 30 seconds
-                    if round(seconds_passed)%30 == 0 and not latching:
-                        self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since warning alert was published, re-publishing alert.')
-                        pickup.alert = self.publish_ros_alert(task_id,
-                                                              pickup.alert.category.value,
-                                                              DeliveryAlertTier.WARNING,
-                                                              pickup=pickup)
+                    if round(seconds_passed)%30 == 0:
+                        self.node.get_logger().info(
+                            f'{self.name}: {round(seconds_passed)} seconds have'
+                            f' passed since warning alert was published, '
+                            f're-publishing alert.'
+                        )
+                        pickup.alert = self.publish_ros_alert(
+                            task_id,
+                            pickup.alert.category.value,
+                            DeliveryAlertTier.WARNING,
+                            pickup=pickup)
                     # User has not responded to the alert, continue waiting...
                     return
                 elif user_action == DeliveryAlertAction.CANCEL:
