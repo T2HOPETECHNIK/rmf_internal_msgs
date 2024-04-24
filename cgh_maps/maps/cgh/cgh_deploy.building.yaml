@@ -142,6 +142,7 @@ levels:
       - [237, 196, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [196, 201, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [191, 196, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [200, 239, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       MC_B1_Lift_Lobby:
         color: [0, 1, 0, 0.5]
@@ -392,7 +393,7 @@ levels:
       - [9032.5570000000007, 6242.7330000000002, 0, MC_Linen_Point_B_Pickup]
       - [8983.232, 6144.1660000000002, 0, ""]
       - [8989.4879999999994, 6188.8720000000003, 0, ""]
-      - [9040.6839999999993, 6185.076, 0, MC_Linen_Point_A_Pickup]
+      - [9040.6839999999993, 6185.076, 0, l]
       - [10512.513000000001, 7640.9889999999996, 0, MC_B1_Lift_Entry_Queue_2]
       - [10511.023999999999, 7787.6220000000003, 0, MC_B1_Lift_Entry]
       - [10552.695, 7728.8280000000004, 0, MC_B1_Lift_PostExit]
@@ -431,6 +432,7 @@ levels:
       - [10442.300999999999, 7446.9070000000002, 0, ""]
       - [10555.848, 7643.5389999999998, 0, ""]
       - [10579.84, 7616.2889999999998, 0, ""]
+      - [9075.7009999999991, 6185.076, 0, MC_Linen_7]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
