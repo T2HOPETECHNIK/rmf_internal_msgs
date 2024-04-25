@@ -610,10 +610,7 @@ levels:
       - {mutex: storage_room}
     - - 69
       - 36
-      - {mutex: storage_room}
-    - - 36
-      - 69
-      - {mutex: storage_room}
+      - {is_bidirectional: false, mutex: storage_room}
     - - 4
       - 60
       - {mutex: L3_lift_lobby}
@@ -646,10 +643,7 @@ levels:
       - {mutex: storage_room}
     - - 77
       - 78
-      - {mutex: storage_room}
-    - - 78
-      - 77
-      - {mutex: storage_room}
+      - {is_bidirectional: false, mutex: storage_room, speed_limit: 0.001}
     - - 75
       - 79
       - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, mutex: storage_room_enter_0}
@@ -709,10 +703,7 @@ levels:
       - {is_bidirectional: false, mutex: L3_lift_lobby_hold}
     - - 68
       - 86
-      - {mutex: storage_room}
-    - - 86
-      - 68
-      - {mutex: storage_room}
+      - {is_bidirectional: false, mutex: storage_room, speed_limit: 0.001}
     - - 80
       - 87
       - {mutex: storage_room}
@@ -794,6 +785,15 @@ levels:
     - - 93
       - 62
       - {mutex: L3_lift_lobby, speed_limit: 0.001}
+    - - 86
+      - 68
+      - {is_bidirectional: false}
+    - - 36
+      - 69
+      - {is_bidirectional: false, speed_limit: 0.001}
+    - - 78
+      - 77
+      - {is_bidirectional: false}
     vertices:
     - - 46.77217631115758
       - -38.39250244110132
