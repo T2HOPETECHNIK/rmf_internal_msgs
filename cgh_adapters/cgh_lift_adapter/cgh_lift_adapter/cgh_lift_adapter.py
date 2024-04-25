@@ -145,13 +145,15 @@ class CGHLiftAdapter(Node):
         if current_mode == LiftState.MODE_EMERGENCY or current_mode == LiftState.MODE_FIRE:
             alarm_msg = Bool()
             alarm_msg.data = True
+            self.get_logger().info(f'Publishing fire alarm!')
             self.fire_alarm_pub.publish(alarm_msg)
             self.fire_alarm_toggle = True
-        elif self.fire_alarm_toggle:
-            alarm_msg = Bool()
-            alarm_msg.data = False
-            self.fire_alarm_pub.publish(alarm_msg)
-            self.fire_alarm_toggle = False
+        # Uncomment if resumption behavior is expected
+        # elif self.fire_alarm_toggle:
+        #     alarm_msg = Bool()
+        #     alarm_msg.data = False
+        #     self.fire_alarm_pub.publish(alarm_msg)
+        #     self.fire_alarm_toggle = False
 
         if self.lift_request is not None:
             if self.lift_request.request_type == \

@@ -13,11 +13,20 @@ import rclpy
 import rclpy.node
 from rclpy.duration import Duration
 
+from rclpy.qos import qos_profile_system_default
+from rclpy.qos import QoSDurabilityPolicy as Durability
+from rclpy.qos import QoSHistoryPolicy as History
+from rclpy.qos import QoSProfile
+from rclpy.qos import QoSReliabilityPolicy as Reliability
+from rmf_fleet_msgs.msg import ClosedLanes
+from rmf_fleet_msgs.msg import LaneRequest
+
 import rmf_adapter
 import rmf_adapter.easy_full_control as rmf_easy
 from rmf_adapter import Transformation
 from icecream import ic
-from .robot_adapter_mir import RobotAdapterMiR, LotDispatcher
+import numpy as np
+from .robot_adapter_mir import RobotAdapterMiR, LotDispatcher, AreaTracker
 
 ###############################################################################
 # HELPER FUNCTIONS AND CLASSES
@@ -154,6 +163,88 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
 
     event_loop = asyncio.new_event_loop()
 
+    # Create a lane request publisher
+    area_threshold_m = config_yaml['rmf_fleet']['area_threshold_m']
+    robot_limit = config_yaml['rmf_fleet']['robot_limit']
+    target_wp = config_yaml['rmf_fleet']['target_wp']
+    target_wp_map = config_yaml['rmf_fleet']['target_wp_map']
+    lane_entry_wp = config_yaml['rmf_fleet']['lane_entry_wp']
+    lane_exit_wp = config_yaml['rmf_fleet']['lane_exit_wp']
+    
+    closed_lanes = set()
+    def lane_request_cb(msg):
+        if msg.fleet_name is None or msg.fleet_name != fleet_handle.more().fleet_name:
+            return
+
+        fleet_handle.more().open_lanes(msg.open_lanes)
+        fleet_handle.more().close_lanes(msg.close_lanes)
+
+        for lane_idx in msg.close_lanes:
+            ic(f'Closing lane [{lane_idx}]')
+            closed_lanes.add(lane_idx)
+
+        for lane_idx in msg.open_lanes:
+            ic(f'Opening lane [{lane_idx}]')
+            closed_lanes.remove(lane_idx)
+
+        state_msg = ClosedLanes()
+        state_msg.fleet_name = fleet_handle.more().fleet_name
+        state_msg.closed_lanes = list(closed_lanes)
+        closed_lanes_pub.publish(state_msg)
+    transient_qos = QoSProfile(
+        history=History.KEEP_LAST,
+        depth=1,
+        reliability=Reliability.RELIABLE,
+        durability=Durability.TRANSIENT_LOCAL,
+    )
+    closed_lanes_pub = cmd_node.create_publisher(
+        ClosedLanes, 'closed_lanes', qos_profile=transient_qos
+    )
+    cmd_node.create_subscription(
+        LaneRequest,
+        'lane_closure_requests',
+        lane_request_cb,
+        qos_profile=qos_profile_system_default,
+    )
+    target_lane = None
+    rmf_graph = fleet_config.graph
+    lane_entry_wp_idx = rmf_graph.find_waypoint(lane_entry_wp).index
+    lane_exit_wp_idx = rmf_graph.find_waypoint(lane_exit_wp).index
+    for i in range(rmf_graph.num_lanes):
+        graph_lane = rmf_graph.get_lane(i)
+        if graph_lane.entry.waypoint_index != lane_entry_wp_idx:
+            continue
+        if graph_lane.exit.waypoint_index != lane_exit_wp_idx:
+            continue
+        # We've got our lane
+        target_lane = graph_lane.index
+        cmd_node.get_logger().info(f'Tracking target lane id [{target_lane}]')
+        break
+    assert target_lane is not None, (
+        f'Unable to find target lane id!'
+    )
+
+    target_wp_pos = None
+    transform = fleet_config.transformations_to_robot_coordinates
+    transform_current_map = transform.get(target_wp_map)
+    rmf_pose = rmf_graph.find_waypoint(target_wp).location
+    new_rmf_pose = np.array([rmf_pose[0], rmf_pose[1], 0.0])
+    target_wp_pos = transform_current_map.apply(new_rmf_pose)
+    assert target_wp_pos is not None, (
+        f'Unable to find target waypoint mir pos!'
+    )
+
+    area_tracker = AreaTracker(
+        target_wp,
+        target_wp_pos,
+        target_lane,
+        area_threshold_m,
+        robot_limit,
+        closed_lanes_pub,
+        fleet_handle,
+        rmf_graph,
+        closed_lanes)
+
     robots_handles = []
     for robot_name, rmf_config in fleet_config.known_robot_configurations.items():
         mir_config = config_yaml['rmf_fleet']['robots'][robot_name]['mir_config']
@@ -169,6 +260,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
             cmd_node,
             event_loop,
             lot_dispatcher,
+            area_tracker,
             debug,
         ))
 
