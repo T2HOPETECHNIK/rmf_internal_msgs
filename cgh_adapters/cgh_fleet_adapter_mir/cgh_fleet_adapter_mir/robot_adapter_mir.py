@@ -1493,12 +1493,8 @@ class RobotAdapterMiR:
             return None
         robot_ori_deg = math.degrees(robot_state.position[2])
         if robot_state.map != localize_map:
-            if robot_state.map == 'CSSD_OT-L3' and localize_map == 'CSSD_OT-B1':
-                robot_ori_deg += 90
-            elif robot_state.map == 'CSSD_OT-B1' and localize_map == 'CSSD_OT-L3':
-                robot_ori_deg -= 90
+            robot_ori_deg += level_data.get('rotation', 0)
         robot_ori_deg = self.wrap_in_180(robot_ori_deg)
-        # TODO(XY): retrieve orientation of elevator positions via MiR instead of from config
         lift_positions = level_data['localize']
         localize_pos = None
         ori_diff = 360

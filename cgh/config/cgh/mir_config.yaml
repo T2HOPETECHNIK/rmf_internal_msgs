@@ -57,7 +57,7 @@ conversions:
             orientation: 90
           CSSD_B1_to_L3_Lift:
             orientation: -90
-        # localize_name: "CSSD_L3_to_B1_Lift"
+        rotation: 90 # rotation from L3
         tolerance: 1.2
       CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
@@ -67,7 +67,7 @@ conversions:
             orientation: -180
           MOT_L3_to_B1_Lift:
             orientation: 0
-        # localize_name: "MOT_B1_to_L3_Lift"
+        rotation: -90 # rotation from B1
         tolerance: 1.2
 
   cart:
