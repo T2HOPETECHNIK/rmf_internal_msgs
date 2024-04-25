@@ -51,6 +51,7 @@ conversions:
     cgh-mb-romi-lf001:
       CSSD_OT-B1:
         name: "CSSD_B1_to_L3_Lift"
+        lift_pos: [3.013, 2.466]
         localize:
           CSSD_L3_to_B1_Lift:
             orientation: 90
@@ -60,6 +61,7 @@ conversions:
         tolerance: 1.2
       CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
+        lift_pos: [49.062, 95.853]
         localize:
           MOT_B1_to_L3_Lift:
             orientation: -180

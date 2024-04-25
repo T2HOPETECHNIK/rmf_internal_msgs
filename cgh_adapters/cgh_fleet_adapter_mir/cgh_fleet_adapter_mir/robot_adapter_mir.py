@@ -621,22 +621,26 @@ class RobotAdapterMiR:
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
-                    position_name = position_info['name']
+                    # Check which direction robot is facing and pick the MiR
+                    # elevator that matches
+                    position_name = self.get_localize_position(
+                        self.last_known_status.state,
+                        destination.map,
+                        position_info
+                    )
+                    if not position_name:
+                        self.node.get_logger().info(
+                            f'[{self.name}] No suitable lift position found! '
+                            f'Sending robot to the default lift position.'
+                        )
+                        position_name = position_info['name']
                     mir_pos = self.api.known_positions.get(position_name)
                     if mir_pos is not None:
                         self.node.get_logger().info(
                             f'[{self.name}] Lift position [{position_name}]'
                             f' found in stored MiR positions')
-                        p_x = mir_pos['pos_x']
-                        p_y = mir_pos['pos_y']
-                        r = self.last_known_status.response['position']
-                        dx = p_x - r['x']
-                        dy = p_y - r['y']
-                        dist = math.sqrt(dx*dx + dy*dy)
-                        tolerance = position_info.get('tolerance', 0.3)
-                        ic(dist)
-                        ic(tolerance)
-                        if dist < tolerance and prev_mission and prev_mission.done:
+                        if self.robot_in_lift() and prev_mission and \
+                                prev_mission.done:
                             # We are already close enough to the point, so we
                             # will just have the robot stop and tell RMF to go
                             # ahead if there are no ongoing missions.
@@ -1519,13 +1523,21 @@ class RobotAdapterMiR:
 
     def robot_in_lift(self):
         pos = self.last_known_status.state.position
+        dist = 1e9
         for lift_name, level in self.lift_positions.items():
             for level_name, level_data in level.items():
-                lift_pos_name = level_data['name']
-                lift_pos_data = self.api.known_positions.get(lift_pos_name)
-                if lift_pos_data is not None:
-                    p_x = lift_pos_data['pos_x']
-                    p_y = lift_pos_data['pos_y']
+                p_x = None
+                p_y = None
+                if 'lift_pos' in level_data:
+                    p_x = level_data['lift_pos'][0]
+                    p_y = level_data['lift_pos'][1]
+                else:
+                    lift_pos_name = level_data['name']
+                    lift_pos_data = self.api.known_positions.get(lift_pos_name)
+                    if lift_pos_data is not None:
+                        p_x = lift_pos_data['pos_x']
+                        p_y = lift_pos_data['pos_y']
+                if p_x is not None and p_y is not None:
                     dist = self.dist(pos, [p_x, p_y])
                     tolerance = level_data.get('tolerance', 0.3)
                     if dist < tolerance:
@@ -1533,6 +1545,10 @@ class RobotAdapterMiR:
                             f'Robot [{self.name}] detected to be in lift '
                             f'{lift_name} on position {lift_pos_name}.')
                         return lift_pos_name
+        self.node.get_logger().info(
+            f'Robot [{self.name}] detected to be outside of lift ({dist} away '
+            f'from lift position).'
+        )
         return None
 
 
