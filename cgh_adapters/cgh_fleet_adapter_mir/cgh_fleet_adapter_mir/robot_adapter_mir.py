@@ -1504,7 +1504,24 @@ class RobotAdapterMiR:
                 if (user_action is None or
                         user_action == DeliveryAlertAction.WAITING):
                     # Re-publish delivery alert every 30 seconds
-                    if round(seconds_passed)%30 == 0 and not latching:
+                    if round(seconds_passed)%30 == 0:
+                        # If this is a latching fail alert, we re-publish a
+                        # different alert
+                        if latching:
+                            self.node.get_logger().info(
+                                f'[{self.name}] Re-publishing latch is stuck '
+                                f'warning alert after {round(seconds_passed)} '
+                                f'seconds'
+                            )
+                            pickup.alert = self.publish_ros_alert(
+                                task_id,
+                                DeliveryAlertCategory.OBSTRUCTED,
+                                DeliveryAlertTier.WARNING,
+                                pickup=pickup,
+                                msg=f'Robot [{self.name}] latch is stuck, ' + \
+                                    f'manual reset is required.'
+                            )
+                            return
                         self.node.get_logger().info(
                             f'{self.name}: {round(seconds_passed)} seconds have'
                             f' passed since warning alert was published, '
