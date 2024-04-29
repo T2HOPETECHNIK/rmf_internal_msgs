@@ -232,6 +232,8 @@ class RobotAdapterMiR:
         self.debug = debug
 
         self.disconnect = False
+        self.disconnect_mutex = Lock()
+        self.replan_after_disconnect = False
 
         prefix = mir_config['base_url']
         headers = {
@@ -276,7 +278,7 @@ class RobotAdapterMiR:
         self.search_timeout = pickup_config.get('search_timeout', 60)  # seconds
         self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
         self.retries = pickup_config.get('retries', 10)
-        self.ignore_action = False
+        self.skip_action = False
 
         self.pickup = None
         self.dropoff = None
@@ -312,57 +314,67 @@ class RobotAdapterMiR:
 
     @parallel
     def request_update(self):
-        # Retrieve the latest MiR status from robot
-        status = self.api.status_get()
-        if status is None:
-            self.disconnect = True
-            self.node.get_logger().warn(f'Unable to retrieve status from robot [{self.name}]!')
+        with self.disconnect_mutex:
+            # Retrieve the latest MiR status from robot
+            status = self.api.status_get()
             more = self.update_handle.more()
+            if status is None:
+                self.disconnect = True
+                self.node.get_logger().warn(f'Unable to retrieve status from robot [{self.name}]!')
+                if more is not None:
+                    more.override_status("offline")
+                return
+            if self.disconnect:
+                self.node.get_logger().info(f'Robot [{self.name}] connectivity resumed, received status from robot successfully.')
+                if more is not None:
+                    more.override_status(None)
+                self.disconnect = False
             if more is not None:
-                more.override_status("offline")
-            return
-        if self.disconnect:
-            self.node.get_logger().info(f'Robot [{self.name}] connectivity resumed, received status from robot successfully.')
-            more = self.update_handle.more()
-            if more is not None:
-                more.override_status(None)
-            self.disconnect = False
-        more = self.update_handle.more()
-        if more is not None:
-            more.unstable_debug_positions(self.debug)
+                more.unstable_debug_positions(self.debug)
 
-        # Update the stored mission status from MiR
-        mission = self.mission
-        if mission is not None:
-            self.update_mission_status(status, mission)
+            # Update the stored mission status from MiR
+            mission = self.mission
+            if mission is not None:
+                self.update_mission_status(status, mission)
 
-        # Update RMF with the latest RobotState
-        if mission is None or (mission.localize and mission.done) or not mission.localize:
-            self.update_handle.update(status.state, self.activity)
-            self.last_known_status = status
-            # Check if robot is within specified area
-            self.area_tracker.am_i_near(self.name, status.state.position)
-        else:
-            self.node.get_logger().info(
-                f'[{self.name}] Mission is None / Robot is localizing, ignore status update')
+            # Update RMF with the latest RobotState unless robot is in the
+            # middle of a localize mission
+            if mission is None or (mission.localize and mission.done) or not mission.localize:
+                self.update_handle.update(status.state, self.activity)
+                self.last_known_status = status
+                # Check if robot is within specified area
+                self.area_tracker.am_i_near(self.name, status.state.position)
+            else:
+                self.node.get_logger().info(
+                    f'[{self.name}] Mission is None / Robot is localizing, ignore status update')
 
-        # Update RMF to mark the ActionExecution as finished
-        if mission is not None and mission.done:
-            self.update_rmf_finished(mission)
+            # Update RMF to mark the ActionExecution as finished
+            if mission is not None and mission.done:
+                self.update_rmf_finished(mission)
 
-        # Delivery related checks
-        if self.pickup is not None:
-            if self.check_pickup(self.pickup):
-                self.pickup = None
-        if self.dropoff is not None:
-            if self.check_dropoff(self.dropoff):
-                self.dropoff = None
+            # Check if we need to replan after a disconnect, making sure that
+            # we have completed any ongoing mission and have updated the EFC
+            # handle with our latest robot status
+            if self.replan_after_disconnect and (
+                    mission is None or (mission and mission.done)
+                    ):
+                if more is not None:
+                    more.replan()
+                    self.replan_after_disconnect = False
 
-        # Clear error on updates
-        if status is not None and 'errors' in status.response and len(status.response['errors']) > 0:
-            self.api.clear_error()
-        if status is not None and (status.response['state_id'] == MiRStateCode.PAUSE or status.response['state_id'] == MiRStateCode.ERROR):
-            self.api.status_put(MiRStateCode.READY)
+            # Delivery related checks
+            if self.pickup is not None:
+                if self.check_pickup(self.pickup):
+                    self.pickup = None
+            if self.dropoff is not None:
+                if self.check_dropoff(self.dropoff):
+                    self.dropoff = None
+
+            # Clear error on updates
+            if status is not None and 'errors' in status.response and len(status.response['errors']) > 0:
+                self.api.clear_error()
+            if status is not None and (status.response['state_id'] == MiRStateCode.PAUSE or status.response['state_id'] == MiRStateCode.ERROR):
+                self.api.status_put(MiRStateCode.READY)
 
     def receive_web_delivery_alert_response(self, msg: DeliveryAlert):
         self.alert_id_action_dict[msg.id] = msg.action.value
@@ -519,9 +531,21 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
+        # If robot is disconnected and we are unable to retrieve any robot
+        # status, we'll ignore all commands from RMF until robot is re-connected
+        with self.disconnect_mutex:
+            if self.disconnect:
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] received new navigation command while'
+                    f' disconnected, ignoring command and requesting replan '
+                    f'after robot is re-connected.'
+                )
+                self.replan_after_disconnect = True
+                return
+
         self.node.get_logger().info(f'New navigation command received for [{self.name}]')
         # If this is a cancellation behavior command, we check if we're meant to ignore it.
-        if self.ignore_action:
+        if self.skip_action:
             self.node.get_logger().info(f'Ignoring navigation command, ignore action flag is '
                                         f'raised after checking latch.')
             execution.finished()
@@ -608,16 +632,12 @@ class RobotAdapterMiR:
         # TODO(XY): also remove this hack and find another way to identify lift
         #           exit
         elif destination.inside_lift is None and self.robot_in_lift():
-        # elif destination.name and '_Lift_Exit' in destination.name:
             exit_lift = True
 
         if destination.inside_lift is not None:
             self.node.get_logger().info(
                 f'[{self.name}] Destination is found to be inside lift [{destination.inside_lift.name}]!')
             positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
-            # TODO(XY) hack, to be removed
-            # if not positions_for_lift:
-            #     positions_for_lift = self.lift_positions.get('cgh-mb-romi-lf001')
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
@@ -661,8 +681,8 @@ class RobotAdapterMiR:
                         # simply move there
                         self.node.get_logger().info(
                             f'Robot [{self.name}] is inside lift but not close '
-                            f'enough to lift centre, requesting to go to '
-                            f'position {position_name}'
+                            f'enough to lift centre or previous mission not '
+                            f'done, requesting to go to position {position_name}'
                         )
                         self.mission = MissionHandle(execution)
                         self.request_go_to_known_position(position_name, self.mission)
@@ -768,6 +788,18 @@ class RobotAdapterMiR:
         mission_handle.set_mission_queue_id(mission_queue_id)
 
     def stop(self, activity):
+        # If robot is disconnected and we are unable to retrieve any robot
+        # status, we'll ignore all commands from RMF until robot is re-connected
+        with self.disconnect_mutex:
+            if self.disconnect:
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] received new stop command while'
+                    f' disconnected, ignoring command and requesting replan '
+                    f'after robot is re-connected.'
+                )
+                self.replan_after_disconnect = True
+                return
+
         mission = self.mission
         if mission is not None:
             if mission.docking:
@@ -923,7 +955,7 @@ class RobotAdapterMiR:
             self.cart_pickup(execution, category, cart_id, pickup_zone)
             return
         elif category == 'delivery_dropoff':
-            if self.ignore_action:
+            if self.skip_action:
                 self.node.get_logger().info(f'[{self.name}] Ignoring dropoff mission as ignore '
                                             f'action flag is raised.')
                 execution.finished()
@@ -952,7 +984,7 @@ class RobotAdapterMiR:
                     self.api.exit_lot()
                 # We can let the robot go back to its charger and ignore all subsequent cancellation
                 # activities.
-                self.ignore_action = True
+                self.skip_action = True
                 self.node.get_logger().info(f'Robot latch is not open, ignoring subsequent '
                                             f'cancellation activities.')
             execution.finished()
@@ -1361,10 +1393,10 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(f'Dropoff mission completed!')
                 if dropoff.execution is not None:
                     dropoff.execution.finished()
-                if self.ignore_action:
+                if self.skip_action:
                     self.node.get_logger().info(f'[{self.name}] completed cancellation dropoff, '
                                                 f'setting ignore action flag to False.')
-                    self.ignore_action = False
+                    self.skip_action = False
                 return True
             else:
                 self.node.get_logger().info(f'Dropoff mission in progress...')
@@ -1520,15 +1552,18 @@ class RobotAdapterMiR:
     def robot_in_lift(self):
         pos = self.last_known_status.state.position
         dist = 1e9
+        self.node.get_logger().info(
+            f'Robot [{self.name}] positon: {pos}'
+        )
         for lift_name, level in self.lift_positions.items():
             for level_name, level_data in level.items():
                 p_x = None
                 p_y = None
+                lift_pos_name = level_data['name']
                 if 'lift_pos' in level_data:
                     p_x = level_data['lift_pos'][0]
                     p_y = level_data['lift_pos'][1]
                 else:
-                    lift_pos_name = level_data['name']
                     lift_pos_data = self.api.known_positions.get(lift_pos_name)
                     if lift_pos_data is not None:
                         p_x = lift_pos_data['pos_x']
