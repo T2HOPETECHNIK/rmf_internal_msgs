@@ -1243,6 +1243,10 @@ class RobotAdapterMiR:
                 if latching and seconds_passed > self.latch_timeout:
                     # The robot spent too much time latching. We take it as it's stuck.
                     # Publish an alert and call for help to reset.
+                    self.node.get_logger().info(
+                        f'Robot [{self.name}] is stuck during latching, '
+                        f'publishing delivery alert!'
+                    )
                     pickup.alert = self.publish_ros_alert(task_id,
                                                           DeliveryAlertCategory.OBSTRUCTED,
                                                           DeliveryAlertTier.WARNING,
@@ -1295,7 +1299,7 @@ class RobotAdapterMiR:
                 wrong_cart = pickup.alert.category.value == DeliveryAlertCategory.WRONG
                 if user_action is None or user_action == DeliveryAlertAction.WAITING:
                     # Re-publish delivery alert every 30 seconds
-                    if round(seconds_passed)%30 == 0:
+                    if round(seconds_passed)%30 == 0 and not latching:
                         self.node.get_logger().info(
                             f'{self.name}: {round(seconds_passed)} seconds have'
                             f' passed since warning alert was published, '
@@ -1383,14 +1387,15 @@ class RobotAdapterMiR:
                 error_str = f'Mission {self.api.dropoff_mission} not supported, ignoring'
                 self.node.get_logger().error(error_str)
                 return True
-            self.node.get_logger().info(f'Mission {self.api.dropoff_mission} added to queue.')
             dropoff.mission_queue_id = mission_queue_id
-            self.node.get_logger().info(f'Dropoff mission requested with mission queue id {mission_queue_id}')
+            self.node.get_logger().info(
+                f'[{self.name}] Dropoff mission requested with mission queue id'
+                f' {mission_queue_id}')
 
         # Mission queued, check completion
         else:
             if self.api.mission_completed(dropoff.mission_queue_id):
-                self.node.get_logger().info(f'Dropoff mission completed!')
+                self.node.get_logger().info(f'[{self.name}] Dropoff mission completed!')
                 if dropoff.execution is not None:
                     dropoff.execution.finished()
                 if self.skip_action:
@@ -1399,7 +1404,8 @@ class RobotAdapterMiR:
                     self.skip_action = False
                 return True
             else:
-                self.node.get_logger().info(f'Dropoff mission in progress...')
+                self.node.get_logger().info(
+                    f'[{self.name}] Dropoff mission in progress...')
 
     # Publishes delivery alerts to RMF Web via ros2 topic
     def publish_ros_alert(self,
@@ -1408,7 +1414,7 @@ class RobotAdapterMiR:
                           tier: int,
                           pickup=None,
                           detected_cart=None,
-                          msg='',
+                          msg=None,
                           action=DeliveryAlertAction.WAITING):
 
         if not msg:
