@@ -58,7 +58,7 @@ conversions:
           CSSD_B1_to_L3_Lift:
             orientation: -90
         rotation: 90 # rotation from L3
-        tolerance: 1.2
+        tolerance: 1.0
       CSSD_OT-L3:
         name: "MOT_L3_to_B1_Lift"
         lift_pos: [49.062, 95.853]
@@ -68,7 +68,7 @@ conversions:
           MOT_L3_to_B1_Lift:
             orientation: 0
         rotation: -90 # rotation from B1
-        tolerance: 1.2
+        tolerance: 1.0
 
   cart:
     scan: 20 # for scanning cart RFID
