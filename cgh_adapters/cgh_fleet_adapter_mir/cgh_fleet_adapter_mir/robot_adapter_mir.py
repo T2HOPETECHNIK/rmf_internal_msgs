@@ -1583,8 +1583,27 @@ class RobotAdapterMiR:
             case PickupState.TASK_CANCELLED:
                 self.node.get_logger().info(
                     f'Robot [{self.name}] is in pickup cancelled state.')
-                # If some MiR mission is in progress, we let it finish first
-                if pickup.mission_queue_id is not None and not \
+                # If the robot's latch is open, we trigger more warnings to web
+                # to prompt users to reset the latch
+                if self.api.is_latching():
+                    self.node.get_logger().info(
+                        f'Task for [{self.name}] was cancelled by a user while '
+                        f'latch is still open, publishing warning alert to '
+                        f'request for manual intervention!'
+                    )
+                    self.publish_ros_alert(
+                        task_id,
+                        DeliveryAlertCategory.OBSTRUCTED,
+                        DeliveryAlertTier.ERROR,
+                        pickup=None,
+                        msg=f'Robot [{self.name}] task was cancelled by a ' + \
+                            f'user during latching failure, please manually' + \
+                            f' reset the robot\'s latch!'
+                    )
+                    return False
+                # If some MiR mission is in progress, we let it finish first if
+                # it is a pickup mission, otherwise we stop the mission
+                elif pickup.mission_queue_id is not None and not \
                         self.api.mission_completed(pickup.mission_queue_id):
                     if pickup.latching:
                         self.node.get_logger().info(
