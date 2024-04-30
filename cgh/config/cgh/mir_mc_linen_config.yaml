@@ -147,7 +147,7 @@ rmf_fleet:
   actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff"]
   robots:
     mir003:
-      charger: "MC_Linen_Charger_2"
+      charger: "MC_Linen_Charger_1"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
@@ -176,6 +176,14 @@ plugins:
       cart: "CGH MC Linen Cart" # Name of cart footprint stored on MiR
     marker_types:
       cart: "CGH MC Linen Cart" # Name of cart marker type
-    missions_json: "/home/xiyuoh/ws_osrf/cgh_ws/src/fleet_adapter_mir/missions/rmf_cart_missions.json"  # Filepath to RMF cart delivery missions
+    missions_json: "/home/lucadv/rmf_ws/src/fleet_adapter_mir/missions/rmf_cart_missions.json"  # Filepath to RMF cart delivery missions
     search_timeout: 60
     pickup_dist_threshold: 3.0 # metres
+
+
+fleet_manager:
+  ip: "127.0.0.1"
+  port: 22013
+  user: "some_user"
+  password: "some_password"
+  ignore_speed_limit: True
