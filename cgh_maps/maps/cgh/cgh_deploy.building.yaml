@@ -1,7 +1,7 @@
 coordinate_system: reference_image
 crowd_sim:
   agent_groups:
-    - {agents_name: [mir006, mir003, linen_trolley_7_dispensable, linen_trolley_1_dispensable, linen_trolley_2_dispensable, linen_trolley_3_dispensable, linen_trolley_4_dispensable, linen_trolley_5_dispensable, linen_trolley_6_dispensable, linen_trolley_8_dispensable, linen_trolley_11_dispensable, linen_trolley_10_dispensable, linen_trolley_9_dispensable, linen_trolley_12_dispensable, linen_trolley_18_dispensable, linen_trolley_17_dispensable, linen_trolley_16_dispensable, linen_trolley_15_dispensable, linen_trolley_14_dispensable, linen_trolley_13_dispensable, deliveryRobot_1, CSSD2_dispensable, deliveryRobot_2, CSSD15_dispensable, CSSD19_dispensable, CSSD18_dispensable, CSSD17_dispensable, CSSD16_dispensable], agents_number: 28, group_id: 0, profile_selector: external_agent, state_selector: external_static, x: 0, y: 0}
+    - {agents_name: [mir006, mir003, cssdmir001, linen_trolley_7_dispensable, linen_trolley_1_dispensable, linen_trolley_2_dispensable, linen_trolley_3_dispensable, linen_trolley_4_dispensable, linen_trolley_5_dispensable, linen_trolley_6_dispensable, linen_trolley_8_dispensable, linen_trolley_11_dispensable, linen_trolley_10_dispensable, linen_trolley_9_dispensable, linen_trolley_12_dispensable, linen_trolley_18_dispensable, linen_trolley_17_dispensable, linen_trolley_16_dispensable, linen_trolley_15_dispensable, linen_trolley_14_dispensable, linen_trolley_13_dispensable, deliveryRobot_1, CSSD2_dispensable, deliveryRobot_2, CSSD15_dispensable, CSSD19_dispensable, CSSD18_dispensable, CSSD17_dispensable, CSSD16_dispensable], agents_number: 29, group_id: 0, profile_selector: external_agent, state_selector: external_static, x: 0, y: 0}
   agent_profiles:
     - {ORCA_tau: 1, ORCA_tauObst: 0.40000000000000002, class: 1, max_accel: 0, max_angle_vel: 0, max_neighbors: 10, max_speed: 0, name: external_agent, neighbor_dist: 5, obstacle_set: 1, pref_speed: 0, r: 0.25}
   enable: 0
@@ -469,7 +469,7 @@ levels:
       - [8838.6830000000009, 6074.3900000000003, 0, ""]
       - [1475.336, 1198.7639999999999, 0, ""]
       - [1475.125, 1274.067, 0, ""]
-      - [6621.9359999999997, 1317.162, 0, MC_CSSD_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [6621.9359999999997, 1317.162, 0, MC_CSSD_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, cssdmir001], spawn_robot_type: [1, MIRRobot]}]
       - [6591.7719999999999, 1390.8530000000001, 0, MC_CSSD_Charger_3, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
       - [6660.1170000000002, 1318.6890000000001, 0, MC_CSSD_Charger_2, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
       - [8871.0079999999998, 6231.9970000000003, 0, "", {mutex: [1, MC_B1_outside_linen_store]}]
@@ -478,8 +478,8 @@ levels:
       - [7620.1360000000004, 3759.6750000000002, 0, ""]
       - [7674.0469999999996, 3759.9940000000001, 0, ""]
       - [7687.7629999999999, 3746.915, 0, ""]
-      - [6857.6660000000002, 1302.7950000000001, 0, ""]
-      - [6577.1149999999998, 1304.8879999999999, 0, ""]
+      - [6856.4059999999999, 1297.1079999999999, 0, ""]
+      - [6576.7169999999996, 1298.684, 0, ""]
       - [6577.1149999999998, 1409.0650000000001, 0, ""]
       - [6562.9269999999997, 1409.0650000000001, 0, ""]
       - [6562.9269999999997, 2051.9360000000001, 0, ""]
@@ -1867,7 +1867,7 @@ levels:
       - [1453.4259999999999, 1257.722, 0, MC_L3_Door_4_Entry]
       - [1765.327, 1258.6980000000001, 0, ""]
       - [1991.6220000000001, 1259.405, 0, ""]
-      - [2249.1990000000001, 1260.211, 0, ""]
+      - [2256.9349999999999, 1259.405, 0, ""]
       - [2781.5149999999999, 1261.876, 0, ""]
       - [3157.6599999999999, 1263.0519999999999, 0, ""]
       - [3179.4540000000002, 1374.576, 0, ""]

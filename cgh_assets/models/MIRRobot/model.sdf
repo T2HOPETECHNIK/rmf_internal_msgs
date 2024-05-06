@@ -7,7 +7,7 @@
     <plugin name="slotcar" filename="libslotcar.so">
 
       <!-- Forward / Backward -->
-      <nominal_drive_speed>0.6</nominal_drive_speed>
+      <nominal_drive_speed>0.5</nominal_drive_speed>
       <nominal_drive_acceleration>0.5</nominal_drive_acceleration>
       <!-- Theoretical no-slip limit with current suspension: 0.8 -->
       <max_drive_acceleration>0.75</max_drive_acceleration>
