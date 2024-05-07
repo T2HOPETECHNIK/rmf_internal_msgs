@@ -116,12 +116,12 @@ conversions:
 rmf_fleet:
   name: "mir_mc_cssd"
   limits:
-    linear: [0.7, 0.3] # velocity, acceleration
+    linear: [0.5, 0.3] # velocity, acceleration
     angular: [1.0, 0.45]
   profile: # Robot profile is modelled as a circle
     footprint: 0.25
     vicinity: 0.25
-  reversible: False
+  reversible: True
   battery_system:
     voltage: 47.7
     capacity: 4000 #34.2
