@@ -156,9 +156,61 @@ rmf_fleet:
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
+    cssdmir002:
+      charger: "MC_CSSD_Charger_2"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        # base_url: "http://192.168.1.106/api/v2.0.0/"
+        base_url: "http://192.168.123.1/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        # mock: True
+    cssdmir003:
+      charger: "MC_CSSD_Charger_3"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        # base_url: "http://192.168.1.106/api/v2.0.0/"
+        base_url: "http://192.168.123.1/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        # mock: True
+    cssdmir004:
+      charger: "MC_CSSD_Charger_4"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        # base_url: "http://192.168.1.106/api/v2.0.0/"
+        base_url: "http://192.168.123.1/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        # mock: True
 
   robot_state_update_frequency: 1
   debug: False
+  lane_closures:
+    MB_CSSD_dirty_store:
+      target_wp: "MB_CSSD_Dirty_Store_Exit"
+      target_wp_map: "CSSD_MC-B1"
+      lane_entry_wp: "MB_B1_Part_D_Intersection"
+      lane_exit_wp: "MB_B1_Part_D_Entry"
+      robot_limit: 1 # no. of robots
+      threshold: 2.0 # metres
+    MB_CSSD_dirty_store_queue_0:
+      target_wp: "MB_CSSD_Dirty_1"
+      target_wp_map: "CSSD_MC-B1"
+      lane_entry_wp: "MB_CSSD_Dirty_1_Pickup"
+      lane_exit_wp: "MB_CSSD_Dirty_1"
+      robot_limit: 1 # no. of robots
+      threshold: 0.2 # metres
+    MB_CSSD_dirty_store_queue_1:
+      target_wp: "MB_CSSD_Dirty_2"
+      target_wp_map: "CSSD_MC-B1"
+      lane_entry_wp: "MB_CSSD_Dirty_2_Pickup"
+      lane_exit_wp: "MB_CSSD_Dirty_2"
+      robot_limit: 1 # no. of robots
+      threshold: 0.2 # metres
 
 fleet_manager:
   ip: "127.0.0.1"
