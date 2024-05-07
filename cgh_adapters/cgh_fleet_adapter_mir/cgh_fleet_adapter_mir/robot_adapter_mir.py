@@ -88,7 +88,7 @@ class LotDispatcher:
         pass
 
 
-class AreaTracker:
+class LanePolice:
     def __init__(self,
                  target_wp,
                  target_wp_pos,
@@ -215,7 +215,7 @@ class RobotAdapterMiR:
         node: Node,
         event_loop,
         lot_dispatcher,
-        area_tracker,
+        lane_trackers,
         debug=False
     ):
         self.name = name
@@ -261,7 +261,7 @@ class RobotAdapterMiR:
         self.last_known_status: MirStatus = status
         self.current_map = status.state.map
         self.fleet_config = fleet_config
-        self.area_tracker = area_tracker
+        self.lane_trackers = lane_trackers
 
         self.api.update_known_positions()
         self.api.positions_delete()
@@ -362,7 +362,9 @@ class RobotAdapterMiR:
                 self.update_handle.update(status.state, self.activity)
                 self.last_known_status = status
                 # Check if robot is within specified area
-                self.area_tracker.am_i_near(self.name, status.state.position)
+                if len(self.lane_trackers) > 0:
+                    for tracker in self.lane_trackers:
+                        tracker.am_i_near(self.name, status.state.position)
             else:
                 self.node.get_logger().info(
                     f'[{self.name}] Mission is None / Robot is localizing, '
