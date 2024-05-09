@@ -156,6 +156,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
     pickup_config = config_yaml['rmf_delivery']
     update_frequency = config_yaml['rmf_fleet']['robot_state_update_frequency']
     debug = config_yaml['rmf_fleet']['debug']
+    task_replan_interval = config_yaml['rmf_fleet'].get('reassign_task_interval', 300)  # seconds
 
     dispatch_zones = pickup_config['zones']
     refresh_interval = pickup_config.get('lot_refresh_interval', 2)  # hours
@@ -275,6 +276,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
             event_loop,
             lot_dispatcher,
             lane_trackers,
+            task_replan_interval,
             debug,
         ))
 

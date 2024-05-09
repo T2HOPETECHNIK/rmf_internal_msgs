@@ -114,9 +114,10 @@ rmf_fleet:
     clean: False
   finishing_request: "charge" # [park, charge, nothing]
   actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
+  reassign_task_interval: 300 # seconds, specify how often a task reassignment should be triggered in the fleet
   robots:
     mir001:
-    # #charger: "SCM_Parking_1"
+     #charger: "SCM_Parking_1"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
@@ -153,6 +154,12 @@ rmf_fleet:
       robot_limit: 2 # no. of robots
       threshold: 3.0 # metres
 
+  # area_threshold_m: 3.0 # metres
+  # robot_limit: 2 # robots
+  # target_wp: "L3_lift_lobby"
+  # target_wp_map: "CSSD_OT-L3"
+  # lane_entry_wp: "L3_lift_lobby_queue"
+  # lane_exit_wp: "L3_lift_lobby_wait"
 
 # Delivery configuration
 rmf_delivery:
