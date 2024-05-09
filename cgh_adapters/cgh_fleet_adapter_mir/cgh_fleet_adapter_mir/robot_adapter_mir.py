@@ -594,6 +594,9 @@ class RobotAdapterMiR:
         # If robot is disconnected and we are unable to retrieve any robot
         # status, we'll ignore all commands from RMF until robot is re-connected
         with self.disconnect_mutex:
+            self.node.get_logger().info(
+                f'[{self.name}] obtained disconnect mutex in navigate()'
+            )
             if self.disconnect:
                 self.node.get_logger().info(
                     f'Robot [{self.name}] received new navigation command while'
@@ -602,6 +605,9 @@ class RobotAdapterMiR:
                 )
                 self.replan_after_disconnect = True
                 return
+        self.node.get_logger().info(
+            f'[{self.name}] released disconnect mutex in navigate()'
+        )
 
         self.node.get_logger().info(
             f'New navigation command received for [{self.name}]')
@@ -881,6 +887,9 @@ class RobotAdapterMiR:
         # If robot is disconnected and we are unable to retrieve any robot
         # status, we'll ignore all commands from RMF until robot is re-connected
         with self.disconnect_mutex:
+            self.node.get_logger().info(
+                f'[{self.name}] obtained disconnect mutex in stop()'
+            )
             if self.disconnect:
                 self.node.get_logger().info(
                     f'Robot [{self.name}] received new stop command while'
@@ -889,6 +898,9 @@ class RobotAdapterMiR:
                 )
                 self.replan_after_disconnect = True
                 return
+        self.node.get_logger().info(
+            f'[{self.name}] released disconnect mutex in stop()'
+        )
 
         mission = self.mission
         if mission is not None:
