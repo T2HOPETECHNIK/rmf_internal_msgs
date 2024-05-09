@@ -1533,7 +1533,7 @@ class RobotAdapterMiR:
                     if round(seconds_passed)%30 == 0:
                         # If this is a latching fail alert, we re-publish a
                         # different alert
-                        if latching:
+                        if pickup.latching:
                             self.node.get_logger().info(
                                 f'[{self.name}] Re-publishing latch is stuck '
                                 f'warning alert after {round(seconds_passed)} '
