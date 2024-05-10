@@ -87,14 +87,20 @@ class MockLiftPLC():
         msg = {
             'update': 'lift_status',
             'data': {
-                'lift_name': 'clean_lift',
+                'lift_name': 'cgh-mc-romi-lf001',
                 'front_door': 1,
                 'rear_door': 1,
                 'current_mode': 4,
                 'current_floor': self.current_floor,
                 'direction': 2,
                 'destination_floor': self.destination,
-                'available_floors': ['CSSD_OT-B1', 'CSSD_OT-L3']}}
+                'available_floors': ['CSSD_OT-B1',
+                                     'CSSD_OT-L3',
+                                     'CSSD_MC-B1',
+                                     'CSSD_MC-L1',
+                                     'CSSD_MC-L2',
+                                     'CSSD_MC-L3',
+                                     'CSSD_MC-L4']}}
         json_msg = json.dumps(msg)
         self.mqtt_client.publish(self.sm_response_topic, json_msg)
 

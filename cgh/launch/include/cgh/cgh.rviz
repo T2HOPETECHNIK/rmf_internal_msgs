@@ -29,7 +29,7 @@ Panels:
     Name: Selection
   - Class: rmf_visualization_rviz2_plugins/SchedulePanel
     Finish: 600
-    Map: L3
+    Map: CSSD_OT-L3
     Name: SchedulePanel
     Topic: /rmf_visualization/parameters
 Visualization Manager:
@@ -86,9 +86,9 @@ Visualization Manager:
       Enabled: true
       Name: MarkerArray
       Namespaces:
-        deliveryRobot/labels/L3: true
-        deliveryRobot/lanes/L3: true
-        deliveryRobot/waypoints/L3: true
+        deliveryRobot/labels/CSSD_OT-L3: true
+        deliveryRobot/lanes/CSSD_OT-L3: true
+        deliveryRobot/waypoints/CSSD_OT-L3: true
       Topic:
         Depth: 5
         Durability Policy: Transient Local
@@ -100,12 +100,14 @@ Visualization Manager:
       Enabled: true
       Name: MarkerArray
       Namespaces:
-        L3_equipment_room_door: true
-        L3_equipment_room_door_text: true
-        L3_top_corridor_door: true
-        L3_top_corridor_door_text: true
-        clean_lift: true
-        clean_lift_text: true
+        cgh-mb-romi-dr001: true
+        cgh-mb-romi-dr001_text: true
+        cgh-mb-romi-dr002: true
+        cgh-mb-romi-dr002_text: true
+        cgh-mb-romi-dr003: true
+        cgh-mb-romi-dr003_text: true
+        cgh-mb-romi-lf001: true
+        cgh-mb-romi-lf001_text: true
       Topic:
         Depth: 5
         Durability Policy: Transient Local

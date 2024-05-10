@@ -55,7 +55,6 @@ class CGHLiftAdapter(Node):
         # Set start time for lift adapter to receive lift requests
         start_gap = config['fleet'].get('start_gap', 5)  # minutes
         self.start_gap_sec = start_gap * 60  # seconds
-        # self.adapter_start_time = self.get_clock().now() + Duration(seconds=start_gap*60)
 
         # Initialize status
         self.get_logger().info('Initializing with status.')
@@ -146,13 +145,15 @@ class CGHLiftAdapter(Node):
         if current_mode == LiftState.MODE_EMERGENCY or current_mode == LiftState.MODE_FIRE:
             alarm_msg = Bool()
             alarm_msg.data = True
+            self.get_logger().info(f'Publishing fire alarm!')
             self.fire_alarm_pub.publish(alarm_msg)
             self.fire_alarm_toggle = True
-        elif self.fire_alarm_toggle:
-            alarm_msg = Bool()
-            alarm_msg.data = False
-            self.fire_alarm_pub.publish(alarm_msg)
-            self.fire_alarm_toggle = False
+        # Uncomment if resumption behavior is expected
+        # elif self.fire_alarm_toggle:
+        #     alarm_msg = Bool()
+        #     alarm_msg.data = False
+        #     self.fire_alarm_pub.publish(alarm_msg)
+        #     self.fire_alarm_toggle = False
 
         if self.lift_request is not None:
             if self.lift_request.request_type == \

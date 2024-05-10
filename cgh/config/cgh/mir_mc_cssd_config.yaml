@@ -1,0 +1,220 @@
+# To init the ROS2 node names used in the script
+node_names:
+  robot_command_handle: "rmf_mir_fleet_command_handler"
+  fleet_state_publisher: "rmf_mir_fleet_state_publisher"
+  rmf_fleet_adapter: "CGHDeliveryAdapter"
+
+
+# Conversions between RMF data and MiR data
+conversions:
+  reference_coordinates:
+    CSSD_MC-B1:
+      rotation: 0.00593
+      scale: 1.04874
+      translation: [-163.25, 224.43]
+      # rmf: [[267.46, -172.899], # Door_1_Entry
+      #       [328.7447, -186.4197], # Door_2_Entry
+      #       [267.322, -191.8556], # Door_3_Entry
+      #       [249.8279, -172.5679]] # MC_Linen_4E
+
+      # mir: [[41.501, 45.36], # Door_1_Entry
+      #       [106.366, 30.852], # Door_2_Entry
+      #       [41.309, 25.048], # Door_3_Entry
+      #       [22.7, 45.63]] # MC_Linen_4E
+    CSSD_MC-L1:
+      rmf: [[277.155, -205.5765], # MC_Linen_1A
+            [271.2196, -207.8232], # MC_CSSD_1A_Clean
+            [291.2725, -212.4843], # MC_L1_Lift
+            [288.1875, -212.4173]] # MC_L1_Lift_Entry
+
+      mir: [[8.15, 10.55], # MC_Linen_1A
+            [1.754, 8.086], # MC_CSSD_1A_Clean
+            [23.05, 3.1], # MC_L1_Lift
+            [19.8, 3.05]] # MC_L1_Lift_Entry
+    #   # rotation: 0.0021
+    #   # scale: 1.06152
+    #   # # Before subtraction
+    #   # # translation: [-51.33, 108.717]
+    #   # translation: [-51.33, 108.717]
+    #   # # NOTE: Subtract [-221.14, -112.84] to traffic editor map
+    CSSD_MC-L2:
+      rmf: [[267.1436, -197.0235], # MC_CSSD_2D_Clean
+            [246.8994, -193.4984], # MC_Linen_2E
+            [287.8241, -207.4981], # Home_point
+            [322.6387, -179.163]] # MC_Linen_2A_A
+
+      mir: [[35.759, 19.517], # MC_CSSD_2D_Clean
+            [14.12, 23.2], # MC_Linen_2E
+            [57.9, 8.4], # Home_point
+            [94.934, 38.799]] # MC_Linen_2A_A
+    #   rotation: 0.00392
+    #   scale: 1.06934
+    #   # Before subtraction
+    #   #translation: [-16.269, 95.805]
+    #   translation: [-16.269, 95.805]
+    #   # NOTE: Add [-219.1, -125.59] to traffic editor map
+    CSSD_MC-L3:
+    #   rotation: 0.00054
+    #   scale: 1.05865
+    #   # Before subtraction
+    #   #translation: [9.772, 109.864]
+    #   translation: [-211.37, -1.706]
+    #   # NOTE: Add [-221.15, -111.57] to traffic editor map
+      rmf: [[266.3711, -194.271], # Door_1_Entry
+            [267.1821, -172.6106], # Door_3_Entry
+            [235.2491, -174.5367], # MC_Linen_3E_A
+            [329.1557, -159.7022]] # MC_Linen_3A
+
+      mir: [[57.8, 22.3], # Door_1_Entry
+            [58.65, 45.25], # Door_3_Entry
+            [24.89, 43.25], # MC_Linen_3E_A
+            [124.35, 59]] # MC_Linen_3A
+    CSSD_MC-L4:
+      # rotation: -0.00059
+      # scale: 1.06695
+      # # Before subtraction
+      # #translation: [-14.016, 84.861]
+      # translation: [-201.624, -51.13]
+      # # NOTE: Add [-215.64, -135.99] to traffic editor map
+      rmf: [[267.46, -172.899], # Door_1_Entry
+            [328.7447, -186.4197], # Door_2_Entry
+            [267.322, -191.8556], # Door_3_Entry
+            [249.8279, -172.5679]] # MC_Linen_4E
+
+      mir: [[41.501, 45.36], # Door_1_Entry
+            [106.366, 30.852], # Door_2_Entry
+            [41.309, 25.048], # Door_3_Entry
+            [22.7, 45.63]] # MC_Linen_4E
+
+  # RMF to MIR map names
+  maps:
+    CSSD_MC-B1: "CGH MC Basement 1"
+    CSSD_MC-L1: "CGH MC Level 1"
+    CSSD_MC-L2: "CGH MC Level 2"
+    CSSD_MC-L3: "CGH MC Level 3"
+    CSSD_MC-L4: "CGH MC Level 4"
+
+  missions:
+    move: "rmf_move" # This mission must be predefined
+    dock_and_charge: "rmf_dock_and_charge" # This mission must be predefined
+    localize: "rmf_localize"
+    go_to: "rmf_move_to_position"
+
+  # lift_positions:
+  #   lift_1: # Name of lift matching the navigation graph
+  #     L1:
+  #       name: "Level_1_Lift" # Name of lift position stored on the robot on this map
+  #       # tolerance: 0.3
+  #     L2:
+  #       name: "Level_2_Lift"
+
+  marker_types:
+    "charger": "Narrow asymmetric MiR500/1000 shelf"
+
+
+# RMF Fleet parameters
+rmf_fleet:
+  name: "mir_mc_cssd"
+  limits:
+    linear: [0.5, 0.3] # velocity, acceleration
+    angular: [1.0, 0.45]
+  profile: # Robot profile is modelled as a circle
+    footprint: 0.25
+    vicinity: 0.25
+  reversible: False
+  battery_system:
+    voltage: 47.7
+    capacity: 4000 #34.2
+    charging_current: 35
+  mechanical_system:
+    mass: 80.0
+    moment_of_inertia: 20.0
+    friction_coefficient: 0.0020
+  ambient_system:
+    power: 0.001
+  tool_system:
+    power: 0.001
+  recharge_threshold: 0.1
+  recharge_soc: 1.0
+  account_for_battery_drain: False
+  max_delay: 300.0
+  publish_fleet_state: 1.0 # Publish frequency (Hz) for the fleet state
+  task_capabilities: # Specify the types of RMF Tasks that robots in this fleet are capable of performing
+    loop: True
+    delivery: True
+    clean: False
+  finishing_request: "nothing" # [park, charge, nothing]
+  actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff"] # TODO change to cssd missions
+  robots:
+    cssdmir001:
+      charger: "MC_CSSD_Charger_1"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        # base_url: "http://192.168.1.106/api/v2.0.0/"
+        base_url: "http://192.168.123.1/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        # mock: True
+    cssdmir002:
+      charger: "MC_CSSD_Charger_2"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        # base_url: "http://192.168.1.106/api/v2.0.0/"
+        base_url: "http://192.168.123.1/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        # mock: True
+    cssdmir003:
+      charger: "MC_CSSD_Charger_3"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        # base_url: "http://192.168.1.106/api/v2.0.0/"
+        base_url: "http://192.168.123.1/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        # mock: True
+    cssdmir004:
+      charger: "MC_CSSD_Charger_4"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        # base_url: "http://192.168.1.106/api/v2.0.0/"
+        base_url: "http://192.168.123.1/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        # mock: True
+
+  robot_state_update_frequency: 1
+  debug: False
+  lane_closures:
+    MB_CSSD_dirty_store:
+      target_wp: "MB_CSSD_Dirty_Store_Exit"
+      target_wp_map: "CSSD_MC-B1"
+      lane_entry_wp: "MB_B1_Part_D_Intersection"
+      lane_exit_wp: "MB_B1_Part_D_Entry"
+      robot_limit: 1 # no. of robots
+      threshold: 2.0 # metres
+    MB_CSSD_dirty_store_queue_0:
+      target_wp: "MB_CSSD_Dirty_1"
+      target_wp_map: "CSSD_MC-B1"
+      lane_entry_wp: "MB_CSSD_Dirty_1_Pickup"
+      lane_exit_wp: "MB_CSSD_Dirty_1"
+      robot_limit: 1 # no. of robots
+      threshold: 0.2 # metres
+    MB_CSSD_dirty_store_queue_1:
+      target_wp: "MB_CSSD_Dirty_2"
+      target_wp_map: "CSSD_MC-B1"
+      lane_entry_wp: "MB_CSSD_Dirty_2_Pickup"
+      lane_exit_wp: "MB_CSSD_Dirty_2"
+      robot_limit: 1 # no. of robots
+      threshold: 0.2 # metres
+
+fleet_manager:
+  ip: "127.0.0.1"
+  port: 22014
+  user: "some_user"
+  password: "some_password"
+  ignore_speed_limit: True
