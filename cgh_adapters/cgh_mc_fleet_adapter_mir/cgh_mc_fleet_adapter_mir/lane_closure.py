@@ -2,17 +2,11 @@ import sys
 import yaml
 import math
 import threading
-import datetime
 import argparse
-from collections import OrderedDict
-import bisect
-from functools import total_ordering
-from zoneinfo import ZoneInfo
-
 from icecream import ic
 
 import rclpy
-from rclpy.node import Node, Publisher
+from rclpy.node import Node
 from rclpy.qos import qos_profile_system_default
 from rclpy.qos import QoSDurabilityPolicy as Durability
 from rclpy.qos import QoSHistoryPolicy as History
@@ -22,12 +16,7 @@ from rclpy.qos import QoSReliabilityPolicy as Reliability
 import rmf_adapter
 import rmf_adapter.easy_full_control as rmf_easy
 from rmf_fleet_msgs.msg import FleetState
-from rmf_fleet_msgs.msg import ClosedLanes
 from rmf_fleet_msgs.msg import LaneRequest
-from rmf_fleet_msgs.msg import ModeRequest
-from rmf_fleet_msgs.msg import RobotMode
-
-import numpy as np
 
 
 class LaneTracker:

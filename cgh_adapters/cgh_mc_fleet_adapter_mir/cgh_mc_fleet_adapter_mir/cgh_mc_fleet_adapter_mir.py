@@ -12,10 +12,16 @@ from functools import partial
 import rclpy
 import rclpy.node
 from rclpy.duration import Duration
+from rclpy.qos import qos_profile_system_default
+from rclpy.qos import QoSDurabilityPolicy as Durability
+from rclpy.qos import QoSHistoryPolicy as History
+from rclpy.qos import QoSProfile
+from rclpy.qos import QoSReliabilityPolicy as Reliability
 
 import rmf_adapter
 import rmf_adapter.easy_full_control as rmf_easy
 from rmf_adapter import Transformation
+from rmf_fleet_msgs.msg import ClosedLanes, LaneRequest
 from .robot_adapter_mir import RobotAdapterMiR
 
 ###############################################################################
@@ -151,6 +157,54 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdap
 
     fleet_config.server_uri = server_uri
     fleet_handle = adapter.add_easy_fleet(fleet_config)
+    fleet_name = fleet_config.fleet_name
+
+
+    # Lane closure pending robot proximity to a target waypoint
+    transient_qos = QoSProfile(
+        history=History.KEEP_LAST,
+        depth=1,
+        reliability=Reliability.RELIABLE,
+        durability=Durability.TRANSIENT_LOCAL,
+    )
+
+    closed_lanes_pub = cmd_node.create_publisher(
+        ClosedLanes, 'closed_lanes', qos_profile=transient_qos
+    )
+
+    closed_lanes = set()
+
+    def lane_request_cb(msg):
+        if msg.fleet_name and msg.fleet_name != fleet_name:
+            print(f'Ignoring lane request for fleet [{msg.fleet_name}]')
+            return
+
+        if msg.open_lanes:
+            print(f'Opening lanes: {msg.open_lanes}')
+
+        if msg.close_lanes:
+            print(f'Closing lanes: {msg.close_lanes}')
+
+        fleet_handle.more().open_lanes(msg.open_lanes)
+        fleet_handle.more().close_lanes(msg.close_lanes)
+
+        for lane_idx in msg.close_lanes:
+            closed_lanes.add(lane_idx)
+
+        for lane_idx in msg.open_lanes:
+            closed_lanes.remove(lane_idx)
+
+        state_msg = ClosedLanes()
+        state_msg.fleet_name = fleet_name
+        state_msg.closed_lanes = list(closed_lanes)
+        closed_lanes_pub.publish(state_msg)
+
+    lane_request_sub = cmd_node.create_subscription(
+        LaneRequest,
+        'lane_closure_requests',
+        lane_request_cb,
+        qos_profile=qos_profile_system_default,
+    )
 
     conversions = config_yaml['conversions']
     update_frequency = config_yaml['rmf_fleet']['robot_state_update_frequency']
@@ -190,7 +244,7 @@ def main(argv=sys.argv):
     args_without_ros = rclpy.utilities.remove_ros_args(argv)
 
     parser = argparse.ArgumentParser(
-        prog="cgh_fleet_adapter_mir",
+        prog="cgh_mc_fleet_adapter_mir",
         description="Configure and spin up fleet adapters for MiR 100 robots "
                     "that interface between the "
                     "MiR REST API, ROS2, and rmf_core!")

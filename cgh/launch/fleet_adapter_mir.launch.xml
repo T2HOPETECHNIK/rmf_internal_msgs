@@ -11,8 +11,8 @@
 
   <!-- Fleet adapter -->
   <group>
-    <node pkg="fleet_adapter_mir"
-          exec="fleet_adapter_mir"
+    <node pkg="cgh_mc_fleet_adapter_mir"
+          exec="cgh_mc_fleet_adapter_mir"
           args="-c $(var config_file) -n $(var nav_graph_file) -r $(var missions_file)"
           output="both">
 
