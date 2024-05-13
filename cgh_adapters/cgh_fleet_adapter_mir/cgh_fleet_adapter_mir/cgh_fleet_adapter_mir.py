@@ -164,6 +164,14 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
 
     event_loop = asyncio.new_event_loop()
 
+    # Add task replan to fleet adapter
+    def _reassign_dispatched_tasks():
+        fleet_handle.more().reassign_dispatched_tasks()
+        cmd_node.get_logger().info(
+            f'Fleet [{fleet_config.fleet_name}] trigger task reassignment!'
+        )
+    cmd_node.create_timer(task_replan_interval, _reassign_dispatched_tasks)
+
     # Create a lane request publisher
     closed_lanes = set()
     def lane_request_cb(msg):
@@ -276,7 +284,6 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
             event_loop,
             lot_dispatcher,
             lane_trackers,
-            task_replan_interval,
             debug,
         ))
 

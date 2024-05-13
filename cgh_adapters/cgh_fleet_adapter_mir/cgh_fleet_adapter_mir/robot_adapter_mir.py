@@ -216,7 +216,6 @@ class RobotAdapterMiR:
         event_loop,
         lot_dispatcher,
         lane_trackers,
-        reassign_task_interval,
         debug=False
     ):
         self.name = name
@@ -264,7 +263,6 @@ class RobotAdapterMiR:
         self.fleet_config = fleet_config
         self.lane_trackers = lane_trackers
         self.last_task_replan = self.node.get_clock().now()
-        self.reassign_task_interval = reassign_task_interval
 
         self.api.update_known_positions()
         self.api.positions_delete()
@@ -363,15 +361,6 @@ class RobotAdapterMiR:
                     (mission.localize and mission.done) or
                     not mission.localize):
                 self.update_handle.update(status.state, self.activity)
-                if more is not None:
-                    now = self.node.get_clock().now()
-                    interval_sec = (now.nanoseconds -
-                        self.last_task_replan.nanoseconds) / 1e9
-                    if interval_sec > self.reassign_task_interval:
-                        self.node.get_logger().info(
-                            f'[{self.name}] triggered dispatched task replan'
-                        )
-                        self.last_task_replan = now
                 self.last_known_status = status
                 # Check if robot is within specified area
                 if len(self.lane_trackers) > 0:
@@ -969,6 +958,9 @@ class RobotAdapterMiR:
                     f'loop.'
                 )
                 break
+            # This is a hack; we hardcoded the lift name here as we want to
+            # obtain some lift-specific configuration for the robot to decide
+            # which MIR position to localize to when switching map
             lift_name = 'cgh-mb-romi-lf001'
             # Find name of goal waypoint
             if not estimate.inside_lift:
