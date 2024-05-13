@@ -192,23 +192,23 @@ rmf_fleet:
   lane_closures:
     MB_CSSD_dirty_store:
       target_wp: "MB_CSSD_Dirty_Store_Exit"
-      target_wp_map: "CSSD_MC-B1"
+      target_map: "CSSD_MC-B1"
       lane_entry_wp: "MB_B1_Part_D_Intersection"
       lane_exit_wp: "MB_B1_Part_D_Entry"
       robot_limit: 1 # no. of robots
       threshold: 2.0 # metres
     MB_CSSD_dirty_store_queue_0:
-      target_wp: "MB_CSSD_Dirty_1"
-      target_wp_map: "CSSD_MC-B1"
-      lane_entry_wp: "MB_CSSD_Dirty_1_Pickup"
-      lane_exit_wp: "MB_CSSD_Dirty_1"
+      target_wp: "CSSD_Parking_6"
+      target_map: "CSSD_MC-B1"
+      lane_entry_wp: "CSSD_Parking_6_B"
+      lane_exit_wp: "CSSD_Parking_6"
       robot_limit: 1 # no. of robots
       threshold: 0.2 # metres
     MB_CSSD_dirty_store_queue_1:
-      target_wp: "MB_CSSD_Dirty_2"
-      target_wp_map: "CSSD_MC-B1"
-      lane_entry_wp: "MB_CSSD_Dirty_2_Pickup"
-      lane_exit_wp: "MB_CSSD_Dirty_2"
+      target_wp: "CSSD_Parking_5"
+      target_map: "CSSD_MC-B1"
+      lane_entry_wp: "CSSD_Parking_5_B"
+      lane_exit_wp: "CSSD_Parking_5"
       robot_limit: 1 # no. of robots
       threshold: 0.2 # metres
 
