@@ -21,6 +21,7 @@ setup(
         'console_scripts': [
             'cgh_mc_fleet_adapter_mir=cgh_mc_fleet_adapter_mir.cgh_mc_fleet_adapter_mir:main',
             'rmf_cart_delivery=cgh_mc_fleet_adapter_mir.rmf_cart_delivery:CartDelivery',
+            'lane_closure=cgh_mc_fleet_adapter_mir.lane_closure:main',
         ],
     },
 )
