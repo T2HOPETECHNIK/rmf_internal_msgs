@@ -1,0 +1,38 @@
+version: '3.8'
+ 
+services:
+  # Mosquitto broker
+  orio-mqtt-app:
+    image: orio-door_beacon-cgh:latest
+    entrypoint: ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    ports:
+      - 1883:1883
+      - 8883:8883
+      - 9001:9001
+    volumes:
+        - ./orio_configs/mosquitto/config:/mosquitto/config
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Beacon app
+  orio-beacon-app:
+    image: orio-door_beacon-cgh:latest
+    working_dir: /orio
+    entrypoint: ["python3", "beacon_mqtt_server.py", "-c", "configs/beacon_config.yaml"]
+    network_mode: "host"
+    privileged: true
+    volumes:
+      - ./orio_configs/beacon_config.yaml:/orio/configs/beacon_config.yaml
+    restart: always
+    depends_on:
+      orio-mqtt-app:
+        condition: service_started
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"   

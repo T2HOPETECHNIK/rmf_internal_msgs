@@ -1,3 +1,6 @@
 __pycache__/
 *.csr
 *.key
+*.tar
+*.tar.gz
+*.tar.xz
