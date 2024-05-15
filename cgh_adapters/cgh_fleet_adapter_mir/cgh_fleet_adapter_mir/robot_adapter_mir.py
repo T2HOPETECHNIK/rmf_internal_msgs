@@ -1950,12 +1950,15 @@ class RobotAdapterMiR:
 
     def robot_in_lift(self):
         pos = self.last_known_status.state.position
+        map = self.last_known_status.state.map
         dist = 1e9
         self.node.get_logger().info(
             f'Robot [{self.name}] positon: {pos}'
         )
         for lift_name, level in self.lift_positions.items():
             for level_name, level_data in level.items():
+                if level_name != map:
+                    continue
                 p_x = None
                 p_y = None
                 lift_pos_name = level_data['name']
