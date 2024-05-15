@@ -159,6 +159,21 @@ rmf_fleet:
 
   robot_state_update_frequency: 1
   debug: False
+  lane_closures:
+    MC_L2_lift_lobby_right_entry:
+      target_wp: "MC_L2_Lift_Entry"
+      target_map: "CSSD_MC-L2"
+      lane_entry_wp: "MC_L2_LiftLobby_Outside_Right"
+      lane_exit_wp: "MC_L2_LiftLobby_Outside"
+      robot_limit: 1 # no. of robots
+      threshold: 5.0 # metres
+    MC_L2_lift_lobby_left_entry:
+      target_wp: "MC_L2_Lift_Entry"
+      target_map: "CSSD_MC-L2"
+      lane_entry_wp: "MC_L2_LiftLobby_Outside_Left"
+      lane_exit_wp: "MC_L2_LiftLobby_Outside"
+      robot_limit: 1 # no. of robots
+      threshold: 5.0 # metres
 
 plugins:
   rmf_cart_delivery:
