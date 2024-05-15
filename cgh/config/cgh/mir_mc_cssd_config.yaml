@@ -186,6 +186,27 @@ rmf_fleet:
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
+    # For saving time when testing L2 deconfliction, can be removed
+    # cssdmir009:
+    #   charger: "MC_CSSD_Charger_4"
+    #   max_merge_waypoint_distance: 0.25
+    #   max_merge_lane_distance: 1.0
+    #   mir_config:
+    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
+    #     base_url: "http://192.168.123.1/api/v2.0.0/"
+    #     user: "application/json"
+    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    #     # mock: True
+    # cssdmir008:
+    #   charger: "MC_CSSD_Charger_3"
+    #   max_merge_waypoint_distance: 0.25
+    #   max_merge_lane_distance: 1.0
+    #   mir_config:
+    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
+    #     base_url: "http://192.168.123.1/api/v2.0.0/"
+    #     user: "application/json"
+    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    #     # mock: True
 
   robot_state_update_frequency: 1
   debug: False
@@ -211,6 +232,20 @@ rmf_fleet:
       lane_exit_wp: "CSSD_Parking_5"
       robot_limit: 1 # no. of robots
       threshold: 0.2 # metres
+    MC_L2_lift_lobby_right_entry:
+      target_wp: "MC_L2_Lift_Entry"
+      target_map: "CSSD_MC-L2"
+      lane_entry_wp: "MC_L2_LiftLobby_Outside_Right"
+      lane_exit_wp: "MC_L2_LiftLobby_Outside"
+      robot_limit: 1 # no. of robots
+      threshold: 5.0 # metres
+    MC_L2_lift_lobby_left_entry:
+      target_wp: "MC_L2_Lift_Entry"
+      target_map: "CSSD_MC-L2"
+      lane_entry_wp: "MC_L2_LiftLobby_Outside_Left"
+      lane_exit_wp: "MC_L2_LiftLobby_Outside"
+      robot_limit: 1 # no. of robots
+      threshold: 5.0 # metres
 
 fleet_manager:
   ip: "127.0.0.1"

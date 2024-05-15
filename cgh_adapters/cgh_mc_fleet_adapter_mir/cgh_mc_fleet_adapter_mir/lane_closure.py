@@ -170,8 +170,8 @@ def main(argv=sys.argv):
     args_without_ros = rclpy.utilities.remove_ros_args(argv)
 
     parser = argparse.ArgumentParser(
-        prog='rmf_charging_schedule',
-        description='Manage a fixed 24-hour charger schedule rotation',
+        prog='rmf_lane_closure',
+        description='Check for lane closure requests from fleet',
     )
     parser.add_argument(
         '-c',
