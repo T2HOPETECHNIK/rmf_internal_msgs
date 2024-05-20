@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-package_name = 'fleet_adapter_mir_tasks'
+package_name = 'cgh_fleet_adapter_mir_tasks'
 
 setup(
     name=package_name,
@@ -19,7 +19,8 @@ setup(
     license='Apache License 2.0',
     entry_points={
         'console_scripts': [
-            'dispatch_delivery = fleet_adapter_mir_tasks.dispatch_delivery:main'
+            'dispatch_delivery = cgh_fleet_adapter_mir_tasks.dispatch_delivery:main',
+            'dispatch_milkrun_delivery = cgh_fleet_adapter_mir_tasks.dispatch_milkrun_delivery:main'
         ],
     },
 )

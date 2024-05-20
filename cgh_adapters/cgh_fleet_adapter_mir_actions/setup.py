@@ -1,6 +1,6 @@
 from setuptools import setup
 
-package_name = 'fleet_adapter_mir_actions'
+package_name = 'cgh_fleet_adapter_mir_actions'
 
 setup(
     name=package_name,
