@@ -26,7 +26,7 @@ import rmf_adapter.easy_full_control as rmf_easy
 from rmf_adapter import Transformation
 from icecream import ic
 import numpy as np
-from .robot_adapter_mir import RobotAdapterMiR, LotDispatcher, AreaTracker
+from .robot_adapter_mir import RobotAdapterMiR, LotDispatcher, LanePolice
 
 ###############################################################################
 # HELPER FUNCTIONS AND CLASSES
@@ -156,6 +156,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
     pickup_config = config_yaml['rmf_delivery']
     update_frequency = config_yaml['rmf_fleet']['robot_state_update_frequency']
     debug = config_yaml['rmf_fleet']['debug']
+    task_replan_interval = config_yaml['rmf_fleet'].get('reassign_task_interval', 300)  # seconds
 
     dispatch_zones = pickup_config['zones']
     refresh_interval = pickup_config.get('lot_refresh_interval', 2)  # hours
@@ -163,28 +164,34 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
 
     event_loop = asyncio.new_event_loop()
 
+    # Add task replan to fleet adapter
+    def _reassign_dispatched_tasks():
+        fleet_handle.more().reassign_dispatched_tasks()
+        cmd_node.get_logger().info(
+            f'Fleet [{fleet_config.fleet_name}] trigger task reassignment!'
+        )
+    cmd_node.create_timer(task_replan_interval, _reassign_dispatched_tasks)
+
     # Create a lane request publisher
-    area_threshold_m = config_yaml['rmf_fleet']['area_threshold_m']
-    robot_limit = config_yaml['rmf_fleet']['robot_limit']
-    target_wp = config_yaml['rmf_fleet']['target_wp']
-    target_wp_map = config_yaml['rmf_fleet']['target_wp_map']
-    lane_entry_wp = config_yaml['rmf_fleet']['lane_entry_wp']
-    lane_exit_wp = config_yaml['rmf_fleet']['lane_exit_wp']
-    
     closed_lanes = set()
     def lane_request_cb(msg):
-        if msg.fleet_name is None or msg.fleet_name != fleet_handle.more().fleet_name:
+        if (msg.fleet_name is None or
+            msg.fleet_name != fleet_handle.more().fleet_name):
             return
 
         fleet_handle.more().open_lanes(msg.open_lanes)
         fleet_handle.more().close_lanes(msg.close_lanes)
 
         for lane_idx in msg.close_lanes:
-            ic(f'Closing lane [{lane_idx}]')
+            cmd_node.get_logger().debug(
+                f'Fleet [{fleet_handle.more().fleet_name}]: '
+                f'Closing lane index [{lane_idx}]')
             closed_lanes.add(lane_idx)
 
         for lane_idx in msg.open_lanes:
-            ic(f'Opening lane [{lane_idx}]')
+            cmd_node.get_logger().debug(
+                f'Fleet [{fleet_handle.more().fleet_name}]: '
+                f'Opening lane index [{lane_idx}]')
             closed_lanes.remove(lane_idx)
 
         state_msg = ClosedLanes()
@@ -206,44 +213,60 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
         lane_request_cb,
         qos_profile=qos_profile_system_default,
     )
-    target_lane = None
-    rmf_graph = fleet_config.graph
-    lane_entry_wp_idx = rmf_graph.find_waypoint(lane_entry_wp).index
-    lane_exit_wp_idx = rmf_graph.find_waypoint(lane_exit_wp).index
-    for i in range(rmf_graph.num_lanes):
-        graph_lane = rmf_graph.get_lane(i)
-        if graph_lane.entry.waypoint_index != lane_entry_wp_idx:
-            continue
-        if graph_lane.exit.waypoint_index != lane_exit_wp_idx:
-            continue
-        # We've got our lane
-        target_lane = graph_lane.index
-        cmd_node.get_logger().info(f'Tracking target lane id [{target_lane}]')
-        break
-    assert target_lane is not None, (
-        f'Unable to find target lane id!'
-    )
 
-    target_wp_pos = None
-    transform = fleet_config.transformations_to_robot_coordinates
-    transform_current_map = transform.get(target_wp_map)
-    rmf_pose = rmf_graph.find_waypoint(target_wp).location
-    new_rmf_pose = np.array([rmf_pose[0], rmf_pose[1], 0.0])
-    target_wp_pos = transform_current_map.apply(new_rmf_pose)
-    assert target_wp_pos is not None, (
-        f'Unable to find target waypoint mir pos!'
-    )
+    lane_closures = config_yaml['rmf_fleet'].get('lane_closures')
+    lane_trackers = []
+    if lane_closures is not None:
+        transform = fleet_config.transformations_to_robot_coordinates
+        for closure_name, closure_data in lane_closures.items():
+            lane_entry_wp = closure_data['lane_entry_wp']
+            lane_exit_wp = closure_data['lane_exit_wp']
+            threshold = closure_data['threshold']
+            robot_limit = closure_data['robot_limit']
 
-    area_tracker = AreaTracker(
-        target_wp,
-        target_wp_pos,
-        target_lane,
-        area_threshold_m,
-        robot_limit,
-        closed_lanes_pub,
-        fleet_handle,
-        rmf_graph,
-        closed_lanes)
+            # Find the target lane index for each lane closure
+            target_lane = None
+            rmf_graph = fleet_config.graph
+            lane_entry_wp_idx = rmf_graph.find_waypoint(lane_entry_wp).index
+            lane_exit_wp_idx = rmf_graph.find_waypoint(lane_exit_wp).index
+            for i in range(rmf_graph.num_lanes):
+                graph_lane = rmf_graph.get_lane(i)
+                if graph_lane.entry.waypoint_index != lane_entry_wp_idx:
+                    continue
+                if graph_lane.exit.waypoint_index != lane_exit_wp_idx:
+                    continue
+                # We've got our lane
+                target_lane = graph_lane.index
+                cmd_node.get_logger().info(
+                    f'Tracking target lane id [{target_lane}]')
+                break
+            assert target_lane is not None, (
+                f'Unable to find target lane id!'
+            )
+
+            # Find the target waypoint position for each lane closure
+            target_wp_pos = None
+            target_wp = closure_data['target_wp']
+            target_wp_map = closure_data['target_wp_map']
+            transform_current_map = transform.get(target_wp_map)
+            rmf_pose = rmf_graph.find_waypoint(target_wp).location
+            new_rmf_pose = np.array([rmf_pose[0], rmf_pose[1], 0.0])
+            target_wp_pos = transform_current_map.apply(new_rmf_pose)
+            assert target_wp_pos is not None, (
+                f'Unable to find target waypoint mir pos!'
+            )
+
+            lane_trackers.append(LanePolice(
+                target_wp,
+                target_wp_pos,
+                target_lane,
+                threshold,
+                robot_limit,
+                closed_lanes_pub,
+                fleet_handle,
+                rmf_graph,
+                closed_lanes)
+            )
 
     robots_handles = []
     for robot_name, rmf_config in fleet_config.known_robot_configurations.items():
@@ -260,7 +283,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions, arg_server_u
             cmd_node,
             event_loop,
             lot_dispatcher,
-            area_tracker,
+            lane_trackers,
             debug,
         ))
 

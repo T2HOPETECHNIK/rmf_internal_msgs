@@ -443,59 +443,53 @@ levels:
     - - 37
       - 36
       - {mutex: storage_room, speed_limit: 0.001}
-    - - 38
-      - 39
-      - {mutex: storage_room, speed_limit: 0.001}
-    - - 39
-      - 38
-      - {mutex: storage_room, speed_limit: 0.001}
     - - 15
-      - 40
+      - 38
       - {speed_limit: 0.001}
-    - - 40
+    - - 38
       - 15
       - {speed_limit: 0.001}
     - - 16
-      - 41
+      - 39
       - {speed_limit: 0.001}
-    - - 41
+    - - 39
       - 16
       - {speed_limit: 0.001}
     - - 17
-      - 42
+      - 40
       - {speed_limit: 0.001}
-    - - 42
+    - - 40
       - 17
       - {speed_limit: 0.001}
     - - 18
-      - 43
+      - 41
       - {speed_limit: 0.001}
-    - - 43
+    - - 41
       - 18
       - {speed_limit: 0.001}
+    - - 42
+      - 43
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+    - - 43
+      - 42
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
     - - 44
       - 45
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+      - {mutex: OT9}
     - - 45
       - 44
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
-    - - 46
-      - 47
       - {mutex: OT9}
-    - - 47
+    - - 45
       - 46
-      - {mutex: OT9}
-    - - 47
-      - 48
-      - {mutex: OT9, speed_limit: 0.001}
-    - - 48
-      - 47
       - {mutex: OT9, speed_limit: 0.001}
     - - 46
-      - 49
+      - 45
       - {mutex: OT9, speed_limit: 0.001}
-    - - 49
-      - 46
+    - - 44
+      - 47
+      - {mutex: OT9, speed_limit: 0.001}
+    - - 47
+      - 44
       - {mutex: OT9, speed_limit: 0.001}
     - - 9
       - 2
@@ -503,44 +497,44 @@ levels:
     - - 2
       - 9
       - {}
+    - - 48
+      - 49
+      - {speed_limit: 0.001}
+    - - 49
+      - 48
+      - {speed_limit: 0.001}
     - - 50
       - 51
       - {speed_limit: 0.001}
     - - 51
       - 50
       - {speed_limit: 0.001}
-    - - 52
-      - 53
-      - {speed_limit: 0.001}
-    - - 53
+    - - 51
       - 52
-      - {speed_limit: 0.001}
-    - - 53
-      - 54
       - {}
-    - - 54
-      - 53
+    - - 52
+      - 51
       - {}
     - - 3
       - 4
       - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
+    - - 53
+      - 54
+      - {mutex: storage_room, speed_limit: 0.001}
+    - - 54
+      - 53
+      - {mutex: storage_room, speed_limit: 0.001}
+    - - 37
+      - 54
+      - {mutex: storage_room}
+    - - 54
+      - 37
+      - {mutex: storage_room}
     - - 55
-      - 56
-      - {mutex: storage_room, speed_limit: 0.001}
-    - - 56
-      - 55
-      - {mutex: storage_room, speed_limit: 0.001}
-    - - 39
-      - 56
-      - {mutex: storage_room}
-    - - 56
-      - 39
-      - {mutex: storage_room}
-    - - 57
       - 9
       - {}
     - - 9
-      - 57
+      - 55
       - {}
     - - 9
       - 10
@@ -548,303 +542,306 @@ levels:
     - - 10
       - 9
       - {}
+    - - 56
+      - 57
+      - {mutex: L3_lift_lobby_queue}
+    - - 57
+      - 56
+      - {mutex: L3_lift_lobby_queue}
     - - 58
       - 59
-      - {mutex: L3_lift_lobby_queue}
+      - {mutex: L3_lift_lobby}
     - - 59
       - 58
-      - {mutex: L3_lift_lobby_queue}
-    - - 60
-      - 61
       - {mutex: L3_lift_lobby}
-    - - 61
+    - - 59
       - 60
       - {mutex: L3_lift_lobby}
-    - - 61
-      - 62
+    - - 60
+      - 59
       - {mutex: L3_lift_lobby}
-    - - 62
+    - - 56
       - 61
-      - {mutex: L3_lift_lobby}
-    - - 58
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+    - - 61
+      - 56
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+    - - 57
+      - 62
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+    - - 62
+      - 57
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+    - - 60
       - 63
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+      - {mutex: L3_lift_lobby, speed_limit: 0.001}
     - - 63
-      - 58
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+      - 60
+      - {mutex: L3_lift_lobby, speed_limit: 0.001}
     - - 59
       - 64
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+      - {mutex: L3_lift_lobby, speed_limit: 0.001}
     - - 64
       - 59
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
-    - - 62
+      - {mutex: L3_lift_lobby, speed_limit: 0.001}
+    - - 58
       - 65
       - {mutex: L3_lift_lobby, speed_limit: 0.001}
     - - 65
-      - 62
-      - {mutex: L3_lift_lobby, speed_limit: 0.001}
-    - - 61
-      - 66
+      - 58
       - {mutex: L3_lift_lobby, speed_limit: 0.001}
     - - 66
-      - 61
-      - {mutex: L3_lift_lobby, speed_limit: 0.001}
-    - - 60
       - 67
-      - {mutex: L3_lift_lobby, speed_limit: 0.001}
+      - {mutex: storage_room}
     - - 67
-      - 60
-      - {mutex: L3_lift_lobby, speed_limit: 0.001}
-    - - 36
-      - 68
+      - 66
+      - {mutex: storage_room}
+    - - 67
+      - 54
+      - {mutex: storage_room}
+    - - 54
+      - 67
       - {mutex: storage_room}
     - - 68
-      - 36
+      - 66
       - {mutex: storage_room}
-    - - 68
-      - 56
-      - {mutex: storage_room}
-    - - 56
+    - - 66
       - 68
       - {mutex: storage_room}
-    - - 69
-      - 36
-      - {mutex: storage_room, speed_limit: 0.001}
-    - - 36
-      - 69
-      - {mutex: storage_room, speed_limit: 0.001}
     - - 4
-      - 60
+      - 58
       - {mutex: L3_lift_lobby}
-    - - 60
+    - - 58
       - 4
       - {mutex: L3_lift_lobby}
+    - - 69
+      - 70
+      - {door_name: cgh-mb-romi-dr002, is_bidirectional: false}
     - - 70
       - 71
-      - {door_name: cgh-mb-romi-dr002, is_bidirectional: false}
+      - {is_bidirectional: false}
     - - 71
       - 72
-      - {is_bidirectional: false}
-    - - 72
-      - 73
       - {door_name: cgh-mb-romi-dr002, is_bidirectional: false}
+    - - 72
+      - 69
+      - {is_bidirectional: false}
     - - 73
-      - 70
-      - {is_bidirectional: false}
-    - - 74
-      - 75
-      - {is_bidirectional: false, mutex: storage_room_enter_1}
-    - - 76
       - 74
-      - {is_bidirectional: false}
-    - - 77
-      - 78
-      - {mutex: storage_room, speed_limit: 0.001}
-    - - 78
-      - 77
-      - {mutex: storage_room, speed_limit: 0.001}
+      - {is_bidirectional: false, mutex: storage_room_enter_1}
     - - 75
-      - 79
-      - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, mutex: storage_room_enter_0}
-    - - 39
-      - 80
+      - 73
+      - {is_bidirectional: false}
+    - - 76
+      - 77
       - {mutex: storage_room}
-    - - 80
-      - 39
-      - {mutex: storage_room}
-    - - 80
+    - - 77
       - 76
-      - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, mutex: storage_room}
+      - {mutex: storage_room}
+    - - 74
+      - 78
+      - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, mutex: storage_room_enter_0}
+    - - 37
+      - 79
+      - {mutex: storage_room}
     - - 79
-      - 39
+      - 37
+      - {mutex: storage_room}
+    - - 79
+      - 75
+      - {door_name: cgh-mb-romi-dr001, is_bidirectional: false, mutex: storage_room}
+    - - 78
+      - 37
       - {is_bidirectional: false, mutex: storage_room}
     - - 18
+      - 80
+      - {}
+    - - 80
+      - 18
+      - {}
+    - - 80
       - 81
       - {}
     - - 81
-      - 18
+      - 80
       - {}
-    - - 81
+    - - 52
       - 82
       - {}
     - - 82
-      - 81
+      - 52
       - {}
-    - - 54
-      - 83
+    - - 72
+      - 80
+      - {}
+    - - 80
+      - 72
       - {}
     - - 83
-      - 54
+      - 72
       - {}
-    - - 73
-      - 81
+    - - 72
+      - 83
       - {}
-    - - 81
-      - 73
+    - - 70
+      - 52
       - {}
-    - - 84
-      - 73
+    - - 52
+      - 70
       - {}
-    - - 73
+    - - 67
       - 84
-      - {}
-    - - 71
-      - 54
-      - {}
-    - - 54
-      - 71
-      - {}
-    - - 68
+      - {mutex: storage_room}
+    - - 84
+      - 67
+      - {mutex: storage_room}
+    - - 79
       - 85
-      - {mutex: storage_room, speed_limit: 0.001}
+      - {mutex: storage_room}
     - - 85
-      - 68
-      - {mutex: storage_room, speed_limit: 0.001}
-    - - 80
-      - 86
+      - 79
       - {mutex: storage_room}
-    - - 86
-      - 80
-      - {mutex: storage_room}
-    - - 76
-      - 5
-      - {is_bidirectional: false, mutex: storage_room_enter_1}
     - - 14
-      - 87
+      - 86
       - {}
-    - - 87
+    - - 86
       - 14
       - {}
-    - - 87
-      - 88
-      - {}
-    - - 88
+    - - 86
       - 87
       - {}
+    - - 87
+      - 86
+      - {}
     - - 5
-      - 89
-      - {}
-    - - 89
-      - 5
-      - {}
-    - - 89
-      - 74
-      - {mutex: storage_room_enter_1}
-    - - 74
-      - 89
-      - {mutex: storage_room_enter_1}
-    - - 3
-      - 58
-      - {mutex: L3_lift_lobby_queue}
-    - - 58
-      - 3
-      - {mutex: L3_lift_lobby_queue}
-    - - 46
-      - 90
-      - {is_bidirectional: false, mutex: OT9}
-    - - 45
-      - 46
-      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
-    - - 90
-      - 45
-      - {is_bidirectional: false, mutex: Beacon_1}
-    - - 50
       - 88
       - {}
     - - 88
-      - 50
+      - 5
+      - {}
+    - - 88
+      - 73
+      - {is_bidirectional: false, mutex: storage_room_enter_2}
+    - - 3
+      - 56
+      - {mutex: L3_lift_lobby_queue}
+    - - 56
+      - 3
+      - {mutex: L3_lift_lobby_queue}
+    - - 44
+      - 89
+      - {is_bidirectional: false, mutex: OT9}
+    - - 43
+      - 44
+      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
+    - - 89
+      - 43
+      - {is_bidirectional: false, mutex: Beacon_1}
+    - - 48
+      - 87
+      - {}
+    - - 87
+      - 48
       - {}
     - - 3
-      - 91
+      - 90
       - {mutex: L3_lift_lobby_queue}
-    - - 91
+    - - 90
       - 3
       - {mutex: L3_lift_lobby_queue}
-    - - 62
-      - 92
+    - - 60
+      - 91
       - {mutex: L3_lift_lobby}
-    - - 92
-      - 62
+    - - 91
+      - 60
       - {mutex: L3_lift_lobby}
     - - 3
-      - 93
+      - 92
       - {mutex: L3_lift_lobby_queue}
-    - - 93
+    - - 92
       - 3
       - {mutex: L3_lift_lobby_queue}
-    - - 93
-      - 45
+    - - 92
+      - 43
       - {mutex: L3_lift_lobby_queue}
+    - - 43
+      - 92
+      - {mutex: L3_lift_lobby_queue}
+    - - 92
+      - 93
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+    - - 93
+      - 92
+      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
     - - 45
-      - 93
-      - {mutex: L3_lift_lobby_queue}
-    - - 93
       - 94
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
+      - {mutex: OT9}
     - - 94
-      - 93
-      - {mutex: L3_lift_lobby_queue, speed_limit: 0.001}
-    - - 47
+      - 45
+      - {mutex: OT9}
+    - - 94
       - 95
-      - {mutex: OT9}
+      - {mutex: OT9, speed_limit: 0.001}
     - - 95
-      - 47
-      - {mutex: OT9}
-    - - 95
-      - 96
+      - 94
       - {mutex: OT9, speed_limit: 0.001}
     - - 96
-      - 95
-      - {mutex: OT9, speed_limit: 0.001}
-    - - 97
-      - 98
-      - {speed_limit: 0.001}
-    - - 98
       - 97
       - {speed_limit: 0.001}
-    - - 98
+    - - 97
+      - 96
+      - {speed_limit: 0.001}
+    - - 97
       - 15
       - {}
     - - 15
-      - 98
+      - 97
       - {}
+    - - 97
+      - 48
+      - {}
+    - - 48
+      - 97
+      - {}
+    - - 89
+      - 98
+      - {is_bidirectional: false}
     - - 98
-      - 50
-      - {}
-    - - 50
-      - 98
-      - {}
-    - - 90
+      - 43
+      - {is_bidirectional: false, mutex: Beacon_1}
+    - - 76
+      - 67
+      - {mutex: storage_room}
+    - - 67
+      - 76
+      - {mutex: storage_room}
+    - - 1
       - 99
       - {is_bidirectional: false}
     - - 99
-      - 45
-      - {is_bidirectional: false, mutex: Beacon_1}
-    - - 77
-      - 68
-      - {mutex: storage_room}
-    - - 68
-      - 77
-      - {mutex: storage_room}
-    - - 1
-      - 100
-      - {is_bidirectional: false}
-    - - 100
       - 2
-      - {is_bidirectional: false}
+      - {is_bidirectional: false, mutex: L3_lift_lobby_hold}
     - - 4
-      - 100
+      - 99
       - {is_bidirectional: false, mutex: L3_lift_lobby}
     - - 3
-      - 101
-      - {is_bidirectional: false}
-    - - 101
       - 100
-      - {is_bidirectional: false}
+      - {is_bidirectional: false, mutex: L3_lift_lobby_queue}
+    - - 100
+      - 99
+      - {is_bidirectional: false, mutex: L3_lift_lobby}
     - - 3
       - 2
       - {is_bidirectional: false}
+    - - 75
+      - 101
+      - {is_bidirectional: false, mutex: storage_room_enter_1}
+    - - 101
+      - 5
+      - {is_bidirectional: false, mutex: storage_room_enter_1}
+    - - 73
+      - 101
+      - {is_bidirectional: false, mutex: storage_room_enter_1}
     vertices:
     - - 46.77217631115758
       - -38.39250244110132
@@ -956,12 +953,6 @@ levels:
     - - 25.132917826447493
       - -35.55047182875632
       - {dock_name: '', dropoff_ingestor: OT3-4_PrepRm-A, name: OT3-4_PrepRm-A}
-    - - 11.8717479749381
-      - -35.2839886896429
-      - {mutex: storage_room, name: SCM-B_Pickup, pickup_dispenser: SCM-B}
-    - - 11.852397558277975
-      - -36.57616581699407
-      - {dock_name: '', dropoff_ingestor: SCM-B, mutex: storage_room, name: SCM-B}
     - - 13.675446603644591
       - -36.65381071622698
       - {dock_name: '', dropoff_ingestor: SCM-A, mutex: storage_room, name: SCM-A}
@@ -1058,6 +1049,9 @@ levels:
       - -43.37433755455308
       - {dock_name: '', dropoff_ingestor: OT_LiftLobby-A, mutex: L3_lift_lobby, name: OT_LiftLobby-A,
         spawn_robot_name: CSSD16_dispensable, spawn_robot_type: MIRCart}
+    - - 11.8717479749381
+      - -35.2839886896429
+      - {mutex: storage_room, name: SCM-B_Pickup, pickup_dispenser: SCM-B}
     - - 13.09393337958253
       - -35.291227367259395
       - {mutex: storage_room, name: ''}
@@ -1086,8 +1080,8 @@ levels:
     - - 17.052533255082395
       - -35.77622736627533
       - {dock_name: '', name: SCM_out}
-    - - 10.702975046638468
-      - -35.86531730564263
+    - - 11.786491889356675
+      - -36.52612916385479
       - {mutex: storage_room, name: ''}
     - - 10.321625057014451
       - -36.49479807414646
@@ -1126,7 +1120,7 @@ levels:
       - {name: Beacon_3}
     - - 21.773173492846094
       - -33.80475434660022
-      - {name: SCM_Entry}
+      - {mutex: storage_room_enter_2, name: SCM_Entry}
     - - 44.13206909098755
       - -54.80554643148417
       - {mutex: Beacon_1, name: Beacon_1}
@@ -1163,6 +1157,9 @@ levels:
     - - 45.669335167967624
       - -43.17897079463139
       - {mutex: L3_lift_lobby, name: L3_lift_lobby}
+    - - 19.81501470597189
+      - -35.326960814561964
+      - {mutex: storage_room_enter_1, name: SCM_Exit}
 lifts:
   cgh-mb-romi-lf001:
     dims: [1.536, 2.346]

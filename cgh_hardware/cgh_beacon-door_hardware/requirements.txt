@@ -1,0 +1,3 @@
+gpiod==1.5.4
+paho-mqtt==1.5.0
+PyYAML==6.0.1

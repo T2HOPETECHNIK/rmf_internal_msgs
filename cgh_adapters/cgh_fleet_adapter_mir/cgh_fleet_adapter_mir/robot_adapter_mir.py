@@ -10,7 +10,10 @@ import json
 import datetime
 from rmf_adapter.robot_update_handle import Tier
 import rmf_adapter.easy_full_control as rmf_easy
-from rmf_fleet_msgs.msg import DeliveryAlert, DeliveryAlertCategory, DeliveryAlertTier, DeliveryAlertAction
+from rmf_fleet_msgs.msg import DeliveryAlert
+from rmf_fleet_msgs.msg import DeliveryAlertCategory
+from rmf_fleet_msgs.msg import DeliveryAlertTier
+from rmf_fleet_msgs.msg import DeliveryAlertAction
 from rmf_fleet_msgs.msg import ClosedLanes
 import rclpy
 import rclpy.node as Node
@@ -38,9 +41,9 @@ class PickupState(enum.IntEnum):
 @dataclass
 class Pickup:
     state: PickupState
-    type: str # delivery_pickup, delivery_sequential_lot_pickup or delivery_area_pickup
+    type: str # indicates 1:1 or sequential or area pickup
     pickup_zone: str # name of the pickup area
-    pickup_points: list[str] # contains either a single pickup point or list of pickup points
+    pickup_points: list[str] # contains a single or list of pickup points
     cart_id: str
     detected_id: None
     execution: Any
@@ -85,7 +88,7 @@ class LotDispatcher:
         pass
 
 
-class AreaTracker:
+class LanePolice:
     def __init__(self,
                  target_wp,
                  target_wp_pos,
@@ -117,18 +120,14 @@ class AreaTracker:
 
     def i_am_near(self, robot_name):
         if robot_name not in self.robots_nearby:
-            # ic(f'Robot [{robot_name}] is near to target waypoint {self.target_wp}, added to list')
             self.robots_nearby.add(robot_name)
             if len(self.robots_nearby) >= self.limit:
-                # ic(f'[{len(self.robots_nearby)}] in the area, >= the limit of [{self.limit}], closing lane [{self.target_lane}]')
                 self.close_lane()
 
     def i_am_far(self, robot_name):
         if robot_name in self.robots_nearby:
-            # ic(f'Robot [{robot_name}] is away from target waypoint {self.target_wp}, removed from list')
             self.robots_nearby.remove(robot_name)
             if len(self.robots_nearby) < self.limit:
-                # ic(f'Less than [{self.limit}] robots in the area, opening lane [{self.target_lane}]')
                 self.open_lane()
 
     def close_lane(self):
@@ -167,11 +166,18 @@ def parallel(f):
 
 
 class MissionHandle:
-    def __init__(self, execution, docking=False, localize=False, charger=None, mission_start_time=None):
+    def __init__(self,
+                 execution,
+                 docking=False,
+                 localize=False,
+                 charger=None,
+                 exit_lift=None,
+                 mission_start_time=None):
         self.execution = execution
         self.docking = docking
         self.localize = localize
         self.charger = charger
+        self.exit_lift = exit_lift
         self.mission_start_time = mission_start_time
         self.done = False
         # mission_queue_id gets set asynchronously
@@ -209,7 +215,7 @@ class RobotAdapterMiR:
         node: Node,
         event_loop,
         lot_dispatcher,
-        area_tracker,
+        lane_trackers,
         debug=False
     ):
         self.name = name
@@ -219,7 +225,10 @@ class RobotAdapterMiR:
             depth=10,
             reliability=Reliability.RELIABLE,
             durability=Durability.TRANSIENT_LOCAL)
-        self.alert_publisher = self.node.create_publisher(DeliveryAlert, '/delivery_alert_request', transient_qos)
+        self.alert_publisher = self.node.create_publisher(
+            DeliveryAlert,
+            '/delivery_alert_request',
+            transient_qos)
         self.alert_id_action_dict = {}
         self.alert_sub = self.node.create_subscription(
                 DeliveryAlert,
@@ -231,13 +240,19 @@ class RobotAdapterMiR:
         self.debug = debug
 
         self.disconnect = False
+        self.disconnect_mutex = Lock()
+        self.replan_after_disconnect = False
 
         prefix = mir_config['base_url']
         headers = {
             'Content-Type': mir_config['user'],
             'Authorization': mir_config['password'],
         }
-        self.api: MirAPI = MirAPI(name, prefix, headers, conversions, rmf_missions)
+        self.api: MirAPI = MirAPI(name,
+                                  prefix,
+                                  headers,
+                                  conversions,
+                                  rmf_missions)
 
         status = self.api.status_get()
         while self.api.status_get() is None:
@@ -246,7 +261,8 @@ class RobotAdapterMiR:
         self.last_known_status: MirStatus = status
         self.current_map = status.state.map
         self.fleet_config = fleet_config
-        self.area_tracker = area_tracker
+        self.lane_trackers = lane_trackers
+        self.last_task_replan = self.node.get_clock().now()
 
         self.api.update_known_positions()
         self.api.positions_delete()
@@ -265,8 +281,6 @@ class RobotAdapterMiR:
                     f'MiR is missing the position [{position_name}] needed as '
                     f'a lift position on level [{level}] for lift [{lift}]'
                 )
-        ic(self.lift_positions)
-        # Set lift localize positions here
 
         # Delivery related params
         self.lot_dispatcher = lot_dispatcher
@@ -277,15 +291,16 @@ class RobotAdapterMiR:
         self.search_timeout = pickup_config.get('search_timeout', 60)  # seconds
         self.wait_timeout = pickup_config.get('wait_timeout', 300)  # seconds
         self.retries = pickup_config.get('retries', 10)
-        self.ignore_action = False
+        self.skip_action = False
 
         self.pickup = None
         self.dropoff = None
-        self.nav_issue_ticket = None  # We should only have one issue ticket at a time to manage unsuccessful missions
+        # We should only have one issue ticket at a time to manage unsuccessful
+        # missions
+        self.nav_issue_ticket = None
         self.requested_replan = False
         self.replan_counts = 0
         self.replan_limit = pickup_config.get('replan', 1)
-        self.inside_lift = False
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -314,57 +329,78 @@ class RobotAdapterMiR:
 
     @parallel
     def request_update(self):
-        # Retrieve the latest MiR status from robot
-        status = self.api.status_get()
-        if status is None:
-            self.disconnect = True
-            self.node.get_logger().warn(f'Unable to retrieve status from robot [{self.name}]!')
+        with self.disconnect_mutex:
+            # Retrieve the latest MiR status from robot
+            status = self.api.status_get()
             more = self.update_handle.more()
+            if status is None:
+                self.disconnect = True
+                self.node.get_logger().warn(\
+                    f'Unable to retrieve status from robot [{self.name}]!')
+                if more is not None:
+                    more.override_status("offline")
+                return
+            if self.disconnect:
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] connectivity resumed, received status'
+                    f' from robot successfully.')
+                if more is not None:
+                    more.override_status(None)
+                self.disconnect = False
             if more is not None:
-                more.override_status("offline")
-            return
-        if self.disconnect:
-            self.node.get_logger().info(f'Robot [{self.name}] connectivity resumed, received status from robot successfully.')
-            more = self.update_handle.more()
-            if more is not None:
-                more.override_status(None)
-            self.disconnect = False
-        more = self.update_handle.more()
-        if more is not None:
-            more.unstable_debug_positions(self.debug)
+                more.unstable_debug_positions(self.debug)
 
-        # Update the stored mission status from MiR
-        mission = self.mission
-        if mission is not None:
-            self.update_mission_status(status, mission)
+            # Update the stored mission status from MiR
+            mission = self.mission
+            if mission is not None:
+                self.update_mission_status(status, mission)
 
-        # Update RMF with the latest RobotState
-        if mission is None or (mission.localize and mission.done) or not mission.localize:
-            self.update_handle.update(status.state, self.activity)
-            self.last_known_status = status
-            # Check if robot is within specified area
-            self.area_tracker.am_i_near(self.name, status.state.position)
-        else:
-            self.node.get_logger().info(
-                f'Mission is None / Robot is localizing, ignore status update')
+            # Update RMF with the latest RobotState unless robot is in the
+            # middle of a localize mission
+            if (mission is None or
+                    (mission.localize and mission.done) or
+                    not mission.localize):
+                self.update_handle.update(status.state, self.activity)
+                self.last_known_status = status
+                # Check if robot is within specified area
+                if len(self.lane_trackers) > 0:
+                    for tracker in self.lane_trackers:
+                        tracker.am_i_near(self.name, status.state.position)
+            else:
+                self.node.get_logger().info(
+                    f'[{self.name}] Mission is None / Robot is localizing, '
+                    f'ignore status update')
 
-        # Update RMF to mark the ActionExecution as finished
-        if mission is not None and mission.done:
-            self.update_rmf_finished(mission)
+            # Update RMF to mark the ActionExecution as finished
+            if mission is not None and mission.done:
+                self.update_rmf_finished(mission)
 
-        # Delivery related checks
-        if self.pickup is not None:
-            if self.check_pickup(self.pickup):
-                self.pickup = None
-        if self.dropoff is not None:
-            if self.check_dropoff(self.dropoff):
-                self.dropoff = None
+            # Check if we need to replan after a disconnect, making sure that
+            # we have completed any ongoing mission and have updated the EFC
+            # handle with our latest robot status
+            if self.replan_after_disconnect and (
+                    mission is None or (mission and mission.done)
+                    ):
+                if more is not None:
+                    more.replan()
+                    self.replan_after_disconnect = False
 
-        # Clear error on updates
-        if status is not None and 'errors' in status.response and len(status.response['errors']) > 0:
-            self.api.clear_error()
-        if status is not None and (status.response['state_id'] == MiRStateCode.PAUSE or status.response['state_id'] == MiRStateCode.ERROR):
-            self.api.status_put(MiRStateCode.READY)
+            # Delivery related checks
+            if self.pickup is not None:
+                if self.check_pickup(self.pickup):
+                    self.pickup = None
+            if self.dropoff is not None:
+                if self.check_dropoff(self.dropoff):
+                    self.dropoff = None
+
+            # Clear error on updates
+            if (status is not None and 'errors' in status.response and
+                    len(status.response['errors']) > 0):
+                self.api.clear_error()
+            if (status is not None and
+                    (status.response['state_id'] == MiRStateCode.PAUSE or
+                     status.response['state_id'] == MiRStateCode.ERROR)):
+                self.api.status_put(MiRStateCode.READY)
 
     def receive_web_delivery_alert_response(self, msg: DeliveryAlert):
         self.alert_id_action_dict[msg.id] = msg.action.value
@@ -373,7 +409,8 @@ class RobotAdapterMiR:
         return self.alert_id_action_dict.get(alert_id)
 
     def is_charging(self, status: MirStatus):
-        if status.response.get('mission_text') == "Charging... Waiting for new mission...":
+        if (status.response.get('mission_text') ==
+                "Charging... Waiting for new mission..."):
             return True
         return False
 
@@ -381,20 +418,24 @@ class RobotAdapterMiR:
         if not mission.execution:
             return
         mission.execution.finished()
-        self.node.get_logger().info(f'[{self.name}] ActionExecution finished() is called.')
+        self.node.get_logger().info(
+            f'[{self.name}] ActionExecution finished() is called.')
         mission.execution = None
 
     def update_mission_status(self, status: MirStatus, mission: MissionHandle):
         if mission is None or mission.mission_queue_id is None:
             # Either we don't have a mission or we don't know the
             # mission_queue_id yet so just continue as normal for now
-            self.node.get_logger().info(f'[{self.name}] Mission or mission queue id is None, returning...')
+            self.node.get_logger().info(
+                f'[{self.name}] Mission or mission queue id is None, '
+                f'returning...')
             return
 
         if mission.execution is None:
             # This mission is already finished, so we return early
             if not mission.charger and not mission.done:
-                self.node.get_logger().info(f'[{self.name}] Mission execution is None, returning...')
+                self.node.get_logger().info(
+                    f'[{self.name}] Mission execution is None, returning...')
             return
 
         mission_status = self.api.mission_queue_id_get(mission.mission_queue_id)
@@ -403,7 +444,8 @@ class RobotAdapterMiR:
             # The current mission is still being executed, so we don't
             # need to change anything
             if mission.charger is not None and self.is_charging(status):
-                self.node.get_logger().info(f'Robot [{self.name}] has begun charging...')
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] has begun charging...')
                 mission.docking = False
                 mission.done = True
                 more = self.update_handle.more()
@@ -417,31 +459,45 @@ class RobotAdapterMiR:
         if mission_status is None or mission_status.get('state') is None:
             # It shouldn't come to here, but we'll prevent any potential crashes
             # with a check here
-            self.node.get_logger().info(f'[{self.name}] Mission status retrieved is None, returning...')
+            self.node.get_logger().info(
+                f'[{self.name}] Mission status retrieved is None, returning...')
             return
         if mission_status['state'] == 'Done':
             # The mission has finished so let's trigger execution.finished() and
             # then clear it out
-            self.node.get_logger().info(f'MiR [{self.name}] has completed mission {mission.mission_queue_id}!')
+            self.node.get_logger().info(
+                f'MiR [{self.name}] has completed mission '
+                f'{mission.mission_queue_id}!')
             mission.docking = False
             mission.done = True
-            # If a replan warning alert was published, re-publish a resolved alert
+            # If a replan warning alert was published, publish a resolved alert
             if self.replan_counts >= self.replan_limit:
                 self.publish_ros_alert(
                     task_id=self.update_handle.more().current_task_id(),
                     category=DeliveryAlertCategory.OBSTRUCTED,
                     tier=DeliveryAlertTier.WARNING,
                     action=DeliveryAlertAction.RESUME)
-            # If the mission previously issued a ticket, let's resolve that ticket
+            # If the mission previously issued a ticket, we resolve that ticket
             if self.nav_issue_ticket is not None:
                 msg = {}
                 self.nav_issue_ticket.resolve(msg)
                 self.nav_issue_ticket = None
-                self.node.get_logger().info(f'[{self.name}] Issue ticket is resolved!')
+                self.node.get_logger().info(
+                    f'[{self.name}] Issue ticket is resolved!')
                 self.replan_counts = 0
+            # If robot requested for a replan from a previous navigation, we
+            # trigger the replan here
+            if self.requested_replan:
+                self.node.get_logger().info(
+                    f'[{self.name}] triggering requested replan from fleet '
+                    f'adapter.'
+                )
+                self.update_handle.more().replan()
+                self.requested_replan = False
         elif mission_status['state'] == 'Aborted':
-            # If we have replanned for the X-th time, we continue trying but also publish a warning
-            # alert to the web to request for manual intervention
+            # If we have replanned for the X-th time, we continue trying but
+            # also publish a warning alert to the web to request for manual
+            # intervention
             if self.replan_counts >= self.replan_limit:
                 self.publish_ros_alert(
                     task_id=self.update_handle.more().current_task_id(),
@@ -457,20 +513,26 @@ class RobotAdapterMiR:
                 'message': 'Mission has been aborted.'
             }
             # Save the issue ticket somewhere so that we can resolve it later
-            self.nav_issue_ticket = self.update_handle.more().create_issue(tier, category, detail)
-            self.node.get_logger().info(f'Created [{category}] issue ticket for mission queue ID [{mission.mission_queue_id}] for robot [{self.name}]')
+            self.nav_issue_ticket = self.update_handle.more().create_issue(
+                tier, category, detail)
+            self.node.get_logger().info(
+                f'Created [{category}] issue ticket for mission queue ID '
+                f'[{mission.mission_queue_id}] for robot [{self.name}]')
 
             # After issuing a ticket, let's request a replan
             mission.done = True
             self.update_handle.more().replan()
-            # We keep track of the number of times we are replanning for the same mission
+            # We keep track of the number of times we are replanning for the
+            # same mission
             self.replan_counts += 1
-            self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
+            self.node.get_logger().info(
+                f'[{self.name}] Replan count: {self.replan_counts}')
             return
 
-        # Additional check: if a rmf_move mission started a suspiciously long time ago
-        # log it here
-        if not self.is_charging(status) and mission.mission_start_time is not None:
+        # Additional check: if a rmf_move mission started a suspiciously long
+        # time ago log it here
+        if (not self.is_charging(status) and
+                mission.mission_start_time is not None):
             now = self.node.get_clock().now().nanoseconds / 1e9
             # Every minute that passed, we'll log here the mission start and end
             # times from the mission status
@@ -480,19 +542,25 @@ class RobotAdapterMiR:
                 start_time = mission_status.get('started', 'n/a')
                 end_time = mission_status.get('finished', 'n/a')
                 state = mission_status['state']
-                self.node.get_logger().info(f'[{self.name}] Mission [{mission.mission_queue_id}] ongoing for {min_passed} minutes. '
-                                            f'Started at {start_time}, finished at {end_time}, state is {state}')
+                self.node.get_logger().info(
+                    f'[{self.name}] Mission [{mission.mission_queue_id}] '
+                    f'ongoing for {min_passed} minutes. Started at {start_time}'
+                    f', finished at {end_time}, state is {state}')
 
         # Ensure that robot is charging
-        if mission.done and mission.charger is not None and not self.is_charging(status):
-            self.node.get_logger().info(f'[{self.name}] charging mission is marked as Done, but robot has not started '
-                                        f'charging! Triggering replan to send it back to the charger.')
-            # Charging mission is marked as done but robot is not charging. Let's send
-            # the robot to the charger again.
+        if (mission.done and mission.charger is not None and
+                not self.is_charging(status)):
+            self.node.get_logger().info(
+                f'[{self.name}] charging mission is marked as Done, but robot '
+                f'has not started charging! Triggering replan to send it back '
+                f'to the charger.')
+            # Charging mission is marked as done but robot is not charging.
+            # Let's send the robot to the charger again.
             mission.done = False
             self.update_handle.more().replan()
             self.replan_counts += 1
-            self.node.get_logger().info(f'[{self.name}] Replan count: {self.replan_counts}')
+            self.node.get_logger().info(
+                f'[{self.name}] Replan count: {self.replan_counts}')
 
     def _make_callbacks(self):
         callbacks = rmf_easy.RobotCallbacks(
@@ -512,49 +580,87 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
-        self.node.get_logger().info(f'New navigation command received for [{self.name}]')
-        # If this is a cancellation behavior command, we check if we're meant to ignore it.
-        if self.ignore_action:
-            self.node.get_logger().info(f'Ignoring navigation command, ignore action flag is '
-                                        f'raised after checking latch.')
+        # If robot is disconnected and we are unable to retrieve any robot
+        # status, we'll ignore all commands from RMF until robot is re-connected
+        with self.disconnect_mutex:
+            self.node.get_logger().info(
+                f'[{self.name}] obtained disconnect mutex in navigate()'
+            )
+            if self.disconnect:
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] received new navigation command while'
+                    f' disconnected, ignoring command and requesting replan '
+                    f'after robot is re-connected.'
+                )
+                self.replan_after_disconnect = True
+                return
+        self.node.get_logger().info(
+            f'[{self.name}] released disconnect mutex in navigate()'
+        )
+
+        self.node.get_logger().info(
+            f'New navigation command received for [{self.name}]')
+        # If this is a cancellation behavior command, we check if we're meant to
+        # ignore it.
+        if self.skip_action:
+            self.node.get_logger().info(
+                f'[{self.name}] Ignoring navigation command, ignore action flag'
+                f'is raised after checking latch.')
             execution.finished()
             return
 
-        # If the nav command coming in is to bring the robot to a charger, but the robot is
-        # already charging at the same charger, we ignore this nav command
+        # If the nav command coming in is to bring the robot to a charger, but
+        # the robot is already charging at the same charger, we ignore this nav
+        # command
         status = self.last_known_status
         if status and self.mission:
             ignore_charging_cmd = False
             mission = self.mission
-            # If the robot's previous mission was a charging mission to the same charger
-            if mission.charger is not None and destination.name == mission.charger and self.is_charging(status):
+            # If the robot's previous mission was a charging mission to the same
+            # charger
+            if (mission.charger is not None and
+                    destination.name == mission.charger and
+                    self.is_charging(status)):
                 ignore_charging_cmd = True
 
             if ignore_charging_cmd:
                 self.node.get_logger().info(
                     f'[{self.name}] Received navigation command to dock to '
-                    f'charger {destination.name} when robot is already charging '
-                    f'at the same charger, ignoring command and marking it as '
+                    f'charger {destination.name} when robot is already charging'
+                    f' at the same charger, ignoring command and marking it as '
                     f'finished.')
                 execution.finished()
                 return
+        # If the nav command coming in is to enter the lift, but the robot is
+        # currently in the middle of a lift exit, we ignore this nav command
+        # and trigger a replan later.
+        prev_mission = self.mission
+        if prev_mission and prev_mission.exit_lift and not prev_mission.done:
+            self.node.get_logger().info(
+                f'[{self.name}] received new navigation command while '
+                f'exiting the lift, ignoring command and triggering replan '
+                f'after the robot has completed lift exit.'
+            )
+            self.requested_replan = True
+            return
 
-        # If the robot already has a mission, cancel it
-        self.node.get_logger().info(
-            f'[{self.name}] Calling stop for new navigation command.')
-        self.request_stop(self.mission)
         # If there was a charging status here, we remove it
         more = self.update_handle.more()
         if more is not None:
             more.override_status(None)
 
+        exit_lift = False
         # If this is a docking task, send the appropriate docking mission
         if destination.dock is not None:
+            # If the robot already has a mission, cancel it
             self.node.get_logger().info(
-                f'[{self.name}] Dock name found in destination!')
+                f'[{self.name}] Calling stop for new docking command.')
+            self.request_stop(self.mission)
             dock_json = json.loads(destination.dock)
-            if dock_json.get('mission_name') == self.api.dock_and_charge_mission:
-                self.mission = MissionHandle(execution, charger=destination.name)
+            dock_mission_name = dock_json.get('mission_name')
+            if dock_mission_name == self.api.dock_and_charge_mission:
+                self.mission = MissionHandle(execution,
+                                             charger=destination.name)
                 # Clear the mission queue before requesting dock and charge
                 self.node.get_logger().info(
                     f'Clearing mission queue for [{self.name}] before '
@@ -566,14 +672,13 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(
                         f'[{self.name}] received navigation command to enter '
                         f'the lift via docking mission.')
-                    self.inside_lift = True
             mission_name = dock_json.get('mission_name')
             self.node.get_logger().info(
                 f'Requesting [{mission_name}] mission for [{self.name}].')
             self.request_dock(dock_json, self.mission)
             return
-        # TODO(XY): remove this hack and make sure dock missions are passed properly to
-        #           the nav command
+        # TODO(XY): remove this hack and make sure dock missions are passed
+        #           properly to the nav command
         elif destination.name and 'Charger' in destination.name:
             self.mission = MissionHandle(execution, charger=destination.name)
             dock_json = {'description': {'end_waypoint': destination.name},
@@ -588,58 +693,86 @@ class RobotAdapterMiR:
             self.api.mission_queue_delete()
             self.request_dock(dock_json, self.mission)
             return
+        elif destination.inside_lift is None and self.robot_in_lift():
+            exit_lift = True
 
         if destination.inside_lift is not None:
             self.node.get_logger().info(
-                f'[{self.name}] Destination is found to be inside lift [{destination.inside_lift.name}]!')
-            ic(self.lift_positions)
-            positions_for_lift = self.lift_positions.get(destination.inside_lift.name)
-            # TODO(XY) hack, to be removed
-            if not positions_for_lift:
-                positions_for_lift = self.lift_positions.get('cgh-mb-romi-lf001')
+                f'[{self.name}] Destination is found to be inside lift '
+                f'[{destination.inside_lift.name}]!')
+            positions_for_lift = self.lift_positions.get(
+                destination.inside_lift.name)
             if positions_for_lift is not None:
                 position_info = positions_for_lift.get(destination.map)
                 if position_info is not None:
-                    position_name = position_info['name']
+                    # Check which direction robot is facing and pick the MiR
+                    # elevator that matches
+                    position_name = self.get_localize_position(
+                        self.last_known_status.state,
+                        destination.map,
+                        position_info
+                    )
+                    if not position_name:
+                        self.node.get_logger().info(
+                            f'[{self.name}] No suitable lift position found! '
+                            f'Sending robot to the default lift position.'
+                        )
+                        position_name = position_info['name']
                     mir_pos = self.api.known_positions.get(position_name)
                     if mir_pos is not None:
                         self.node.get_logger().info(
                             f'[{self.name}] Lift position [{position_name}]'
                             f' found in stored MiR positions')
-                        p_x = mir_pos['pos_x']
-                        p_y = mir_pos['pos_y']
-                        r = self.last_known_status.response['position']
-                        dx = p_x - r['x']
-                        dy = p_y - r['y']
-                        dist = math.sqrt(dx*dx + dy*dy)
-                        tolerance = position_info.get('tolerance', 0.3)
-                        if dist < tolerance:
+                        if self.robot_in_lift() and prev_mission and \
+                                prev_mission.done:
                             # We are already close enough to the point, so we
                             # will just have the robot stop and tell RMF to go
-                            # ahead.
+                            # ahead if there are no ongoing missions.
                             self.node.get_logger().info(
                                 f'[{self.name}] Calling stop in the lift.'
                             )
                             self.request_stop(self.mission)
+                            self.node.get_logger().info(
+                                f'[{self.name}] is close enough to lift centre,'
+                                f' skipping RMF navigation command to '
+                                f'{position_name}.'
+                            )
                             self.mission = None
                             execution.finished()
                             return
                         # We are inside the lift but not close enough to the
                         # desired center point, so we will ask the robot to
                         # simply move there
+                        self.node.get_logger().info(
+                            f'Robot [{self.name}] is inside lift but not close '
+                            f'enough to lift centre or previous mission not '
+                            f'done, requesting to go to {position_name}'
+                        )
                         self.mission = MissionHandle(execution)
-                        self.request_go_to_known_position(position_name, self.mission)
+                        self.request_go_to_known_position(position_name,
+                                                          self.mission)
                         return
                     else:
-                        self.node.get_logger().info(f'[{self.name}] Lift position [{position_name}] not found in stored MiR positions!')
+                        self.node.get_logger().info(
+                            f'[{self.name}] Lift position [{position_name}] not'
+                            f'found in stored MiR positions!')
                 else:
-                    self.node.get_logger().info(f'[{self.name}] Lift position info for {destination.map} not found!')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Lift position info for '
+                        f'{destination.map} not found!')
             else:
-                self.node.get_logger().info(f'[{self.name}] Lift positions not found in config file!')
+                self.node.get_logger().info(
+                    f'[{self.name}] Lift positions not found in config file!')
 
+        # If the robot already has a mission, cancel it
+        self.node.get_logger().info(
+            f'[{self.name}] Calling stop for new navigation command.')
+        self.request_stop(self.mission)
         # If this is a move to task, send rmf_move mission
         now = self.node.get_clock().now().nanoseconds / 1e9
-        self.mission = MissionHandle(execution, mission_start_time=now)
+        self.mission = MissionHandle(execution,
+                                     mission_start_time=now,
+                                     exit_lift=exit_lift)
         self.request_navigate(destination, self.mission)
 
     @parallel
@@ -655,35 +788,46 @@ class RobotAdapterMiR:
         mission_queue_id = None
         count = 0
         while count < self.retries and not mission_queue_id:
-            if navigation_mission_identifier != mission_handle.execution.identifier:
+            if (navigation_mission_identifier !=
+                    mission_handle.execution.identifier):
                 self.node.get_logger().info(
-                    f'[{self.name}] MissionHandle has changed to {mission_handle.execution.identifier}, '
-                    f'interrupting navigation mission {navigation_mission_identifier}. Stopping original '
-                    'navigation mission loop.')
+                    f'[{self.name}] MissionHandle has changed to '
+                    f'{mission_handle.execution.identifier}, interrupting '
+                    f'navigation mission {navigation_mission_identifier}. '
+                    f'Stopping original navigation mission loop.')
                 break
 
             try:
                 if destination.name:
-                    self.node.get_logger().info(f'[{self.name}] is going to MiR position {destination.name}')
-                    mission_queue_id = self.api.go_to_known_position(destination.name)
+                    self.node.get_logger().info(
+                        f'[{self.name}] is going to MiR position '
+                        f'{destination.name}')
+                    mission_queue_id = self.api.go_to_known_position(
+                        destination.name)
                 if mission_queue_id is None:
-                    self.node.get_logger().info(f'[{self.name}] is going to MiR coordinates [{destination.position}]')
+                    self.node.get_logger().info(
+                        f'[{self.name}] is going to MiR coordinates '
+                        f'[{destination.position}]')
                     mission_queue_id = self.api.navigate(destination.position)
                 else:
-                    self.node.get_logger().info(f'[{self.name}] Move mission cannot be queued (no mission queue id provided), retrying...')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Move mission cannot be queued '
+                        f'(no mission queue id provided), retrying...')
             except Exception as err:
                 self.node.get_logger().info(
-                    f'[{self.name}] Failed to request robot to move to destination: {err}. Retrying...'
+                    f'[{self.name}] Failed to request robot to move to '
+                    f'destination: {err}. Retrying... ({count})'
                 )
-            ic('navigate', count)
             count += 1
             time.sleep(1)
 
-        if mission_queue_id is None and navigation_mission_identifier != mission_handle.execution.identifier:
+        if (mission_queue_id is None and
+                navigation_mission_identifier !=
+                mission_handle.execution.identifier):
             self.node.get_logger().info(
-                f'[{self.name}] Failed to request robot to move to destination. '
-                f'Navigation step {navigation_mission_identifier} interrupted by new mission '
-                f'{mission_handle.execution.identifier}.'
+                f'[{self.name}] Failed to request robot to move to destination.'
+                f' Navigation step {navigation_mission_identifier} interrupted '
+                f'by new mission {mission_handle.execution.identifier}.'
             )
             return
 
@@ -702,7 +846,55 @@ class RobotAdapterMiR:
         position_name: str,
         mission_handle: MissionHandle
     ):
-        mission_queue_id = self.api.go_to_known_position(position_name)
+        # Used for exiting while loop early in the event that for whatever
+        # reason the robot starts performing a different mission, while the
+        # original navigation mission is ongoing
+        navigation_mission_identifier = mission_handle.execution.identifier
+        mission_queue_id = None
+        count = 0
+        while count < self.retries and not mission_queue_id:
+            if (navigation_mission_identifier !=
+                    mission_handle.execution.identifier):
+                self.node.get_logger().info(
+                    f'[{self.name}] MissionHandle has changed to '
+                    f'{mission_handle.execution.identifier}, interrupting '
+                    f'navigation mission {navigation_mission_identifier}.'
+                    f' Stopping original navigation mission loop.')
+                break
+
+            try:
+                mission_queue_id = self.api.go_to_known_position(position_name)
+                if mission_queue_id is None:
+                    self.node.get_logger().info(
+                        f'[{self.name}] Move to known positions mission cannot '
+                        f'be queued (no mission queue id provided), retrying...'
+                    )
+            except Exception as err:
+                self.node.get_logger().info(
+                    f'[{self.name}] Failed to request robot to move to known'
+                    f'position: {err}. Retrying... ({count})'
+                )
+            count += 1
+            time.sleep(1)
+
+        if (mission_queue_id is None and
+                navigation_mission_identifier !=
+                mission_handle.execution.identifier):
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to move to known '
+                f'position. Navigation step {navigation_mission_identifier} '
+                f'interrupted by new mission '
+                f'{mission_handle.execution.identifier}.'
+            )
+            return
+
+        if mission_queue_id is None:
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to move to known '
+                f'position. Maximum request navigate retries exceeded!')
+            mission_handle.execution.finished()
+            return
+
         mission_handle.set_mission_queue_id(mission_queue_id)
 
 
@@ -714,25 +906,98 @@ class RobotAdapterMiR:
     ):
         if not ('description' in docking_points):
             return
-        self.node.get_logger().info(f'Requested dock mission for [{self.name}]: {docking_points}')
-        end_waypoint = docking_points['description']['end_waypoint']
-        if 'start_waypoint' in docking_points['description']:
-            start_waypoint = docking_points['description']['start_waypoint']
-        else:
-            start_waypoint = None
-        mission_name = docking_points['mission_name']
+        # Used for exiting while loop early in the event that for whatever
+        # reason the robot starts performing a different mission, while the
+        # original navigation mission is ongoing
+        docking_mission_identifier = mission_handle.execution.identifier
+        mission_queue_id = None
+        count = 0
+        while count < self.retries and not mission_queue_id:
+            if (docking_mission_identifier !=
+                    mission_handle.execution.identifier):
+                self.node.get_logger().info(
+                    f'[{self.name}] MissionHandle has changed to '
+                    f'{mission_handle.execution.identifier}, interrupting '
+                    f'navigation mission {docking_mission_identifier}. '
+                    f'Stopping original docking mission loop.')
+                break
 
-        mission_queue_id = self.api.dock(mission_name, start_waypoint, end_waypoint)
+            try:
+                self.node.get_logger().info(
+                    f'Requested dock mission for [{self.name}]: '
+                    f'{docking_points}')
+                end_waypoint = docking_points['description']['end_waypoint']
+                if 'start_waypoint' in docking_points['description']:
+                    start_waypoint = \
+                        docking_points['description']['start_waypoint']
+                else:
+                    start_waypoint = None
+                mission_name = docking_points['mission_name']
+
+                mission_queue_id = self.api.dock(mission_name,
+                                                start_waypoint,
+                                                end_waypoint)
+                if mission_queue_id is None:
+                    self.node.get_logger().info(
+                        f'[{self.name}] Dock mission cannot be queued '
+                        f'(no mission queue id provided), retrying...')
+            except Exception as err:
+                self.node.get_logger().info(
+                    f'[{self.name}] Failed to request robot to dock to '
+                    f'destination: {err}. Retrying... ({count})'
+                )
+            count += 1
+            time.sleep(1)
+
+        if (mission_queue_id is None and
+                docking_mission_identifier !=
+                mission_handle.execution.identifier):
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to dock to destination.'
+                f' Docking step {docking_mission_identifier} interrupted '
+                f'by new mission {mission_handle.execution.identifier}.'
+            )
+            return
+
+        if mission_queue_id is None:
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to dock to destination.'
+                f' Maximum request navigate retries exceeded!')
+            mission_handle.execution.finished()
+            return
+
         mission_handle.set_mission_queue_id(mission_queue_id)
 
     def stop(self, activity):
+        # If robot is disconnected and we are unable to retrieve any robot
+        # status, we'll ignore all commands from RMF until robot is re-connected
+        with self.disconnect_mutex:
+            self.node.get_logger().info(
+                f'[{self.name}] obtained disconnect mutex in stop()'
+            )
+            if self.disconnect:
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] received new stop command while'
+                    f' disconnected, ignoring command and requesting replan '
+                    f'after robot is re-connected.'
+                )
+                self.replan_after_disconnect = True
+                return
+        self.node.get_logger().info(
+            f'[{self.name}] released disconnect mutex in stop()'
+        )
+
         mission = self.mission
         if mission is not None:
             if mission.docking:
-                self.node.get_logger().info(f'Robot is performing docking mission, ignoring stop issued by RMF')
+                self.node.get_logger().info(
+                    f'[{self.name}] is performing docking mission, ignoring '
+                    f'stop issued by RMF')
                 return
-            if mission.execution is not None and activity.is_same(mission.execution.identifier):
-                self.node.get_logger().info(f'[{self.name}] Stop requested from RMF!')
+            if (mission.execution is not None and
+                    activity.is_same(mission.execution.identifier)):
+                self.node.get_logger().info(
+                    f'[{self.name}] Stop requested from RMF!')
                 self.request_stop(mission)
                 self.mission = None
 
@@ -740,17 +1005,30 @@ class RobotAdapterMiR:
     def request_stop(self, mission: MissionHandle):
         if mission is not None:
             with mission.mutex:
-                if mission.mission_queue_id is not None and not mission.do_not_cancel:
+                if (mission.mission_queue_id is not None and
+                        not mission.do_not_cancel):
                     self.api.mission_queue_id_delete(mission.mission_queue_id)
 
     def localize(self, estimate, execution):
-        # # TODO(XY): test first!!!!
-        # if not self.robot_in_lift():
-        #     self.node.get_logger().info(
-        #         f'[{self.name}] requested by RMF to localize but robot is not '
-        #         f'inside the lift, ignoring...')
-        #     execution.finished()
-        #     return
+        # If robot is not inside the lift when localize mission is requested, do
+        # not localize
+        current_map = self.last_known_status.state.map
+        if not self.robot_in_lift():
+            self.node.get_logger().info(
+                f'[{self.name}] requested by RMF to localize but robot is not '
+                f'inside the lift, ignoring...')
+            execution.finished()
+            return
+        # If robot is on the correct map already, do not localize
+        elif estimate.map == current_map:
+            self.node.get_logger().info(
+                f'[{self.name}] received localize mission to [{estimate.map}] '
+                f'when robot is already on [{current_map}], ignoring and '
+                f'marking action as finished.'
+            )
+            execution.finished()
+            return
+
         self.mission = MissionHandle(execution, localize=True)
         self.mission.do_not_cancel = True
         self.request_localize(estimate, self.mission)
@@ -764,20 +1042,27 @@ class RobotAdapterMiR:
         count = 0
         mission_queue_id = None
         fail = False
-        self.node.get_logger().info(f'[{self.name}] requesting to localize to {estimate.map}')
+        self.node.get_logger().info(
+            f'[{self.name}] requesting to localize to {estimate.map}')
         while count < self.retries and not mission_queue_id and not fail:
             if localization_mission_identifier != mission.execution.identifier:
                 self.node.get_logger().info(
-                    f'[{self.name}]: MissionHandle has changed to {mission.execution.identifier}, '
-                    f'interrupting localization mission {localization_mission_identifier}. This is likely due '
-                    'to manual intervention, stopping localization loop.'
+                    f'[{self.name}]: MissionHandle has changed to '
+                    f'{mission.execution.identifier}, interrupting localization'
+                    f' mission {localization_mission_identifier}. This is '
+                    f'likely due to manual intervention, stopping localization '
+                    f'loop.'
                 )
                 break
-            ic('localize', count)
+            # This is a hack; we hardcoded the lift name here as we want to
+            # obtain some lift-specific configuration for the robot to decide
+            # which MIR position to localize to when switching map
             lift_name = 'cgh-mb-romi-lf001'
             # Find name of goal waypoint
             if not estimate.inside_lift:
-                self.node.get_logger().info(f'Debug log: [{self.name}] requested map switch, but destination is not inside lift!!!')
+                self.node.get_logger().info(
+                    f'Debug log: [{self.name}] requested map switch, but '
+                    f'destination is not inside lift!!!')
                 # fail = True
                 # break
             else:
@@ -788,44 +1073,58 @@ class RobotAdapterMiR:
                 fail = True
                 break
             if not this_lift.get(estimate.map):
-                self.node.get_logger().info(f'[{self.name}] No lift data found for map [{estimate.map}]')
+                self.node.get_logger().info(
+                    f'[{self.name}] No lift data found for map [{estimate.map}]'
+                )
                 fail = True
                 break
             level_data = this_lift.get(estimate.map)
             count += 1
             try:
-                # Determine which is the correct position to localize to based on orientation
+                # Determine which is the correct position to localize to based
+                # on orientation
                 localize_wp_name = self.get_localize_position(
                     self.last_known_status.state, estimate.map, level_data)
                 ic(localize_wp_name)
                 if not localize_wp_name:
-                    self.node.get_logger().info(f'[{self.name}] localize name is None, retrying...')
+                    self.node.get_logger().info(
+                        f'[{self.name}] localize name is None, retrying...')
                     count -= 1
                     continue
-                mission_queue_id = self.api.localize(
-                    estimate.map, estimate.position, estimate.graph_index, localize_wp_name
-                )
+                mission_queue_id = self.api.localize(estimate.map,
+                                                     estimate.position,
+                                                     estimate.graph_index,
+                                                     localize_wp_name)
                 if mission_queue_id is not None:
-                    self.node.get_logger().info(f'[{self.name}] Localize mission is successfully queued!')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Localize mission is successfully '
+                        f'queued!')
                     break
                 else:
-                    self.node.get_logger().info(f'[{self.name}] Localize mission cannot be queued (no mission queue id provided), retrying...')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Localize mission cannot be queued '
+                        f'(no mission queue id provided), retrying...')
             except Exception as err:
                 self.node.get_logger().info(
-                    f'[{self.name}] Failed to localize on map {estimate.map}: {err}. Retrying...'
+                    f'[{self.name}] Failed to localize on map {estimate.map}: '
+                    f'{err}. Retrying... ({count})'
                 )
             time.sleep(1)
 
-        if mission_queue_id is None and localization_mission_identifier != mission.execution.identifier:
+        if (mission_queue_id is None and
+                localization_mission_identifier != mission.execution.identifier
+                ):
             self.node.get_logger().info(
                 f'[{self.name}] Failed to localize on map {estimate.map}. '
-                f'Localization step {localization_mission_identifier} interupted by new mission {mission.execution.identifier}.'
+                f'Localization step {localization_mission_identifier} '
+                f'interupted by new mission {mission.execution.identifier}.'
             )
             return
 
         if mission_queue_id is None:
             self.node.get_logger().info(
-                f'[{self.name}] Failed to localize on map {estimate.map}. Maximum localize retries exceeded!'
+                f'[{self.name}] Failed to localize on map {estimate.map}. '
+                f'Maximum localize retries exceeded!'
             )
             mission.execution.finished()
             mission_queue_id = None
@@ -843,43 +1142,58 @@ class RobotAdapterMiR:
             if cart_id is None or pickup_lot is None:
                 # Invalid pick up request, exit
                 self.node.get_logger().info(
-                    'Insufficient information provided, unable to perform this action,'
-                    ' ignoring...')
-                self.cancel_task(None, task_id, 'Invalid pickup request: missing cart ID or pickup lot.')
+                    '[{self.name}] Insufficient information provided, unable to'
+                    f' perform this action, ignoring...')
+                self.cancel_task(
+                    None,
+                    task_id,
+                    'Invalid pickup request: missing cart ID or pickup lot.')
                 return
             self.cart_pickup(execution, category, cart_id, pickup_lot)
             return
         # If fleet adapter custom action (dispatch hunting)
-        elif category == 'delivery_sequential_lot_pickup' or category == 'delivery_area_pickup':
+        elif (category == 'delivery_sequential_lot_pickup' or
+                category == 'delivery_area_pickup'):
             # Store/update the ID number found in description
             cart_id = description.get('cart_id')
             pickup_zone = description.get('pickup_zone')
             if cart_id is None or pickup_zone is None:
                 # Invalid pick up request, exit
                 self.node.get_logger().info(
-                    'Insufficient information provided, unable to perform this action,'
-                    ' ignoring...')
-                self.cancel_task(None, task_id, 'Invalid pickup request: missing cart ID or pickup zone.')
+                    '[{self.name}] Insufficient information provided, unable to'
+                    f' perform this action, ignoring...')
+                self.cancel_task(
+                    None,
+                    task_id,
+                    'Invalid pickup request: missing cart ID or pickup zone.')
                 return
             if pickup_zone not in self.zone_waypoints:
                 # Invalid pick up zone, exit
                 self.node.get_logger().info(
-                    'Requested pick up zone is not configured for this fleet, ignoring...')
-                self.cancel_task(None, task_id, 'Invalid pickup request: pickup zone not configured for this fleet.')
+                    f'[{self.name}] Requested pick up zone is not configured '
+                    f'for this fleet, ignoring...')
+                self.cancel_task(
+                    None,
+                    task_id,
+                    f'Invalid pickup request: pickup zone not configured ' + \
+                    f'for this fleet.')
                 return
             self.cart_pickup(execution, category, cart_id, pickup_zone)
             return
         elif category == 'delivery_dropoff':
-            if self.ignore_action:
-                self.node.get_logger().info(f'[{self.name}] Ignoring dropoff mission as ignore '
-                                            f'action flag is raised.')
+            if self.skip_action:
+                self.node.get_logger().info(
+                    f'[{self.name}] Ignoring dropoff mission as ignore action '
+                    f'flag is raised.')
                 execution.finished()
                 return
             if self.dropoff is not None:
-                self.node.get_logger().info(f'Robot is busy with a dropoff mission')
+                self.node.get_logger().info(
+                    f'[{self.name}] is busy with a dropoff mission')
                 execution.finished()
                 return
-            self.node.get_logger().info(f'Received dropoff request!')
+            self.node.get_logger().info(
+                f'[{self.name}] Received dropoff request!')
             # Set Dropoff object
             self.dropoff = Dropoff(
                 execution=execution,
@@ -888,20 +1202,22 @@ class RobotAdapterMiR:
             return
         elif category == 'dropoff_if_carrying_payload':
             if self.api.is_latch_open():
-                # The robot is latched onto a cart. We will continue with the cancellation
-                # behaviour and bring it to an emergency lot.
-                self.node.get_logger().info(f'Detected latch open, sending robot to the nearest '
-                                            f'emergency lot to dropoff current cart.')
+                # The robot is latched onto a cart. We will continue with the
+                # cancellation behaviour and bring it to an emergency lot.
+                self.node.get_logger().info(
+                    f'[{self.name}] Detected latch open, sending robot to the '
+                    f'nearest emergency lot to dropoff current cart.')
             else:
                 if self.api.scan_cart():
-                    # The robot's latch is not opened, but it is under a cart. We will get out from
-                    # under the cart.
+                    # The robot's latch is not opened, but it is under a cart.
+                    # We will get out from under the cart.
                     self.api.exit_lot()
-                # We can let the robot go back to its charger and ignore all subsequent cancellation
-                # activities.
-                self.ignore_action = True
-                self.node.get_logger().info(f'Robot latch is not open, ignoring subsequent '
-                                            f'cancellation activities.')
+                # We can let the robot go back to its charger and ignore all
+                # subsequent cancellation activities.
+                self.skip_action = True
+                self.node.get_logger().info(
+                    f'[{self.name}] latch is not open, ignoring subsequent '
+                    f'cancellation activities.')
             execution.finished()
             return
         raise NotImplementedError
@@ -910,29 +1226,35 @@ class RobotAdapterMiR:
     def cart_pickup(self, execution, pickup_type, cart_id, pickup_place):
         if self.pickup is not None:
             # If there is an existing pickup, we'll replace it
-            if self.pickup.execution is not None and self.pickup.execution.okay():
+            if (self.pickup.execution is not None and
+                    self.pickup.execution.okay()):
                 self.pickup.execution.finished()
             self.pickup = None
 
         # Check if robot's latch is open
         if self.api.is_latch_open():
             # Latch is open, unable to perform pickup
-            self.node.get_logger().info(f'Robot latch is open, unable to perform pickup, '
-                                        f'publishing alert to web.')
+            self.node.get_logger().info(
+                f'[{self.name}] latch is open, unable to perform pickup, '
+                f'publishing alert to web.')
             task_id = self.update_handle.more().current_task_id()
-            self.cancel_task(None,
-                             task_id,
-                             f'Robot [{self.name}] latch is open, unable to perform pickup.')
+            self.cancel_task(
+                None,
+                task_id,
+                f'Robot [{self.name}] latch is open, unable to perform pickup.')
             # Publish alert to web
-            self.publish_ros_alert(task_id=task_id,
-                                   category=DeliveryAlertCategory.CANCELLED,
-                                   tier=DeliveryAlertTier.ERROR,
-                                   msg=f'Requested robot [{self.name}] to pick up cart but ' + \
-                                       f'robot\'s latch is currently open. Cancelling task, ' + \
-                                       f'please resubmit again after checking that latch is closed.')
+            self.publish_ros_alert(
+                task_id=task_id,
+                category=DeliveryAlertCategory.CANCELLED,
+                tier=DeliveryAlertTier.ERROR,
+                msg=f'Requested robot [{self.name}] to pick up cart but ' + \
+                    f'robot\'s latch is currently open. Cancelling task, ' + \
+                    f'please resubmit again after checking that latch is ' + \
+                    f'closed.')
             return
 
-        self.node.get_logger().info(f'New pickup requested for cart [{cart_id}]')
+        self.node.get_logger().info(
+            f'[{self.name}] New pickup requested for cart [{cart_id}]')
 
         # If A to B delivery
         if pickup_type == 'delivery_pickup':
@@ -975,30 +1297,40 @@ class RobotAdapterMiR:
         return
 
     def check_pickup(self, pickup: Pickup):
-        # If this is a PerformAction pickup, check that the action is underway and valid
+        # If this is a PerformAction pickup, check that the action is underway
+        # and valid
         if pickup.execution is not None and not pickup.execution.okay():
-            self.node.get_logger().info(f'[{pickup.type}] action is killed/canceled')
+            self.node.get_logger().info(
+                f'[{self.name}] [{pickup.type}] action is killed/canceled')
             pickup.state = PickupState.TASK_CANCELLED
 
         task_id = self.update_handle.more().current_task_id()
 
         # Start state machine check
-        self.node.get_logger().debug(f'PickupState: {pickup.state.name}')
+        self.node.get_logger().debug(
+            f'[{self.name}] PickupState: {pickup.state.name}')
         match pickup.state:
             case PickupState.PICKUP_ALLOCATED:
                 # Move to first pickup point on the list
                 pickup_point = pickup.pickup_points[0]
-                self.node.get_logger().info(f'Pickup Lot: {pickup_point}')
+                self.node.get_logger().info(
+                    f'[{self.name}] Pickup Lot: {pickup_point}')
                 if self.api.known_positions.get(pickup_point) is None:
-                    self.node.get_logger().info(f'Pickup Lot does not exist in MiR map, please resubmit.')
-                    self.cancel_task(pickup,
-                                     task_id,
-                                     'Pickup lot submitted does not exist in MiR map')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Pickup Lot does not exist in MiR map, '
+                        f'please resubmit.')
+                    self.cancel_task(
+                        pickup,
+                        task_id,
+                        f'[{self.name}] Pickup lot submitted does not exist' + \
+                        f' in MiR map')
                     return
                 # Find mir location of this pickup point
-                transform = self.fleet_config.transformations_to_robot_coordinates
+                transform = \
+                    self.fleet_config.transformations_to_robot_coordinates
                 transform_current_map = transform.get(self.current_map)
-                rmf_pose = self.fleet_config.graph.find_waypoint(f'{pickup_point}_Pickup').location
+                rmf_pose = self.fleet_config.graph.find_waypoint(
+                    f'{pickup_point}_Pickup').location
                 new_rmf_pose = np.array([rmf_pose[0], rmf_pose[1], 0.0])
                 mir_pose = transform_current_map.apply(new_rmf_pose)
                 pickup.mission_queue_id = self.api.navigate(mir_pose)
@@ -1006,15 +1338,20 @@ class RobotAdapterMiR:
             case PickupState.MOVE_REQUESTED:
                 # Make sure that there is an rmf_move mission issued
                 if pickup.mission_queue_id is None:
-                    self.node.get_logger().info(f'No mission queue ID stored for this pickup mission! Returning to PICKUP_ALLOCATED state.')
+                    self.node.get_logger().info(
+                        f'[{self.name}] No mission queue ID stored for this '
+                        f'pickup mission! Returning to PICKUP_ALLOCATED state.')
                     pickup.state = PickupState.PICKUP_ALLOCATED
                     return
                 status = self.api.status_get()
                 if status is None:
-                    self.node.get_logger().info(f'Unable to retrieve robot status, retrying...')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Unable to retrieve robot status, '
+                        f'retrying...')
                     return
                 if self.api.mission_completed(pickup.mission_queue_id):
-                    self.node.get_logger().info(f'Robot has reached the pickup waypoint')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Robot has reached the pickup waypoint')
                     pickup.mission_queue_id = None
                     pickup.state = PickupState.AT_PICKUP
             case PickupState.AT_PICKUP:
@@ -1023,51 +1360,72 @@ class RobotAdapterMiR:
                 current_wp_name = pickup.pickup_points[0]
                 # Check if current position exists in known positions
                 if not current_wp_name in self.api.known_positions:
-                    # We'll cancel the task as this position does not exist on MIR, hence we can't dock into it
-                    self.cancel_task(pickup,
-                                     task_id,
-                                     f'The robot position [{current_wp_name}] is not found on the robot [{self.name}], unable to send mission! Canceling task...')
-                cart_marker_guid = self.api.known_positions[current_wp_name]['guid']
-                mission_params = self.api.get_mission_params_with_value(self.api.dock_to_cart_mission,
-                                                                        'docking',
-                                                                        'cart_marker',
-                                                                        cart_marker_guid)
-                mission_queue_id = self.api.queue_mission_by_name(self.api.dock_to_cart_mission, mission_params)
+                    # We'll cancel the task as this position does not exist on
+                    # MIR, hence we can't dock into it
+                    self.cancel_task(
+                        pickup,
+                        task_id,
+                        f'The robot position [{current_wp_name}] is not ' + \
+                        f'found on the robot [{self.name}], unable to send' + \
+                        f' mission! Canceling task...')
+                cart_marker_guid = \
+                    self.api.known_positions[current_wp_name]['guid']
+                mission_params = self.api.get_mission_params_with_value(
+                    self.api.dock_to_cart_mission,
+                    'docking',
+                    'cart_marker',
+                    cart_marker_guid)
+                mission_queue_id = self.api.queue_mission_by_name(
+                    self.api.dock_to_cart_mission, mission_params)
                 if not mission_queue_id:
-                    error_str = f'Mission {self.api.dock_to_cart_mission} not supported, ignoring'
+                    error_str = f'Mission {self.api.dock_to_cart_mission} ' + \
+                                f'not supported for {self.name}, ignoring'
                     self.node.get_logger().error(error_str)
                     return
                 pickup.mission_queue_id = mission_queue_id
                 pickup.state = PickupState.DOCK_REQUESTED
-                self.node.get_logger().info(f'Dock to cart mission requested with mission queue id {mission_queue_id}')
+                self.node.get_logger().info(
+                    f'[{self.name}] Dock to cart mission requested with mission'
+                    f' queue id {mission_queue_id}')
             case PickupState.DOCK_REQUESTED:
                 # Make sure that there is an dock to cart mission issued
                 if pickup.mission_queue_id is None:
-                    self.node.get_logger().info(f'No mission queue ID stored for this docking mission! Returning to AT_PICKUP state.')
+                    self.node.get_logger().info(
+                        f'[{self.name}] No mission queue ID stored for this '
+                        f'docking mission! Returning to AT_PICKUP state.')
                     pickup.state = PickupState.AT_PICKUP
                     return
 
                 if self.api.mission_completed(pickup.mission_queue_id):
-                    self.node.get_logger().info(f'Dock to cart mission {pickup.mission_queue_id} completed or timed out.')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Dock to cart mission '
+                        f'{pickup.mission_queue_id} completed or timed out.')
                     pickup.mission_queue_id = None
                     pickup.mission_start_time = None
                     pickup.state = PickupState.DOCK_COMPLETED
                     return
 
-                # Mission not yet completed, we check the timeout status to decide if we need to publish any alert
+                # Mission not yet completed, we check the timeout status to
+                # decide if we need to publish any alert
                 if pickup.mission_start_time is None:
-                    pickup.mission_start_time = self.node.get_clock().now().nanoseconds / 1e9
+                    pickup.mission_start_time = \
+                        self.node.get_clock().now().nanoseconds / 1e9
                 now = self.node.get_clock().now().nanoseconds / 1e9
                 seconds_passed = now - pickup.mission_start_time
                 # Publish update every 10 seconds just to monitor
                 if round(seconds_passed)%10 == 0:
-                    self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since pickup mission requested.')
+                    self.node.get_logger().info(
+                        f'[{self.name}] {round(seconds_passed)} seconds have '
+                        f'passed since pickup mission requested.')
                 # Mission timeout, cart not found
                 if seconds_passed > self.search_timeout:
-                    # Mark mission as completed, but we'll know that cart is missing since ID read is 0
-                    # Delete mission from mir first
+                    # Mark mission as completed, but we'll know that cart is
+                    # missing since ID read is 0/ Delete mission from mir first
                     self.api.mission_queue_id_delete(pickup.mission_queue_id)
-                    self.node.get_logger().info(f'Dock to cart mission {pickup.mission_queue_id} timed out! Configured search timeout is {self.search_timeout} seconds.')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Dock to cart mission '
+                        f'{pickup.mission_queue_id} timed out! Configured '
+                        f'search timeout is {self.search_timeout} seconds.')
                     pickup.state = PickupState.DOCK_COMPLETED
                 return
             case PickupState.DOCK_COMPLETED:
@@ -1077,75 +1435,102 @@ class RobotAdapterMiR:
                 # Check if ID is assigned
                 current_id = self.api.scan_cart()
                 if current_id is None:
-                    # HTTP call failed, we try reading until we get something from the robot
-                    self.node.get_logger().info(f'Unable to read cart ID from the robot, retrying...')
+                    # HTTP call failed, we try reading until we get something
+                    # from the robot
+                    self.node.get_logger().info(
+                        f'[{self.name}] Unable to read cart ID from the robot, '
+                        f'retrying...')
                     return
                 current_cart = self.assign_cart(current_id)
 
                 # If correct ID, send pickup mission
                 if current_cart == pickup.cart_id or self.mock_cart_scan:
                     assert self.api.pickup_mission is not None
-                    mission_queue_id = self.api.queue_mission_by_name(self.api.pickup_mission)
+                    mission_queue_id = self.api.queue_mission_by_name(
+                        self.api.pickup_mission)
                     if not mission_queue_id:
-                        error_str = f'Mission {self.api.pickup_mission} not supported, ignoring'
+                        error_str = f'Mission {self.api.pickup_mission} not' + \
+                                    f' supported for {self.name}, ignoring'
                         self.node.get_logger().error(error_str)
                         return
                     pickup.mission_queue_id = mission_queue_id
-                    pickup.mission_start_time = self.node.get_clock().now().nanoseconds / 1e9
+                    pickup.mission_start_time = \
+                        self.node.get_clock().now().nanoseconds / 1e9
                     pickup.latching = True
-                    self.node.get_logger().info(f'Found the correct cart [{current_cart}]. Pickup mission requested with mission queue id {mission_queue_id}')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Found the correct cart [{current_cart}]'
+                        f'. Pickup mission requested with mission queue id '
+                        f'{mission_queue_id}')
                     pickup.state = PickupState.PICKUP_REQUESTED
                     return
 
                 # If this is an Area delivery, check if robot visited all lots
-                if pickup.type is not None and pickup.type == 'delivery_area_pickup':
+                if (pickup.type is not None and
+                        pickup.type == 'delivery_area_pickup'):
                     # If there are more lots left, reset pickup state
                     pickup.pickup_points.pop(0)
                     if len(pickup.pickup_points) > 0:
                         # Cancel the current mission first
                         if pickup.mission_queue_id:
-                            self.api.mission_queue_id_delete(pickup.mission_queue_id)
+                            self.api.mission_queue_id_delete(
+                                pickup.mission_queue_id)
                         # Reset mir state
                         self.api.clear_error()
                         self.api.status_put(state_id=MiRStateCode.READY)
-                        self.node.get_logger().info(f'[Area Hunt] Incorrect/No cart detected, checking next lot...')
+                        self.node.get_logger().info(
+                            f'[Area Hunt] Incorrect/No cart detected, checking '
+                            f'next lot for [{self.name}]...')
                         pickup.state = PickupState.PICKUP_ALLOCATED
                         pickup.mission_queue_id = None
                         pickup.mission_start_time = None
-                    # If no more lots left, task failed, send error alert and cancel task
+                    # If no more lots left, task failed, send error alert and
+                    # cancel task
                     else:
-                        self.node.get_logger().info(f'Area Hunting task failed, publishing error alert and canceling task')
-                        pickup.alert = self.publish_ros_alert(task_id,
-                                                              DeliveryAlertCategory.MISSING,
-                                                              DeliveryAlertTier.ERROR,
-                                                              pickup=pickup)
-                        self.cancel_task(pickup,
-                                         task_id,
-                                         f'Area Hunt delivery failed after searching all the lots in zone [{pickup.pickup_zone}]')
+                        self.node.get_logger().info(
+                            f'Area Hunting task failed, publishing error alert '
+                            f'and canceling task for [{self.name}] ')
+                        pickup.alert = self.publish_ros_alert(
+                            task_id,
+                            DeliveryAlertCategory.MISSING,
+                            DeliveryAlertTier.ERROR,
+                            pickup=pickup)
+                        self.cancel_task(
+                            pickup,
+                            task_id,
+                            f'Area Hunt delivery failed after searching all' + \
+                            f' the lots in zone [{pickup.pickup_zone}]')
                     return
 
                 # If no cart found
                 if current_cart is None:
-                    # If this is A to B or sequential pickup, publish warning alert
-                    self.node.get_logger().info(f'Pickup mission search timeout, cart cannot be found, publishing warning alert')
-                    pickup.alert = self.publish_ros_alert(task_id,
-                                                          DeliveryAlertCategory.MISSING,
-                                                          DeliveryAlertTier.WARNING,
-                                                          pickup=pickup)
+                    # If this is A to B or sequential pickup, publish warning
+                    # alert
+                    self.node.get_logger().info(
+                        f'[{self.name}] Pickup mission search timeout, cart '
+                        f'cannot be found, publishing warning alert')
+                    pickup.alert = self.publish_ros_alert(
+                        task_id,
+                        DeliveryAlertCategory.MISSING,
+                        DeliveryAlertTier.WARNING,
+                        pickup=pickup)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
 
                 # If wrong ID
                 else:
                     # Publish warning alert
-                    self.node.get_logger().info(f'Wrong cart found, publishing warning alert to RMF Web')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Wrong cart found, publishing warning '
+                        f'alert to RMF Web')
                     pickup.detected_id = current_cart
-                    pickup.alert = self.publish_ros_alert(task_id,
-                                                          DeliveryAlertCategory.WRONG,
-                                                          DeliveryAlertTier.WARNING,
-                                                          pickup=pickup,
-                                                          detected_cart=current_cart)
+                    pickup.alert = self.publish_ros_alert(
+                        task_id,
+                        DeliveryAlertCategory.WRONG,
+                        DeliveryAlertTier.WARNING,
+                        pickup=pickup,
+                        detected_cart=current_cart)
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
-                    self.node.get_logger().info(f'Exiting lot due to wrong ID')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Exiting lot due to wrong ID')
                     self.api.exit_lot()
 
             case PickupState.PICKUP_REQUESTED:
@@ -1154,15 +1539,24 @@ class RobotAdapterMiR:
                 now = self.node.get_clock().now().nanoseconds / 1e9
                 seconds_passed = now - pickup.mission_start_time
                 if round(seconds_passed)%10 == 0:
-                    self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since latching timer started.')
+                    self.node.get_logger().info(
+                        f'{round(seconds_passed)} seconds have passed since '
+                        f'latching timer started for [{self.name}].')
                 if latching and seconds_passed > self.latch_timeout:
-                    # The robot spent too much time latching. We take it as it's stuck.
-                    # Publish an alert and call for help to reset.
-                    pickup.alert = self.publish_ros_alert(task_id,
-                                                          DeliveryAlertCategory.OBSTRUCTED,
-                                                          DeliveryAlertTier.WARNING,
-                                                          pickup=pickup,
-                                                          msg=f'Robot [{self.name}] latch is stuck, manual reset is required.')
+                    # The robot spent too much time latching. We take it as it's
+                    # stuck. Publish an alert and call for help to reset.
+                    self.node.get_logger().info(
+                        f'Robot [{self.name}] is stuck during latching, '
+                        f'publishing delivery alert!'
+                    )
+                    pickup.alert = self.publish_ros_alert(
+                        task_id,
+                        DeliveryAlertCategory.OBSTRUCTED,
+                        DeliveryAlertTier.WARNING,
+                        pickup=pickup,
+                        msg=f'Robot [{self.name}] latch is stuck, manual ' + \
+                            f'reset is required.'
+                    )
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
                     return
 
@@ -1174,8 +1568,11 @@ class RobotAdapterMiR:
 
             case PickupState.PICKUP_SUCCESS:
                 # Correct ID, we can end the delivery now
-                self.node.get_logger().info(f'Successfully received cart, ending mission.')
-                self.node.get_logger().info(f'Exiting lot with cart.')
+                self.node.get_logger().info(
+                    f'[{self.name}] Successfully received cart, ending mission.'
+                )
+                self.node.get_logger().info(
+                    f'[{self.name}] Exiting lot with cart.')
                 self.api.exit_lot()
                 self.api.update_cart_footprint()
                 # If this is a PerformAction, we end the action
@@ -1185,51 +1582,86 @@ class RobotAdapterMiR:
 
             case PickupState.WARNING_ALERT_PUBLISHED:
                 if pickup.alert is None:
-                    self.node.get_logger().info(f'PickupState indicates that a warning alert was published but no alert stored!')
+                    self.node.get_logger().info(
+                        f'[{self.name}] PickupState indicates that a warning '
+                        f'alert was published but no alert stored!')
                     pickup.state = PickupState.DOCK_COMPLETED
                     return
                 now = self.node.get_clock().now().nanoseconds / 1e9
                 latching = self.api.is_latching()
                 if pickup.mission_start_time is None:
                     pickup.mission_start_time = now
-                # Check if time exceeded wait timeout, if yes we publish an error alert
+                # Check if time exceeded wait timeout, if yes we publish an
+                # error alert
                 seconds_passed = now - pickup.mission_start_time
                 if not latching and seconds_passed > self.wait_timeout:
-                    self.node.get_logger().info(f'No user responded to warning alert, publishing error alert instead')
-                    pickup.alert = self.publish_ros_alert(task_id,
-                                                          pickup.alert.category.value,
-                                                          DeliveryAlertTier.ERROR,
-                                                          pickup=pickup)
-                    self.cancel_task(pickup,
-                                     task_id,
-                                     'No response received for a warning alert published, cancelling task instead.')
+                    self.node.get_logger().info(
+                        f'[{self.name}] No user responded to warning alert, '
+                        f'publishing error alert instead')
+                    pickup.alert = self.publish_ros_alert(
+                        task_id,
+                        pickup.alert.category.value,
+                        DeliveryAlertTier.ERROR,
+                        pickup=pickup)
+                    self.cancel_task(
+                        pickup,
+                        task_id,
+                        f'[{self.name}] No response received for a warning '
+                        f'alert published, cancelling task instead.')
                     return
-                # If not exceeded wait timeout, poll RMF web to check on user response
+                # If not exceeded wait timeout, poll RMF web to check on user
+                # response
                 alert_id = pickup.alert.id
                 user_action = self.get_user_action(alert_id)
-                wrong_cart = pickup.alert.category.value == DeliveryAlertCategory.WRONG
-                if user_action is None:
-                    # No response yet, return
-                    return
-                if user_action == DeliveryAlertAction.WAITING:
+                wrong_cart = pickup.alert.category.value == \
+                    DeliveryAlertCategory.WRONG
+                if (user_action is None or
+                        user_action == DeliveryAlertAction.WAITING):
                     # Re-publish delivery alert every 30 seconds
-                    if round(seconds_passed)%30 == 0 and not latching:
-                        self.node.get_logger().info(f'{round(seconds_passed)} seconds have passed since warning alert was published, re-publishing alert.')
-                        pickup.alert = self.publish_ros_alert(task_id,
-                                                              pickup.alert.category.value,
-                                                              DeliveryAlertTier.WARNING,
-                                                              pickup=pickup)
+                    if round(seconds_passed)%30 == 0:
+                        # If this is a latching fail alert, we re-publish a
+                        # different alert
+                        if pickup.latching:
+                            self.node.get_logger().info(
+                                f'[{self.name}] Re-publishing latch is stuck '
+                                f'warning alert after {round(seconds_passed)} '
+                                f'seconds'
+                            )
+                            pickup.alert = self.publish_ros_alert(
+                                task_id,
+                                DeliveryAlertCategory.OBSTRUCTED,
+                                DeliveryAlertTier.WARNING,
+                                pickup=pickup,
+                                msg=f'Robot [{self.name}] latch is stuck, ' + \
+                                    f'manual reset is required.'
+                            )
+                            return
+                        self.node.get_logger().info(
+                            f'{self.name}: {round(seconds_passed)} seconds have'
+                            f' passed since warning alert was published, '
+                            f're-publishing alert.'
+                        )
+                        pickup.alert = self.publish_ros_alert(
+                            task_id,
+                            pickup.alert.category.value,
+                            DeliveryAlertTier.WARNING,
+                            pickup=pickup)
                     # User has not responded to the alert, continue waiting...
                     return
                 elif user_action == DeliveryAlertAction.CANCEL:
-                    # Task will be cancelled by RMF web, it should not reach here,
-                    # the check at the start of this callback should take care of things
-                    self.node.get_logger().info(f'User cancelled the task via RMF Web')
+                    # Task will be cancelled by RMF web, it should not reach
+                    # here, the check at the start of this callback should take
+                    # care of things
+                    self.node.get_logger().info(
+                        f'[{self.name}] User cancelled the task via RMF Web')
                     # We want to make sure that the robot gets out properly
                     pickup.state = PickupState.TASK_CANCELLED
                 elif user_action == DeliveryAlertAction.OVERRIDE and wrong_cart:
-                    # Continue delivery with the mismatched cart, mark pickup as completed
-                    self.node.get_logger().info(f'Received OVERRIDE action from user, proceeding to deliver mismatched cart.')
+                    # Continue delivery with the mismatched cart, mark pickup as
+                    # completed
+                    self.node.get_logger().info(
+                        f'[{self.name}] Received OVERRIDE action from user, '
+                        f'proceeding to deliver mismatched cart.')
                     # Set the cart id to current id instead
                     pickup.cart_id = pickup.detected_id
                     pickup.detected_id = None
@@ -1238,12 +1670,16 @@ class RobotAdapterMiR:
                     pickup.state = PickupState.AT_PICKUP
                     return
                 elif user_action == DeliveryAlertAction.RESUME:
-                    self.node.get_logger().info(f'Received RESUME action from user, attempting delivery again...')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Received RESUME action from user, '
+                        f'attempting delivery again...')
                     # Clear robot error and set robot state
                     self.api.clear_error()
                     self.api.status_put(state_id=MiRStateCode.READY)
-                    self.node.get_logger().info(f'Set MiRState to READY')
-                    # We will perform docking again because we are not sure that the users aligned the cart to robot properly
+                    self.node.get_logger().info(
+                        f'[{self.name}] Set MiRState to READY')
+                    # We will perform docking again because we are not sure that
+                    # the users aligned the cart to robot properly
                     pickup.state = PickupState.AT_PICKUP
                     pickup.mission_queue_id = None
                     pickup.latching = False
@@ -1253,14 +1689,40 @@ class RobotAdapterMiR:
                     # Invalid user response, should not reach here
                     # i.e. we should not have missing cart + override
                     alert_category = pickup.alert.category
-                    self.node.get_logger().info(f'Invalid response received from user: [{user_action}] for alert category [{alert_category}].')
+                    self.node.get_logger().info(
+                        f'[{self.name}] Invalid response received from user: ['
+                        f'{user_action}] for alert category [{alert_category}].'
+                    )
 
             case PickupState.TASK_CANCELLED:
-                self.node.get_logger().info(f'Robot [{self.name}] is in pickup cancelled state.')
-                # If some MiR mission is in progress, we let it finish first
-                if pickup.mission_queue_id is not None and not self.api.mission_completed(pickup.mission_queue_id):
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] is in pickup cancelled state.')
+                # If the robot's latch is open, we trigger more warnings to web
+                # to prompt users to reset the latch
+                if self.api.is_latching():
+                    self.node.get_logger().info(
+                        f'Task for [{self.name}] was cancelled by a user while '
+                        f'latch is still open, publishing warning alert to '
+                        f'request for manual intervention!'
+                    )
+                    self.publish_ros_alert(
+                        task_id,
+                        DeliveryAlertCategory.OBSTRUCTED,
+                        DeliveryAlertTier.ERROR,
+                        pickup=None,
+                        msg=f'Robot [{self.name}] task was cancelled by a ' + \
+                            f'user during latching failure, please manually' + \
+                            f' reset the robot\'s latch!'
+                    )
+                    return False
+                # If some MiR mission is in progress, we let it finish first if
+                # it is a pickup mission, otherwise we stop the mission
+                elif pickup.mission_queue_id is not None and not \
+                        self.api.mission_completed(pickup.mission_queue_id):
                     if pickup.latching:
-                        self.node.get_logger().info(f'Robot [{self.name}] is performing latching, cancelling task after this action is complete.')
+                        self.node.get_logger().info(
+                            f'Robot [{self.name}] is performing latching, '
+                            f'cancelling task after this action is complete.')
                         return False
                     self.api.mission_queue_id_delete(pickup.mission_queue_id)
                 # Clear any errors
@@ -1275,14 +1737,16 @@ class RobotAdapterMiR:
     def check_dropoff(self, dropoff: Dropoff):
         # Check if action is underway or cancelled
         if dropoff.execution is not None and not dropoff.execution.okay():
-            self.node.get_logger().info(f'Dropoff action is killed/canceled')
+            self.node.get_logger().info(
+                f'[{self.name}] Dropoff action is killed/canceled')
 
             # If cart release is in progress, we let it finish first
-            if dropoff.mission_queue_id is not None and not self.api.mission_completed(dropoff.mission_queue_id):
+            if dropoff.mission_queue_id is not None and not \
+                    self.api.mission_completed(dropoff.mission_queue_id):
                 return False
 
-            # Task is cancelled and cart is done dropping off/mission is not yet queued anyway,
-            # we can mark it as completed at this point
+            # Task is cancelled and cart is done dropping off/mission is not yet
+            # queued anyway, we can mark it as completed at this point
             self.api.clear_error()
             self.api.status_put(state_id=MiRStateCode.READY)
             # Mark dropoff session as completed
@@ -1291,28 +1755,34 @@ class RobotAdapterMiR:
         # No mission queued yet
         if dropoff.mission_queue_id is None:
             assert self.api.dropoff_mission is not None
-            mission_queue_id = self.api.queue_mission_by_name(self.api.dropoff_mission)
+            mission_queue_id = self.api.queue_mission_by_name(
+                self.api.dropoff_mission)
             if not mission_queue_id:
-                error_str = f'Mission {self.api.dropoff_mission} not supported, ignoring'
+                error_str = f'[{self.name}] Mission {self.api.dropoff_mission} '
+                f'not supported, ignoring'
                 self.node.get_logger().error(error_str)
                 return True
-            self.node.get_logger().info(f'Mission {self.api.dropoff_mission} added to queue.')
             dropoff.mission_queue_id = mission_queue_id
-            self.node.get_logger().info(f'Dropoff mission requested with mission queue id {mission_queue_id}')
+            self.node.get_logger().info(
+                f'[{self.name}] Dropoff mission requested with mission queue id'
+                f' {mission_queue_id}')
 
         # Mission queued, check completion
         else:
             if self.api.mission_completed(dropoff.mission_queue_id):
-                self.node.get_logger().info(f'Dropoff mission completed!')
+                self.node.get_logger().info(
+                    f'[{self.name}] Dropoff mission completed!')
                 if dropoff.execution is not None:
                     dropoff.execution.finished()
-                if self.ignore_action:
-                    self.node.get_logger().info(f'[{self.name}] completed cancellation dropoff, '
-                                                f'setting ignore action flag to False.')
-                    self.ignore_action = False
+                if self.skip_action:
+                    self.node.get_logger().info(
+                        f'[{self.name}] completed cancellation dropoff, setting'
+                        f' ignore action flag to False.')
+                    self.skip_action = False
                 return True
             else:
-                self.node.get_logger().info(f'Dropoff mission in progress...')
+                self.node.get_logger().info(
+                    f'[{self.name}] Dropoff mission in progress...')
 
     # Publishes delivery alerts to RMF Web via ros2 topic
     def publish_ros_alert(self,
@@ -1321,7 +1791,7 @@ class RobotAdapterMiR:
                           tier: int,
                           pickup=None,
                           detected_cart=None,
-                          msg='',
+                          msg=None,
                           action=DeliveryAlertAction.WAITING):
 
         if not msg:
@@ -1336,25 +1806,30 @@ class RobotAdapterMiR:
                 category_msg = f'Task is cancelled.'
 
             tier_msg = ''
-            if category == DeliveryAlertCategory.OBSTRUCTED and tier == DeliveryAlertTier.WARNING:
-                tier_msg = f'Please check and make sure that the robot [{self.name}]\'s surrounding is ' + \
-                        f'clear and/or there is nothing blocking its dropoff point.'
-            # TODO(XY): find an identifier for the task cancelled so users know which task to resubmit
-            elif category == DeliveryAlertCategory.CANCELLED and tier == DeliveryAlertTier.ERROR:
-                tier_msg = f'Task has been automatically cancelled by RoMi-H due to robot failure to ' + \
-                        f'perform the task. Please re-submit delivery task.'
+            if (category == DeliveryAlertCategory.OBSTRUCTED and
+                    tier == DeliveryAlertTier.WARNING):
+                tier_msg = f'Please check and make sure that the robot\'s ' + \
+                    f'surrounding is clear and/or there is nothing blocking' + \
+                    f' its dropoff point.'
+            elif (category == DeliveryAlertCategory.CANCELLED and
+                    tier == DeliveryAlertTier.ERROR):
+                tier_msg = f'Task has been automatically cancelled by ' + \
+                    f'RoMi-H due to robot failure to perform the task. ' + \
+                    f'Please re-submit delivery task.'
             elif tier == DeliveryAlertTier.WARNING:
-                tier_msg = f'Please check and make sure that the correct cart is present and aligned ' + \
-                        f'properly before resuming the task.'
+                tier_msg = f'Please check and make sure that the correct ' + \
+                    f'cart is present and aligned properly before resuming ' + \
+                    f'the task.'
             elif tier == DeliveryAlertTier.ERROR:
-                tier_msg = f'Please check and make sure that the correct cart is present and aligned ' + \
-                        f'properly before resubmitting the task. Task is cancelled.'
+                tier_msg = f'Please check and make sure that the correct ' + \
+                    f'cart is present and aligned properly before ' + \
+                    f'resubmitting the task. Task is cancelled.'
 
             if not pickup:
-                # If there's no pickup object, this DeliveryAlert is for generic warnings such as
-                # obstructed goal or cancellation behaviour
-                msg = f'Robot [{self.name}] is unable to continue its task. ' + \
-                    f'{category_msg} {tier_msg}'
+                # If there's no pickup object, this DeliveryAlert is for generic
+                # warnings such as obstructed goal or cancellation behaviour
+                msg = f'Robot [{self.name}] is unable to continue its task.' + \
+                    f' {category_msg} {tier_msg}'
 
             else:
                 goal_cart = pickup.cart_id
@@ -1375,10 +1850,12 @@ class RobotAdapterMiR:
                     pickup_zone = pickup.pickup_zone
                     pickup_place = f'Zone [{pickup_zone}]'
 
-                msg = f'Robot [{self.name}] failed to pick up cart [{goal_cart}] at {pickup_place} during {delivery_type} delivery. ' + \
-                    f'{category_msg} {tier_msg}'
+                msg = f'Robot [{self.name}] failed to pick up cart ' + \
+                    f'[{goal_cart}] at {pickup_place} during ' + \
+                    f'{delivery_type} delivery. {category_msg} {tier_msg}'
 
-        alert_id = datetime.datetime.now().strftime("delivery-alert-%Y-%m-%d-%H-%M-%S")
+        alert_id = datetime.datetime.now().strftime(
+            "delivery-alert-%Y-%m-%d-%H-%M-%S")
         ros_msg = DeliveryAlert()
         ros_msg.id = alert_id
         ros_msg.category.value = category
@@ -1394,28 +1871,36 @@ class RobotAdapterMiR:
         return ros_msg
 
     def cancel_task(self, pickup: Pickup | None, task_id: str, label: str):
-        self.node.get_logger().info(f'Cancel task requested for [{task_id}]')
+        self.node.get_logger().info(
+            f'[{self.name}] Cancel task requested for [{task_id}]')
         def _on_cancel(result: bool):
             if result:
-                self.node.get_logger().info(f'Found task [{task_id}], cancelling...')
+                self.node.get_logger().info(
+                    f'[{self.name}] Found task [{task_id}], cancelling...')
                 if pickup:
                     pickup.state = PickupState.TASK_CANCELLED
             else:
-                self.node.get_logger().info(f'Failed to cancel task [{task_id}]')
-        self.update_handle.more().cancel_task(task_id, [label], lambda result: _on_cancel(result))
+                self.node.get_logger().info(
+                    f'[{self.name}] Failed to cancel task [{task_id}]')
+        self.update_handle.more().cancel_task(
+            task_id, [label], lambda result: _on_cancel(result))
 
     def release_cart(self):
         # If robot latch is open, close it
         if self.api.is_latch_open():
-            self.node.get_logger().info(f'Robot detected to have latch open, dropping off cart...')
+            self.node.get_logger().info(
+                f'[{self.name}] detected to have latch open, '
+                f'dropping off cart...')
             self.dropoff = Dropoff(
                 execution=None,
                 mission_queue_id=None)
-            # Dropoff mission will take care of the lot exit, so we can return here
+            # Dropoff mission will take care of the lot exit, we can return here
             return
         # If robot is under a cart, exit lot
         if self.api.scan_cart():
-            self.node.get_logger().info(f'Cart detected above robot during a release call, exiting lot...')
+            self.node.get_logger().info(
+                f'[{self.name}] Cart detected above robot during a '
+                f'release call, exiting lot...')
             self.api.exit_lot()
 
     def assign_cart(self, cart_id: int) -> str:
@@ -1430,7 +1915,8 @@ class RobotAdapterMiR:
                 cart_name = f'{zone}{end_id}'
                 return cart_name
 
-        self.node.get_logger().info(f'Detected cart number is not assigned yet!')
+        self.node.get_logger().info(
+            f'[{self.name}] Detected cart number is not assigned yet!')
         return None
 
     def get_localize_position(self, robot_state, localize_map, level_data):
@@ -1438,12 +1924,8 @@ class RobotAdapterMiR:
             return None
         robot_ori_deg = math.degrees(robot_state.position[2])
         if robot_state.map != localize_map:
-            if robot_state.map == 'CSSD_OT-L3' and localize_map == 'CSSD_OT-B1':
-                robot_ori_deg += 90
-            elif robot_state.map == 'CSSD_OT-B1' and localize_map == 'CSSD_OT-L3':
-                robot_ori_deg -= 90
+            robot_ori_deg += level_data.get('rotation', 0)
         robot_ori_deg = self.wrap_in_180(robot_ori_deg)
-        # TODO(XY): retrieve orientation of elevator positions via MiR instead of from config
         lift_positions = level_data['localize']
         localize_pos = None
         ori_diff = 360
@@ -1468,13 +1950,27 @@ class RobotAdapterMiR:
 
     def robot_in_lift(self):
         pos = self.last_known_status.state.position
+        map = self.last_known_status.state.map
+        dist = 1e9
+        self.node.get_logger().info(
+            f'Robot [{self.name}] positon: {pos}'
+        )
         for lift_name, level in self.lift_positions.items():
             for level_name, level_data in level.items():
+                if level_name != map:
+                    continue
+                p_x = None
+                p_y = None
                 lift_pos_name = level_data['name']
-                lift_pos_data = self.api.known_positions.get(lift_pos_name)
-                if lift_pos_data is not None:
-                    p_x = lift_pos_data['pos_x']
-                    p_y = lift_pos_data['pos_y']
+                if 'lift_pos' in level_data:
+                    p_x = level_data['lift_pos'][0]
+                    p_y = level_data['lift_pos'][1]
+                else:
+                    lift_pos_data = self.api.known_positions.get(lift_pos_name)
+                    if lift_pos_data is not None:
+                        p_x = lift_pos_data['pos_x']
+                        p_y = lift_pos_data['pos_y']
+                if p_x is not None and p_y is not None:
                     dist = self.dist(pos, [p_x, p_y])
                     tolerance = level_data.get('tolerance', 0.3)
                     if dist < tolerance:
@@ -1482,6 +1978,10 @@ class RobotAdapterMiR:
                             f'Robot [{self.name}] detected to be in lift '
                             f'{lift_name} on position {lift_pos_name}.')
                         return lift_pos_name
+        self.node.get_logger().info(
+            f'Robot [{self.name}] detected to be outside of lift ({dist} away '
+            f'from lift position).'
+        )
         return None
 
 

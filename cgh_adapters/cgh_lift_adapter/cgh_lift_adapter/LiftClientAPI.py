@@ -225,6 +225,9 @@ class LiftAPI:
         ''' Sends the lift cabin to a specific floor and opens all available
             doors for that floor. Returns True if the request was sent out
             successfully, False otherwise'''
+        if floor == '':
+            self.logger.info(f'Received empty floor request, returning False')
+            return False
         floor_idx = self.available_floors().index(floor)
         lift_request_id = 'floor_request_' + str(uuid.uuid4())
         msg = {
