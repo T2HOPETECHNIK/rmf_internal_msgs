@@ -12,15 +12,6 @@ conversions:
       rotation: 0.00593
       scale: 1.04874
       translation: [-163.25, 224.43]
-      # rmf: [[267.46, -172.899], # Door_1_Entry
-      #       [328.7447, -186.4197], # Door_2_Entry
-      #       [267.322, -191.8556], # Door_3_Entry
-      #       [249.8279, -172.5679]] # MC_Linen_4E
-
-      # mir: [[41.501, 45.36], # Door_1_Entry
-      #       [106.366, 30.852], # Door_2_Entry
-      #       [41.309, 25.048], # Door_3_Entry
-      #       [22.7, 45.63]] # MC_Linen_4E
     CSSD_MC-L1:
       rmf: [[277.155, -205.5765], # MC_Linen_1A
             [271.2196, -207.8232], # MC_CSSD_1A_Clean
@@ -31,12 +22,6 @@ conversions:
             [1.754, 8.086], # MC_CSSD_1A_Clean
             [23.05, 3.1], # MC_L1_Lift
             [19.8, 3.05]] # MC_L1_Lift_Entry
-    #   # rotation: 0.0021
-    #   # scale: 1.06152
-    #   # # Before subtraction
-    #   # # translation: [-51.33, 108.717]
-    #   # translation: [-51.33, 108.717]
-    #   # # NOTE: Subtract [-221.14, -112.84] to traffic editor map
     CSSD_MC-L2:
       rmf: [[267.1436, -197.0235], # MC_CSSD_2D_Clean
             [246.8994, -193.4984], # MC_Linen_2E
@@ -47,19 +32,7 @@ conversions:
             [14.12, 23.2], # MC_Linen_2E
             [57.9, 8.4], # Home_point
             [94.934, 38.799]] # MC_Linen_2A_A
-    #   rotation: 0.00392
-    #   scale: 1.06934
-    #   # Before subtraction
-    #   #translation: [-16.269, 95.805]
-    #   translation: [-16.269, 95.805]
-    #   # NOTE: Add [-219.1, -125.59] to traffic editor map
     CSSD_MC-L3:
-    #   rotation: 0.00054
-    #   scale: 1.05865
-    #   # Before subtraction
-    #   #translation: [9.772, 109.864]
-    #   translation: [-211.37, -1.706]
-    #   # NOTE: Add [-221.15, -111.57] to traffic editor map
       rmf: [[266.3711, -194.271], # Door_1_Entry
             [267.1821, -172.6106], # Door_3_Entry
             [235.2491, -174.5367], # MC_Linen_3E_A
@@ -70,12 +43,6 @@ conversions:
             [24.89, 43.25], # MC_Linen_3E_A
             [124.35, 59]] # MC_Linen_3A
     CSSD_MC-L4:
-      # rotation: -0.00059
-      # scale: 1.06695
-      # # Before subtraction
-      # #translation: [-14.016, 84.861]
-      # translation: [-201.624, -51.13]
-      # # NOTE: Add [-215.64, -135.99] to traffic editor map
       rmf: [[267.46, -172.899], # Door_1_Entry
             [328.7447, -186.4197], # Door_2_Entry
             [267.322, -191.8556], # Door_3_Entry
@@ -100,13 +67,19 @@ conversions:
     localize: "rmf_localize"
     go_to: "rmf_move_to_position"
 
-  # lift_positions:
-  #   lift_1: # Name of lift matching the navigation graph
-  #     L1:
-  #       name: "Level_1_Lift" # Name of lift position stored on the robot on this map
-  #       # tolerance: 0.3
-  #     L2:
-  #       name: "Level_2_Lift"
+  lift_positions:
+    cgh_mc_romi_lf002: # Name of lift matching the navigation graph
+      CSSD_MC-B1:
+        name: "MC_B1_Lift" # Name of lift position stored on the robot on this map
+        # tolerance: 0.3
+      CSSD_MC-L1:
+        name: "MC_L1_Lift"
+      CSSD_MC-L2:
+        name: "MC_L2_Lift"
+      CSSD_MC-L3:
+        name: "MC_L3_Lift"
+      CSSD_MC-L4:
+        name: "MC_L4_Lift"
 
   marker_types:
     "charger": "Narrow asymmetric MiR500/1000 shelf"
@@ -144,7 +117,7 @@ rmf_fleet:
     delivery: True
     clean: False
   finishing_request: "nothing" # [park, charge, nothing]
-  actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff"] # TODO change to cssd missions
+  actions: ["rmf_milkrun_delivery", "wait_until"] # TODO change to cssd missions
   robots:
     cssdmir001:
       charger: "MC_CSSD_Charger_1"
@@ -152,7 +125,7 @@ rmf_fleet:
       max_merge_lane_distance: 1.0
       mir_config:
         # base_url: "http://192.168.1.106/api/v2.0.0/"
-        base_url: "http://192.168.123.1/api/v2.0.0/"
+        base_url: "http://192.168.244.39/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
@@ -186,27 +159,6 @@ rmf_fleet:
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
-    # For saving time when testing L2 deconfliction, can be removed
-    # cssdmir009:
-    #   charger: "MC_CSSD_Charger_4"
-    #   max_merge_waypoint_distance: 0.25
-    #   max_merge_lane_distance: 1.0
-    #   mir_config:
-    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
-    #     base_url: "http://192.168.123.1/api/v2.0.0/"
-    #     user: "application/json"
-    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    #     # mock: True
-    # cssdmir008:
-    #   charger: "MC_CSSD_Charger_3"
-    #   max_merge_waypoint_distance: 0.25
-    #   max_merge_lane_distance: 1.0
-    #   mir_config:
-    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
-    #     base_url: "http://192.168.123.1/api/v2.0.0/"
-    #     user: "application/json"
-    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    #     # mock: True
 
   robot_state_update_frequency: 1
   debug: False
@@ -246,6 +198,14 @@ rmf_fleet:
       lane_exit_wp: "MC_L2_LiftLobby_Outside"
       robot_limit: 1 # no. of robots
       threshold: 5.0 # metres
+
+plugins:
+  rmf_milkrun_delivery:
+    module: "cgh_fleet_adapter_mir_actions.rmf_milkrun_delivery"
+    class: "MilkrunDelivery"
+    actions: ["rmf_milkrun_delivery", "wait_until"]
+    timeout: 1800 # seconds, default timeout if there is no move-off signal received
+
 
 fleet_manager:
   ip: "127.0.0.1"
