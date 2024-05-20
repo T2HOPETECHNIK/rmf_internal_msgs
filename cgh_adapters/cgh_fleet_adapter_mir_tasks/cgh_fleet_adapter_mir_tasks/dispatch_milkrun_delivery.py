@@ -20,7 +20,6 @@ import argparse
 import json
 import asyncio
 
-from icecream import ic
 import rclpy
 from rclpy.node import Node
 from rclpy.parameter import Parameter
@@ -44,16 +43,10 @@ class TaskRequester(Node):
                             type=str, help='Fleet name')
         parser.add_argument('-R', '--robot', required=False, default='',
                             type=str, help='Robot name')
-        parser.add_argument('-t', '--pickup_type', required=False, type=str,
-                            default='delivery_pickup', help='Delivery pickup type')
-        parser.add_argument('-c', '--cart_id', required=True,
-                            type=str, help='Designated cart RFID number')
-        parser.add_argument('-p', '--pickup_place', required=True,
-                            type=str, help='Pick up place')
-        parser.add_argument('-d', '--dropoff_lot', required=True,
-                            type=str, help='Dropoff lot waypoint name')
-        parser.add_argument('-e', '--emergency_lots', required=False, default='',
-                            type=str, nargs='+', help='Emergency waypoints')
+        parser.add_argument('-g', '--go_to', required=True,
+                            type=str, help='Waypoint name to go to for pickup')
+        parser.add_argument('-t', '--timeout', required=False, default=10,
+                            type=int, help='Number of seconds to timeout')
         parser.add_argument('-st', '--start_time',
                             help='Start time from now in secs, default: 0',
                             type=int, default=0)
@@ -83,7 +76,7 @@ class TaskRequester(Node):
 
         # Construct task
         msg = ApiRequest()
-        msg.request_id = f"{self.args.pickup_type}_" + str(uuid.uuid4())
+        msg.request_id = f"delivery_pickup_" + str(uuid.uuid4())
         payload = {}
         if self.args.fleet and self.args.robot:
             payload["type"] = "robot_task_request"
@@ -105,80 +98,27 @@ class TaskRequester(Node):
 
         # Define task request description with phases
         description = {}  # task_description_Compose.json
-        description["category"] = self.args.pickup_type
+        description["category"] = "rmf_milkrun_delivery"
         description["phases"] = []
 
-        if self.args.pickup_type == "delivery_sequential_lot_pickup" or \
-                self.args.pickup_type == "delivery_area_pickup":
-            pickup_key = "pickup_zone"
-            pickup_place = self.args.pickup_place
-        elif self.args.pickup_type == "delivery_pickup":
-            pickup_key = "pickup_lot"
-            pickup_place = f'{self.args.pickup_place}_Pickup'
-
-        # Set up cancellation behavior
-        on_cancel = []
-        emergency_lots = []
-        if self.args.emergency_lots:
-            for lot in self.args.emergency_lots:
-                emergency_lots.append({"waypoint": lot})
-            cancellation_desc = {
-                "one_of": emergency_lots,
-                "constraints": [{
-                    "category": "prefer_same_map",
-                    "description": "some description"
-                }]
-            }
-            cancellation_activities = []
-            cancellation_activities.append({"category": "go_to_place",
-                                            "description": cancellation_desc})
-            cancellation_activities.append({"category": "perform_action",
-                                            "description": {
-                                                "unix_millis_action_duration_estimate": 60000,
-                                                "category": "delivery_dropoff",
-                                                "description": {}
-                                                }})
-            on_cancel.append(
-                {"category": "sequence",
-                "description": cancellation_activities})
-
-        ic(on_cancel)
         # Pickup activity
-        pickup_activity = []
-        pickup_activity.append({"category": "go_to_place",
-                           "description": pickup_place})
-        pickup_activity.append({"category": "perform_action",
+        go_to_pickup_activity = [{
+            "category": "go_to_place",
+            "description": self.args.go_to
+            }]
+        description["phases"].append(
+            {"activity": {"category": "sequence",
+                          "description": {"activities": go_to_pickup_activity}}})
+        milkrun_activity = [{"category": "perform_action",
                            "description": {
                                "unix_millis_action_duration_estimate": 60000,
-                               "category": self.args.pickup_type,
+                               "category": 'wait_until',
                                "description": {
-                                    "cart_id": self.args.cart_id,
-                                    pickup_key: self.args.pickup_place
-                               }}})
+                                   "timeout": self.args.timeout
+                               }}}]
         description["phases"].append(
             {"activity": {"category": "sequence",
-                          "description": {"activities": pickup_activity}}})
-        # GoToPlace activity
-        go_to_place_activity = [{
-            "category": "go_to_place",
-            "description": self.args.dropoff_lot
-            }]
-        description["phases"].append(
-            {"activity": {"category": "sequence",
-                          "description": {"activities": go_to_place_activity}},
-            "on_cancel": on_cancel})
-        # Dropoff activity
-        dropoff_activity = [{
-            "category": "perform_action",
-            "description": {
-                "unix_millis_action_duration_estimate": 60000,
-                "category": "delivery_dropoff",
-                "description": {}
-                }
-            }]
-        description["phases"].append(
-            {"activity": {"category": "sequence",
-                          "description": {"activities": dropoff_activity}}})
+                          "description": {"activities": milkrun_activity}}})
         # Consolidate
         request["description"] = description
         payload["request"] = request

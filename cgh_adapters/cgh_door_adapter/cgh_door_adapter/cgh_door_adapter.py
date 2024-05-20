@@ -33,17 +33,19 @@ class DoorAdapter(Node):
 
         door_pub = config_yaml['door_publisher']
         door_sub = config_yaml['door_subscriber']
+        self.mock_adapter = config_yaml.get('mock', False)
 
-        self.api = DoorClientAPI(config_yaml)
+        if not self.mock_adapter:
+            self.api = DoorClientAPI(config_yaml)
 
-        assert self.api.connected, "Unable to establish connection with door"
+            assert self.api.connected, "Unable to establish connection with door"
 
-        # Keep track of doors
-        self.doors = {}
-        for door_id, door_data in config_yaml['doors'].items():
-            self.doors[door_id] = Door(door_id,
-                                       door_data['door_close_feature'],
-                                       door_data['door_signal_period'])
+            # Keep track of doors
+            self.doors = {}
+            for door_id, door_data in config_yaml['doors'].items():
+                self.doors[door_id] = Door(door_id,
+                                        door_data['door_close_feature'],
+                                        door_data['door_signal_period'])
 
         self.door_states_pub = self.create_publisher(
             DoorState, door_pub['topic_name'], 10)
@@ -67,6 +69,8 @@ class DoorAdapter(Node):
             time.sleep(door_data.door_signal_period)
 
     def time_cb(self):
+        if self.mock_adapter:
+            return
         for door_id, door_data in self.doors.items():
             if door_data.check_status:
                 door_data.door_mode = self.api.get_mode(door_id)
@@ -84,6 +88,15 @@ class DoorAdapter(Node):
             self.door_states_pub.publish(state_msg)
 
     def door_request_cb(self, msg: DoorRequest):
+        # Agree to every request automatically if this is a mock adapter
+        if self.mock_adapter:
+            state_msg = DoorState()
+            state_msg.door_time = self.get_clock().now().to_msg()
+            state_msg.door_name = msg.door_name
+            state_msg.current_mode.value = msg.requested_mode.value
+            self.door_states_pub.publish(state_msg)
+            return
+
         door_data = self.doors.get(msg.door_name)
         if door_data is None:
             return

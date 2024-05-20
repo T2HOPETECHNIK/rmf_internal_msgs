@@ -1,6 +1,6 @@
 from setuptools import setup
 
-package_name = 'cgh_fleet_adapter_mir'
+package_name = 'cgh_fleet_adapter_mir_actions'
 
 setup(
     name=package_name,
@@ -13,15 +13,12 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='Grey, Aaron',
-    maintainer_email='grey@openrobotics.org, aaron@openrobotics.org',
-    description='RMF fleet adapter for MiR robots',
+    maintainer='Xiyu',
+    maintainer_email='xiyu@openrobotics.org',
+    description='RMF fleet adapter actions for MiR robots',
     license='Apache License 2.0',
     entry_points={
         'console_scripts': [
-            'cgh_fleet_adapter_mir=cgh_fleet_adapter_mir.cgh_fleet_adapter_mir:main',
-            'dispatch_pickup=cgh_fleet_adapter_mir.dispatch_pickup:main',
-            'dispatch_dropoff=cgh_fleet_adapter_mir.dispatch_dropoff:main',
         ],
     },
 )

@@ -37,11 +37,11 @@ conversions:
 
   missions:
     move: "rmf_move" # This mission must be predefined
-    dock_and_charge: "rmf_dock_and_charge" # This mission must be predefined
+    dock_and_charge: "rmf_dock_and_charge_pixel" # This mission must be predefined
     localize: "rmf_localize"
-    dock_to_cart: "rmf_dock_to_cart"
-    pickup: "rmf_pickup_cart_top"
-    dropoff: "rmf_dropoff_cart_top"
+    dock_to_cart: "rmf_dock_to_cart_pixel"
+    pickup: "rmf_pickup_cart"
+    dropoff: "rmf_dropoff_cart"
     exit_lot: "rmf_exit_lot"
     go_to: "rmf_move_to_position"
     check_footprint: "rmf_update_footprint"
@@ -56,6 +56,9 @@ conversions:
   footprints:
     robot: "MiR250"
     cart: "MiR250 shelf footprint"
+
+  marker_types:
+    charger: "Narrow asymmetric MiR500/1000 shelf"
 
 # RMF Fleet parameters
 rmf_fleet:
@@ -87,11 +90,11 @@ rmf_fleet:
     loop: True
     delivery: True
     clean: False
-  finishing_request: "nothing" # [park, charge, nothing]
+  finishing_request: "charge" # [park, charge, nothing]
   actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
   robots:
     mir_robot_1:
-      charger: "host_1A"
+      charger: "48V_charger"
       max_merge_lane_distance: 1.0
       mir_config:
         base_url: "http://mir.com/api/v2.0.0/"
@@ -122,10 +125,33 @@ rmf_delivery:
       start: 101
       end: 199
     CSSD:
-      start: 201
-      end: 299
+      start: 1
+      end: 99
     # Linen:
     #   start: 301
     #   end: 399
   retries: 5
   replan: 2
+  cart_marker_type: "Asymmetric MiR250 shelf"
+
+plugins:
+  rmf_cart_delivery:
+    actions: ["delivery_pickup", "delivery_dropoff", "dropoff_if_carrying_cart"]
+    missions:
+      dock_to_cart: "rmf_dock_to_cart_test"
+      pickup: "rmf_pickup_cart"  # to be updated by user
+      dropoff: "rmf_dropoff_cart"  # to be updated by user
+      exit_lot: "rmf_exit_lot"
+      update_footprint: "rmf_update_footprint"
+    footprints:
+      # robot: "MiR100-200"
+      # cart: "HostShelfCart800"
+      robot: "MiR250"
+      cart: "MiR250 shelf footprint"
+    marker_types:
+      # cart: "CGH CSSD Cart"
+      cart: "Asymmetric MiR250 shelf"
+      # charger: "Narrow asymmetric MiR500/1000 shelf"
+    missions_json: "/home/xiyuoh/ws_osrf/cgh_ws/src/fleet_adapter_mir/missions/rmf_cart_missions.json"
+    search_timeout: 60
+    pickup_dist_threshold: 3.0 # metres

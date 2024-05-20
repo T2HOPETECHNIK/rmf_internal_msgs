@@ -65,19 +65,16 @@ def sanitise_dict(dictionary, inplace=False, recursive=False):
 
 def compute_transforms(level, coords, node=None):
     """Get transforms between RMF and MIR coordinates."""
-    rmf_coords = coords['rmf']
-    mir_coords = coords['mir']
-    tf = nudged.estimate(rmf_coords, mir_coords)
-    if node:
-        mse = nudged.estimate_error(tf, rmf_coords, mir_coords)
-        node.get_logger().info(
-            f"Transformation error estimate for {level}: {mse}"
-        )
+    # We retrieve the transformation values directly from RMF traffic editor,
+    # so we won't have to do nudged.estimate() here
+    rotation = coords['rotation']
+    scale = coords['scale']
+    translation = coords['translation']
 
     return Transformation(
-        tf.get_rotation(),
-        tf.get_scale(),
-        tf.get_translation()
+        rotation,
+        scale,
+        translation
     )
 
 

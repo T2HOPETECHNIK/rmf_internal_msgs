@@ -43,8 +43,14 @@ class TaskRequester(Node):
                             type=str, help='Fleet name')
         parser.add_argument('-R', '--robot', required=False, default='',
                             type=str, help='Robot name')
+        parser.add_argument('-c', '--cart_id', required=False, default='',
+                            type=str, help='Cart identifier')
+        parser.add_argument('-g', '--go_to', required=True,
+                            type=str, help='Waypoint name to go to for pickup')
+        parser.add_argument('-p', '--pickup_lot', required=True,
+                            type=str, help='Name of pickup lot')
         parser.add_argument('-d', '--dropoff_lot', required=True,
-                            type=str, help='Dropoff lot waypoint name')
+                            type=str, help='Name of dropoff lot')
         parser.add_argument('-st', '--start_time',
                             help='Start time from now in secs, default: 0',
                             type=int, default=0)
@@ -74,7 +80,7 @@ class TaskRequester(Node):
 
         # Construct task
         msg = ApiRequest()
-        msg.request_id = f"delivery_dropoff_" + str(uuid.uuid4())
+        msg.request_id = f"delivery_pickup_" + str(uuid.uuid4())
         payload = {}
         if self.args.fleet and self.args.robot:
             payload["type"] = "robot_task_request"
@@ -96,23 +102,49 @@ class TaskRequester(Node):
 
         # Define task request description with phases
         description = {}  # task_description_Compose.json
-        description["category"] = "delivery_dropoff"
+        description["category"] = "rmf_cart_delivery"
         description["phases"] = []
-        activities = []
 
-        # Add activities
-        activities.append({"category": "go_to_place",
-                           "description": self.args.dropoff_lot})
-        activities.append({"category": "perform_action",
-                           "description": {
-                               "unix_millis_action_duration_estimate": 60000,
-                               "category": "delivery_dropoff",
-                               "description": {}
-                               }})
-        # Add activities to phases
+        # Pickup activity
+        go_to_pickup_activity = [{
+            "category": "go_to_place",
+            "description": self.args.go_to
+            }]
         description["phases"].append(
             {"activity": {"category": "sequence",
-                          "description": {"activities": activities}}})
+                          "description": {"activities": go_to_pickup_activity}}})
+        pickup_action_activity = [{"category": "perform_action",
+                           "description": {
+                               "unix_millis_action_duration_estimate": 60000,
+                               "category": 'delivery_pickup',
+                               "description": {
+                                    "cart_id": self.args.cart_id,
+                                    "pickup_lot": self.args.pickup_lot
+                               }}}]
+        description["phases"].append(
+            {"activity": {"category": "sequence",
+                          "description": {"activities": pickup_action_activity}}})
+        # GoToPlace activity
+        go_to_dropoff_activity = [{
+            "category": "go_to_place",
+            "description": self.args.dropoff_lot
+            }]
+        description["phases"].append(
+            {"activity": {"category": "sequence",
+                          "description": {"activities": go_to_dropoff_activity}}})
+        # Dropoff activity
+        dropoff_action_activity = [{
+            "category": "perform_action",
+            "description": {
+                "unix_millis_action_duration_estimate": 60000,
+                "category": "delivery_dropoff",
+                "description": {}
+                }
+            }]
+        description["phases"].append(
+            {"activity": {"category": "sequence",
+                          "description": {"activities": dropoff_action_activity}}})
+        # Consolidate
         request["description"] = description
         payload["request"] = request
         msg.json_msg = json.dumps(payload)
