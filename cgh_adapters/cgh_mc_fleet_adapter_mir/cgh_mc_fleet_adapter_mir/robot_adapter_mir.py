@@ -454,7 +454,56 @@ class RobotAdapterMiR:
         position_name: str,
         mission_handle: MissionHandle
     ):
-        mission_queue_id = self.api.go_to_known_position(position_name)
+        # Used for exiting while loop early in the event that for whatever
+        # reason the robot starts performing a different mission, while the
+        # original navigation mission is ongoing
+        navigation_mission_identifier = mission_handle.execution.identifier
+        mission_queue_id = None
+        count = 0
+        retry_count = 10
+        while count < retry_count and not mission_queue_id:
+            if (navigation_mission_identifier !=
+                    mission_handle.execution.identifier):
+                self.node.get_logger().info(
+                    f'[{self.name}] MissionHandle has changed to '
+                    f'{mission_handle.execution.identifier}, interrupting '
+                    f'navigation mission {navigation_mission_identifier}.'
+                    f' Stopping original navigation mission loop.')
+                break
+
+            try:
+                mission_queue_id = self.api.go_to_known_position(position_name)
+                if mission_queue_id is None:
+                    self.node.get_logger().info(
+                        f'[{self.name}] Move to known positions mission cannot '
+                        f'be queued (no mission queue id provided), retrying...'
+                    )
+            except Exception as err:
+                self.node.get_logger().info(
+                    f'[{self.name}] Failed to request robot to move to known'
+                    f'position: {err}. Retrying... ({count})'
+                )
+            count += 1
+            time.sleep(1)
+
+        if (mission_queue_id is None and
+                navigation_mission_identifier !=
+                mission_handle.execution.identifier):
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to move to known '
+                f'position. Navigation step {navigation_mission_identifier} '
+                f'interrupted by new mission '
+                f'{mission_handle.execution.identifier}.'
+            )
+            return
+
+        if mission_queue_id is None:
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to move to known '
+                f'position. Maximum request navigate retries exceeded!')
+            mission_handle.execution.finished()
+            return
+
         mission_handle.set_mission_queue_id(mission_queue_id)
 
 
@@ -466,18 +515,67 @@ class RobotAdapterMiR:
     ):
         if not ('description' in docking_points):
             return
-        self.node.get_logger().info(
-            f'Requested dock mission for [{self.name}]: {docking_points}')
-        end_waypoint = docking_points['description']['end_waypoint']
-        if 'start_waypoint' in docking_points['description']:
-            start_waypoint = docking_points['description']['start_waypoint']
-        else:
-            start_waypoint = None
-        mission_name = docking_points['mission_name']
+        # Used for exiting while loop early in the event that for whatever
+        # reason the robot starts performing a different mission, while the
+        # original navigation mission is ongoing
+        docking_mission_identifier = mission_handle.execution.identifier
+        mission_queue_id = None
+        count = 0
+        retry_count = 10
+        while count < retry_count and not mission_queue_id:
+            if (docking_mission_identifier !=
+                    mission_handle.execution.identifier):
+                self.node.get_logger().info(
+                    f'[{self.name}] MissionHandle has changed to '
+                    f'{mission_handle.execution.identifier}, interrupting '
+                    f'navigation mission {docking_mission_identifier}. '
+                    f'Stopping original docking mission loop.')
+                break
 
-        mission_queue_id = self.api.dock(mission_name,
-                                         start_waypoint,
-                                         end_waypoint)
+            try:
+                self.node.get_logger().info(
+                    f'Requested dock mission for [{self.name}]: '
+                    f'{docking_points}')
+                end_waypoint = docking_points['description']['end_waypoint']
+                if 'start_waypoint' in docking_points['description']:
+                    start_waypoint = \
+                        docking_points['description']['start_waypoint']
+                else:
+                    start_waypoint = None
+                mission_name = docking_points['mission_name']
+
+                mission_queue_id = self.api.dock(mission_name,
+                                                start_waypoint,
+                                                end_waypoint)
+                if mission_queue_id is None:
+                    self.node.get_logger().info(
+                        f'[{self.name}] Dock mission cannot be queued '
+                        f'(no mission queue id provided), retrying...')
+            except Exception as err:
+                self.node.get_logger().info(
+                    f'[{self.name}] Failed to request robot to dock to '
+                    f'destination: {err}. Retrying... ({count})'
+                )
+            count += 1
+            time.sleep(1)
+
+        if (mission_queue_id is None and
+                docking_mission_identifier !=
+                mission_handle.execution.identifier):
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to dock to destination.'
+                f' Docking step {docking_mission_identifier} interrupted '
+                f'by new mission {mission_handle.execution.identifier}.'
+            )
+            return
+
+        if mission_queue_id is None:
+            self.node.get_logger().info(
+                f'[{self.name}] Failed to request robot to dock to destination.'
+                f' Maximum request navigate retries exceeded!')
+            mission_handle.execution.finished()
+            return
+
         mission_handle.set_mission_queue_id(mission_queue_id)
 
     def stop(self, activity):
@@ -512,17 +610,54 @@ class RobotAdapterMiR:
     def request_localize(self, estimate, mission: MissionHandle):
         retry_count = 10
         count = 0
+        fail = False
         mission_queue_id = None
-        while count < retry_count and not mission_queue_id:
+        self.node.get_logger().info(
+            f'[{self.name}] requesting to localize to {estimate.map}'
+        )
+        while count < retry_count and not mission_queue_id and not fail:
             count += 1
+
+            # Find name of lift
+            # TODO(XY): REMOVE THIS HACK
+            lift_name = 'cgh-mc-romi-lf002'
+            if not estimate.inside_lift:
+                self.node.get_logger().info(
+                    f'Debug log: [{self.name}] requested map switch, but the '
+                    f'destination is not inside a lift!'
+                )
+            else:
+                lift_name = estimate.inside_lift.name
+            this_lift = self.lift_positions.get(lift_name)
+            if not this_lift:
+                self.node.get_logger().info(
+                    f'[{self.name}] No lift data found for lift {lift_name}'
+                )
+                fail = True
+                break
+            if not this_lift.get(estimate.map):
+                self.node.get_logger().info(
+                    f'[{self.name}] No lift data found for map [{estimate.map}]'
+                )
+                fail = True
+                break
+            localize_pos = this_lift[estimate.map]['name']
+            count += 1
+
             try:
                 mission_queue_id = self.api.localize(
-                    estimate.map, estimate.position, estimate.graph_index
+                    estimate.map, estimate.position, estimate.graph_index,
+                    localize_pos
                 )
                 if mission_queue_id is not None:
                     self.node.get_logger().info(
                         f'Localize mission is successfully queued!')
                     break
+                else:
+                    self.node.get_logger().info(
+                        f'[{self.name}] Localize mission cannot be queued '
+                        f'(no mission queue id provided), retrying...'
+                    )
             except Exception as err:
                 self.node.get_logger().info(
                     f'Failed to localize on map {estimate.map}: {err}. '
