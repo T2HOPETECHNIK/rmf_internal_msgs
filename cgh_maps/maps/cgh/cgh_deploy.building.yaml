@@ -527,7 +527,7 @@ levels:
       - [6673.6009999999997, 1356.6969999999999, 0, ""]
       - [6591.473, 1470.7090000000001, 0, MC_CSSD_Charger_4, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, cssdmir004], spawn_robot_type: [1, MIRRobot]}]
       - [10511.986999999999, 7692.7619999999997, 0, MC_B1_Lift_Entry_Queue]
-      - [10650, 7765, 0, MC_B1_Lift, {lift_cabin: [1, cgh-mc-romi-lf001], mutex: [1, MC_lift_entry_exit]}]
+      - [10650, 7765, 0, MC_B1_Lift, {lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
       - [10131.611000000001, 7488.1689999999999, 0, MC_B1_Hallway_5B]
       - [10270.138000000001, 7438.3959999999997, 0, ""]
       - [10358.166999999999, 7438.3959999999997, 0, ""]
@@ -951,7 +951,7 @@ levels:
       - [1668.3130000000001, 2791.1120000000001, 0, MC_Linen_1A_Pickup, {pickup_dispenser: [1, MC_Linen_1A]}]
       - [1668.0440000000001, 2765.7939999999999, 0, MC_Linen_1A, {dropoff_ingestor: [1, MC_Linen_1A]}]
       - [1580.6569999999999, 2816.0349999999999, 0, MC_CSSD_1A]
-      - [2104.1320000000001, 2978.837, 0, MC_L1_Lift, {lift_cabin: [1, cgh-mc-romi-lf001], mutex: [1, MC_lift_entry_exit]}]
+      - [2104.1320000000001, 2978.837, 0, MC_L1_Lift, {lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
       - [2229.5940000000001, 2847.9290000000001, 0, ""]
       - [2163.4789999999998, 2848.297, 0, ""]
     walls:
@@ -1293,7 +1293,7 @@ levels:
       - [3114.5889999999999, 1044.018, 0, ""]
       - [3012.9839999999999, 1035.289, 0, MC_CSSD_2A]
       - [1050.673, 2070.0039999999999, 0, ""]
-      - [2174.8240000000001, 2602.3609999999999, 0, MC_L2_Lift, {lift_cabin: [1, cgh-mc-romi-lf001], mutex: [1, MC_lift_entry_exit]}]
+      - [2174.8240000000001, 2602.3609999999999, 0, MC_L2_Lift, {lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
       - [3094.3339999999998, 1602.047, 0, MC_Linen_2A_A, {dropoff_ingestor: [1, MC_Linen_2A_A]}]
       - [815.154, 1895.923, 0, MC_Linen_2E, {dropoff_ingestor: [1, MC_Linen_2E]}]
       - [2113.0149999999999, 2578.1970000000001, 0, ""]
@@ -1950,7 +1950,7 @@ levels:
       - [2630.1030000000001, 2750.7049999999999, 0, MC_CSSD_3C]
       - [2611.9769999999999, 2671.5639999999999, 0, ""]
       - [2627.0459999999998, 2557.0990000000002, 0, MC_CSSD_3B]
-      - [2093.0070000000001, 2995.652, 0, MC_L3_Lift, {lift_cabin: [1, cgh-mc-romi-lf001], mutex: [1, MC_lift_entry_exit]}]
+      - [2093.0070000000001, 2995.652, 0, MC_L3_Lift, {lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
       - [2031.3900000000001, 2973.6480000000001, 0, ""]
       - [2031.3900000000001, 3013.1370000000002, 0, ""]
       - [1955.818, 2875.5129999999999, 0, ""]
@@ -2706,7 +2706,7 @@ levels:
       - [3889.2959999999998, 2616.6950000000002, 0, ""]
       - [3291.1840000000002, 2608.826, 0, MC_CSSD_4C]
       - [3192.674, 2601.8020000000001, 0, ""]
-      - [2767.3499999999999, 2787.1579999999999, 0, MC_L4_Lift, {lift_cabin: [1, cgh-mc-romi-lf001], mutex: [1, MC_lift_entry_exit]}]
+      - [2767.3499999999999, 2787.1579999999999, 0, MC_L4_Lift, {lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
       - [2477.2600000000002, 2785.0650000000001, 0, MC_Linen_4C_A_Pickup, {pickup_dispenser: [1, MC_Linen_4C_A]}]
       - [2478.8110000000001, 2818.808, 0, MC_Linen_4C_A, {dropoff_ingestor: [1, MC_Linen_4C_A]}]
       - [4098.9740000000002, 2574.7779999999998, 0, ""]
@@ -6744,7 +6744,7 @@ lifts:
     x: 1508
     y: 1237
     yaw: 0
-  cgh-mc-romi-lf001:
+  cgh-mc-romi-lf002:
     depth: 2.7999999999999998
     doors:
       lift_door:
