@@ -68,7 +68,7 @@ conversions:
     go_to: "rmf_move_to_position"
 
   lift_positions:
-    cgh_mc_romi_lf002: # Name of lift matching the navigation graph
+    cgh-mc-romi-lf002: # Name of lift matching the navigation graph
       CSSD_MC-B1:
         name: "MC_B1_Lift" # Name of lift position stored on the robot on this map
         # tolerance: 0.3
