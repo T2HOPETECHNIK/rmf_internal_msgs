@@ -81,6 +81,11 @@ class CartDelivery(MirAction):
         # Initialize cart marker type
         self.cart_marker_type_guid = self.api.docking_offsets_guid_get(self.action_config['marker_types']['cart'])
 
+        # Store the params for latching and rfid scanning
+        self.scan_plc = self.action_config['scan_plc']
+        self.latch_io = self.action_config['latch_io']
+        self.io_name = self.action_config['io_name']
+
     def perform_action(self, category, description, execution):
         # Check that the perform action category matches
         match category:
@@ -184,10 +189,10 @@ class CartDelivery(MirAction):
                 return
 
             case PickupState.DOCK_COMPLETED:
-                # Check if robot docked under the correct cart
-                cart_check = self.is_correct_cart(pickup.cart_id)
+                # Check if robot docked under a cart successfully
+                cart_check = self.is_under_cart()
                 if cart_check:
-                    # If cart is correct, send pickup mission
+                    # If successfully docked under cart, send pickup mission
                     assert self.pickup_mission is not None
                     mission_queue_id = self.api.queue_mission_by_name(self.pickup_mission)
                     if not mission_queue_id:
@@ -196,17 +201,12 @@ class CartDelivery(MirAction):
                         return
                     pickup.mission = Mission(mission_queue_id, now)
                     pickup.latching = True
-                    self.node.get_logger().info(f'Robot [{self.name}] found the correct cart, pickup mission requested with mission queue id {mission_queue_id}')
+                    pickup.cart_id = cart_check
+                    self.node.get_logger().info(f'Robot [{self.name}] found cart [{cart_check}], pickup mission requested with mission queue id {mission_queue_id}')
                     pickup.state = PickupState.PICKUP_REQUESTED
-                elif cart_check is None:
+                else:
                     # If cart is missing, cancel this task
                     self.node.get_logger().info(f'Robot [{self.name}] was unable to dock under any carts, please check that cart is present. Cancelling task.')
-                    self.cancel_task()
-                    pickup.state = PickupState.TASK_CANCELLED
-                else:
-                    # If cart is wrong, cancel this task also but after we exit from the lot
-                    self.node.get_logger().info(f'Robot [{self.name}] found the wrong cart, exiting lot and cancelling task.')
-                    self.exit_lot()
                     self.cancel_task()
                     pickup.state = PickupState.TASK_CANCELLED
 
@@ -285,7 +285,7 @@ class CartDelivery(MirAction):
                 self.node.get_logger().info(f'[{self.name}] Dropoff mission in progress...')
         return
 
-    def cancel_task(self, label: str = None):
+    def cancel_task(self, label: str = ''):
         def _cancel_success():
             if self.pickup:
                 self.pickup.state = PickupState.TASK_CANCELLED
@@ -294,29 +294,25 @@ class CartDelivery(MirAction):
         self.cancel_current_task(_cancel_success, _cancel_fail, label)
 
     def is_latch_open(self):
-        # Checks if the robot's latch is open and carrying a cart
-        # Return True if latch is open, else False
-        # ------------------------
-        # IMPLEMENT YOUR CODE HERE
-        # ------------------------
+        io_modules = self.io_modules_get()
+        io_guid = None
+        for io in io_modules:
+            if io['name'] == self.io_name:
+                io_guid = io['guid']
+                break
+        if io_guid is None:
+            self.node.get_logger().info(
+                f'[{self.name}] I/O guid for {self.io_name} not found!'
+            )
+            return False
+        # Get the status of this IO module pin
+        input_state = self.io_module_guid_status_get(io_guid)
+        if input_state[self.latch_io] == 0:
+            return True
         return False
 
     def is_under_cart(self):
-        # Checks if the robot is docked under a cart
-        # Return True if robot is under any carts, else False
-        # ------------------------
-        # IMPLEMENT YOUR CODE HERE
-        # ------------------------
-        return False
-
-    def is_correct_cart(self, cart_id: str):
-        # Checks if the detected cart identifier matches the target cart_id
-        # Return True if cart is correct, False if cart is wrong, None if no cart detected
-        # ------------------------
-        # IMPLEMENT YOUR CODE HERE
-        # ------------------------
-        return True
-        # return None
+        return self.register_get(self.scan_plc)
 
     def exit_lot(self):
         if not self.api.connected:
