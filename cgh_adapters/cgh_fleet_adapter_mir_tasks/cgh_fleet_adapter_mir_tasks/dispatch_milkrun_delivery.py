@@ -127,6 +127,7 @@ class TaskRequester(Node):
                             "timeout": self.args.timeout,
                             "location": place,
                             "compartment": "top_or_bottom",
+                            "delivery_action": "pickup_or_dropoff",
                             "last_location": True
                 }}}]
             else:
@@ -138,7 +139,8 @@ class TaskRequester(Node):
                         "description": {
                             "timeout": self.args.timeout,
                             "location": place,
-                            "compartment": "top_or_bottom"
+                            "compartment": "top_or_bottom",
+                            "delivery_action": "pickup_or_dropoff"
                 }}}]
             description["phases"].append({
                 "activity": {
@@ -167,6 +169,7 @@ class TaskRequester(Node):
                         "timeout": self.args.timeout,
                         "location": place,
                         "compartment": "top_or_bottom",
+                        "delivery_action": "pickup_or_dropoff",
                         "end_collection": True
             }}}]
             description["phases"].append({
