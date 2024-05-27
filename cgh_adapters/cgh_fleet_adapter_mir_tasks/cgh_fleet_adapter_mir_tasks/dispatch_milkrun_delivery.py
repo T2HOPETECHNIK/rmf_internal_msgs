@@ -43,9 +43,11 @@ class TaskRequester(Node):
                             type=str, help='Fleet name')
         parser.add_argument('-R', '--robot', required=False, default='',
                             type=str, help='Robot name')
-        parser.add_argument('-g', '--go_to', required=True,
-                            type=str, help='Waypoint name to go to for pickup')
-        parser.add_argument('-t', '--timeout', required=False, default=10,
+        parser.add_argument('-g', '--go_to', required=True, nargs='+',
+                            type=str, help='Places to go to for milkrun')
+        parser.add_argument('-e', '--end_collection', required=False,
+                            default='', type=str, help='End collection')
+        parser.add_argument('-t', '--timeout', required=False, default=30,
                             type=int, help='Number of seconds to timeout')
         parser.add_argument('-st', '--start_time',
                             help='Start time from now in secs, default: 0',
@@ -101,24 +103,73 @@ class TaskRequester(Node):
         description["category"] = "rmf_milkrun_delivery"
         description["phases"] = []
 
-        # Pickup activity
-        go_to_pickup_activity = [{
-            "category": "go_to_place",
-            "description": self.args.go_to
+        # Milkrun activity (GoToPlace + wait)
+        for i in range(len(self.args.go_to)):
+            place = self.args.go_to[i]
+            # Add GoToPlace activity
+            go_to_place_activity = [{
+                "category": "go_to_place",
+                "description": place
             }]
-        description["phases"].append(
-            {"activity": {"category": "sequence",
-                          "description": {"activities": go_to_pickup_activity}}})
-        milkrun_activity = [{"category": "perform_action",
-                           "description": {
-                               "unix_millis_action_duration_estimate": 60000,
-                               "category": 'wait_until',
-                               "description": {
-                                   "timeout": self.args.timeout
-                               }}}]
-        description["phases"].append(
-            {"activity": {"category": "sequence",
-                          "description": {"activities": milkrun_activity}}})
+            description["phases"].append({
+                "activity": {
+                    "category": "sequence",
+                    "description": {"activities": go_to_place_activity
+            }}})
+            # Add wait activity
+            if i == len(self.args.go_to) - 1:
+                wait_activity = [{
+                    "category": "perform_action",
+                    "description": {
+                        "unix_millis_action_duration_estimate": 60000,
+                        "category": 'wait_until',
+                        "description": {
+                            "timeout": self.args.timeout,
+                            "location": place,
+                            "last_location": True
+                }}}]
+            else:
+                wait_activity = [{
+                    "category": "perform_action",
+                    "description": {
+                        "unix_millis_action_duration_estimate": 60000,
+                        "category": 'wait_until',
+                        "description": {
+                            "timeout": self.args.timeout,
+                            "location": place
+                }}}]
+            description["phases"].append({
+                "activity": {
+                    "category": "sequence",
+                    "description": {
+                        "activities": wait_activity
+            }}})
+
+        # End collection activity (GoToPlace + wait)
+        if self.args.end_collection != '':
+            # Add GoToPlace activity
+            go_to_place_activity = [{
+                "category": "go_to_place",
+                "description": self.args.end_collection}]
+            description["phases"].append({
+                "activity": {
+                "category": "sequence",
+                "description": {"activities": go_to_place_activity}}})
+            # Add wait activity
+            wait_activity = [{
+                "category": "perform_action",
+                "description": {
+                    "unix_millis_action_duration_estimate": 60000,
+                    "category": 'wait_until',
+                    "description": {
+                        "timeout": self.args.timeout,
+                        "location": place
+            }}}]
+            description["phases"].append({
+                "activity": {
+                    "category": "sequence",
+                    "description": {"activities": wait_activity}}})
+
         # Consolidate
         request["description"] = description
         payload["request"] = request
