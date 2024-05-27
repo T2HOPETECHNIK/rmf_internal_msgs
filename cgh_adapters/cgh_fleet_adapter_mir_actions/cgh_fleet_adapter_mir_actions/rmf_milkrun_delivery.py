@@ -6,7 +6,9 @@ from rclpy.qos import QoSDurabilityPolicy as Durability
 from rclpy.qos import QoSHistoryPolicy as History
 from rclpy.qos import QoSProfile
 from rclpy.qos import QoSReliabilityPolicy as Reliability
-from rmf_fleet_msgs.msg import FleetAlert, FleetAlertResponse
+from rmf_fleet_msgs.msg import FleetAlert
+from rmf_fleet_msgs.msg import FleetAlertResponse
+from rmf_fleet_msgs.msg import FleetAlertParameter
 
 from cgh_fleet_adapter_mir_actions.mir_action import MirAction, MirActionFactory
 from cgh_mc_fleet_adapter_mir.mir_api import MirAPI, MirStatus, MiRStateCode
@@ -20,7 +22,8 @@ class ActionFactory(MirActionFactory):
                     update_handle,
                     fleet_config,
                     action_config) -> MirAction:
-        return MilkrunDelivery(node, name, mir_api, update_handle, fleet_config, action_config)
+        return MilkrunDelivery(
+            node, name, mir_api, update_handle, fleet_config, action_config)
 
 
 class MilkrunDelivery(MirAction):
@@ -40,8 +43,12 @@ class MilkrunDelivery(MirAction):
         self.mutex = Lock()
         self.start_time = None
         self.wait_timeout = action_config.get('timeout', 1800) # seconds
-        self.alert_id = None
+        self.alert = None
         self.move_off = False
+        self.last_location = False
+        self.end_collection = False
+        self.checked_for_incomplete = False
+        self.log_timer = None
 
         # Create fleet alert related publisher and subscribers
         transient_qos = QoSProfile(
@@ -65,6 +72,10 @@ class MilkrunDelivery(MirAction):
 
     def perform_action(self, category, description, execution):
         self.start_time = self.node.get_clock().now().nanoseconds / 1e9
+        # Retrieve task description
+        location = description['location']
+        last_location = description.get('last_location', False)
+        end_collection = description.get('end_collection', False)
         if description.get('timeout') is not None:
             self.wait_timeout = description['timeout']
         # Check that the perform action category matches
@@ -77,26 +88,41 @@ class MilkrunDelivery(MirAction):
                 # We'll need to publish an alert to begin the waiting
                 msg = FleetAlert()
                 msg.id = datetime.datetime.now().strftime(
-                    # "fleet-alert-%Y-%m-%d-%H-%M-%S")
-                    "test")
-                msg.title = f'Robot {self.name} has begun waiting'
-                msg.display = False
+                    "fleet-alert-%Y-%m-%d-%H-%M-%S")
+                msg.title = f'Robot [{self.name}] has begun waiting at ' + \
+                            f'{location}.'
+                if end_collection:
+                    msg.display = True
+                else:
+                    msg.display = False
                 msg.tier = FleetAlert.TIER_INFO
-                msg.responses_available = ['timeout', 'move_off']
+                msg.responses_available = ['success', 'fail']
+                msg.alert_parameters = []
+                location_alert_param = FleetAlertParameter()
+                location_alert_param.name = 'type'
+                location_alert_param.value = 'location_result'
+                msg.alert_parameters.append(location_alert_param)
+                location_name_param = FleetAlertParameter()
+                location_name_param.name = 'location_name'
+                location_name_param.value = location
+                msg.alert_parameters.append(location_name_param)
                 msg.task_id = self.update_handle.more().current_task_id()
                 self.alert_pub.publish(msg)
                 self.node.get_logger().info(
-                    f'[{self.name}] Published fleet alert [{msg.id}]'
+                    f'Robot [{self.name}] published fleet alert [{msg.id}] to '
+                    f'report its current location.'
                 )
-                # Store this execution object
-                self.alert_id = msg.id
-                self.execution = execution
-                
+
+                with self.mutex:
+                    # Store this execution object
+                    self.alert = msg
+                    self.execution = execution
+                    self.last_location = last_location
 
             case _:
                 self.node.get_logger().info(
-                    f'Invalid perform action [{category}] passed to '
-                    f'MilkrunDelivery, ending action.')
+                    f'[{self.name}] Invalid perform action [{category}] passed '
+                    f'to MilkrunDelivery, ending action.')
                 execution.finished()
 
     def update_action(self):
@@ -113,8 +139,8 @@ class MilkrunDelivery(MirAction):
             # Check if we've received a move-off signal
             if self.move_off:
                 self.node.get_logger().info(
-                    f'[{self.name}] received move-off signal, marking action as '
-                    f'completed.'
+                    f'[{self.name}] received move-off signal, marking action as'
+                    f' completed.'
                 )
                 self.execution.finished()
                 return True
@@ -129,26 +155,115 @@ class MilkrunDelivery(MirAction):
                 )
                 return True
 
-            # Log the robot waiting every 5 minutes
-            if (now - self.start_time)%60 == 0:
-                min_passed = round((now - self.start_time)/60)
+            # Log the robot waiting every 30 seconds
+            seconds_passed = round(now - self.start_time)
+            if seconds_passed%30 == 0:
                 self.node.get_logger().info(
-                    f'{min_passed} minutes have passed since robot [{self.name}] '
-                    f'started its waiting action.'
+                    f'{seconds_passed} seconds have passed since robot '
+                    f'[{self.name}] started its waiting action.'
                 )
+                # We keep publishing the alert every 30 seconds if the robot has
+                # not completed the action
+                if self.alert is not None:
+                    self.node.get_logger().info(
+                        f'[{self.name}] re-publishing existing FleetAlert: '
+                        f'{self.alert}'
+                    )
+                    self.alert_pub.publish(self.alert)
+
 
             return False
 
     def fleet_alert_cb(self, msg):
-        if not self.alert_id:
+        if not self.alert:
             return
-        if msg.id != self.alert_id:
+        if msg.id != self.alert.id:
             return
 
-        if msg.response == 'move_off' or msg.response == 'timeout':
-            # We've received a signal to move off due to completed delivery or a
-            # timeout. Either way, we mark it accordingly.
+        if msg.response != 'success' and msg.response != 'fail':
+            self.node.get_logger().info(
+                f'Robot [{self.name}] received invalid response inside fleet '
+                f'alert response: [{msg.response}], ignoring...'
+            )
+            return
+
+        # If this is a response to whether we should quiet cancel, process
+        # this first
+        if self.checked_for_incomplete:
+            if msg.response == 'success':
+                # The delivery is complete, we should quiet_cancel the task
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] received task complete signal, '
+                    f'quiet cancelling task...'
+                )
+                task_id = self.update_handle.more().current_task_id()
+                def _on_cancel(result: bool):
+                    if result:
+                        self.node.get_logger().info(
+                            f'[{self.name}] found task [{task_id}], '
+                            f'cancelling...')
+                    else:
+                        self.node.get_logger().info(
+                            f'[{self.name}] failed to cancel task [{task_id}]')
+                self.update_handle.more().unstable_quiet_cancel_task(
+                    task_id,
+                    ['Quiet cancelling as the deliveries are complete'],
+                    lambda result: _on_cancel(result)
+                )
+            elif msg.response == 'fail':
+                # Do nothing if there are missed deliveries
+                self.node.get_logger().info(
+                    f'Deliveries were incomplete, robot [{self.name}] will be '
+                    f'proceeding to the end collection location'
+                )
             with self.mutex:
-                # if msg.response == 'timeout':
-                #     self.incomplete_delivery = True
+                self.move_off = True
+            return
+
+        # General alert response to decide if robot should move off
+        if msg.response == 'success':
+            # We've received a signal to move off due to completed delivery
+            # or a timeout. Either way, we mark it accordingly.
+            self.node.get_logger().info(
+                f'Robot [{self.name}] received move-off signal, delivery is '
+                f'complete, marking action as completed.'
+            )
+        elif msg.response == 'fail':
+            # We've received a signal to move off due to completed delivery
+            # or a timeout. Either way, we mark it accordingly.
+            self.node.get_logger().info(
+                f'Robot [{self.name}] received timeout signal, delivery is '
+                f'incomplete, marking action as completed.'
+            )
+
+        with self.mutex:
+            if self.last_location:
+                # We publish a new FleetAlert to check whether all deliveries
+                # for this task have been completed
+                msg = FleetAlert()
+                msg.id = datetime.datetime.now().strftime(
+                    "fleet-alert-%Y-%m-%d-%H-%M-%S")
+                msg.title = f'Robot [{self.name}] is at its final location,' + \
+                            f' checking if all items have been delivered.'
+                msg.display = False
+                msg.tier = FleetAlert.TIER_INFO
+                msg.responses_available = ['success', 'fail']
+                msg.alert_parameters = []
+                check_complete_param = FleetAlertParameter()
+                check_complete_param.name = 'type'
+                check_complete_param.value = 'check_all_task_location_alerts'
+                msg.alert_parameters.append(check_complete_param)
+                msg.task_id = self.update_handle.more().current_task_id()
+                self.alert_pub.publish(msg)
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] published fleet alert [{msg.id}] to '
+                    f'check for incomplete deliveries.'
+                )
+                # Store the alert id
+                self.alert = msg
+
+                # After we're done publishing, raise the check for
+                # incomplete flag
+                self.checked_for_incomplete = True
+            else:
                 self.move_off = True

@@ -126,6 +126,7 @@ class TaskRequester(Node):
                         "description": {
                             "timeout": self.args.timeout,
                             "location": place,
+                            "compartment": "top_or_bottom",
                             "last_location": True
                 }}}]
             else:
@@ -136,7 +137,8 @@ class TaskRequester(Node):
                         "category": 'wait_until',
                         "description": {
                             "timeout": self.args.timeout,
-                            "location": place
+                            "location": place,
+                            "compartment": "top_or_bottom"
                 }}}]
             description["phases"].append({
                 "activity": {
@@ -163,7 +165,9 @@ class TaskRequester(Node):
                     "category": 'wait_until',
                     "description": {
                         "timeout": self.args.timeout,
-                        "location": place
+                        "location": place,
+                        "compartment": "top_or_bottom",
+                        "end_collection": True
             }}}]
             description["phases"].append({
                 "activity": {
