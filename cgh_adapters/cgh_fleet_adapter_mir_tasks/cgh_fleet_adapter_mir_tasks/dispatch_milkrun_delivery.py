@@ -167,7 +167,7 @@ class TaskRequester(Node):
                     "category": 'wait_until',
                     "description": {
                         "timeout": self.args.timeout,
-                        "location": place,
+                        "location": self.args.end_collection,
                         "compartment": "top_or_bottom",
                         "delivery_action": "pickup_or_dropoff",
                         "end_collection": True
