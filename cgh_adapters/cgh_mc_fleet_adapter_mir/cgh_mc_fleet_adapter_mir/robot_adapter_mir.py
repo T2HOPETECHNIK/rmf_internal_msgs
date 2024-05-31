@@ -267,6 +267,9 @@ class RobotAdapterMiR:
                     f'Robot [{self.name}] has begun charging...')
                 mission.docking = False
                 mission.done = True
+                more = self.update_handle.more()
+                if more is not None:
+                    more.override_status('charging')
             return
 
         # The mission is not being executed according to the status, so either
@@ -293,6 +296,15 @@ class RobotAdapterMiR:
                 self.nav_issue_ticket = None
                 self.node.get_logger().info(f'Issue ticket is resolved!')
                 self.replan_counts = 0
+            # If robot requested for a replan from a previous navigation, we
+            # trigger the replan here
+            if self.requested_replan:
+                self.node.get_logger().info(
+                    f'[{self.name}] triggering requested replan from fleet '
+                    f'adapter.'
+                )
+                self.update_handle.more().replan()
+                self.requested_replan = False
         elif mission_status['state'] == 'Aborted':
             # The robot is unable to perform the mission for some reason, so we
             # raise an issue and re-attempt the mission.
@@ -410,6 +422,11 @@ class RobotAdapterMiR:
             )
             self.requested_replan = True
             return
+
+        # If there was a charging status here, we remove it
+        more = self.update_handle.more()
+        if more is not None:
+            more.override_status(None)
 
         lift_entry_exit = False
         # Raise flag if robot is entering/exiting the lift in this command
