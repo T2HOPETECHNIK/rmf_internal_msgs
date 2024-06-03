@@ -1,7 +1,7 @@
 coordinate_system: reference_image
 crowd_sim:
   agent_groups:
-    - {agents_name: [mir006, mir003, cssdmir001, cssdmir003, cssdmir002, cssdmir004, linen_trolley_7_dispensable, linen_trolley_1_dispensable, linen_trolley_2_dispensable, linen_trolley_3_dispensable, linen_trolley_4_dispensable, linen_trolley_5_dispensable, linen_trolley_6_dispensable, linen_trolley_8_dispensable, linen_trolley_11_dispensable, linen_trolley_10_dispensable, linen_trolley_9_dispensable, linen_trolley_12_dispensable, linen_trolley_18_dispensable, linen_trolley_17_dispensable, linen_trolley_16_dispensable, linen_trolley_15_dispensable, linen_trolley_14_dispensable, linen_trolley_13_dispensable, cssdmir009, cssdmir008, deliveryRobot_1, CSSD2_dispensable, deliveryRobot_2, CSSD15_dispensable, CSSD19_dispensable, CSSD18_dispensable, CSSD17_dispensable, CSSD16_dispensable], agents_number: 34, group_id: 0, profile_selector: external_agent, state_selector: external_static, x: 0, y: 0}
+    - {agents_name: [mir005, mir004, mir006, mir008, mir007, mir009, linen_trolley_7_dispensable, linen_trolley_1_dispensable, linen_trolley_2_dispensable, linen_trolley_3_dispensable, linen_trolley_4_dispensable, linen_trolley_5_dispensable, linen_trolley_6_dispensable, linen_trolley_8_dispensable, linen_trolley_11_dispensable, linen_trolley_10_dispensable, linen_trolley_9_dispensable, linen_trolley_12_dispensable, linen_trolley_18_dispensable, linen_trolley_17_dispensable, linen_trolley_16_dispensable, linen_trolley_15_dispensable, linen_trolley_14_dispensable, linen_trolley_13_dispensable, cssdmir009, cssdmir008, deliveryRobot_1, CSSD2_dispensable, deliveryRobot_2, CSSD15_dispensable, CSSD19_dispensable, CSSD18_dispensable, CSSD17_dispensable, CSSD16_dispensable], agents_number: 34, group_id: 0, profile_selector: external_agent, state_selector: external_static, x: 0, y: 0}
   agent_profiles:
     - {ORCA_tau: 1, ORCA_tauObst: 0.40000000000000002, class: 1, max_accel: 0, max_angle_vel: 0, max_neighbors: 10, max_speed: 0, name: external_agent, neighbor_dist: 5, obstacle_set: 1, pref_speed: 0, r: 0.25}
   enable: 0
@@ -297,6 +297,15 @@ levels:
           translation_y: 31.623648310894907
           yaw: -0.023686258132172112
         visible: false
+      avoid_forbidden:
+        color: [0.33300000000000002, 0.66700000000000004, 0.498, 0.5]
+        filename: ../../../../../avoid_forbidden.png
+        transform:
+          scale: 0.047
+          translation_x: 195.5
+          translation_y: 92.5
+          yaw: 0
+        visible: true
     measurements:
       - [158, 159, {distance: [3, 0.81499999999999995]}]
       - [160, 161, {distance: [3, 2.0899999999999999]}]
@@ -510,10 +519,10 @@ levels:
       - [8232.9989999999998, 4353.3549999999996, 0, ""]
       - [8147.4110000000001, 4250.9780000000001, 0, ""]
       - [8107.4920000000002, 4171.5500000000002, 0, ""]
-      - [7968.2430000000004, 4124.7619999999997, 0, ""]
-      - [7809.0609999999997, 3960.0039999999999, 0, ""]
-      - [7526.1779999999999, 3905.8820000000001, 0, ""]
-      - [7509.6199999999999, 3697.1610000000001, 0, "", {mutex: [1, MB_B1_dr006_mutex]}]
+      - [7963.7129999999997, 4130.3329999999996, 0, ""]
+      - [7771.3339999999998, 3965.4340000000002, 0, ""]
+      - [7530.6270000000004, 3904.433, 0, ""]
+      - [7509.6199999999999, 3697.1610000000001, 0, MB_B1_door, {mutex: [1, MB_B1_dr006_mutex]}]
       - [7496.0410000000002, 3550.0340000000001, 0, MB_B1_Part_A_Door_Entry]
       - [7502.2730000000001, 2171.2399999999998, 0, MB_B1_Part_D_Entry, {mutex: [1, MB_CSSD_dirty_store]}]
       - [6630.8459999999995, 2171.2399999999998, 0, MB_B1_Part_A_Entry]
@@ -622,9 +631,9 @@ levels:
       - [6630.8459999999995, 1825.8050000000001, 0, ""]
       - [6590.6710000000003, 1825.8050000000001, 0, ""]
       - [6590.1220000000003, 1970.4480000000001, 0, ""]
-      - [8036.1099999999997, 4071.096, 0, ""]
-      - [7877.8130000000001, 3917.2669999999998, 0, ""]
-      - [7605.6030000000001, 3849.4229999999998, 0, ""]
+      - [8033.2669999999998, 4083.9639999999999, 0, ""]
+      - [7820.7939999999999, 3892.8919999999998, 0, ""]
+      - [7571.0190000000002, 3806.3359999999998, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]

@@ -542,7 +542,6 @@ class RobotAdapterMiR:
         # If this is a move to task, send rmf_move mission
         now = self.node.get_clock().now().nanoseconds / 1e9
         self.mission = MissionHandle(execution,
-                                     mission_start_time=now,
                                      lift_entry_exit=lift_entry_exit,
                                      do_not_cancel=lift_entry_exit)
         self.request_navigate(destination, self.mission)
