@@ -1,6 +1,8 @@
 import datetime
 from icecream import ic
 from threading import Lock
+import requests
+from urllib.error import HTTPError
 from rclpy.qos import qos_profile_system_default
 from rclpy.qos import QoSDurabilityPolicy as Durability
 from rclpy.qos import QoSHistoryPolicy as History
@@ -43,6 +45,7 @@ class MilkrunDelivery(MirAction):
         self.mutex = Lock()
         self.start_time = None
         self.wait_timeout = action_config.get('timeout', 1800) # seconds
+        self.kick_register = action_config.get('kick_register', None)
         self.alert = None
         self.move_off = False
         self.last_location = False
@@ -126,6 +129,16 @@ class MilkrunDelivery(MirAction):
                 execution.finished()
 
     def update_action(self):
+
+        # Update register to check if kick sensor has been activated
+        if (self.kick_register is not None and
+                self.register_get(self.kick_register)):
+            self.node.get_logger().info(
+                f'[{self.name}] PLC register {self.kick_register} detected '
+                f'value {self.register_get(20)}, robot is ready to move off.'
+            )
+            self.move_off = True
+
         with self.mutex:
             if self.execution is None:
                 return
@@ -267,3 +280,25 @@ class MilkrunDelivery(MirAction):
                 self.checked_for_incomplete = True
             else:
                 self.move_off = True
+
+    # ------------------------------------------------------------------------------------------------------------------
+    # MIR API FOR WAIT RELATED MISSIONS
+    # ------------------------------------------------------------------------------------------------------------------
+
+    def register_get(self, register: int):
+        if not self.api.connected:
+            return None
+        try:
+            response = requests.get(self.api.prefix + f'registers/{register}',
+                                    headers=self.api.headers,
+                                    timeout=self.api.timeout)
+            if self.api.debug:
+                print(f"Response: {response.headers}")
+            # Response value is string, return integer of value
+            return int(response.json().get('value', 0))
+        except HTTPError as http_err:
+            print(f"HTTP error: {http_err}")
+            return None
+        except Exception as err:
+            print(f"Other  error: {err}")
+            return None
