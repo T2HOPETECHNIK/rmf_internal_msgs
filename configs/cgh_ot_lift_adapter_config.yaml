@@ -6,6 +6,7 @@ lift:
   timeout: 10 # no. of minutes from last robot update to release lift automatically
   update_gap: 0.5 # no. of seconds between each update on orio
   hardware_timeout: 5 # no. of minutes between lift call and lift reaching destination before releasing control
+  door_close: 10
 fleet:
   name: "mir"
   retries: 3  # no. of times we retry submitting lift requests from adapter
@@ -23,7 +24,7 @@ mqtt:
 hal:
   user: "rmf"
   password: "rmfpassword"
-  prefix: "https://cgh-mb-romi-lf001:8080"
+  prefix: "https://10.198.207.10:8080"
   expiry: 15 # token expiry in minutes
   refresh: 2 # refresh x minutes before expiry
-  retry: 5 # number of times to retry login if HAL is not yet online
+  retry: 10 # number of times to retry login if HAL is not yet online

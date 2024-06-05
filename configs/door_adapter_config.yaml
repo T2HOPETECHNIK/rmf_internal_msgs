@@ -5,7 +5,7 @@ door_adapter:
     topic_name: "door_states"
     door_state_publish_period: 1.0 # Seconds
   mqtt:
-    server_url: "cghromivsapp01"
+    server_url: "cghromivpapp01"
     user: "orio"
     password: "oriopw"
   doors:
