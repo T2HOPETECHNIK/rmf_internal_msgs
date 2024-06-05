@@ -1,8 +1,8 @@
 # To init the ROS2 node names used in the script
 node_names:
-  robot_command_handle: "rmf_mir_fleet_command_handler"
-  fleet_state_publisher: "rmf_mir_fleet_state_publisher"
-  rmf_fleet_adapter: "CGHDeliveryAdapter"
+  robot_command_handle: "mc_mir_clean_fleet_command_handler"
+  fleet_state_publisher: "mc_mir_clean_fleet_state_publisher"
+  rmf_fleet_adapter: "CGHMCCleanDeliveryAdapter"
 
 
 # Conversions between RMF data and MiR data
@@ -87,7 +87,7 @@ conversions:
 
 # RMF Fleet parameters
 rmf_fleet:
-  name: "mir_mc_cssd"
+  name: "mir_mc_clean"
   limits:
     linear: [0.5, 0.3] # velocity, acceleration
     angular: [1.0, 0.45]
@@ -116,7 +116,7 @@ rmf_fleet:
     loop: True
     delivery: True
     clean: False
-  finishing_request: "charge" # [park, charge, nothing]
+  finishing_request: "nothing" # [park, charge, nothing]
   actions: ["rmf_milkrun_delivery", "wait_until"] # TODO change to cssd missions
   robots:
     mir006:
@@ -124,41 +124,30 @@ rmf_fleet:
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
-        # base_url: "http://192.168.1.106/api/v2.0.0/"
-        base_url: "http://192.168.244.39/api/v2.0.0/"
+        base_url: "https://10.198.126.47/api/v2.0.0/"  # this is actually mir004's ip
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
-    mir007:
-      charger: "MC_CSSD_Charger_2"
-      max_merge_waypoint_distance: 0.25
-      max_merge_lane_distance: 1.0
-      mir_config:
-        # base_url: "http://192.168.1.106/api/v2.0.0/"
-        base_url: "http://192.168.123.1/api/v2.0.0/"
-        user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-        # mock: True
-    mir008:
-      charger: "MC_CSSD_Charger_3"
-      max_merge_waypoint_distance: 0.25
-      max_merge_lane_distance: 1.0
-      mir_config:
-        # base_url: "http://192.168.1.106/api/v2.0.0/"
-        base_url: "http://192.168.123.1/api/v2.0.0/"
-        user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-        # mock: True
-    mir009:
-      charger: "MC_CSSD_Charger_4"
-      max_merge_waypoint_distance: 0.25
-      max_merge_lane_distance: 1.0
-      mir_config:
-        # base_url: "http://192.168.1.106/api/v2.0.0/"
-        base_url: "http://192.168.123.1/api/v2.0.0/"
-        user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-        # mock: True
+    # mir007:
+    #   charger: "MC_CSSD_Charger_2"
+    #   max_merge_waypoint_distance: 0.25
+    #   max_merge_lane_distance: 1.0
+    #   mir_config:
+    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
+    #     base_url: "http://192.168.123.1/api/v2.0.0/"
+    #     user: "application/json"
+    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    #     # mock: True
+    # mir008:
+    #   charger: "MC_CSSD_Charger_3"
+    #   max_merge_waypoint_distance: 0.25
+    #   max_merge_lane_distance: 1.0
+    #   mir_config:
+    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
+    #     base_url: "http://192.168.123.1/api/v2.0.0/"
+    #     user: "application/json"
+    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    #     # mock: True
 
   robot_state_update_frequency: 1
   debug: False
@@ -205,8 +194,9 @@ plugins:
     class: "MilkrunDelivery"
     actions: ["rmf_milkrun_delivery", "wait_until"]
     timeout: 1800 # seconds, default timeout if there is no move-off signal received
+    kick_register: 20
 
-
+# FOR SIMULATION
 fleet_manager:
   ip: "127.0.0.1"
   port: 22014

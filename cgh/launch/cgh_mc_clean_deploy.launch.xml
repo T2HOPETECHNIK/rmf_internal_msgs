@@ -3,7 +3,7 @@
 <launch>
   <arg name="use_sim_time" default="false"/>
   <arg name="initial_map" default="CSSD_MC-B1" description="Initial map name for the visualizer"/>
-  <arg name="mir_config_file" default="$(find-pkg-share cgh)/config/cgh/mir_mc_cssd_config.yaml" description="Path to mir config"/>
+  <arg name="mir_config_file" default="$(find-pkg-share cgh)/config/cgh/mc_mir_clean_config.yaml" description="Path to mir config"/>
   <arg name="server_uri" default="" description="The URI of the api server to transmit state and task information."/>
 
   <!-- Common launch -->

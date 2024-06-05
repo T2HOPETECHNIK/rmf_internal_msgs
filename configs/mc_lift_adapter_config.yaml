@@ -5,7 +5,7 @@ lift:
   name: "cgh-mc-romi-lf002"
   timeout: 10 # no. of minutes from last robot update to release lift automatically
   update_gap: 0.5 # no. of seconds between each update on orio
-  hardware_timeout: 5 # no. of minutes between lift call and lift reaching destination before releasing control
+  door_close: 30
 fleet:
   name: "mir"
   retries: 3  # no. of times we retry submitting lift requests from adapter
@@ -14,7 +14,7 @@ mqtt:
   connect:
     username: "orio"
     password: "oriopw"
-    server_url: "localhost"
+    server_url: "cghromivsapp01"
   topic:
     state_machine_request: "orio/cgh-mc-romi-lf002/sm_request_topic"
     state_machine_response: "orio/cgh-mc-romi-lf002/sm_response_topic"
