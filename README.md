@@ -212,7 +212,7 @@ ros2 run cgh_lift_adapter cgh_lift_adapter -c <path_to_lift_config>
 
 **Note** This requires an active MQTT broker with configured authentication to work, as the fleet adapter helps to send signals to the beacon hardware via MQTT. You may wish to use the `docker-compose-mqtt.yml` in `cgh_adapters/docker/`.
 
-To run the simulation (gz fortress) use the launch file:
+To run the simulation (gz harmonic) use the launch file:
 
 ```
 # source workspace
@@ -222,4 +222,13 @@ source ~/cgh_ws/install/setup.bash
 ros2 launch cgh cgh_sim.launch.xml
 ```
 
-You can use the `deliver_all.sh` script to submit a series of tasks to pickup and dropoff trolleys
+You can use the `deliver_cssd.sh` or `deliver_linen.sh` scripts to submit a sample series of tasks for CSSD or linen fleets.
+Note that you will need a set of branches for attachable cart tasks, namely:
+
+* https://github.com/open-rmf/rmf_internal_msgs/pull/70
+* https://github.com/open-rmf/rmf_ros2/pull/345
+* https://github.com/open-rmf/rmf_demos/pull/225
+* https://github.com/open-rmf/rmf_simulation/pull/120
+
+Also note that the real robot is set to not reversible. This however is not strictly true since robots can reverse when undocking from carts. The result is that simulated robots will turn in place after undocking from carts and pull the cart with them.
+To solve this, set the robot to reversible before simulating.
