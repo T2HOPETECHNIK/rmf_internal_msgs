@@ -8,9 +8,9 @@ from rclpy.qos import QoSDurabilityPolicy as Durability
 from rclpy.qos import QoSHistoryPolicy as History
 from rclpy.qos import QoSProfile
 from rclpy.qos import QoSReliabilityPolicy as Reliability
-from rmf_fleet_msgs.msg import FleetAlert
-from rmf_fleet_msgs.msg import FleetAlertResponse
-from rmf_fleet_msgs.msg import FleetAlertParameter
+from rmf_task_msgs.msg import Alert
+from rmf_task_msgs.msg import AlertResponse
+from rmf_task_msgs.msg import AlertParameter
 
 from cgh_fleet_adapter_mir_actions.mir_action import MirAction, MirActionFactory
 from cgh_mc_fleet_adapter_mir.mir_api import MirAPI, MirStatus, MiRStateCode
@@ -61,13 +61,13 @@ class MilkrunDelivery(MirAction):
             durability=Durability.TRANSIENT_LOCAL,
         )
         self.alert_response_sub = self.node.create_subscription(
-            FleetAlertResponse,
+            AlertResponse,
             'fleet_alert_response',
             self.fleet_alert_cb,
             qos_profile=transient_qos
         )
         self.alert_pub = self.node.create_publisher(
-            FleetAlert,
+            Alert,
             'fleet_alert',
             qos_profile=transient_qos
         )
@@ -89,7 +89,7 @@ class MilkrunDelivery(MirAction):
                     f'action with a timeout of {self.wait_timeout} seconds.'
                 )
                 # We'll need to publish an alert to begin the waiting
-                msg = FleetAlert()
+                msg = Alert()
                 msg.id = datetime.datetime.now().strftime(
                     "fleet-alert-%Y-%m-%d-%H-%M-%S")
                 msg.title = f'Robot [{self.name}] has begun waiting at ' + \
@@ -98,14 +98,14 @@ class MilkrunDelivery(MirAction):
                     msg.display = True
                 else:
                     msg.display = False
-                msg.tier = FleetAlert.TIER_INFO
+                msg.tier = Alert.TIER_INFO
                 msg.responses_available = ['success', 'fail']
                 msg.alert_parameters = []
-                location_alert_param = FleetAlertParameter()
+                location_alert_param = AlertParameter()
                 location_alert_param.name = 'type'
                 location_alert_param.value = 'location_result'
                 msg.alert_parameters.append(location_alert_param)
-                location_name_param = FleetAlertParameter()
+                location_name_param = AlertParameter()
                 location_name_param.name = 'location_name'
                 location_name_param.value = location
                 msg.alert_parameters.append(location_name_param)
@@ -179,7 +179,7 @@ class MilkrunDelivery(MirAction):
                 # not completed the action
                 if self.alert is not None:
                     self.node.get_logger().info(
-                        f'[{self.name}] re-publishing existing FleetAlert: '
+                        f'[{self.name}] re-publishing existing Alert: '
                         f'{self.alert}'
                     )
                     self.alert_pub.publish(self.alert)
@@ -251,18 +251,18 @@ class MilkrunDelivery(MirAction):
 
         with self.mutex:
             if self.last_location:
-                # We publish a new FleetAlert to check whether all deliveries
+                # We publish a new Alert to check whether all deliveries
                 # for this task have been completed
-                msg = FleetAlert()
+                msg = Alert()
                 msg.id = datetime.datetime.now().strftime(
                     "fleet-alert-%Y-%m-%d-%H-%M-%S")
                 msg.title = f'Robot [{self.name}] is at its final location,' + \
                             f' checking if all items have been delivered.'
                 msg.display = False
-                msg.tier = FleetAlert.TIER_INFO
+                msg.tier = Alert.TIER_INFO
                 msg.responses_available = ['success', 'fail']
                 msg.alert_parameters = []
-                check_complete_param = FleetAlertParameter()
+                check_complete_param = AlertParameter()
                 check_complete_param.name = 'type'
                 check_complete_param.value = 'check_all_task_location_alerts'
                 msg.alert_parameters.append(check_complete_param)
