@@ -154,13 +154,6 @@ rmf_fleet:
       robot_limit: 2 # no. of robots
       threshold: 3.0 # metres
 
-  # area_threshold_m: 3.0 # metres
-  # robot_limit: 2 # robots
-  # target_wp: "L3_lift_lobby"
-  # target_wp_map: "CSSD_OT-L3"
-  # lane_entry_wp: "L3_lift_lobby_queue"
-  # lane_exit_wp: "L3_lift_lobby_wait"
-
 # Delivery configuration
 rmf_delivery:
   latch_timeout: 15 # seconds, maximum duration allowed for pickup mission, otherwise we say latching failed

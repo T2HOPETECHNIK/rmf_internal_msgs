@@ -12,7 +12,7 @@ beacon_adapter:
   robot_pos_sub:
     topic: 'fleet_states'
   # For adapter to detect robot within radius
-  alert_radius: 5.0 # metres
+  alert_radius: 7.0 # metres
   hallway_width: 4.0 # metres
   check_radius: False # Whether to check a circular radius
   # Locations of all beacons for adapter consolidation

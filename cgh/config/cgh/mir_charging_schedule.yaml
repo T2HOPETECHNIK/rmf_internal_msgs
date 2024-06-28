@@ -47,3 +47,5 @@ mir:
 
   "23:50": { mir003: SCM_Holding }
   "23:51": { mir001: 24V_Charger_1 }
+
+parking: ["SCM_Parking_1"]
