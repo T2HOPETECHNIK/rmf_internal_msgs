@@ -62,13 +62,13 @@ class MilkrunDelivery(MirAction):
         )
         self.alert_response_sub = self.node.create_subscription(
             AlertResponse,
-            'fleet_alert_response',
+            'alert_response',
             self.fleet_alert_cb,
             qos_profile=transient_qos
         )
         self.alert_pub = self.node.create_publisher(
             Alert,
-            'fleet_alert',
+            'alert',
             qos_profile=transient_qos
         )
 
