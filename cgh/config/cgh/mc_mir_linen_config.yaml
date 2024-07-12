@@ -124,18 +124,18 @@ rmf_fleet:
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
-        base_url: "http://10.198.126.47/api/v2.0.0/"
+        base_url: "https://10.198.126.47/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
-    mir005:
-      charger: "MC_Linen_Charger_2"
-      max_merge_waypoint_distance: 0.25
-      max_merge_lane_distance: 1.0
-      mir_config:
-        base_url: "http://10.198.126.48/api/v2.0.0/"
-        user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    #mir005:
+    #  charger: "MC_Linen_Charger_2"
+    #  max_merge_waypoint_distance: 0.25
+    #  max_merge_lane_distance: 1.0
+    #  mir_config:
+    #    base_url: "http://10.198.126.48/api/v2.0.0/"
+    #    user: "application/json"
+    #    password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
 
   robot_state_update_frequency: 1

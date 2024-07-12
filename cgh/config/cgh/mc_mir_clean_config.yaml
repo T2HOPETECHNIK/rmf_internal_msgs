@@ -116,7 +116,7 @@ rmf_fleet:
     loop: True
     delivery: True
     clean: False
-  finishing_request: "charge" # [park, charge, nothing]
+  finishing_request: "nothing" # [park, charge, nothing]
   actions: ["rmf_milkrun_delivery", "wait_until"] # TODO change to cssd missions
   robots:
     mir006:
@@ -125,7 +125,6 @@ rmf_fleet:
       max_merge_lane_distance: 1.0
       mir_config:
         base_url: "https://10.198.126.47/api/v2.0.0/"  # this is actually mir004's ip
-        # base_url: "http://mir.com/api/v2.0.0/"  # use this when running locally connected to mir006 wifi
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
