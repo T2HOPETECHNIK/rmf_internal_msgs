@@ -84,6 +84,9 @@ conversions:
 # RMF Fleet parameters
 rmf_fleet:
   name: "mir"
+  strict_lanes:
+    - ["B1_Lift_PreEntry", "CSSD_B1_to_L3_Lift"]
+    - ["L3_Lift_Entry", "MOT_L3_to_B1_Lift"]
   limits:
     linear: [0.7, 0.3] # velocity, acceleration
     angular: [1.0, 0.45]
@@ -153,6 +156,13 @@ rmf_fleet:
       lane_exit_wp: "L3_lift_lobby_wait"
       robot_limit: 2 # no. of robots
       threshold: 3.0 # metres
+
+  # area_threshold_m: 3.0 # metres
+  # robot_limit: 2 # robots
+  # target_wp: "L3_lift_lobby"
+  # target_wp_map: "CSSD_OT-L3"
+  # lane_entry_wp: "L3_lift_lobby_queue"
+  # lane_exit_wp: "L3_lift_lobby_wait"
 
 # Delivery configuration
 rmf_delivery:
