@@ -679,16 +679,14 @@ class RobotAdapterMiR:
                     f'Requested dock mission for [{self.name}]: '
                     f'{docking_points}')
                 end_waypoint = docking_points['description']['end_waypoint']
-                if 'start_waypoint' in docking_points['description']:
-                    start_waypoint = \
-                        docking_points['description']['start_waypoint']
-                else:
-                    start_waypoint = None
+                start_waypoint = docking_points['description'].get('start_waypoint')
+                check_positions = docking_points['description'].get('check_positions')
                 mission_name = docking_points['mission_name']
 
                 mission_queue_id = self.api.dock(mission_name,
                                                 start_waypoint,
-                                                end_waypoint)
+                                                end_waypoint,
+                                                check_positions)
                 if mission_queue_id is None:
                     self.node.get_logger().info(
                         f'[{self.name}] Dock mission cannot be queued '

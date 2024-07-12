@@ -274,7 +274,7 @@ class MirAPI:
             return None
         return self.dock(self.go_to, None, position_name)
 
-    def dock(self, mission_name, start_waypoint, end_waypoint):
+    def dock(self, mission_name, start_waypoint, end_waypoint, check_positions=None):
         mission_params = None
 
         # Get parameters for start and end waypoints
@@ -287,6 +287,26 @@ class MirAPI:
         assert end_wp_guid is not None
         end_param = self.get_mission_params_with_value(mission_name, 'move', 'end_waypoint', end_wp_guid)
         dock_param = self.get_mission_params_with_value(mission_name, 'docking', 'end_waypoint', end_wp_guid)
+        check_param = None
+        if check_positions is not None:
+            # We standardize 4 positions to be checked as long as there are
+            # check positions filled in
+            assert len(check_positions) == 4
+            for i in range(4):
+                pos_name = check_positions[i]
+                pos_waypoint = self.known_positions.get(pos_name)
+                assert pos_waypoint is not None
+                pos_guid = pos_waypoint.get('guid')
+                check_pos = self.get_mission_params_with_value(
+                    mission_name,
+                    'check_pose',
+                    f'check_pos_{i+1}',
+                    pos_guid
+                )
+                if check_param is None:
+                    check_param = check_pos
+                else:
+                    check_param += check_pos
 
         # Start waypoint is optional
         if start_waypoint is not None:
@@ -306,6 +326,9 @@ class MirAPI:
             charger_marker_type_guid = self.docking_offsets_guid_get(charger_marker_type)
             marker_param = self.get_mission_params_with_value(mission_name, 'docking', 'charger_marker_type', charger_marker_type_guid)
             mission_params = end_param + dock_param + marker_param
+        # Check whether there are positions to be checked before docking
+        elif check_param:
+            mission_params = check_param + end_param
         else:
             mission_params = end_param
         return self.queue_mission_by_name(mission_name, mission_params)
