@@ -53,7 +53,7 @@ class MilkrunDelivery(MirAction):
         self.checked_for_incomplete = False
         self.log_timer = None
 
-        # Create fleet alert related publisher and subscribers
+        # Create alert related publisher and subscribers
         transient_qos = QoSProfile(
             history=History.KEEP_LAST,
             depth=1,
@@ -91,7 +91,7 @@ class MilkrunDelivery(MirAction):
                 # We'll need to publish an alert to begin the waiting
                 msg = Alert()
                 msg.id = datetime.datetime.now().strftime(
-                    "fleet-alert-%Y-%m-%d-%H-%M-%S")
+                    "alert-%Y-%m-%d-%H-%M-%S")
                 msg.title = f'Robot [{self.name}] has begun waiting at ' + \
                             f'{location}.'
                 if end_collection:
@@ -112,8 +112,8 @@ class MilkrunDelivery(MirAction):
                 msg.task_id = self.update_handle.more().current_task_id()
                 self.alert_pub.publish(msg)
                 self.node.get_logger().info(
-                    f'Robot [{self.name}] published fleet alert [{msg.id}] to '
-                    f'report its current location.'
+                    f'Robot [{self.name}] published alert [{msg.id}] to report '
+                    f'its current location.'
                 )
 
                 with self.mutex:
@@ -187,7 +187,7 @@ class MilkrunDelivery(MirAction):
 
             return False
 
-    def fleet_alert_cb(self, msg):
+    def alert_cb(self, msg):
         if not self.alert:
             return
         if msg.id != self.alert.id:
@@ -195,8 +195,8 @@ class MilkrunDelivery(MirAction):
 
         if msg.response != 'success' and msg.response != 'fail':
             self.node.get_logger().info(
-                f'Robot [{self.name}] received invalid response inside fleet '
-                f'alert response: [{msg.response}], ignoring...'
+                f'Robot [{self.name}] received invalid response inside alert '
+                f'response: [{msg.response}], ignoring...'
             )
             return
 
@@ -255,7 +255,7 @@ class MilkrunDelivery(MirAction):
                 # for this task have been completed
                 msg = Alert()
                 msg.id = datetime.datetime.now().strftime(
-                    "fleet-alert-%Y-%m-%d-%H-%M-%S")
+                    "alert-%Y-%m-%d-%H-%M-%S")
                 msg.title = f'Robot [{self.name}] is at its final location,' + \
                             f' checking if all items have been delivered.'
                 msg.display = False
@@ -269,8 +269,8 @@ class MilkrunDelivery(MirAction):
                 msg.task_id = self.update_handle.more().current_task_id()
                 self.alert_pub.publish(msg)
                 self.node.get_logger().info(
-                    f'Robot [{self.name}] published fleet alert [{msg.id}] to '
-                    f'check for incomplete deliveries.'
+                    f'Robot [{self.name}] published alert [{msg.id}] to check '
+                    f'for incomplete deliveries.'
                 )
                 # Store the alert id
                 self.alert = msg

@@ -2,11 +2,15 @@ repositories:
   demonstrations/rmf_demos:
     type: git
     url: https://github.com/open-rmf/rmf_demos.git
-    version: humble
+    version: throwaway/scas-sim
   rmf-web:
     type: git
     url: https://github.com/open-rmf/rmf-web.git
-    version: hammer/generic-alerts
+    version: deploy/hammer-humble
+  smart_cart_api_server:
+    type: git
+    url: https://github.com/open-rmf/smart_cart_api_server.git
+    version: main
   rmf/ament_cmake_catch2:
     type: git
     url: https://github.com/open-rmf/ament_cmake_catch2.git
