@@ -1,0 +1,17 @@
+string message_number
+string event_type
+string entity_id
+string entity_name
+string date
+string last_loc_id
+string last_loc_name
+string previous_loc_id
+string entity_case
+string entity_type
+string entity_sub_type
+string entity_tag_id
+string ext_system_id
+string map_id
+float32 x
+float32 y
+float32 z
