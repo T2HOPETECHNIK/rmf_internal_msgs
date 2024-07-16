@@ -55,7 +55,7 @@ levels:
       - [52, 85, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mb-b1romi-dr008], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [22, 23, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mc-b1romi-dr010], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [146, 147, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, -1], name: [1, cgh-mc-b1romi-dr009], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
-      - [280, 281, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, -1], name: [1, cgh-mb-B1romi-dr004], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
+      - [280, 281, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, -1], name: [1, cgh-mb-b1romi-dr004], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [283, 282, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, -1], name: [1, cgh-mb-b1romi-dr005], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
     drawing:
       filename: CGH-MC-MB-B1-400dpi-gimp-export.png
