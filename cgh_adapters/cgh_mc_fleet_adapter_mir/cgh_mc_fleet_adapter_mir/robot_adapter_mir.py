@@ -789,16 +789,14 @@ class RobotAdapterMiR:
         while count < retry_count and not mission_queue_id and not fail:
             count += 1
 
-            # Find name of lift
-            # TODO(XY): REMOVE THIS HACK
-            lift_name = 'cgh-mc-romi-lf002'
             if not estimate.inside_lift:
                 self.node.get_logger().info(
                     f'Debug log: [{self.name}] requested map switch, but the '
                     f'destination is not inside a lift!'
                 )
-            else:
-                lift_name = estimate.inside_lift.name
+                fail = True
+                break
+            lift_name = estimate.inside_lift.name
             this_lift = self.lift_positions.get(lift_name)
             if not this_lift:
                 self.node.get_logger().info(
