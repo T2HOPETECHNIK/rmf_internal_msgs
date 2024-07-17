@@ -12,7 +12,7 @@ beacon_adapter:
   robot_pos_sub:
     topic: 'fleet_states'
   # For adapter to detect robot within radius
-  alert_radius: 1.0 # metres
+  alert_radius: 5.0 # metres
   hallway_width: 4.0 # metres
   check_radius: True # Whether to check a circular radius
   # Locations of all beacons for adapter consolidation
@@ -51,47 +51,47 @@ beacon_adapter:
     cgh-mc-b1romi-be012:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be012/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be012/beacon_status_topic"
-      location: [246, -165.0]
+      location: [246, -170.0]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be013:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be013/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be013/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [243.0, -179.0]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be014:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be014/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be014/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [264.25, -177.45]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be015:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be015/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be015/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [262.52, -185.65]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be016:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be016/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be016/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [277.56, -185.67]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be017:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be017/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be017/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [277.56, -205.15]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be018:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be018/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be018/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [288.06, -205.15]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be019:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be019/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be019/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [274.2, -207.28]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be020:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be020/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be020/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [287.99, -207.52]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be021:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be021/toggle_beacon_topic"
