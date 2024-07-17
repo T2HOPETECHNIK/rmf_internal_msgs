@@ -183,6 +183,13 @@ class RobotAdapterMiR:
                 self.disconnect = False
             if more is not None:
                 more.unstable_debug_positions(self.debug)
+                if (status.response.get('state_text') ==
+                        'EmergencyStop'):
+                    more.override_status('error')
+                elif self.is_charging(status):
+                    more.override_status('charging')
+                else:
+                    more.override_status(None)
 
             # Update the stored mission status from MiR
             mission = self.mission
@@ -564,7 +571,7 @@ class RobotAdapterMiR:
                     mission_queue_id = self.api.navigate(destination.position)
                 else:
                     self.node.get_logger().info(
-                        f'[{self.name}] Move mission cannot be queued'
+                        f'[{self.name}] Move mission cannot be queued '
                         f'(no mission queue id provided), retrying...'
                     )
             except Exception as err:

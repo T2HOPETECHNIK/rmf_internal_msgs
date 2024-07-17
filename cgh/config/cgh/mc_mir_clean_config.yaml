@@ -194,7 +194,6 @@ plugins:
     class: "MilkrunDelivery"
     actions: ["rmf_milkrun_delivery", "wait_until"]
     timeout: 1800 # seconds, default timeout if there is no move-off signal received
-    kick_register: 20
 
 # FOR SIMULATION
 fleet_manager:
