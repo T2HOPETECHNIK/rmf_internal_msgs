@@ -393,12 +393,6 @@ class RobotAdapterMiR:
             if (mission and  mission.charger is not None and
                     destination.name == mission.charger):
                 ignore_charging_cmd = True
-            # If the robot was already charging at the same charger before any
-            # missions were sent/stored
-            elif destination.map == self.current_map and \
-                    (self.dist(destination.position, status.state.position) <
-                     self.update_handle.max_merge_waypoint_distance()):
-                ignore_charging_cmd = True
 
             if ignore_charging_cmd:
                 self.node.get_logger().info(
