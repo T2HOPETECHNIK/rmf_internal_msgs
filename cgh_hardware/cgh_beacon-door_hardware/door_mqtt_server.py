@@ -7,10 +7,6 @@ import time
 import paho.mqtt.client as mqtt
 import threading
 
-# GPIO chip and offset values
-LED_CHIP = 2
-LED_LINE_OFFSET = 8
-
 
 class DoorGPIOServer:
     def __init__(self, config):
@@ -22,31 +18,35 @@ class DoorGPIOServer:
         self.dry_run = config['dry_run']
         self.output_state = 0
         self.run_thread = True
-
-        def output_toggle_thread(self):
-            while (self.run_thread):
-                self.led.set_value(self.output_state) #apply the latest output state
-                time.sleep(3)
-                self.led.set_value(0)
-                time.sleep(1)
-            
+        self.led_write = None
 
         if not self.dry_run:
-            def _get_led(chip, offset):
+            def _get_led(chip, offset, direction):
                 chip = gpiod.chip(chip)
                 led = chip.get_line(offset)
                 config = gpiod.line_request()
                 config.consumer = "Door"
-                config.request_type = gpiod.line_request.DIRECTION_OUTPUT
+                config.request_type = direction
                 led.request(config)
                 return led
-            self.led = _get_led(LED_CHIP, LED_LINE_OFFSET)
+            self.led_read = _get_led(config['led_chip'],
+                                     config['led_chip_read'],
+                                     gpiod.line_request.DIRECTION_INPUT)
+            self.led_write = _get_led(config['led_chip'],
+                                      config['led_chip_write'],
+                                      gpiod.line_request.DIRECTION_OUTPUT)
+
+            def output_toggle_thread(self):
+                while (self.run_thread):
+                    if self.led_write is not None:
+                        time.sleep(1)
+                        self.led_write.set_value(self.output_state) #apply the latest output state
+                        time.sleep(3)
+                        self.led_write.set_value(0)
+                    time.sleep(1)
 
             door_io_toggler_thread = threading.Thread(target=output_toggle_thread, args=(self,), daemon=True)
             door_io_toggler_thread.start()
-
-        else:
-            self.led = 0
 
         # Set up MQTT
         self.door_request_topic = mqtt_config['door_request_topic']
@@ -59,15 +59,18 @@ class DoorGPIOServer:
                 if not 'request' in payload:
                     return
                 if payload['request'] == 'open':
-                    if self.get_value() == 1:
+                    if self.output_state == 1:
+                        # If the output state we are using to toggle the pins is
+                        # already 1, no need to set it again
                         return
                     print(f'Received open request')
-                    self.set_value(1)
+                    self.output_state = 1
                 elif payload['request'] == 'close':
-                    if self.get_value() == 0:
+                    if self.output_state == 0:
+                        # If the output state we are using to toggle the pins is
+                        # already 0, no need to set it again
                         return
                     print(f'Received close request')
-                    #self.set_value(0)
                     self.output_state = 0 # pass the door state set value to thread
                 elif payload['request'] == 'read':
                     print(f'Received read request')
@@ -116,49 +119,17 @@ class DoorGPIOServer:
             self.post_data()
             self.run_thread = False
 
-    def set_value(self, value):
-        if value:
-            request_str = 'open'
-        else:
-            request_str = 'close'
-        msg = {'id': self.id,
-               'response': request_str,
-               'data': False}  # bool indicating success
-
-        if not self.dry_run:
-            #self.led.set_value(value)
-            self.output_state = value # pass the door state set value to thread
-
-            #if self.led.get_value() == value:
-            if self.output_state == value:
-                msg['data'] = True
-                json_msg = json.dumps(msg)
-                self.mqtt_client.publish(self.door_response_topic, json_msg)
-                print(f'[{self.id}] Door {request_str} request success!')
-            else:
-                json_msg = json.dumps(msg)
-                self.mqtt_client.publish(self.door_response_topic, json_msg)
-                print(f'[{self.id}] Door {request_str} request failed!')
-        else:
-            self.led = value
-            msg['data'] = True
-            json_msg = json.dumps(msg)
-            self.mqtt_client.publish(self.door_response_topic, json_msg)
-            print(f'[{self.id}] Door {request_str} request success!')
-
     def get_value(self):
         if not self.dry_run:
-            #return self.led.get_value()
-            return self.output_state
+            return self.led_read.get_value()
         else:
-            return self.led
+            return self.output_state
 
     def post_data(self):
         if not self.dry_run:
-            #value = self.led.get_value()
-            value = self.output_state
+            value = self.led_read.get_value()
         else:
-            value = self.led
+            value = self.output_state
         msg = {'id': self.id,
                 'response': 'read',
                 'data': value}
