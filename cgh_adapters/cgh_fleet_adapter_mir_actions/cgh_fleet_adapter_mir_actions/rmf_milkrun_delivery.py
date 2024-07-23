@@ -63,7 +63,7 @@ class MilkrunDelivery(MirAction):
         self.alert_response_sub = self.node.create_subscription(
             AlertResponse,
             'alert_response',
-            self.alert_cb,
+            self.alert_response_cb,
             qos_profile=transient_qos
         )
         self.alert_pub = self.node.create_publisher(
@@ -116,10 +116,7 @@ class MilkrunDelivery(MirAction):
                     "alert-%Y-%m-%d-%H-%M-%S")
                 msg.title = f'Robot [{self.name}] has begun waiting at ' + \
                             f'{location}.'
-                if end_collection:
-                    msg.display = True
-                else:
-                    msg.display = False
+                msg.display = False
                 msg.tier = Alert.TIER_INFO
                 msg.responses_available = ['success', 'fail']
                 msg.alert_parameters = []
@@ -155,6 +152,28 @@ class MilkrunDelivery(MirAction):
                     self.node.get_logger().info(
                         f'Mission {self.mission_name} queued for [{self.name}] '
                         f'with mission queue id {self.mission_queue_id}'
+                    )
+
+                # Publish an additional alert if this is an end collection point
+                # to let users know to collect all their items
+                if end_collection:
+                    msg = Alert()
+                    msg.id = datetime.datetime.now().strftime(
+                        "alert-%Y-%m-%d-%H-%M-%S")
+                    msg.title = f'Pickup alert'
+                    msg.subtitle = \
+                        f'Robot [{self.name}] has reached {location}.'
+                    msg.message = \
+                        f'Robot [{self.name}] has reached the end ' + \
+                        f'collection point [{location}], please remove all ' + \
+                        f'remaining items in the cart.'
+                    msg.display = True
+                    msg.tier = Alert.TIER_INFO
+                    msg.task_id = self.update_handle.more().current_task_id()
+                    self.alert_pub.publish(msg)
+                    self.node.get_logger().info(
+                        f'Robot [{self.name}] published alert [{msg.id}] to '
+                        f'request users to remove remaining items in SmartCart.'
                     )
 
                 with self.mutex:
@@ -261,7 +280,7 @@ class MilkrunDelivery(MirAction):
 
             return False
 
-    def alert_cb(self, msg):
+    def alert_response_cb(self, msg):
         if not self.alert:
             return
         if msg.id != self.alert.id:
