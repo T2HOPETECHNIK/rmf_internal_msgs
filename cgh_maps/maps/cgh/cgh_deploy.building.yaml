@@ -253,6 +253,8 @@ levels:
       - [250, 246, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, MC_B1_linen_store], orientation: [1, ""], speed_limit: [3, 0]}]
       - [244, 250, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, MC_B1_linen_store], orientation: [1, ""], speed_limit: [3, 0]}]
       - [250, 242, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, MC_B1_linen_store], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [266, 321, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [266, 321, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       MC_B1_Lift_Lobby:
         color: [0, 1, 0, 0.5]
@@ -505,7 +507,7 @@ levels:
       - [9645.6489999999994, 6477.6869999999999, 0, MC_B1_Hallway_2A]
       - [10514.127, 7488.1689999999999, 0, MC_B1_LiftLobby_Exit, {mutex: [1, MC_B1_lift_lobby_entrance]}]
       - [9009.7759999999998, 6191.5439999999999, 0, MC_Linen_7_Pickup, {mutex: [1, MC_B1_linen_store_charger], pickup_dispenser: [1, MC_Linen_7]}]
-      - [10512.513000000001, 7640.9889999999996, 0, MC_B1_Lift_Entry_Queue_2]
+      - [10512.513000000001, 7640.9889999999996, 0, MC_B1_Lift_Entry_Queue_2, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"MC_B1_LiftLobby_Entry\", \"end_waypoint\": \"MC_B1_Lift_Entry_Queue_2\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_lobby\"}"]}]
       - [10511.023999999999, 7787.6220000000003, 0, MC_B1_Lift_Entry]
       - [10554.594999999999, 7714.3140000000003, 0, MC_B1_Lift_PostExit]
       - [10201.816000000001, 7438.3959999999997, 0, MC_B1_Hallway_5A]
@@ -531,7 +533,7 @@ levels:
       - [6673.6009999999997, 1356.6969999999999, 0, ""]
       - [6591.473, 1470.7090000000001, 0, MC_CSSD_Charger_4, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, mir009], spawn_robot_type: [1, MIRRobot]}]
       - [10511.986999999999, 7692.7619999999997, 0, MC_B1_Lift_Entry_Queue]
-      - [10650, 7765, 0, MC_B1_Lift, {lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
+      - [10650, 7765, 0, MC_B1_Lift, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"MC_B1_Lift_Entry\", \"end_waypoint\": \"MC_B1_Lift\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift\"}"], lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
       - [10131.611000000001, 7488.1689999999999, 0, MC_B1_Hallway_5B]
       - [10270.138000000001, 7438.3959999999997, 0, ""]
       - [10358.166999999999, 7438.3959999999997, 0, ""]
@@ -633,6 +635,7 @@ levels:
       - [8017.4179999999997, 4077.9659999999999, 0, ""]
       - [7820.7939999999999, 3892.8919999999998, 0, ""]
       - [7571.0190000000002, 3806.3359999999998, 0, ""]
+      - [8958.4570000000003, 6434.7160000000003, 0, MC_Emergency-1, {is_parking_spot: [4, true]}]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -950,7 +953,7 @@ levels:
       - [1668.3130000000001, 2791.1120000000001, 0, MC_Linen_1A_Pickup, {pickup_dispenser: [1, MC_Linen_1A]}]
       - [1668.0440000000001, 2765.7939999999999, 0, MC_Linen_1A, {dropoff_ingestor: [1, MC_Linen_1A]}]
       - [1580.6569999999999, 2816.0349999999999, 0, MC_CSSD_1A]
-      - [2104.1320000000001, 2978.837, 0, MC_L1_Lift, {lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
+      - [2104.1320000000001, 2978.837, 0, MC_L1_Lift, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"MC_L1_Lift_Entry\", \"end_waypoint\": \"MC_L1_Lift\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift\"}"], lift_cabin: [1, cgh-mc-romi-lf002], mutex: [1, MC_lift_entry_exit]}]
       - [2229.5940000000001, 2847.9290000000001, 0, ""]
       - [2163.4789999999998, 2848.297, 0, ""]
     walls:
