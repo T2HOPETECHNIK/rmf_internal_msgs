@@ -323,16 +323,17 @@ class RobotAdapterMiR:
             mission.done = True
             # If a replan warning alert was published, publish a resolved alert
             if self.replan_counts >= self.replan_limit:
-                self.publish_alert(
-                    task_id=self.update_handle.more().current_task_id(),
-                    title='Resolving previous obstructed alert',
-                    subtitle='',
-                    message='',
-                    tier=Alert.TIER_WARNING,
-                    display=False,
-                    id=self.alert.id
-                )
-                self.alert = None
+                if self.alert is not None:
+                    self.publish_alert(
+                        task_id=self.update_handle.more().current_task_id(),
+                        title='Resolving previous obstructed alert',
+                        subtitle='',
+                        message='',
+                        tier=Alert.TIER_WARNING,
+                        display=False,
+                        id=self.alert.id
+                    )
+                    self.alert = None
             # If the mission previously issued a ticket, let's resolve that
             # ticket
             if self.nav_issue_ticket is not None:
