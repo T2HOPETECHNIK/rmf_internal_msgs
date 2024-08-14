@@ -21,22 +21,22 @@ beacon_adapter:
     cgh-mc-b1romi-be006:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be006/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be006/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [218.55, -59.29]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be007:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be007/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be007/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [192.98, -56.69]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be008:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be008/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be008/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [229.89, -123.59]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be009:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be009/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be009/beacon_status_topic"
-      location: [240.82, -165.81]
+      location: [234.33, -132.6]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be010:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be010/toggle_beacon_topic"
@@ -51,7 +51,7 @@ beacon_adapter:
     cgh-mc-b1romi-be012:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be012/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be012/beacon_status_topic"
-      location: [246.82, -170.7]
+      location: [248.82, -170.7]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be013:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be013/toggle_beacon_topic"
