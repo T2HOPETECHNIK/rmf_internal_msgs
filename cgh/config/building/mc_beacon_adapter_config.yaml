@@ -41,22 +41,22 @@ beacon_adapter:
     cgh-mc-b1romi-be010:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be010/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be010/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [243.07, -156.28]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be011:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be011/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be011/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [243.07, -160.33]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be012:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be012/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be012/beacon_status_topic"
-      location: [246, -170.0]
+      location: [246.82, -170.7]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be013:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be013/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be013/beacon_status_topic"
-      location: [243.0, -179.0]
+      location: [243.07, -179.04]
       level_name: CSSD_MC-B1
     cgh-mc-b1romi-be014:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be014/toggle_beacon_topic"
@@ -83,289 +83,264 @@ beacon_adapter:
       beacon_response_topic: "cgh/cgh-mc-b1romi-be018/beacon_status_topic"
       location: [288.06, -205.15]
       level_name: CSSD_MC-B1
+      # MC L1
     cgh-mc-b1romi-be019:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be019/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be019/beacon_status_topic"
       location: [274.2, -207.28]
-      level_name: CSSD_MC-B1
+      level_name: CSSD_MC-L1
     cgh-mc-b1romi-be020:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be020/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be020/beacon_status_topic"
       location: [287.99, -207.52]
-      level_name: CSSD_MC-B1
+      level_name: CSSD_MC-L1
     cgh-mc-b1romi-be021:
       beacon_request_topic: "cgh/cgh-mc-b1romi-be021/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-b1romi-be021/beacon_status_topic"
-      location: [43.82, -54.81]
-      level_name: CSSD_MC-B1
-    # MC L1
+      location: [292.65, -203.33]
+      level_name: CSSD_MC-L1
     cgh-mc-l1romi-be022:
       beacon_request_topic: "cgh/cgh-mc-l1romi-be022/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l1romi-be022/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [296.13, -203.33]
       level_name: CSSD_MC-L1
     cgh-mc-l1romi-be023:
       beacon_request_topic: "cgh/cgh-mc-l1romi-be023/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l1romi-be023/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [246.7, -188.99]
       level_name: CSSD_MC-L1
     cgh-mc-l1romi-be024:
       beacon_request_topic: "cgh/cgh-mc-l1romi-be024/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l1romi-be024/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.38, -194.94]
       level_name: CSSD_MC-L1
     cgh-mc-l1romi-be025:
       beacon_request_topic: "cgh/cgh-mc-l1romi-be025/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l1romi-be025/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.48, -198.7]
       level_name: CSSD_MC-L1
-    # MC L2
+       # MC L2
     cgh-mc-l2romi-be026:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be026/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be026/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.61, -207.49]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be027:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be027/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be027/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [287.99, -207.49]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be028:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be028/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be028/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [323.41, -207.49]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be029:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be029/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be029/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [317.33, -207.49]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be030:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be030/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be030/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [327.74, -207.09]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be031:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be031/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be031/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [328.38, -184.23]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be032:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be032/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be032/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [323.31, -183.96]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be033:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be033/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be033/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [323.31, -160.43]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be034:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be034/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be034/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [323.31, -160.43]
       level_name: CSSD_MC-L2
     cgh-mc-l2romi-be035:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be035/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be035/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [319.89, -160.13]
       level_name: CSSD_MC-L2
+      # MC L3
     cgh-mc-l2romi-be036:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be036/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be036/beacon_status_topic"
-      location: [43.82, -54.81]
-      level_name: CSSD_MC-L2
+      location: [235.76, -175.38]
+      level_name: CSSD_MC-L3
     cgh-mc-l2romi-be037:
       beacon_request_topic: "cgh/cgh-mc-l2romi-be037/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l2romi-be037/beacon_status_topic"
-      location: [43.82, -54.81]
-      level_name: CSSD_MC-L2
-    # MC L3
+      location: [237.95, -175.38]
+      level_name: CSSD_MC-L3
     cgh-mc-l3romi-be038:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be038/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be038/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [244.37, -184.64]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be039:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be039/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be039/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.21, -182.68]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be040:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be040/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be040/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.01, -208.26]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be041:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be041/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be041/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [277.86, -208.7]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be042:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be042/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be042/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [287.89, -207.62]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be043:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be043/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be043/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [300.43 -196.43]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be044:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be044/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be044/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [309.29, -196.6]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be045:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be045/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be045/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [309.29, -207.86]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be046:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be046/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be046/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [328.72, -207.99]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be047:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be047/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be047/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [327.74, -154.19]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be048:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be048/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be048/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [304.39, -154.13]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be049:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be049/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be049/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [288.67, -159.70]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be050:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be050/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be050/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [280.7, -154.03]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be051:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be051/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be051/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [280.7, -154.03]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be052:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be052/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be052/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.18, -165.72]
       level_name: CSSD_MC-L3
     cgh-mc-l3romi-be053:
       beacon_request_topic: "cgh/cgh-mc-l3romi-be053/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l3romi-be053/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.18, -165.72]
       level_name: CSSD_MC-L3
-    cgh-mc-l3romi-be054:
-      beacon_request_topic: "cgh/cgh-mc-l3romi-be054/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-mc-l3romi-be054/beacon_status_topic"
-      location: [43.82, -54.81]
-      level_name: CSSD_MC-L3
-    cgh-mc-l3romi-be055:
-      beacon_request_topic: "cgh/cgh-mc-l3romi-be055/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-mc-l3romi-be055/beacon_status_topic"
-      location: [43.82, -54.81]
-      level_name: CSSD_MC-L3
-    # MC L4
-    cgh-mc-l4romi-be051:
-      beacon_request_topic: "cgh/cgh-mc-l4romi-be051/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-mc-l4romi-be051/beacon_status_topic"
-      location: [43.82, -54.81]
-      level_name: CSSD_MC-L4
-    cgh-mc-l4romi-be052:
-      beacon_request_topic: "cgh/cgh-mc-l4romi-be052/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-mc-l4romi-be052/beacon_status_topic"
-      location: [43.82, -54.81]
-      level_name: CSSD_MC-L4
-    cgh-mc-l4romi-be053:
-      beacon_request_topic: "cgh/cgh-mc-l4romi-be053/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-mc-l4romi-be053/beacon_status_topic"
-      location: [43.82, -54.81]
-      level_name: CSSD_MC-L4
+      # MC L4
     cgh-mc-l4romi-be054:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be054/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be054/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [237.52, -172.84]
       level_name: CSSD_MC-L4
-    cgh-mc-l4romi-be055:
-      beacon_request_topic: "cgh/cgh-mc-l4romi-be055/toggle_beacon_topic"
-      beacon_response_topic: "cgh/cgh-mc-l4romi-be055/beacon_status_topic"
-      location: [43.82, -54.81]
+    cgh-mc-l3romi-be055:
+      beacon_request_topic: "cgh/cgh-mc-l3romi-be055/toggle_beacon_topic"
+      beacon_response_topic: "cgh/cgh-mc-l3romi-be055/beacon_status_topic"
+      location: [237.52, -172.84]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be056:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be056/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be056/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [240.19, -186.92]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be057:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be057/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be057/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [240.19, -186.92]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be058:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be058/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be058/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [261.47, -194.92]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be059:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be059/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be059/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [261.47, -194.92]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be060:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be060/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be060/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.40, -183.44]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be061:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be061/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be061/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.46, -207.67]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be062:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be062/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be062/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [271.6, -207.67]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be063:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be063/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be063/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [287.96, -207.64]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be064:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be064/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be064/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [305.84, -199.14]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be065:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be065/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be065/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [318.73, -194.45]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be066:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be066/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be066/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [327.06, -208.03]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be067:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be067/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be067/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [327.59, -154.33]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be068:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be068/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be068/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [289.04, -154.33]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be069:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be069/toggle_beacon_topic"
       beacon_response_topic: "cgh/cgh-mc-l4romi-be069/beacon_status_topic"
-      location: [43.82, -54.81]
+      location: [267.46, -154.36]
       level_name: CSSD_MC-L4
     cgh-mc-l4romi-be070:
       beacon_request_topic: "cgh/cgh-mc-l4romi-be070/toggle_beacon_topic"
