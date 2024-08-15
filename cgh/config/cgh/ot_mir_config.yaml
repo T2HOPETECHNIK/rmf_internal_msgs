@@ -84,6 +84,9 @@ conversions:
 # RMF Fleet parameters
 rmf_fleet:
   name: "mir"
+  strict_lanes:
+    - ["B1_Lift_PreEntry", "CSSD_B1_to_L3_Lift"]
+    - ["L3_Lift_Entry", "MOT_L3_to_B1_Lift"]
   limits:
     linear: [0.7, 0.3] # velocity, acceleration
     angular: [1.0, 0.45]

@@ -213,6 +213,48 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdap
 
     event_loop = asyncio.new_event_loop()
 
+    # Create a lane request publisher
+    closed_lanes = set()
+    def lane_request_cb(msg):
+        if (msg.fleet_name is None or
+            msg.fleet_name != fleet_handle.more().fleet_name):
+            return
+
+        fleet_handle.more().open_lanes(msg.open_lanes)
+        fleet_handle.more().close_lanes(msg.close_lanes)
+
+        for lane_idx in msg.close_lanes:
+            cmd_node.get_logger().debug(
+                f'Fleet [{fleet_handle.more().fleet_name}]: '
+                f'Closing lane index [{lane_idx}]')
+            closed_lanes.add(lane_idx)
+
+        for lane_idx in msg.open_lanes:
+            cmd_node.get_logger().debug(
+                f'Fleet [{fleet_handle.more().fleet_name}]: '
+                f'Opening lane index [{lane_idx}]')
+            closed_lanes.remove(lane_idx)
+
+        state_msg = ClosedLanes()
+        state_msg.fleet_name = fleet_handle.more().fleet_name
+        state_msg.closed_lanes = list(closed_lanes)
+        closed_lanes_pub.publish(state_msg)
+    transient_qos = QoSProfile(
+        history=History.KEEP_LAST,
+        depth=1,
+        reliability=Reliability.RELIABLE,
+        durability=Durability.TRANSIENT_LOCAL,
+    )
+    closed_lanes_pub = cmd_node.create_publisher(
+        ClosedLanes, 'closed_lanes', qos_profile=transient_qos
+    )
+    cmd_node.create_subscription(
+        LaneRequest,
+        'lane_closure_requests',
+        lane_request_cb,
+        qos_profile=qos_profile_system_default,
+    )
+
     robots_handles = []
     for robot_name, rmf_config in fleet_config.known_robot_configurations.items():
         mir_config = config_yaml['rmf_fleet']['robots'][robot_name]['mir_config']

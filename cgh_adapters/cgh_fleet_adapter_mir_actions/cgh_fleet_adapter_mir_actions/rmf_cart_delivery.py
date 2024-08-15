@@ -1,4 +1,5 @@
 import math
+import datetime
 from icecream import ic
 import enum
 import numpy as np
@@ -6,6 +7,15 @@ from typing import Any
 from dataclasses import dataclass
 import requests
 from urllib.error import HTTPError
+from rclpy.qos import qos_profile_system_default
+from rclpy.qos import QoSDurabilityPolicy as Durability
+from rclpy.qos import QoSHistoryPolicy as History
+from rclpy.qos import QoSProfile
+from rclpy.qos import QoSReliabilityPolicy as Reliability
+from rmf_task_msgs.msg import Alert
+from rmf_task_msgs.msg import AlertResponse
+from rmf_task_msgs.msg import AlertParameter
+
 from cgh_fleet_adapter_mir_actions.mir_action import MirAction, MirActionFactory
 from cgh_mc_fleet_adapter_mir.mir_api import MirAPI, MirStatus, MiRStateCode
 
@@ -20,6 +30,7 @@ class PickupState(enum.IntEnum):
     PICKUP_REQUESTED = 6
     PICKUP_SUCCESS = 7
     TASK_CANCELLED = 8
+    WARNING_ALERT_PUBLISHED = 9
 
 
 class Mission:
@@ -70,6 +81,7 @@ class CartDelivery(MirAction):
         self.pickup: Pickup = None
         self.dropoff: Dropoff = None
         self.search_timeout = self.action_config.get('search_timeout', 60)  # seconds
+        self.wait_timeout = self.action_config.get('wait_timeout', 300) # seconds
 
         # Store the mission names to be used during the action
         self.dock_to_cart_mission = self.action_config['missions']['dock_to_cart']
@@ -86,6 +98,27 @@ class CartDelivery(MirAction):
         self.latch_io = self.action_config['latch_io']
         self.io_name = self.action_config['io_name']
 
+        # Create alert related publisher and subscribers
+        self.alert = None
+        self.alert_resume = False
+        transient_qos = QoSProfile(
+            history=History.KEEP_LAST,
+            depth=1,
+            reliability=Reliability.RELIABLE,
+            durability=Durability.TRANSIENT_LOCAL,
+        )
+        self.alert_response_sub = self.node.create_subscription(
+            AlertResponse,
+            'alert_response',
+            self.alert_response_cb,
+            qos_profile=transient_qos
+        )
+        self.alert_pub = self.node.create_publisher(
+            Alert,
+            'alert',
+            qos_profile=transient_qos
+        )
+
     def perform_action(self, category, description, execution):
         # Check that the perform action category matches
         match category:
@@ -94,13 +127,27 @@ class CartDelivery(MirAction):
                 if self.is_latch_open():
                     # Latch is open, unable to perform pickup
                     self.node.get_logger().info(f'Robot [{self.name}] latch is open, unable to perform pickup, cancelling task...')
+                    task_id = self.update_handle.more().current_task_id()
                     self.cancel_task()
+                    # Publish alert to inform users that robot cannot perform pickup
+                    with self.alert:
+                        self.alert = self.publish_alert(
+                            task_id=task_id,
+                            title='Task cancelled alert',
+                            subtitle=f'Robot [{self.name}] latch is open.',
+                            message=f'Requested robot [{self.name}] to pick up ' + \
+                                    f'cart but robot\'s latch is currently open' + \
+                                    f'. Cancelling task, please resubmit again ' + \
+                                    'after checking that latch is closed.',
+                            tier=Alert.TIER_ERROR
+                        )
                     return
 
                 self.node.get_logger().info(f'New pickup requested for robot [{self.name}]')
+                # FIXME: we need to ensure that pickup_lot is present
                 self.pickup = Pickup(
                     state=PickupState.AT_PICKUP,
-                    pickup_lots=[description.get('pickup_lot')],  # TODO(XY): Allow multiple pickups?
+                    pickup_lots=[description.get('pickup_lot', '')],  # TODO(XY): Allow multiple pickups?
                     cart_id=description.get('cart_id'),
                     execution=execution,
                     mission=None,
@@ -133,6 +180,7 @@ class CartDelivery(MirAction):
             pickup.state = PickupState.TASK_CANCELLED
 
         # Start state machine check
+        task_id = self.update_handle.more().current_task_id()
         now = self.node.get_clock().now().nanoseconds / 1e9
         self.node.get_logger().debug(f'PickupState: {pickup.state.name}')
         match pickup.state:
@@ -205,10 +253,23 @@ class CartDelivery(MirAction):
                     self.node.get_logger().info(f'Robot [{self.name}] found cart [{cart_check}], pickup mission requested with mission queue id {mission_queue_id}')
                     pickup.state = PickupState.PICKUP_REQUESTED
                 else:
-                    # If cart is missing, cancel this task
-                    self.node.get_logger().info(f'Robot [{self.name}] was unable to dock under any carts, please check that cart is present. Cancelling task.')
-                    self.cancel_task()
-                    pickup.state = PickupState.TASK_CANCELLED
+                    # If cart is missing, publish an alert
+                    self.node.get_logger().info(
+                        f'Robot [{self.name}] was unable to dock under any '
+                        f'carts, publishing alert. Please check that cart is '
+                        f'present before resuming task.'
+                    )
+                    pickup_lot = pickup.pickup_lots[0]
+                    self.alert = self.publish_alert(
+                        task_id=task_id,
+                        title='Missing alert',
+                        subtitle=f'No cart detected in lot {pickup_lot}',
+                        message=f'Please make sure that the correct cart ' + \
+                                f'is present and aligned properly before ' + \
+                                f'resuming the task.',
+                        tier=Alert.TIER_WARNING
+                    )
+                    pickup.state = PickupState.WARNING_ALERT_PUBLISHED
 
             case PickupState.PICKUP_REQUESTED:
                 # Pickup mission completed
@@ -224,6 +285,78 @@ class CartDelivery(MirAction):
                 if pickup.execution is not None:
                     pickup.execution.finished()
                 return True
+
+            case PickupState.WARNING_ALERT_PUBLISHED:
+                alert = self.alert
+                if alert is None:
+                    self.node.get_logger().info(
+                        f'[{self.name}] PickupState indicates that a warning '
+                        f'alert was published but no alert stored!'
+                    )
+                    pickup.state = PickupState.DOCK_COMPLETED
+                    return
+                if self.alert_resume:
+                    self.node.get_logger().info(
+                        f'[{self.name}] received RESUME action from user, '
+                        f'attempting delivery again...'
+                    )
+                    # Clear robot error and set robot state
+                    self.api.clear_error()
+                    self.api.status_put(state_id=MiRStateCode.READY)
+                    self.node.get_logger().info(
+                        f'[{self.name}] Set MiRState to READY'
+                    )
+                    # We will perform docking again because we are not sure that
+                    # the users aligned the cart to robot properly
+                    pickup.state = PickupState.AT_PICKUP
+                    pickup.mission_queue_id = None
+                    pickup.latching = False
+                    self.alert = None
+                    self.alert_resume = False
+                    return
+                else:
+                    # Check if we exceeded wait timeout
+                    now = self.node.get_clock().now().nanoseconds / 1e9
+                    publish_time = float(self.get_alert_parameter(alert, 'publish_time'))
+                    if not publish_time:
+                        publish_time = now
+                    seconds_passed = now - publish_time
+                    if seconds_passed > self.wait_timeout:
+                        self.node.get_logger().info(
+                            f'[{self.name}] No user responded to warning alert,'
+                            f' publishing error alert instead.'
+                        )
+                        self.alert = self.publish_alert(
+                            task_id=task_id,
+                            title='Task cancelled alert',
+                            subtitle=f'No response received for [{self.name}]',
+                            message=f'Robot [{self.name}] previously ' + \
+                                    f'published an alert "{alert.title}" ' + \
+                                    f'but did not receive any user response' + \
+                                    f' in time, task is automatically ' + \
+                                    f'cancelled.',
+                            tier=Alert.TIER_ERROR,
+                            id=alert.id
+                        )
+                        self.cancel_task()
+                        pickup.state = PickupState.TASK_CANCELLED
+                    elif round(seconds_passed)%30 == 0:
+                        self.node.get_logger().info(
+                            f'{self.name}: {round(seconds_passed)} seconds have'
+                            f' passed since warning alert was publishing, '
+                            f're-publishing alert.'
+                        )
+                        self.alert = self.publish_alert(
+                            task_id=alert.task_id,
+                            title=alert.title,
+                            subtitle=alert.subtitle,
+                            message=alert.message,
+                            tier=alert.tier,
+                            id=alert.id,
+                            publish_time=publish_time
+                        )
+                    # User has not responded to alert, continue waiting...
+                    return
 
             case PickupState.TASK_CANCELLED:
                 self.node.get_logger().info(f'Robot [{self.name}] is in pickup cancelled state.')
@@ -343,6 +476,55 @@ class CartDelivery(MirAction):
                                                            'footprint',
                                                            ft_guid)
         return self.api.queue_mission_by_name(self.footprint_mission, ft_params)
+
+    def publish_alert(self,
+                      task_id,
+                      title,
+                      subtitle,
+                      message,
+                      tier,
+                      display=True,
+                      id=None,
+                      publish_time=None):
+        msg = Alert()
+        msg.id = id if id is not None else datetime.datetime.now().strftime(
+            "alert-%Y-%m-%d-%H-%M-%S")
+        msg.task_id = task_id
+        msg.title = title
+        msg.subtitle = subtitle
+        msg.message = message
+        msg.display = display
+        msg.tier = tier
+        msg.responses_available = []
+        if msg.tier != Alert.TIER_ERROR:
+            msg.responses_available.append('resume')
+        msg.alert_parameters = []
+        # Create relevant AlertParameters
+        start_time_param = AlertParameter()
+        start_time_param.name = 'publish_time'
+        if publish_time:
+            start_time_param.value = str(publish_time)
+        else:
+            start_time_param.value = str(self.node.get_clock().now().nanoseconds/1e9)
+        msg.alert_parameters.append(start_time_param)
+
+        self.alert_pub.publish(msg)
+        self.node.get_logger().info(
+            f'Robot [{self.name}] published alert [{msg.id}].'
+        )
+        return msg
+
+    def get_alert_parameter(self, alert, param_name) -> str | None:
+        for param in alert.alert_parameters:
+            if param.name == param_name:
+                return param.value
+        return None
+
+    def alert_response_cb(self, msg):
+        if not self.alert or msg.id != self.alert.id:
+            return
+
+        self.alert_resume = msg.response == 'resume'
 
     def retrieve_mir_coordinates(self, waypoint_name: str):
         transform = self.fleet_config.transformations_to_robot_coordinates

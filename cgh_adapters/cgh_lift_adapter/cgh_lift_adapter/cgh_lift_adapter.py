@@ -199,7 +199,7 @@ class CGHLiftAdapter(Node):
         self.get_logger().debug(
             f'Lift adapter is now in control of lift [{self.lift_name}] with session id [{msg.session_id}]')
         self.control_toggle = True
-        time.sleep(1)
+        time.sleep(0.1)
 
         # Check if this is a repeated request
         if self.lift_request is not None:

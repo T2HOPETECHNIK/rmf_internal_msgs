@@ -17,7 +17,6 @@ class Door:
         self.id = id
         self.door_mode = DoorMode.MODE_CLOSED
         self.open_door = False
-        self.check_status = False
         self.door_close_feature = door_close_feature
         self.door_signal_period = door_signal_period
 
@@ -36,7 +35,7 @@ class DoorAdapter(Node):
         self.mock_adapter = config_yaml.get('mock', False)
 
         if not self.mock_adapter:
-            self.api = DoorClientAPI(config_yaml)
+            self.api = DoorClientAPI(self, config_yaml)
 
             assert self.api.connected, "Unable to establish connection with door"
 
@@ -48,10 +47,10 @@ class DoorAdapter(Node):
                                         door_data['door_signal_period'])
 
         self.door_states_pub = self.create_publisher(
-            DoorState, door_pub['topic_name'], 10)
+            DoorState, door_pub['topic_name'], 100)
 
         self.door_request_sub = self.create_subscription(
-            DoorRequest, door_sub['topic_name'], self.door_request_cb, 10)
+            DoorRequest, door_sub['topic_name'], self.door_request_cb, 100)
 
         self.periodic_timer = self.create_timer(
             self.door_state_publish_period, self.time_cb)
@@ -72,13 +71,7 @@ class DoorAdapter(Node):
         if self.mock_adapter:
             return
         for door_id, door_data in self.doors.items():
-            if door_data.check_status:
-                door_data.door_mode = self.api.get_mode(door_id)
-                # when door request is to close door and the door state is close
-                # will assume the door state is close until next door open request
-                # This implement to reduce the number of API called
-                if door_data.door_mode == DoorMode.MODE_CLOSED and not door_data.open_door:
-                    door_data.check_status = False
+            door_data.door_mode = self.api.get_mode(door_id)
             state_msg = DoorState()
             state_msg.door_time = self.get_clock().now().to_msg()
 
@@ -108,7 +101,6 @@ class DoorAdapter(Node):
         if msg.requested_mode.value == DoorMode.MODE_OPEN:
             # open door implementation
             door_data.open_door = True
-            door_data.check_status = True
             if door_data.door_close_feature:
                 self.api.open_door(msg.door_name)
             else:

@@ -13,13 +13,13 @@ class DoorStates(enum.Enum):
 
 
 class DoorClientAPI:
-    def __init__(self, config):
+    def __init__(self, node, config):
         self.name = 'cgh_door_adapter'
         self.timeout = 5  # seconds
         self.debug = False
         self.connected = False
+        self.node = node
 
-        self.door_response = {}
         self.door_states = {}
         self.door_req_topics = {}
 
@@ -41,20 +41,24 @@ class DoorClientAPI:
                             'data' in payload):
                         return
                     door_id = payload['id']
-                    # Response for open/close door request
-                    if payload['response'] == 'open' or payload['response'] == 'close':
-                        self.door_response[door_id] = payload['data']
+                    # Log when we receive door state from a new door
+                    if not door_id in self.door_states:
+                        self.node.get_logger().info(
+                            f'Received new door state from {door_id}'
+                        )
                     # Response for read request
-                    elif payload['response'] == 'read':
+                    if payload['response'] == 'read':
                         self.door_states[door_id] = payload['data']
                     break
 
         def _on_connect(client, userdata, flags, rc):
             if rc == 0:
-                print(f'[{self.name}] connected to MQTT broker!')
+                self.node.get_logger().info(
+                    f'[{self.name}] connected to MQTT broker!')
                 self.connected = True
             else:
-                print(f'[{self.name}] failed to connect, return code {rc}')
+                self.node.get_logger().info(
+                    f'[{self.name}] failed to connect, return code {rc}')
 
         self.mqtt_client = mqtt.Client(self.name)
         self.mqtt_client.username_pw_set(config['mqtt']['user'],
@@ -68,10 +72,12 @@ class DoorClientAPI:
         count = 0
         while not self.check_connection():
             if count >= self.timeout:
-                print('Unable to connect to door client API.')
+                self.node.get_logger().info(
+                    'Unable to connect to door client API.')
                 break
             else:
-                print('Unable to connect to door client API. Attempting to reconnect...')
+                self.node.get_logger().info(
+                    'Unable to connect to door client API. Attempting to reconnect...')
                 count += 1
             time.sleep(1)
 
@@ -82,35 +88,22 @@ class DoorClientAPI:
         return True
 
     def open_door(self, door_id):
+        if self.door_states.get(door_id) is True:
+            return True
         self.toggle_door(door_id, 'open')
 
     def close_door(self, door_id):
+        if self.door_states.get(door_id) is False:
+            return True
         self.toggle_door(door_id, 'close')
 
     def toggle_door(self, door_id, toggle: str):
         msg = {'id': door_id,
                'request': toggle}
         json_msg = json.dumps(msg)
-        print(f'Requesting door {toggle}...')
+        self.node.get_logger().info(f'Requesting door {toggle}...')
         door_request_topic = self.door_req_topics.get(door_id)
         self.mqtt_client.publish(door_request_topic, json_msg)
-
-        # Wait up to x seconds for response from Orio MQTT bridge
-        count = 0
-        while count < self.timeout:
-            door_response = self.door_response.get(door_id)
-            if door_response:
-                print(f'[{door_id}] Door {toggle} request success!')
-                del self.door_response[door_id]
-                return True
-            elif door_response is False:
-                print(f'[{door_id}] Door {toggle} request failed!')
-                del self.door_response[door_id]
-            count += 1
-            time.sleep(1)
-        # No response given
-        print(f'[{door_id}] Failed to submit door {toggle} request.')
-        return False
 
     def get_mode(self, door_id):
         msg = {'id': door_id,
@@ -125,6 +118,7 @@ class DoorClientAPI:
         elif door_state == False:
             return DoorMode.MODE_CLOSED
         elif door_state is None:
+            self.node.get_logger().info(f'Door [{door_id}] is offline!')
             return DoorMode.MODE_OFFLINE
         else:
             return DoorMode.MODE_UNKNOWN

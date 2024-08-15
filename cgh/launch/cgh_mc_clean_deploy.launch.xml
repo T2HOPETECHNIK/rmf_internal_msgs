@@ -3,8 +3,11 @@
 <launch>
   <arg name="use_sim_time" default="false"/>
   <arg name="initial_map" default="CSSD_MC-B1" description="Initial map name for the visualizer"/>
-  <arg name="mir_config_file" default="$(find-pkg-share cgh)/config/cgh/mir_mc_cssd_config.yaml" description="Path to mir config"/>
+  <arg name="mir_config_file" default="$(find-pkg-share cgh)/config/cgh/mc_mir_clean_config.yaml" description="Path to mir config"/>
   <arg name="server_uri" default="" description="The URI of the api server to transmit state and task information."/>
+  <arg name="lift_name" default="cgh-mc-romi-lf002" description="Name of lift"/>
+  <arg name="lift_config_file" default="$(find-pkg-share cgh)/config/building/mc_lift_adapter_config.yaml" description="Path to lift adapter config"/>
+  <arg name="door_config_file" default="$(find-pkg-share cgh)/config/building/mc_door_adapter_config.yaml" description="Path to door adapter config"/>
 
   <!-- Common launch -->
   <include file="$(find-pkg-share cgh)/common.launch.xml">
@@ -13,6 +16,7 @@
     <arg name="config_file" value="$(find-pkg-share cgh_maps)/cgh/cgh_deploy.building.yaml"/>
     <arg name="initial_map" value="$(var initial_map)"/>
     <!-- arg name="dashboard_config_file" value="$(find-pkg-share cgh)/cgh/dashboard_config.json"/ -->
+    <arg name="server_uri" value="$(var server_uri)"/>
   </include>
 
   <!-- Mir fleet adapter -->
@@ -25,5 +29,31 @@
     </include>
   </group>
 
+  <!-- Lift adapter -->
+  <!-- <group>
+    <node pkg="cgh_lift_adapter"
+          exec="cgh_lift_adapter"
+          args="-c $(var lift_config_file) -n $(var lift_name)"
+          output="both">
+    </node>
+  </group> -->
+
+  <!-- Mock lift PLC -->
+  <!-- <group>
+    <node pkg="cgh_lift_adapter"
+          exec="mock_lift_plc"
+          args="-c $(var lift_config_file) -n $(var lift_name)"
+          output="both">
+    </node>
+  </group> -->
+
+  <!-- Door adapter -->
+  <!-- <group>
+    <node pkg="cgh_door_adapter"
+          exec="cgh_door_adapter"
+          args="-c $(var door_config_file)"
+          output="both">
+    </node>
+  </group> -->
 
 </launch>

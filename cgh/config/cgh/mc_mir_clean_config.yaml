@@ -1,8 +1,8 @@
 # To init the ROS2 node names used in the script
 node_names:
-  robot_command_handle: "rmf_mir_fleet_command_handler"
-  fleet_state_publisher: "rmf_mir_fleet_state_publisher"
-  rmf_fleet_adapter: "CGHDeliveryAdapter"
+  robot_command_handle: "mc_mir_clean_fleet_command_handler"
+  fleet_state_publisher: "mc_mir_clean_fleet_state_publisher"
+  rmf_fleet_adapter: "CGHMCCleanDeliveryAdapter"
 
 
 # Conversions between RMF data and MiR data
@@ -87,7 +87,7 @@ conversions:
 
 # RMF Fleet parameters
 rmf_fleet:
-  name: "mir_mc_linen"
+  name: "mir_mc_clean"
   limits:
     linear: [0.5, 0.3] # velocity, acceleration
     angular: [1.0, 0.45]
@@ -116,33 +116,63 @@ rmf_fleet:
     loop: True
     delivery: True
     clean: False
-  finishing_request: "charge" # [park, charge, nothing]
-  actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff"]
+  finishing_request: "nothing" # [park, charge, nothing]
+  actions: ["rmf_milkrun_delivery", "wait_until"] # TODO change to cssd missions
   robots:
-    mir004:
-      charger: "MC_Linen_Charger_1"
+    mir006:
+      charger: "MC_CSSD_Charger_1"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
-        # base_url: "http://192.168.1.103/api/v2.0.0/"
-        base_url: "http://192.168.244.39/api/v2.0.0/"
+        base_url: "https://10.198.126.47/api/v2.0.0/"  # this is actually mir004's ip
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
         # mock: True
-    mir005:
-      charger: "MC_Linen_Charger_2"
-      max_merge_waypoint_distance: 0.25
-      max_merge_lane_distance: 1.0
-      mir_config:
-        # base_url: "http://192.168.1.103/api/v2.0.0/"
-        base_url: "http://192.168.244.39/api/v2.0.0/"
-        user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-        # mock: True
+    # mir007:
+    #   charger: "MC_CSSD_Charger_2"
+    #   max_merge_waypoint_distance: 0.25
+    #   max_merge_lane_distance: 1.0
+    #   mir_config:
+    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
+    #     base_url: "http://192.168.123.1/api/v2.0.0/"
+    #     user: "application/json"
+    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    #     # mock: True
+    # mir008:
+    #   charger: "MC_CSSD_Charger_3"
+    #   max_merge_waypoint_distance: 0.25
+    #   max_merge_lane_distance: 1.0
+    #   mir_config:
+    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
+    #     base_url: "http://192.168.123.1/api/v2.0.0/"
+    #     user: "application/json"
+    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    #     # mock: True
 
   robot_state_update_frequency: 1
   debug: False
   lane_closures:
+    MB_CSSD_dirty_store:
+      target_wp: "MB_CSSD_Dirty_Store_Exit"
+      target_map: "CSSD_MC-B1"
+      lane_entry_wp: "MB_B1_Part_D_Intersection"
+      lane_exit_wp: "MB_B1_Part_D_Entry"
+      robot_limit: 1 # no. of robots
+      threshold: 2.0 # metres
+    MB_CSSD_dirty_store_queue_0:
+      target_wp: "CSSD_Parking_6"
+      target_map: "CSSD_MC-B1"
+      lane_entry_wp: "CSSD_Parking_6_B"
+      lane_exit_wp: "CSSD_Parking_6"
+      robot_limit: 1 # no. of robots
+      threshold: 0.2 # metres
+    MB_CSSD_dirty_store_queue_1:
+      target_wp: "CSSD_Parking_5"
+      target_map: "CSSD_MC-B1"
+      lane_entry_wp: "CSSD_Parking_5_B"
+      lane_exit_wp: "CSSD_Parking_5"
+      robot_limit: 1 # no. of robots
+      threshold: 0.2 # metres
     MC_L2_lift_lobby_right_entry:
       target_wp: "MC_L2_Lift_Entry"
       target_map: "CSSD_MC-L2"
@@ -159,33 +189,16 @@ rmf_fleet:
       threshold: 5.0 # metres
 
 plugins:
-  rmf_cart_delivery:
-    module: "cgh_fleet_adapter_mir_actions.rmf_cart_delivery"
-    class: "CartDelivery"
-    actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff"]
-    missions:
-      dock_to_cart: "rmf_dock_to_cart" # Name of MiR mission for robot to dock under a cart - to be created by fleet adapter upon launch
-      pickup: "rmf_pickup_cart" # Name of MiR mission for robot to latch onto a cart - to be created and filled in by user
-      dropoff: "rmf_dropoff_cart" # Name of MiR mission for robot to unlatch and exit from under a cart - to be created and filled in by user
-      exit_lot: "rmf_exit_lot" # Name of MiR mission for robot to exit from under a cart - to be created by fleet adapter upon launch
-      update_footprint: "rmf_update_footprint" # Name of MiR mission for robot to update the footprint of a robot - to be created by fleet adapter upon launch
-    footprints:
-      robot: "MiR 250 minimum" # Name of robot footprint stored on MiR
-      cart: "CGH MC Linen Cart" # Name of cart footprint stored on MiR
-    marker_types:
-      cart: "CGH MC Linen Cart" # Name of cart marker type
-    # missions_json: "/home/lucadv/rmf_ws/src/fleet_adapter_mir/missions/rmf_cart_missions.json"  # Filepath to RMF cart delivery missions
-    missions_json: "/home/xiyuoh/ws_osrf/cgh_ws/src/fleet_adapter_mir/missions/rmf_cart_missions.json"  # Filepath to RMF cart delivery missions
-    search_timeout: 60
-    pickup_dist_threshold: 3.0 # metres
-    scan_plc: 20
-    io_name: "MiR internal IOs"
-    latch_io: 2
+  rmf_milkrun_delivery:
+    module: "cgh_fleet_adapter_mir_actions.rmf_milkrun_delivery"
+    class: "MilkrunDelivery"
+    actions: ["rmf_milkrun_delivery", "wait_until"]
+    timeout: 1800 # seconds, default timeout if there is no move-off signal received
 
-
+# FOR SIMULATION
 fleet_manager:
   ip: "127.0.0.1"
-  port: 22013
+  port: 22014
   user: "some_user"
   password: "some_password"
   ignore_speed_limit: True

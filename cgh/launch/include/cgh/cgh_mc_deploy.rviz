@@ -86,9 +86,9 @@ Visualization Manager:
       Enabled: true
       Name: MarkerArray
       Namespaces:
-        mir_mc_linen/labels/CSSD_MC-B1: true
-        mir_mc_linen/lanes/CSSD_MC-B1: true
-        mir_mc_linen/waypoints/CSSD_MC-B1: true
+        mc_mir_linen/labels/CSSD_MC-B1: true
+        mc_mir_linen/lanes/CSSD_MC-B1: true
+        mc_mir_linen/waypoints/CSSD_MC-B1: true
       Topic:
         Depth: 5
         Durability Policy: Transient Local
