@@ -4,7 +4,7 @@ door_adapter:
   door_publisher:
     topic_name: "door_states"
     door_state_publish_period: 5.0 # Seconds
-    mock: True
+  mock: True
   mqtt:
     server_url: "cghromivsapp01"
     user: "orio"
