@@ -63,7 +63,7 @@ class MilkrunDelivery(MirAction):
         self.alert_response_sub = self.node.create_subscription(
             AlertResponse,
             'alert_response',
-            self.fleet_alert_cb,
+            self.alert_cb,
             qos_profile=transient_qos
         )
         self.alert_pub = self.node.create_publisher(
@@ -71,6 +71,28 @@ class MilkrunDelivery(MirAction):
             'alert',
             qos_profile=transient_qos
         )
+
+        # Configure mission data if complete action was signalled by completion
+        # of a MIR mission
+        self.mission_queue_id = None
+        self.mission_name = None
+        mission_name = action_config.get('mission_name', None)
+        if mission_name:
+            if not mission_name in self.api.known_missions:
+                self.node.get_logger().info(
+                    f'Mission {mission_name} not found on robot '
+                    f'{self.name}! Ignoring mission configured.'
+                )
+                return
+            mission_actions = self.api.missions_mission_id_actions_get(
+                self.api.known_missions[mission_name]['guid']
+            )
+            if not mission_actions:
+                self.node.get_logger().info(
+                    f'Mission {mission_name} actions not found on robot '
+                    f'{self.name}! Ignoring mission configured.'
+                )
+            self.mission_name = mission_name
 
 
     def perform_action(self, category, description, execution):
@@ -116,6 +138,25 @@ class MilkrunDelivery(MirAction):
                     f'its current location.'
                 )
 
+                if (self.mission_name):
+                    self.node.get_logger().info(
+                        f'Queueing mission {self.mission_name} for robot '
+                        f'[{self.name}]...'
+                    )
+                    self.mission_queue_id = self.api.queue_mission_by_name(
+                        self.mission_name)
+                    if not self.mission_queue_id:
+                        self.node.get_logger().info(
+                            f'Unable to queue mission {self.mission_name} for '
+                            f'robot [{self.name}]! Marking action as completed.'
+                        )
+                        execution.finished()
+                        return
+                    self.node.get_logger().info(
+                        f'Mission {self.mission_name} queued for [{self.name}] '
+                        f'with mission queue id {self.mission_queue_id}'
+                    )
+
                 with self.mutex:
                     # Store this execution object
                     self.alert = msg
@@ -130,15 +171,6 @@ class MilkrunDelivery(MirAction):
 
     def update_action(self):
 
-        # Update register to check if kick sensor has been activated
-        if (self.kick_register is not None and
-                self.register_get(self.kick_register)):
-            self.node.get_logger().info(
-                f'[{self.name}] PLC register {self.kick_register} detected '
-                f'value {self.register_get(20)}, robot is ready to move off.'
-            )
-            self.move_off = True
-
         with self.mutex:
             if self.execution is None:
                 return
@@ -148,6 +180,48 @@ class MilkrunDelivery(MirAction):
                     f'[{self.name}] wait_until action has been killed/canceled.'
                 )
                 return True
+
+            # Update register to check if kick sensor has been activated
+            if (self.kick_register is not None and
+                    self.register_get(self.kick_register)):
+                self.node.get_logger().info(
+                    f'[{self.name}] PLC register {self.kick_register} detected '
+                    f'value {self.register_get(20)}, robot is ready to move off.'
+                )
+                self.move_off = True
+            # If we are waiting for a mission to be completed, check if it has
+            # completed before letting the robot move on
+            mission_queue_id = self.mission_queue_id
+            if (mission_queue_id):
+                mission_status = self.api.mission_queue_id_get(mission_queue_id)
+                if (mission_status is not None and
+                        mission_status['state'] == 'Done'):
+                    # Mission has completed, we can set move_off to True
+                    self.node.get_logger().info(
+                        f'Robot [{self.name}] has completed its mission '
+                        f'{self.mission_name} with mission queue id '
+                        f'{mission_queue_id}'
+                    )
+                    self.move_off = True
+                    self.mission_queue_id = None
+                if (mission_status is not None and
+                        mission_status['state'] == 'Aborted'):
+                    # Mission aborted for some reason, let's submit the mission
+                    # again
+                    new_mission_queue_id = self.api.queue_mission_by_name(
+                        self.mission_name)
+                    if not new_mission_queue_id:
+                        # If we didn't successfully post a new mission, we'll
+                        # try again in the next loop
+                        return
+                    self.mission_queue_id = new_mission_queue_id
+                    self.node.get_logger().info(
+                        f'Robot [{self.name}] aborted mission '
+                        f'{self.mission_name} with queue id {mission_queue_id},'
+                        f' re-submitting mission with new queue id '
+                        f'{self.mission_queue_id}'
+                    )
+                    return
 
             # Check if we've received a move-off signal
             if self.move_off:

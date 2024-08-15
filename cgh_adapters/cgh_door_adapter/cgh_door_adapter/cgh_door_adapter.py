@@ -36,7 +36,7 @@ class DoorAdapter(Node):
         self.mock_adapter = config_yaml.get('mock', False)
 
         if not self.mock_adapter:
-            self.api = DoorClientAPI(config_yaml)
+            self.api = DoorClientAPI(self, config_yaml)
 
             assert self.api.connected, "Unable to establish connection with door"
 

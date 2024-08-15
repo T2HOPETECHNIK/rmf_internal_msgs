@@ -183,6 +183,13 @@ class RobotAdapterMiR:
                 self.disconnect = False
             if more is not None:
                 more.unstable_debug_positions(self.debug)
+                if (status.response.get('state_text') ==
+                        'EmergencyStop'):
+                    more.override_status('error')
+                elif self.is_charging(status):
+                    more.override_status('charging')
+                else:
+                    more.override_status(None)
 
             # Update the stored mission status from MiR
             mission = self.mission
@@ -393,12 +400,6 @@ class RobotAdapterMiR:
             if (mission and  mission.charger is not None and
                     destination.name == mission.charger):
                 ignore_charging_cmd = True
-            # If the robot was already charging at the same charger before any
-            # missions were sent/stored
-            elif destination.map == self.current_map and \
-                    (self.dist(destination.position, status.state.position) <
-                     self.update_handle.max_merge_waypoint_distance()):
-                ignore_charging_cmd = True
 
             if ignore_charging_cmd:
                 self.node.get_logger().info(
@@ -570,7 +571,7 @@ class RobotAdapterMiR:
                     mission_queue_id = self.api.navigate(destination.position)
                 else:
                     self.node.get_logger().info(
-                        f'[{self.name}] Move mission cannot be queued'
+                        f'[{self.name}] Move mission cannot be queued '
                         f'(no mission queue id provided), retrying...'
                     )
             except Exception as err:
@@ -679,16 +680,14 @@ class RobotAdapterMiR:
                     f'Requested dock mission for [{self.name}]: '
                     f'{docking_points}')
                 end_waypoint = docking_points['description']['end_waypoint']
-                if 'start_waypoint' in docking_points['description']:
-                    start_waypoint = \
-                        docking_points['description']['start_waypoint']
-                else:
-                    start_waypoint = None
+                start_waypoint = docking_points['description'].get('start_waypoint')
+                check_positions = docking_points['description'].get('check_positions')
                 mission_name = docking_points['mission_name']
 
                 mission_queue_id = self.api.dock(mission_name,
                                                 start_waypoint,
-                                                end_waypoint)
+                                                end_waypoint,
+                                                check_positions)
                 if mission_queue_id is None:
                     self.node.get_logger().info(
                         f'[{self.name}] Dock mission cannot be queued '
@@ -797,16 +796,14 @@ class RobotAdapterMiR:
         while count < retry_count and not mission_queue_id and not fail:
             count += 1
 
-            # Find name of lift
-            # TODO(XY): REMOVE THIS HACK
-            lift_name = 'cgh-mc-romi-lf002'
             if not estimate.inside_lift:
                 self.node.get_logger().info(
                     f'Debug log: [{self.name}] requested map switch, but the '
                     f'destination is not inside a lift!'
                 )
-            else:
-                lift_name = estimate.inside_lift.name
+                fail = True
+                break
+            lift_name = estimate.inside_lift.name
             this_lift = self.lift_positions.get(lift_name)
             if not this_lift:
                 self.node.get_logger().info(
