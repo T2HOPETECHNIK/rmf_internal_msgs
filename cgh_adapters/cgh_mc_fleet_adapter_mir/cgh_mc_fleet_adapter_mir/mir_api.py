@@ -388,14 +388,10 @@ class MirAPI:
                 # The position does not exist so we need to create a new one
                 position_guid = self.positions_post(name, map_id, location)
                 if position_guid is not None:
+                    ic(f'[{self.name}] Successfully created position [{name}] on MiR with coordinates {location}')
                     return position_guid
-                # For some reason posting the new position failed. Maybe there
-                # was a timeout or an argument error. We will update the known
-                # positions and retry this loop.
+                ic(f'[{self.name}] Failed to create position [{name}] on MiR with coordinates {location}')
                 self.update_known_positions()
-            elif not position_matches(position):
-                if self.positions_put(position['guid'], name, map_id, location):
-                    return position['guid']
             else:
                 return position['guid']
 
