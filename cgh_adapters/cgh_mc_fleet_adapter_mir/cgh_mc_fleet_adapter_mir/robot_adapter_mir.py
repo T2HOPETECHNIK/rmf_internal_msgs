@@ -10,11 +10,16 @@ import json
 import datetime
 from rmf_adapter.robot_update_handle import Tier
 import rmf_adapter.easy_full_control as rmf_easy
-from rmf_fleet_msgs.msg import DeliveryAlert
-from rmf_fleet_msgs.msg import DeliveryAlertCategory
-from rmf_fleet_msgs.msg import DeliveryAlertTier
-from rmf_fleet_msgs.msg import DeliveryAlertAction
-from rmf_fleet_msgs.msg import ClosedLanes
+
+from rclpy.qos import qos_profile_system_default
+from rclpy.qos import QoSDurabilityPolicy as Durability
+from rclpy.qos import QoSHistoryPolicy as History
+from rclpy.qos import QoSProfile
+from rclpy.qos import QoSReliabilityPolicy as Reliability
+from rmf_task_msgs.msg import Alert
+from rmf_task_msgs.msg import AlertResponse
+from rmf_task_msgs.msg import AlertParameter
+
 import rclpy
 import rclpy.node as Node
 from rclpy.duration import Duration
@@ -132,6 +137,27 @@ class RobotAdapterMiR:
         self.nav_issue_ticket = None
         self.requested_replan = False
         self.replan_counts = 0
+        self.replan_limit = 1  # number of replans to trigger alert
+
+        # Create alert related publisher and subscribers
+        self.alert = None
+        transient_qos = QoSProfile(
+            history=History.KEEP_LAST,
+            depth=1,
+            reliability=Reliability.RELIABLE,
+            durability=Durability.TRANSIENT_LOCAL,
+        )
+        self.alert_response_sub = self.node.create_subscription(
+            AlertResponse,
+            'alert_response',
+            self.alert_response_cb,
+            qos_profile=transient_qos
+        )
+        self.alert_pub = self.node.create_publisher(
+            Alert,
+            'alert',
+            qos_profile=transient_qos
+        )
 
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
@@ -295,6 +321,19 @@ class RobotAdapterMiR:
                 f' finished.')
             mission.docking = False
             mission.done = True
+            # If a replan warning alert was published, publish a resolved alert
+            if self.replan_counts >= self.replan_limit:
+                if self.alert is not None:
+                    self.publish_alert(
+                        task_id=self.update_handle.more().current_task_id(),
+                        title='Resolving previous obstructed alert',
+                        subtitle='',
+                        message='',
+                        tier=Alert.TIER_WARNING,
+                        display=False,
+                        id=self.alert.id
+                    )
+                    self.alert = None
             # If the mission previously issued a ticket, let's resolve that
             # ticket
             if self.nav_issue_ticket is not None:
@@ -313,6 +352,20 @@ class RobotAdapterMiR:
                 self.update_handle.more().replan()
                 self.requested_replan = False
         elif mission_status['state'] == 'Aborted':
+            # If we have replanned for the X-th time, we continue trying but
+            # also publish a warning alert to request for manual intervention
+            if self.replan_counts >= self.replan_limit:
+                id = self.alert.id if self.alert is not None else None
+                self.alert = self.publish_alert(
+                    task_id=self.update_handle.more().current_task_id(),
+                    title=f'Obstruction alert',
+                    subtitle=f'Robot [{self.name}] is obstructed.',
+                    message=f'Please check and make sure that the robot\'s ' + \
+                            f'surrounding is clear and/or there is nothing ' + \
+                            f'blocking its dropoff point.',
+                    tier=Alert.TIER_WARNING,
+                    id=id
+                )
             # The robot is unable to perform the mission for some reason, so we
             # raise an issue and re-attempt the mission.
             tier = Tier.Error
@@ -913,6 +966,41 @@ class RobotAdapterMiR:
             f'from lift position).'
         )
         return None
+
+    def publish_alert(self,
+                      task_id,
+                      title,
+                      subtitle,
+                      message,
+                      tier,
+                      display=True,
+                      id=None):
+        msg = Alert()
+        msg.id = id if id is not None else datetime.datetime.now().strftime(
+            "alert-%Y-%m-%d-%H-%M-%S")
+        msg.task_id = task_id
+        msg.title = title
+        msg.subtitle = subtitle
+        msg.message = message
+        msg.display = display
+        msg.tier = tier
+        msg.responses_available = []
+        msg.alert_parameters = []
+
+        self.alert_pub.publish(msg)
+        self.node.get_logger().info(
+            f'Robot [{self.name}] published alert [{msg.id}].'
+        )
+        return msg
+
+    def alert_response_cb(self, msg):
+        if not self.alert:
+            return
+        if msg.id != self.alert.id:
+            return
+
+        # We currently don't need any response, leave this as a
+        # placeholder for future use cases.
 
     def dist(self, A, B):
         assert(len(A) > 1)
