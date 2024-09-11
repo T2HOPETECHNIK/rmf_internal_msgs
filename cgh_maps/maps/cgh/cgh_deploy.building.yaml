@@ -56,7 +56,6 @@ levels:
       - [22, 23, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mc-b1romi-dr010], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [146, 147, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, -1], name: [1, cgh-mc-b1romi-dr009], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [280, 281, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, -1], name: [1, cgh-mb-b1romi-dr004], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
-      - [283, 282, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, -1], name: [1, cgh-mb-b1romi-dr005], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
     drawing:
       filename: CGH-MC-MB-B1-400dpi-gimp-export.png
     elevation: 30
@@ -484,7 +483,7 @@ levels:
       - [6630.6049999999996, 1324.087, 0, MC_CSSD_Charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, mir006], spawn_robot_type: [1, MIRRobot]}]
       - [6591.473, 1429.404, 0, MC_CSSD_Charger_3, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, mir008], spawn_robot_type: [1, MIRRobot]}]
       - [6673.1180000000004, 1323.3620000000001, 0, MC_CSSD_Charger_2, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], spawn_robot_name: [1, mir007], spawn_robot_type: [1, MIRRobot]}]
-      - [8872.3770000000004, 6231.9970000000003, 0, "", {mutex: [1, MC_B1_outside_linen_store]}]
+      - [8872.4459999999999, 6241.3459999999995, 0, "", {mutex: [1, MC_B1_outside_linen_store]}]
       - [7900.0159999999996, 4282.692, 0, ""]
       - [7573.6509999999998, 3705.4459999999999, 0, ""]
       - [7620.1360000000004, 3759.6750000000002, 0, ""]
@@ -564,7 +563,7 @@ levels:
       - [9009.777, 6354.1549999999997, 0, MC_Linen_9, {dropoff_ingestor: [1, MC_Linen_9], mutex: [1, MC_B1_linen_store], spawn_robot_name: [1, linen_trolley_9_dispensable], spawn_robot_type: [1, MIRCart]}]
       - [8967.5599999999995, 6111.866, 0, MC_Linen_12_Pickup, {mutex: [1, MC_B1_linen_store_charger], pickup_dispenser: [1, MC_Linen_12]}]
       - [8941.3970000000008, 6111.866, 0, MC_Linen_12, {dropoff_ingestor: [1, MC_Linen_12], mutex: [1, MC_B1_linen_store_charger], spawn_robot_name: [1, linen_trolley_12_dispensable], spawn_robot_type: [1, MIRCart]}]
-      - [9009.7759999999998, 6231.1210000000001, 0, ""]
+      - [9009.5310000000009, 6241.8919999999998, 0, ""]
       - [8830.2260000000006, 6105.3040000000001, 0, MC_Linen_18_Pickup, {pickup_dispenser: [1, MC_Linen_18]}]
       - [8830.2260000000006, 6143.1139999999996, 0, MC_Linen_17_Pickup, {pickup_dispenser: [1, MC_Linen_17]}]
       - [8830.2260000000006, 6184.7849999999999, 0, MC_Linen_16_Pickup, {pickup_dispenser: [1, MC_Linen_16]}]
@@ -817,6 +816,7 @@ levels:
       - [311, 312, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [312, 130, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [54, 55, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
+      - [282, 283, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
   CSSD_MC-L1:
     constraints:
       - {ids: ["{6d87a94a-6ea9-4226-b0f3-ebba92025466}", "{ca3fe2ae-be41-4266-86a0-a43cdbf0ee10}"]}
@@ -1101,6 +1101,7 @@ levels:
       - [175, 128, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, MC_L2_liftlobby_corridor], orientation: [1, ""], speed_limit: [3, 0.80000000000000004]}]
       - [170, 128, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, MC_L2_liftlobby], orientation: [1, ""], speed_limit: [3, 0]}]
       - [171, 128, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, MC_L2_liftlobby], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [135, 176, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       MC_L2_full:
         color: [1, 0, 0, 0.5]
@@ -1273,7 +1274,7 @@ levels:
       - [832.81100000000004, 1895.663, 0, MC_Linen_2E_Pickup, {pickup_dispenser: [1, MC_Linen_2E]}]
       - [2936.6399999999999, 2446.3040000000001, 0, ""]
       - [2936.6399999999999, 2528.2469999999998, 0, ""]
-      - [2961.3710000000001, 2583.0839999999998, 0, MC_Linen_2B_Pickup, {pickup_dispenser: [1, MC_Linen_2B]}]
+      - [2961.3710000000001, 2583.0839999999998, 0, MC_Linen_2B_Pickup, {pickup_dispenser: [1, MC_Linen_2B_hold]}]
       - [2935.9229999999998, 2583.0839999999998, 0, MC_Linen_2B, {dropoff_ingestor: [1, MC_Linen_2B]}]
       - [3047.5149999999999, 2446.3040000000001, 0, ""]
       - [3117.0010000000002, 2446.3040000000001, 0, ""]
@@ -1314,6 +1315,7 @@ levels:
       - [1798.8879999999999, 2413.2739999999999, 0, MC_L2_LiftLobby_Queue_1, {mutex: [1, MC_L2_liftlobby]}]
       - [2082.9200000000001, 2570.9490000000001, 0, ""]
       - [1825.5799999999999, 2446.3040000000001, 0, MC_L2_Queue_Corridor, {mutex: [1, MC_L2_liftlobby]}]
+      - [2958.1260000000002, 2626.645, 0, MC_Linen_2B_hold, {dropoff_ingestor: [1, MC_Linen_2B_hold]}]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [2, 3, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -1936,14 +1938,14 @@ levels:
       - [1365.145, 1604.5709999999999, 0, ""]
       - [1972.2139999999999, 2931.0880000000002, 0, MC_L3_Lift_Entry_Queue_2, {mutex: [1, MC_L3_lift_lobby_entrance]}]
       - [1681.0129999999999, 2876.288, 0, MC_CSSD_3D]
-      - [1221.934, 1891.373, 0, ""]
-      - [842.66399999999999, 1891.066, 0, ""]
-      - [435.93200000000002, 1890.7360000000001, 0, ""]
+      - [1221.683, 1887.7660000000001, 0, ""]
+      - [841.51999999999998, 1886.8800000000001, 0, ""]
+      - [436.113, 1887.6189999999999, 0, ""]
       - [436.03699999999998, 2068.2640000000001, 0, ""]
       - [500.97500000000002, 2068.538, 0, ""]
       - [500.97500000000002, 2043.384, 0, MC_CSSD_3E]
-      - [452.48599999999999, 1890.0119999999999, 0, MC_Linen_4E_B_Pickup, {pickup_dispenser: [1, MC_Linen_4E_B]}]
-      - [420.99099999999999, 1890.4490000000001, 0, MC_Linen_3E_A_Pickup, {pickup_dispenser: [1, MC_Linen_3E_A]}]
+      - [452.67599999999999, 1886.97, 0, MC_Linen_3E_B_Pickup, {pickup_dispenser: [1, MC_Linen_3E_B]}]
+      - [421.173, 1886.808, 0, MC_Linen_3E_A_Pickup, {pickup_dispenser: [1, MC_Linen_3E_A]}]
       - [420.99099999999999, 1865.953, 0, MC_Linen_3E_A, {dropoff_ingestor: [1, MC_Linen_3E_A]}]
       - [452.48599999999999, 1865.5150000000001, 0, MC_Linen_3E_B, {dropoff_ingestor: [1, MC_Linen_3E_B]}]
       - [2067.4000000000001, 1248.1949999999999, 0, MC_CSSD_3G]
@@ -2658,7 +2660,7 @@ levels:
       - [2461.9360000000001, 2603.4299999999998, 0, ""]
       - [2303.5929999999998, 2603.5590000000002, 0, ""]
       - [2036.0129999999999, 2603.7759999999998, 0, ""]
-      - [1886.087, 2603.8980000000001, 0, ""]
+      - [1878.7249999999999, 2599.8069999999998, 0, ""]
       - [1884.412, 2233.982, 0, ""]
       - [1884.768, 2142.4859999999999, 0, MC_L4_Door_3_Exit]
       - [1881.3989999999999, 2030.6289999999999, 0, MC_L4_Door_3_Entry]
