@@ -5879,7 +5879,7 @@ levels:
       - [978.50699999999995, 1150.7149999999999, 0, OT3-4_PrepRm-C, {dock_name: [1, ""], dropoff_ingestor: [1, OT3-4_PrepRm-C]}]
       - [1491.2570000000001, 1159.2059999999999, 0, OT_Emergency-A, {dock_name: [1, ""], is_parking_spot: [4, true]}]
       - [1922.5920000000001, 1080.9159999999999, 0, OT7-8_PrepRm-B, {dock_name: [1, ""], dropoff_ingestor: [1, OT7-8_PrepRm-B]}]
-      - [454.36000000000001, 1181.721, 0, SCM_Parking_1, {dock_name: [1, ""], dropoff_ingestor: [1, ""], is_holding_point: [4, true], is_parking_spot: [4, true], merge_radius: [3, 0.25]}]
+      - [454.36000000000001, 1181.721, 0, 24V_Charger_3, {dock_name: [1, ""], dropoff_ingestor: [1, ""], is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true], merge_radius: [3, 0]}]
       - [552.827, 1185.5989999999999, 0, SCM-A, {dock_name: [1, ""], dropoff_ingestor: [1, SCM-A], mutex: [1, storage_room]}]
       - [888.83299999999997, 1118.5350000000001, 0, OT3-4_PrepRm-A_Pickup, {mutex: [1, ""], pickup_dispenser: [1, OT3-4_PrepRm-A]}]
       - [920.00900000000001, 1118.4280000000001, 0, OT3-4_PrepRm-B_Pickup, {pickup_dispenser: [1, OT3-4_PrepRm-B]}]
