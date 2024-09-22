@@ -120,7 +120,7 @@ rmf_fleet:
   reassign_task_interval: 300 # seconds, specify how often a task reassignment should be triggered in the fleet
   robots:
     mir001:
-     #charger: "SCM_Parking_1"
+      charger: "24V_Charger_1"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
@@ -128,7 +128,7 @@ rmf_fleet:
         user: "application/json"
         password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
     mir002:
-          ##charger: "24V_Charger_1"
+      charger: "24V_Charger_3"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
@@ -136,7 +136,7 @@ rmf_fleet:
         user: "application/json"
         password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
     mir003:
-       #charger: "24V_Charger_2"
+      charger: "24V_Charger_3"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
