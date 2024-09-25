@@ -11,7 +11,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0002",
         "EntityName": "Stretcher",
-        "Date": "2017040114465346",
+        "Date": "20170401144653",
         "LastLocID": "WardB",
         "LastLocName": "Ward B",
         "PreviousLocID": "WardA",
@@ -30,7 +30,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0003",
         "EntityName": "Monitor",
-        "Date": "2017040115465347",
+        "Date": "20170401154653",
         "LastLocID": "WardC",
         "LastLocName": "Ward C",
         "PreviousLocID": "WardB",
@@ -49,7 +49,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0004",
         "EntityName": "Infusion Pump",
-        "Date": "2017040116465348",
+        "Date": "20170401164653",
         "LastLocID": "WardD",
         "LastLocName": "Ward D",
         "PreviousLocID": "WardC",
@@ -68,7 +68,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0005",
         "EntityName": "Bed",
-        "Date": "2017040117465349",
+        "Date": "20170401174653",
         "LastLocID": "WardE",
         "LastLocName": "Ward E",
         "PreviousLocID": "WardD",
@@ -87,7 +87,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0006",
         "EntityName": "Ventilator",
-        "Date": "2017040118465350",
+        "Date": "20170401184653",
         "LastLocID": "WardF",
         "LastLocName": "Ward F",
         "PreviousLocID": "WardE",
@@ -106,7 +106,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0007",
         "EntityName": "ECG Machine",
-        "Date": "2017040119465351",
+        "Date": "20170401194653",
         "LastLocID": "WardG",
         "LastLocName": "Ward G",
         "PreviousLocID": "WardF",
@@ -125,7 +125,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0008",
         "EntityName": "Defibrillator",
-        "Date": "2017040120465352",
+        "Date": "20170401204653",
         "LastLocID": "WardH",
         "LastLocName": "Ward H",
         "PreviousLocID": "WardG",
@@ -144,7 +144,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0009",
         "EntityName": "Syringe Pump",
-        "Date": "2017040121465353",
+        "Date": "20170401214653",
         "LastLocID": "WardI",
         "LastLocName": "Ward I",
         "PreviousLocID": "WardH",
@@ -163,7 +163,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0010",
         "EntityName": "Patient Bed",
-        "Date": "2017040122465354",
+        "Date": "20170401224653",
         "LastLocID": "WardJ",
         "LastLocName": "Ward J",
         "PreviousLocID": "WardI",
@@ -182,7 +182,7 @@ json_messages = [
         "EventType": "EntityLocationUpdate",
         "EntityID": "WC0011",
         "EntityName": "Infant Incubator",
-        "Date": "2017040123465355",
+        "Date": "20170401234653",
         "LastLocID": "WardK",
         "LastLocName": "Ward K",
         "PreviousLocID": "WardJ",
@@ -191,29 +191,37 @@ json_messages = [
         "EntitySubType": "EQ",
         "EntityTagID": "94F55013CD5",
         "ExtSystemID": "AAA",
-        # mocking a malformed request by removing a field
-        # "MapID": "WardK",
+        # MapID field is missing
         "X": "210",
         "Y": "200",
         "Z": "300",
     },
 ]
 
+
+def create_message():
+    x = random.uniform(300.0, 2000.0)
+    y = random.uniform(300.0, 2000.0)
+    z = 2.0
+    print(x, y)
+
+    message = random.choice(json_messages)
+    message["X"] = x
+    message["Y"] = y
+    message["Z"] = z
+
+    return message
+
+
 # URL to send the POST request to
-URL = "https://localhost:5000/cadi_rtls"
-HEADERS = {'Content-Type': 'application/json'}
-AUTH = ('rmf', 'rmfpassword')
+URL = "http://localhost:5000/cadi_rtls"
+HEADERS = {"Content-Type": "application/json"}
 
 while True:
-    # Randomly select a JSON message
-    message = random.choice(json_messages)
-    
-    # Send POST request
-    json_data = json.dumps(message).encode('utf-8')
-    response = requests.post(URL, data=json_data, headers=HEADERS, auth=AUTH, verify=False)
+    msg = create_message()
+    json_data = json.dumps(msg).encode("utf-8")
+    response = requests.post(URL, data=json_data, headers=HEADERS)
 
     # Print response status
-    print(f"Sent: {message['MessageID']} | Response Status: {response.status_code}")
-
-    # Wait for a few seconds before sending the next request
-    time.sleep(0.2)
+    print(f"Sent: {msg['MessageID']} | Response Status: {response.status_code} | Response Text: {response.text}")
+    time.sleep(2.0)

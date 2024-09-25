@@ -7,28 +7,55 @@ from flask import Flask, request, jsonify
 
 import rclpy
 from rclpy.node import Node
-from rtls_interface_msgs.msg import RTLSInterface
+from rmf_fleet_msgs.msg import RTLSState
+from rclpy.qos import QoSProfile, DurabilityPolicy
+from datetime import datetime
+import nudged
 
 app = Flask(__name__)
 
 RTLS_ADAPTER = None
-USERNAME = None
-PASSWORD = None
 CONFIG = None
 
 
 class RTLSAdapter(Node):
 
-    def __init__(self, config_yaml):
-        global USERNAME, PASSWORD
+    def __init__(self, CONFIG):
         super().__init__("rtls_adapter")
-        USERNAME = config_yaml["auth_username"]
-        PASSWORD = config_yaml["auth_password"]
-        self.rtls_interace_pub = self.create_publisher(RTLSInterface, "rtls_interface", 10)
+        self.rmf_coordinates = CONFIG.get("rmf_coordinates", [])
+        self.cadi_coordinates = CONFIG.get("cadi_coordinates", [])
+        if self.rmf_coordinates == [] or self.cadi_coordinates == []:
+            print("Please provide coordinates for in rmf and cadi map for transformation, exiting")
+            exit(1)
+        if len(self.rmf_coordinates) != len(self.cadi_coordinates):
+            print("Size of coordinates doesn't tally, unable to perform transformation calculation, exiting")
+            exit(1)
+        self.setup_transformations(self.rmf_coordinates, self.cadi_coordinates)
+        self.last_message = None
+        self.last_message_time = None
+        qos_profile = QoSProfile(durability=DurabilityPolicy.TRANSIENT_LOCAL, depth=5)
+        self.rtls_interace_pub = self.create_publisher(RTLSState, "rtls_state", qos_profile)
+
+    def setup_transformations(self, rmf_coordinates, cadi_coordinates):
+        self.transforms = {
+            "rmf_to_cadi": nudged.estimate(rmf_coordinates, cadi_coordinates),
+            "cadi_to_rmf": nudged.estimate(cadi_coordinates, rmf_coordinates),
+        }
+        self.transforms["orientation_offset"] = self.transforms["rmf_to_cadi"].get_rotation()
+        mse = nudged.estimate_error(self.transforms["rmf_to_cadi"], rmf_coordinates, cadi_coordinates)
+        print(f"Coordinate transformation error: {mse}")
+        print("RMF to Cadi transform:")
+        print(f"rotation:{self.transforms['rmf_to_cadi'].get_rotation()}")
+        print(f"scale:{self.transforms['rmf_to_cadi'].get_scale()}")
+        print(f"trans:{self.transforms['rmf_to_cadi'].get_translation()}")
+        print("Cadi to RMF transform:")
+        print(f"rotation:{self.transforms['cadi_to_rmf'].get_rotation()}")
+        print(f"scale:{self.transforms['cadi_to_rmf'].get_scale()}")
+        print(f"trans:{self.transforms['cadi_to_rmf'].get_translation()}")
 
     def publish_message(self, data):
         try:
-            msg = RTLSInterface()
+            msg = RTLSState()
             msg.message_number = data["MessageID"]
             msg.event_type = data["EventType"]
             msg.entity_id = data["EntityID"]
@@ -43,60 +70,46 @@ class RTLSAdapter(Node):
             msg.entity_tag_id = data["EntityTagID"]
             msg.ext_system_id = data["ExtSystemID"]
             msg.map_id = data["MapID"]
-            msg.x = float(data["X"])
-            msg.y = float(data["Y"])
-            msg.z = float(data["Z"])
-
+            msg.x = data["X"] * 1.0
+            msg.y = data["Y"] * 1.0
+            msg.z = data["Z"] * 1.0
+            [transformed_x, transformed_y] = self.transforms["cadi_to_rmf"].transform([msg.x, msg.y])
+            msg.transformed_x = transformed_x
+            msg.transformed_y = (
+                transformed_y * -1.0
+            )  # because pixel coordinate z axis is pointing into plane, and robot coordinate z axis is pointing out of plane
             self.rtls_interace_pub.publish(msg)
-            self.get_logger().info(f"Publishing: {msg.message_number}")
-            return True
-        except:
-            self.get_logger().error("Malformed request")
-            return False
-
-
-def check_auth(username, password):
-    return username == USERNAME and password == PASSWORD
-
-
-def authenticate():
-    return jsonify({"status": "Unauthorized"}), 401
-
-
-def requires_auth(f):
-    def decorated(*args, **kwargs):
-        auth = request.authorization
-        if not auth or not check_auth(auth.username, auth.password):
-            return authenticate()
-        return f(*args, **kwargs)
-
-    return decorated
+            self.last_message = msg
+            self.last_message_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            print(f"[{self.last_message_time}] Publishing: {self.last_message}")
+            return True, ""
+        except Exception as e:
+            print(e)
+            return False, str(e)
 
 
 def define_routes():
-    @app.route(CONFIG["rtls_request_endpoint"], methods=["POST"])
-    @requires_auth
+    @app.route(CONFIG["rtls_request_endpoint"], methods=["POST", "GET"])
     def handle_rtls_message():
+        if request.method == "GET":
+            if RTLS_ADAPTER.last_message:
+                print(f"last message received: {str(RTLS_ADAPTER.last_message)}")
+                return jsonify(
+                    {"message": str(RTLS_ADAPTER.last_message), "time_received": RTLS_ADAPTER.last_message_time}
+                )
+            else:
+                return "No message received previously, please send a message using POST"
         data = request.json
-        if RTLS_ADAPTER.publish_message(data):
+        success, error_msg = RTLS_ADAPTER.publish_message(data)
+        if success:
             return jsonify({"status": "Message published"}), 200
         else:
-            return jsonify({"status": "Malformed message"}), 400
-            
-
-    @app.route("/", methods=["GET"])
-    def handle_debug():
-        return "ok!"
+            return jsonify({"Error": error_msg}), 400
 
 
 def flask_thread():
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS)
-    context.load_cert_chain(
-        keyfile=CONFIG["path_to_key_pem"],
-        certfile=CONFIG["path_to_cert_pem"],
-        password=CONFIG["pem_password"],
-    )
-    app.run(host="0.0.0.0", port=CONFIG["port"], ssl_context=context)
+    print(f"Starting flask server at port {CONFIG['port']}")
+    app.run(host="0.0.0.0", port=CONFIG["port"])
 
 
 def main(argv=sys.argv):
