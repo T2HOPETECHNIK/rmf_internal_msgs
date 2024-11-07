@@ -1,0 +1,58 @@
+version: '1'
+
+services:
+  # Mosquitto broker
+  orio-mqtt-app:
+    image: orio-swisslog-cgh
+    entrypoint: ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    ports:
+      - 1883:1883
+      - 8883:8883
+      - 9001:9001
+    restart: always
+    volumes:
+      - ../config_mosquitto:/mosquitto/config
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  swisslog-agv-app-IB:
+    image: orio-swisslog-cgh
+    working_dir: /root/cgh_swisslog/
+    # port 13000
+    entrypoint: ["python3", "swisslog_mqtt_server.py",  "-c", "config/swisslog_config.yaml"]
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ../config_IB:/root/cgh_swisslog/config
+    network_mode: "host"
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  
+  swisslog-agv-app-MB:
+    image: orio-swisslog-cgh
+    working_dir: /root/cgh_swisslog/
+    #port 13001
+    entrypoint: ["python3", "swisslog_mqtt_server.py",  "-c", "config/swisslog_config.yaml"]
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ../config_MB:/root/cgh_swisslog/config
+    network_mode: "host"
+    privileged: true
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

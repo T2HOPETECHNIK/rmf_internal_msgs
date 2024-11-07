@@ -1,0 +1,14 @@
+# --------------------------------
+# TO BE UPLOADED FOR CGH SWISSLOG 
+# --------------------------------
+swisslog:
+  name: "MB-UDP-Receiver"
+  mqtt:
+    server_url: "127.0.0.1"
+    user: "orio"
+    password: "oriopw"
+    agv_response_topic: "orio/read_only_state"
+  dry_run: false
+  UDP:
+    port: 11301
+    buffer_size: 102401
