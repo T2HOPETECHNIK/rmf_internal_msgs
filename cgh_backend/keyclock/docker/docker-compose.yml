@@ -1,0 +1,23 @@
+version: '1'
+
+services:
+  # Mosquitto broker
+  keycloak-inactive-user-90:
+    entrypoint: ["python3", "delete_inactive_user.py",  "-c", "config/inactive_user.yaml"]
+    network_mode: "host"
+    restart: always
+    volumes:
+      - ../config:/root/cgh_keycloak_apps/config
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  keycloak-configured:
+   image: keycloak_inactive_user
+   ports:
+     - 8080:8080
