@@ -1,0 +1,395 @@
+{
+    "timestamp": {
+        "secs": 1729569497,
+        "usecs": 796241
+    },
+    "robots": [
+        {
+            "id": 2,
+            "status": 1,
+            "jobId": 0,
+            "batteryLevel": 100,
+            "currentNode": {
+                "name": "IB.B1.CPA.CP12.Charger.On",
+                "x": -75801,
+                "y": -75383,
+                "orientation": 1.571,
+                "level": 1
+            },
+            "nextNode": {},
+            "targetNode": {},
+            "currentPose": {
+                "x": -75800,
+                "y": -75394,
+                "orientation": 2,
+                "level": 1
+            },
+            "checkpoints": []
+        },
+        {
+            "id": 1,
+            "status": 0,
+            "jobId": 0,
+            "batteryLevel": 0,
+            "currentNode": {},
+            "nextNode": {},
+            "targetNode": {},
+            "currentPose": {
+                "x": 0,
+                "y": 0,
+                "orientation": 0,
+                "level": 0
+            },
+            "checkpoints": []
+        },
+        {
+            "id": 4,
+            "status": 0,
+            "jobId": 0,
+            "batteryLevel": 0,
+            "currentNode": {},
+            "nextNode": {},
+            "targetNode": {},
+            "currentPose": {
+                "x": 0,
+                "y": 0,
+                "orientation": 0,
+                "level": 0
+            },
+            "checkpoints": []
+        },
+        {
+            "id": 8,
+            "status": 1,
+            "jobId": 140167,
+            "batteryLevel": 92,
+            "currentNode": {
+                "name": "IB.B1.Kitchen.S.2.S",
+                "x": -57685,
+                "y": -58747,
+                "orientation": 3.142,
+                "level": 1
+            },
+            "nextNode": {
+                "name": "IB.B1.Kitchen.X.S2_End",
+                "x": -59560,
+                "y": -58747,
+                "orientation": 3.142,
+                "level": 1
+            },
+            "targetNode": {
+                "name": "IB-L.4L.L02.Ward64.R1.R",
+                "x": -67574,
+                "y": -62991,
+                "orientation": 0,
+                "level": 5
+            },
+            "currentPose": {
+                "x": -57735,
+                "y": -58747,
+                "orientation": 6,
+                "level": 1
+            },
+            "checkpoints": [
+                {
+                    "name": "IB.B1.Kitchen.S.2.S",
+                    "x": -57685,
+                    "y": -58747,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 0
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.S2_End",
+                    "x": -59560,
+                    "y": -58747,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 1
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.ExitS2_2",
+                    "x": -60405,
+                    "y": -58747,
+                    "orientation": 1.571,
+                    "level": 1,
+                    "index": 2
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.ExitS2_3",
+                    "x": -60405,
+                    "y": -57897,
+                    "orientation": 1.571,
+                    "level": 1,
+                    "index": 3
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.ExitS1_2",
+                    "x": -60405,
+                    "y": -55750,
+                    "orientation": 1.571,
+                    "level": 1,
+                    "index": 4
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.ExitS1_3",
+                    "x": -60405,
+                    "y": -54900,
+                    "orientation": 1.377,
+                    "level": 1,
+                    "index": 5
+                },
+                {
+                    "name": "IB.B1.Kitchen.WPFD09",
+                    "x": -60241,
+                    "y": -54066,
+                    "orientation": 1.377,
+                    "level": 1,
+                    "index": 6
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "status": 1,
+            "jobId": 140164,
+            "batteryLevel": 88,
+            "currentNode": {
+                "name": "IB.B1.XFD09.fromkitchen_2",
+                "x": -60011,
+                "y": -50993,
+                "orientation": 3.142,
+                "level": 1
+            },
+            "nextNode": {
+                "name": "IB.B1.XFD09.fromkitchen_3",
+                "x": -60861,
+                "y": -50993,
+                "orientation": 3.142,
+                "level": 1
+            },
+            "targetNode": {
+                "name": "IB-L.5L.L01.Ward55.R1.R",
+                "x": -92865,
+                "y": -104315,
+                "orientation": 4.713,
+                "level": 6
+            },
+            "currentPose": {
+                "x": -60011,
+                "y": -51777,
+                "orientation": 5,
+                "level": 1
+            },
+            "checkpoints": [
+                {
+                    "name": "IB.B1.XFD09.fromkitchen_2",
+                    "x": -60011,
+                    "y": -50993,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 0
+                },
+                {
+                    "name": "IB.B1.XFD09.fromkitchen_3",
+                    "x": -60861,
+                    "y": -50993,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 1
+                },
+                {
+                    "name": "IB.B1.toX2_9",
+                    "x": -61467,
+                    "y": -50993,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 2
+                },
+                {
+                    "name": "IB.B1.X2.toL02_1",
+                    "x": -62941,
+                    "y": -50993,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 3
+                },
+                {
+                    "name": "IB.B1.X2.fromL02_3",
+                    "x": -65841,
+                    "y": -50993,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 4
+                },
+                {
+                    "name": "IB.B1.WS12.toX3_1",
+                    "x": -69966,
+                    "y": -50993,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 5
+                },
+                {
+                    "name": "IB.B1.toX3_2",
+                    "x": -74832,
+                    "y": -50993,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 6
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "status": 1,
+            "jobId": 0,
+            "batteryLevel": 92,
+            "currentNode": {
+                "name": "IB.B1.CPA.CP15.Charger.On",
+                "x": -79157,
+                "y": -75386,
+                "orientation": 1.571,
+                "level": 1
+            },
+            "nextNode": {},
+            "targetNode": {},
+            "currentPose": {
+                "x": -79159,
+                "y": -75396,
+                "orientation": 2,
+                "level": 1
+            },
+            "checkpoints": []
+        },
+        {
+            "id": 6,
+            "status": 1,
+            "jobId": 140168,
+            "batteryLevel": 94,
+            "currentNode": {
+                "name": "IB.B1.X3.toCPA_2",
+                "x": -84045,
+                "y": -71024,
+                "orientation": 0,
+                "level": 1
+            },
+            "nextNode": {
+                "name": "IB.B1.CPA.X1.noCP",
+                "x": -81877,
+                "y": -71024,
+                "orientation": 0,
+                "level": 1
+            },
+            "targetNode": {
+                "name": "IB.B1.WL_KitchenIB.WP3",
+                "x": -60407,
+                "y": -65382.00000000001,
+                "orientation": 1.571,
+                "level": 1
+            },
+            "currentPose": {
+                "x": -82341,
+                "y": -71017,
+                "orientation": 0,
+                "level": 1
+            },
+            "checkpoints": [
+                {
+                    "name": "IB.B1.X3.toCPA_2",
+                    "x": -84045,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 0
+                },
+                {
+                    "name": "IB.B1.CPA.X1.noCP",
+                    "x": -81877,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 1
+                },
+                {
+                    "name": "IB.B1.CPA.X1.WPX2",
+                    "x": -75367,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 2
+                },
+                {
+                    "name": "IB.B1.CPA.X2.fromCP",
+                    "x": -73567,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 3
+                },
+                {
+                    "name": "IB.B1.fromCPA_1",
+                    "x": -69070,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 4
+                },
+                {
+                    "name": "IB.B1.WP_XFD05",
+                    "x": -66035,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 5
+                },
+                {
+                    "name": "IB.B1.XFD05.ClEntry_1",
+                    "x": -65030,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 6
+                },
+                {
+                    "name": "IB.B1.XFD05.ClExit_3",
+                    "x": -63330,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 7
+                },
+                {
+                    "name": "IB.B1.fromCPA_2_Idle",
+                    "x": -62435,
+                    "y": -71024,
+                    "orientation": 0,
+                    "level": 1,
+                    "index": 8
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "status": 1,
+            "jobId": 0,
+            "batteryLevel": 100,
+            "currentNode": {
+                "name": "IB.B1.CPA.CP11.Charger.On",
+                "x": -74873,
+                "y": -75383,
+                "orientation": 1.571,
+                "level": 1
+            },
+            "nextNode": {},
+            "targetNode": {},
+            "currentPose": {
+                "x": -74874,
+                "y": -75389,
+                "orientation": 2,
+                "level": 1
+            },
+            "checkpoints": []
+        }
+    ]
+}

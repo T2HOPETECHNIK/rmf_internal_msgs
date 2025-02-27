@@ -1,0 +1,8 @@
+rtls_adapter:
+  port: 5000
+  rtls_request_endpoint: '/cadi_rtls'
+  auth_username: 'rmf'
+  auth_password: 'rmfpassword'
+  path_to_key_pem: '/root/cgh_ws/src/configs/https_pem_files/key.pem'
+  path_to_cert_pem: '/root/cgh_ws/src/configs/https_pem_files/cert.pem'
+  pem_password: 'rmfpassword'

@@ -170,7 +170,6 @@ class MilkrunDelivery(MirAction):
                         f'remaining items in the cart.'
                     msg.display = True
                     msg.tier = Alert.TIER_INFO
-                    
                     # let the end_collection point wait for a response to check if items are collected
                     msg.responses_available = ['success', 'fail']
                     msg.alert_parameters = []

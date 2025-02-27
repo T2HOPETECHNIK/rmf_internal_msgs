@@ -1,0 +1,11 @@
+# --------------------------------
+inactiveUser:
+  name: "Inactive User Handle"
+  keycloak:
+    client_id: "admin-cli"
+    client_secret: "a66644f6-b32a-43b4-bd14-7d10b59b256f"
+    realm: "master"
+    base_url: "http://localhost:8080/auth"
+  deleteUser: false #delete user now 
+  inactive_days: 30
+  duration: 24 #hr 

@@ -42,3 +42,14 @@ services:
     volumes:
       - ${PWD}/../../configs/lift_config.yaml:/root/cgh_ws/src/configs/lift_config.yaml
     restart: always
+
+  cgh-rtls-adapter-app:
+    image: cgh-rtls-adapter:20240715
+    build:
+      context: ../
+      dockerfile: docker/rtls_adapter.Dockerfile
+    network_mode: "host"
+    volumes:
+      - ${PWD}/../../configs/rtls_adapter_config.yaml:/root/cgh_ws/src/configs/rtls_adapter_config.yaml
+      - ${PWD}/../../configs/https_pem_files/:/root/cgh_ws/src/configs/https_pem_files/
+    restart: always
