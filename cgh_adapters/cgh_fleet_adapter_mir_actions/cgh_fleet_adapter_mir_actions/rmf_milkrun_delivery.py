@@ -51,6 +51,7 @@ class MilkrunDelivery(MirAction):
         self.last_location = False
         self.end_collection = False
         self.checked_for_incomplete = False
+        self.complete_deliveries = True
         self.log_timer = None
 
         # Create alert related publisher and subscribers
@@ -169,6 +170,18 @@ class MilkrunDelivery(MirAction):
                         f'remaining items in the cart.'
                     msg.display = True
                     msg.tier = Alert.TIER_INFO
+                    # let the end_collection point wait for a response to check if items are collected
+                    msg.responses_available = ['success', 'fail']
+                    msg.alert_parameters = []
+                    location_alert_param = AlertParameter()
+                    location_alert_param.name = 'type'
+                    location_alert_param.value = 'location_result'
+                    msg.alert_parameters.append(location_alert_param)
+                    location_name_param = AlertParameter()
+                    location_name_param.name = 'location_name'
+                    location_name_param.value = location
+                    msg.alert_parameters.append(location_name_param)
+
                     msg.task_id = self.update_handle.more().current_task_id()
                     self.alert_pub.publish(msg)
                     self.node.get_logger().info(
@@ -296,6 +309,11 @@ class MilkrunDelivery(MirAction):
         # If this is a response to whether we should quiet cancel, process
         # this first
         if self.checked_for_incomplete:
+            self.node.get_logger().info(
+                f'Robot [{self.name}] received failed delivery flag {msg.response}, checking '
+                f'for incomplete deliveries...'
+            )
+
             if msg.response == 'success':
                 # The delivery is complete, we should quiet_cancel the task
                 self.node.get_logger().info(
@@ -334,7 +352,10 @@ class MilkrunDelivery(MirAction):
                 f'Robot [{self.name}] received move-off signal, delivery is '
                 f'complete, marking action as completed.'
             )
+
         elif msg.response == 'fail':
+            with self.mutex:
+                self.complete_deliveries = False
             # We've received a signal to move off due to completed delivery
             # or a timeout. Either way, we mark it accordingly.
             self.node.get_logger().info(
@@ -349,8 +370,7 @@ class MilkrunDelivery(MirAction):
                 msg = Alert()
                 msg.id = datetime.datetime.now().strftime(
                     "alert-%Y-%m-%d-%H-%M-%S")
-                msg.title = f'Robot [{self.name}] is at its final location,' + \
-                            f' checking if all items have been delivered.'
+                msg.title = "Robot is at final location, checking if all items have been delivered"
                 msg.display = False
                 msg.tier = Alert.TIER_INFO
                 msg.responses_available = ['success', 'fail']

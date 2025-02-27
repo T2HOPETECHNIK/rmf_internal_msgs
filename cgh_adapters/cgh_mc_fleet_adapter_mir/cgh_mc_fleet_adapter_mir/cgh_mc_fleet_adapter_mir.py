@@ -116,7 +116,7 @@ class FleetAdapterMiR:
         for robot in self.robot_handles:
             robot_updaters.append(robot.update_loop(self.period))
         await asyncio.gather(*robot_updaters)
-        
+
     def update_loop(self):
         asyncio.set_event_loop(self.event_loop)
         self.event_loop.run_until_complete(self.state_updates())
@@ -179,6 +179,8 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdap
             print(f'Ignoring lane request for fleet [{msg.fleet_name}]')
             return
 
+        print(f'Current closed_lanes set: {closed_lanes}')
+
         if msg.open_lanes:
             print(f'Opening lanes: {msg.open_lanes}')
 
@@ -189,10 +191,18 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdap
         fleet_handle.more().close_lanes(msg.close_lanes)
 
         for lane_idx in msg.close_lanes:
+            print(f'Attempting to close lane [{lane_idx}], adding to closed_lanes set...')
             closed_lanes.add(lane_idx)
 
         for lane_idx in msg.open_lanes:
-            closed_lanes.remove(lane_idx)
+            print(f'Attempting to open lane [{lane_idx}], removing from closed_lanes set...')
+            if lane_idx in closed_lanes:
+                print(f'Lane [{lane_idx}] found in closed_lanes set, removing...')
+                closed_lanes.remove(lane_idx)
+            else:
+                print(f'Lane [{lane_idx}] not found in closed_lanes set, ignoring...')
+
+        print(f'After processing lane request, closed_lanes set: {closed_lanes}')
 
         state_msg = ClosedLanes()
         state_msg.fleet_name = fleet_name
@@ -233,7 +243,8 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdap
             cmd_node.get_logger().debug(
                 f'Fleet [{fleet_handle.more().fleet_name}]: '
                 f'Opening lane index [{lane_idx}]')
-            closed_lanes.remove(lane_idx)
+            if lane_idx in closed_lanes: #added this line
+                closed_lanes.remove(lane_idx)
 
         state_msg = ClosedLanes()
         state_msg.fleet_name = fleet_handle.more().fleet_name
