@@ -12,6 +12,7 @@ import paho.mqtt.client as mqtt
 import rclpy
 from rclpy.node import Node
 from rclpy.parameter import Parameter
+from rclpy.duration import Duration
 
 import rmf_adapter
 from rmf_adapter import Transformation
@@ -30,6 +31,7 @@ class FleetDriver(Node):
         self.fleet_name = config['rmf_fleet']['fleet_name']
         super().__init__(f'{self.fleet_name}_fleet_driver')
         self.map_name = config['rmf_fleet']['map_name']
+        self.speed = config['rmf_fleet']['speed']
 
         # Set up map conversions
         self.rmf_to_robot_map = {}
@@ -109,6 +111,9 @@ class FleetDriver(Node):
             return False
         return True
 
+    def euclidean_distance(self, x1, y1, x2, y2):
+        return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
+
     def update_robot_state(self, robot_states):
         payload_robots = robot_states['robots']
 
@@ -138,12 +143,12 @@ class FleetDriver(Node):
             robot_state.battery_percent = float(robot['batteryLevel'])
             location = Location()
             location.t = self.get_clock().now().to_msg()
+            robot_time = self.get_clock().now()
             location.x = rmf_pose[0]
             location.y = rmf_pose[1]
             location.yaw = rmf_pose[2]
             location.level_name = current_rmf_map
             robot_state.location = location
-
             # Robot path
             robot_state.path = []
             checkpoints = robot['checkpoints']
@@ -166,6 +171,10 @@ class FleetDriver(Node):
                 pt_loc.y = rmf_pt_pose[1]
                 pt_loc.yaw = rmf_pt_pose[2]
                 pt_loc.level_name = pt_rmf_map
+
+                estimate_t = self.euclidean_distance(pt_loc.x, pt_loc.y, location.x, location.y)/self.speed
+                pt_time = robot_time + Duration(seconds=estimate_t)
+                pt_loc.t = pt_time.to_msg()
 
                 robot_state.path.append(pt_loc)
 
@@ -206,64 +215,9 @@ class FleetDriver(Node):
         )
 
 
-def compute_transforms(level, coords, node=None):
-    """Get transforms between RMF and MIR coordinates."""
-    rotation = None
-    scale = None
-    translation = None
-    if 'rmf' in coords:
-        rmf_coords = coords['rmf']
-        mir_coords = coords['read_only_bots']
-        tf = nudged.estimate(rmf_coords, mir_coords)
-        if node:
-            mse = nudged.estimate_error(tf, rmf_coords, mir_coords)
-            node.get_logger().info(
-                f"Transformation error estimate for {level}: {mse}"
-            )
-        rotation = tf.get_rotation()
-        scale = tf.get_scale()
-        translation = tf.get_translation()
-    elif 'rotation' in coords:
-        rotation = coords['rotation']
-        scale = coords['scale']
-        translation = coords['translation']
-    else:
-        return None
-
-    return Transformation(
-        rotation,
-        scale,
-        translation
-    )
-
-def CreateAdapter(config_path, server_uri, nav_graph_path):
-    fleet_config = rmf_easy.FleetConfiguration.from_config_files(
-        config_path, nav_graph_path
-    )
-
-    print(fleet_config)
-    with open(config_path, 'r') as f:
-        config = yaml.safe_load(f)
-
-    """Create RMF Adapter and fleet handle"""
-    for level, coords in config['conversions']['reference_coordinates'].items():
-        tf = compute_transforms(level, coords)
-        fleet_config.add_robot_coordinates_transformation(level, tf)
-
-    # RMF_CORE Fleet Adapter: Manages delivery or loop requests
-    adapter = rmf_adapter.Adapter.make(config['node_names']['rmf_fleet_adapter'])
-    assert adapter, ("Adapter could not be init! "
-                     "Ensure a ROS2 scheduler node is running")
-
-    fleet_config.server_uri = server_uri
-    fleet_handle = adapter.add_easy_fleet(fleet_config)
-
 def main(argv=sys.argv):
     # Init rclpy
     rclpy.init(args=argv)
-    rmf_adapter.init_rclcpp()
-
-
     args_without_ros = rclpy.utilities.remove_ros_args(argv)
 
     parser = argparse.ArgumentParser(
@@ -273,12 +227,8 @@ def main(argv=sys.argv):
                         help="Path to the config.yaml file")
     parser.add_argument("-sim", "--use_sim_time", action="store_true",
                         help='Use sim time, default: false')
-    parser.add_argument("-uri", "--server-uri", type=str)
-    parser.add_argument("-nav", "--nav-graph", type=str)
-
     args = parser.parse_args(args_without_ros[1:])
     print(f"Starting fleet driver...")
-    print(args)
 
     with open(args.config_file, "r") as f:
         config = yaml.safe_load(f)
@@ -288,9 +238,6 @@ def main(argv=sys.argv):
     if args.use_sim_time:
         param = Parameter("use_sim_time", Parameter.Type.BOOL, True)
         fleet_driver.set_parameters([param])
-
-    print(args)
-    CreateAdapter(args.config_file, args.server_uri, args.nav_graph)
 
     spin_thread = threading.Thread(target=rclpy.spin, args=(fleet_driver,))
     spin_thread.start()

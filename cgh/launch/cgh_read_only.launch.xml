@@ -66,7 +66,7 @@
     <!-- Read-only publisher -->
     <node pkg="cgh_mc_fleet_adapter_mir"
           exec="read_only_publisher"
-          args="-c /opt/rmf/install/adapter_configs/read_only_config.yaml -r $(find-pkg-share cgh)/config/cgh/read_only_path.json -sim"
+          args="-c $(find-pkg-share cgh)/config/cgh/read_only_config.yaml -r $(find-pkg-share cgh)/config/cgh/read_only_path.json -sim"
           output="both">
 
       <param name="use_sim_time" value="$(var use_sim_time)"/>
@@ -81,5 +81,4 @@
       <param name="use_sim_time" value="$(var use_sim_time)"/>
     </node>
   </group>
-
 </launch>
