@@ -87,7 +87,10 @@ conversions:
 
 # RMF Fleet parameters
 rmf_fleet:
-  name: "mir_mc_clean"
+  #name: "mir_mc_clean"
+  name: "mc_mir_cssd"
+  strict_lanes:
+    - ["MB_DR006_Holding_1", "MB_B1_Part_A_Door_Entry"]
   limits:
     linear: [0.5, 0.3] # velocity, acceleration
     angular: [1.0, 0.45]
@@ -116,42 +119,70 @@ rmf_fleet:
     loop: True
     delivery: True
     clean: False
-  finishing_request: "nothing" # [park, charge, nothing]
-  actions: ["rmf_milkrun_delivery", "wait_until"] # TODO change to cssd missions
+  finishing_request: "charge" # [park, charge, nothing]
+  actions: ["rmf_milkrun_delivery", "wait_until"]
+    #actions: ["single_pickup_multi_dropoff", "multi_pickup_single_dropoff", "rmf_milkrun_delivery", "wait_until"] # TODO change to cssd missions
+    #actions: ["single_pickup_multi_dropoff", "multi_pickup_single_dropoff"]
   robots:
-    mir006:
+    #mir009:
+    STERI-4:
+      charger: "MC_CSSD_Charger_4"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "https://mir009/api/v2.0.0/"
+        #base_url: "https://10.198.126.52/api/v2.0.0/"
+        user: "application/json"
+          #password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
+        # mock: True
+    #mir007:
+    STERI-2:
+      charger: "MC_CSSD_Charger_2"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "https://mir007/api/v2.0.0/"
+        #base_url: "https://10.198.126.50/api/v2.0.0/"
+        user: "application/json"
+          #password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
+          # mock: True
+    #mir008:
+    STERI-3:
+      charger: "MC_CSSD_Charger_3"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "https://mir008/api/v2.0.0/"
+          #base_url: "http://192.168.123.1/api/v2.0.0/"
+        user: "application/json"
+          #password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
+          #mock: True
+    #mir006:
+    STERI-1:
       charger: "MC_CSSD_Charger_1"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
-        base_url: "https://10.198.126.47/api/v2.0.0/"  # this is actually mir004's ip
+        base_url: "https://mir006/api/v2.0.0/"
+        #base_url: "https://10.198.126.50/api/v2.0.0/"
         user: "application/json"
-        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-        # mock: True
-    # mir007:
-    #   charger: "MC_CSSD_Charger_2"
-    #   max_merge_waypoint_distance: 0.25
-    #   max_merge_lane_distance: 1.0
-    #   mir_config:
-    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
-    #     base_url: "http://192.168.123.1/api/v2.0.0/"
-    #     user: "application/json"
-    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    #     # mock: True
-    # mir008:
-    #   charger: "MC_CSSD_Charger_3"
-    #   max_merge_waypoint_distance: 0.25
-    #   max_merge_lane_distance: 1.0
-    #   mir_config:
-    #     # base_url: "http://192.168.1.106/api/v2.0.0/"
-    #     base_url: "http://192.168.123.1/api/v2.0.0/"
-    #     user: "application/json"
-    #     password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    #     # mock: True
+          #password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+        password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
+          # mock: True
 
   robot_state_update_frequency: 1
   debug: False
   lane_closures:
+    #MB_CSSD_Door_6_Exit:
+    #  target_wp: "MB_B1_Part_A_Door_Exit"
+    #  target_map: "CSSD_MC-B1"
+    #  lane_entry_wp: "DR06_MiR_Wait_Point"
+    #  lane_exit_wp: "MB_B1_Part_A_Door_Entry"
+    #  robot_limit: 1 # no. of robots
+    #  threshold: 3.0 # metres
     MB_CSSD_dirty_store:
       target_wp: "MB_CSSD_Dirty_Store_Exit"
       target_map: "CSSD_MC-B1"
@@ -159,34 +190,34 @@ rmf_fleet:
       lane_exit_wp: "MB_B1_Part_D_Entry"
       robot_limit: 1 # no. of robots
       threshold: 2.0 # metres
-    MB_CSSD_dirty_store_queue_0:
+    MB_CSSD_dirty_store_queue_1:
       target_wp: "CSSD_Parking_6"
       target_map: "CSSD_MC-B1"
       lane_entry_wp: "CSSD_Parking_6_B"
       lane_exit_wp: "CSSD_Parking_6"
       robot_limit: 1 # no. of robots
-      threshold: 0.2 # metres
-    MB_CSSD_dirty_store_queue_1:
+      threshold: 2.0 # metres
+    MB_CSSD_dirty_store_queue_2:
       target_wp: "CSSD_Parking_5"
       target_map: "CSSD_MC-B1"
       lane_entry_wp: "CSSD_Parking_5_B"
       lane_exit_wp: "CSSD_Parking_5"
       robot_limit: 1 # no. of robots
-      threshold: 0.2 # metres
+      threshold: 2.0 # metres
     MC_L2_lift_lobby_right_entry:
       target_wp: "MC_L2_Lift_Entry"
       target_map: "CSSD_MC-L2"
       lane_entry_wp: "MC_L2_LiftLobby_Outside_Right"
       lane_exit_wp: "MC_L2_LiftLobby_Outside"
       robot_limit: 1 # no. of robots
-      threshold: 5.0 # metres
+      threshold: 3.0 # metres
     MC_L2_lift_lobby_left_entry:
       target_wp: "MC_L2_Lift_Entry"
       target_map: "CSSD_MC-L2"
       lane_entry_wp: "MC_L2_LiftLobby_Outside_Left"
       lane_exit_wp: "MC_L2_LiftLobby_Outside"
       robot_limit: 1 # no. of robots
-      threshold: 5.0 # metres
+      threshold: 3.0 # metres
 
 plugins:
   rmf_milkrun_delivery:
@@ -194,6 +225,16 @@ plugins:
     class: "MilkrunDelivery"
     actions: ["rmf_milkrun_delivery", "wait_until"]
     timeout: 1800 # seconds, default timeout if there is no move-off signal received
+
+      #plugins:
+      #  rmf_milkrun_delivery:
+      #    module: "cgh_fleet_adapter_mir_actions."
+      #    #module: "cgh_fleet_adapter_mir_actions."
+      #    class: "MilkrunDelivery"
+      #    actions: ["single_pickup_multi_dropoff", "multi_pickup_single_dropoff", "rmf_milkrun_delivery", "wait_until"]
+      #      #actions: ["single_pickup_multi_dropoff", "multi_pickup_single_dropoff"]
+      #    timeout: 1800 # seconds, default timeout if there is no move-off signal received
+      #      #kick_register: 20
 
 # FOR SIMULATION
 fleet_manager:

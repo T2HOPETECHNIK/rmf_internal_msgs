@@ -3,24 +3,33 @@ door_adapter:
     topic_name: "adapter_door_requests"
   door_publisher:
     topic_name: "door_states"
-    door_state_publish_period: 5.0 # Seconds
-  mock: True
+    door_state_publish_period: 1.0 # Seconds
   mqtt:
-    server_url: "cghromivsapp01"
+    server_url: "cghromivpapp01"
     user: "orio"
     password: "oriopw"
   doors:
-  # MB B1
+    cgh-mb-romi-dr001:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mb-romi-dr001/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-romi-dr001/door_response_topic"
+    cgh-mb-romi-dr002:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mb-romi-dr002/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-romi-dr002/door_response_topic"
+    cgh-mb-romi-dr003:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mb-romi-dr003/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-romi-dr003/door_response_topic"
+    # MB B1
     cgh-mb-b1romi-dr004:
       door_close_feature: True
       door_signal_period: 3.0 # seconds
       door_request_topic: "cgh/cgh-mb-b1romi-dr004/door_request_topic"
       door_response_topic: "cgh/cgh-mb-b1romi-dr004/door_response_topic"
-    cgh-mb-b1romi-dr005:
-      door_close_feature: True
-      door_signal_period: 3.0 # seconds
-      door_request_topic: "cgh/cgh-mb-b1romi-dr005/door_request_topic"
-      door_response_topic: "cgh/cgh-mb-b1romi-dr005/door_response_topic"
     cgh-mb-b1romi-dr006:
       door_close_feature: True
       door_signal_period: 3.0 # seconds
@@ -79,11 +88,11 @@ door_adapter:
       door_signal_period: 3.0 # seconds
       door_request_topic: "cgh/cgh-mc-l2romi-dr016/door_request_topic"
       door_response_topic: "cgh/cgh-mc-l2romi-dr016/door_response_topic"
-    cgh-mc-l2romi-dr017:
-      door_close_feature: True
-      door_signal_period: 3.0 # seconds
-      door_request_topic: "cgh/cgh-mc-l2romi-dr017/door_request_topic"
-      door_response_topic: "cgh/cgh-mc-l2romi-dr017/door_response_topic"
+   # cgh-mc-l2romi-dr017:
+   #   door_close_feature: True
+   #   door_signal_period: 3.0 # seconds
+   #   door_request_topic: "cgh/cgh-mc-l2romi-dr017/door_request_topic"
+   #   door_response_topic: "cgh/cgh-mc-l2romi-dr017/door_response_topic"
     # MC L3
     cgh-mc-l3romi-dr018:
       door_close_feature: True

@@ -1,0 +1,708 @@
+---
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-building-map-server
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-building-map-server
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG }}
+      imagePullPolicy: Always
+      resources:
+        requests:
+          memory: "128Mi"
+          cpu: "0.1"
+        limits:
+          memory: "256Mi"
+          cpu: "0.25"
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: RMF_BUILDING_MAP
+          value: {{ .Values.map.RMF_BUILDING_MAP | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          /ros_entrypoint.sh
+          ros2 run rmf_building_map_tools building_map_server $(RMF_BUILDING_MAP)
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.map.POD_MAP_STORAGE_PATH | quote }}
+          name: {{ .Values.map.MAP_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.map.MAP_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.map.LOCALHOST_MAP_STORAGE_PATH | quote }}
+---
+# Mutex groups
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-mutex-group-supervisor
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-mutex-group-supervisor
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG }}
+      imagePullPolicy: Always
+      resources:
+        requests:
+          memory: "200Mi"
+          cpu: "0.2"
+        limits:
+          memory: "1000Mi"
+          cpu: "0.5"
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          /ros_entrypoint.sh
+          ros2 run rmf_fleet_adapter mutex_group_supervisor
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+---
+# MiR adapter
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-ot-mir-adapter
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-ot-mir-adapter
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG }}
+      imagePullPolicy: Always
+      resources:
+        requests:
+          memory: "1Gi"
+          cpu: "1"
+        limits:
+          memory: "2Gi"
+          cpu: "2"
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: RMF_SERVER_URI
+          value: {{ .Values.global.RMF_SERVER_URI | quote }}
+        - name: MIR_ADAPTER_LAUNCH_FILE
+          value: {{ .Values.adapters.MIR_ADAPTER_LAUNCH_FILE | quote }}
+        - name: MIR_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.MIR_ADAPTER_CONFIG_FILE | quote }}
+        - name: RMF_NAV_GRAPH_OT
+          value: {{ .Values.map.RMF_NAV_GRAPH_OT | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          cp /opt/rmf/install/adapter_configs/robot_adapter_mir.py /opt/rmf/install/cgh_fleet_adapter_mir/lib/python3.10/site-packages/cgh_fleet_adapter_mir &
+          update-ca-certificates &&
+          /ros_entrypoint.sh
+          ros2 run cgh_fleet_adapter_mir cgh_fleet_adapter_mir -c $(MIR_ADAPTER_CONFIG_FILE) -n $(RMF_NAV_GRAPH_OT) --ros-args -p server_uri:=$(RMF_SERVER_URI)
+          #cp /opt/rmf/install/adapter_configs/robot_adapter_mir.py /opt/rmf/install/cgh_fleet_adapter_mir/lib/python3.10/site-packages/cgh_fleet_adapter_mir &
+          # ros2 topic echo /fleet_states
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_CERT_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.map.POD_MAP_STORAGE_PATH | quote }}
+          name: {{ .Values.map.MAP_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_CERT_STORAGE_PATH | quote }}
+    - name: {{ .Values.map.MAP_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.map.LOCALHOST_MAP_STORAGE_PATH | quote }}
+---
+# Door adapter
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-ot-door-adapter
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-ot-door-adapter
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG }}
+      imagePullPolicy: Always
+      resources:
+        requests:
+          memory: "128Mi"
+          cpu: "0.1"
+        limits:
+          memory: "256Mi"
+          cpu: "0.25"
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: RMF_SERVER_URI
+          value: {{ .Values.global.RMF_SERVER_URI | quote }}
+        - name: DOOR_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.DOOR_ADAPTER_CONFIG_FILE | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          update-ca-certificates &&
+          /ros_entrypoint.sh
+          ros2 run cgh_door_adapter cgh_door_adapter --config_file $(DOOR_ADAPTER_CONFIG_FILE)
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_CERT_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_CERT_STORAGE_PATH | quote }}
+---
+---
+# Beacon adapter
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-ot-beacon-adapter
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-ot-beacon-adapter
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG }}
+      imagePullPolicy: Always
+      resources:
+        requests:
+          memory: "128Mi"
+          cpu: "0.1"
+        limits:
+          memory: "256Mi"
+          cpu: "0.25"
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: RMF_SERVER_URI
+          value: {{ .Values.global.RMF_SERVER_URI | quote }}
+        - name: BEACON_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.BEACON_ADAPTER_CONFIG_FILE | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          update-ca-certificates &&
+          /ros_entrypoint.sh
+          ros2 run cgh_beacon_adapter cgh_beacon_adapter --config_file $(BEACON_ADAPTER_CONFIG_FILE)
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_CERT_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_CERT_STORAGE_PATH | quote }}
+---
+# Lift adapter
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-ot-lift-adapter-lf001
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-ot-lift-adapter-lf001
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG }}
+      imagePullPolicy: Always
+      resources:
+        requests:
+          memory: "256Mi"
+          cpu: "0.2"
+        limits:
+          memory: "512Mi"
+          cpu: "0.5"
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: RMF_SERVER_URI
+          value: {{ .Values.global.RMF_SERVER_URI | quote }}
+        - name: LIFT_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.LIFT_ADAPTER_CONFIG_FILE | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          cp /opt/rmf/install/adapter_configs/*.py /opt/rmf/install/cgh_lift_adapter/lib/python3.10/site-packages/cgh_lift_adapter &
+          update-ca-certificates &&
+          /ros_entrypoint.sh
+          ros2 run cgh_lift_adapter cgh_lift_adapter -c $(LIFT_ADAPTER_CONFIG_FILE) -n cgh-mb-romi-lf001
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_CERT_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_CERT_STORAGE_PATH | quote }}
+
+---
+# Lift adapter
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-mc-lift-adapter-lf002
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-mc-lift-adapter-lf002
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG }}
+      imagePullPolicy: Always
+      resources:
+        requests:
+          memory: "256Mi"
+          cpu: "0.2"
+        limits:
+          memory: "512Mi"
+          cpu: "0.5"
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: RMF_SERVER_URI
+          value: {{ .Values.global.RMF_SERVER_URI | quote }}
+        - name: MC_LIFT_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.MC_LIFT_ADAPTER_CONFIG_FILE | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          cp /opt/rmf/install/adapter_configs/*.py /opt/rmf/install/cgh_lift_adapter/lib/python3.10/site-packages/cgh_lift_adapter &
+          update-ca-certificates &&
+          /ros_entrypoint.sh
+          ros2 run cgh_lift_adapter cgh_lift_adapter -c $(MC_LIFT_ADAPTER_CONFIG_FILE) -n cgh-mc-romi-lf002
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_CERT_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_RMF_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.RMF_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_CERT_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.RMF_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_RMF_STORAGE_PATH | quote }}
+
+---
+
+# Lift state machine
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: mc-lift-statemachine-lf002
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: mc-lift-statemachine-lf002
+      image: {{ .Values.builder_ns }}/lift-statemachine-lf001:prod-c488089
+      imagePullPolicy: Always
+      resources:
+        limits:
+          memory: "512Mi"
+          cpu: "0.5"
+      env:
+        - name: MC_LIFT_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.MC_LIFT_ADAPTER_CONFIG_FILE | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          cp /opt/rmf/install/adapter_configs/lift_state_machine.py /root/orio_sm/mqtt_state_machine & python3 mqtt_state_machine/lift_state_machine.py -c $(MC_LIFT_ADAPTER_CONFIG_FILE)
+      volumeMounts:
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+---
+
+
+# charging scheduler
+# apiVersion: v1
+# kind: Pod
+# namespace:
+# metadata:
+# name: rmf-ot-charging-schedule
+# spec:
+# restartPolicy: Always
+# hostNetwork: true
+# containers:
+#  - name: rmf-ot-charging-schedule
+#     image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG }}
+#     imagePullPolicy: Always
+#     resources:
+#       requests:
+#         memory: "128Mi"
+#         cpu: "0.1"
+#       limits:
+#         memory: "256Mi"
+#         cpu: "0.25"
+#     env:
+#      - name: RMF_USE_SIM_TIME
+#         value: {{ .Values.global.RMF_USE_SIM_TIME | quote }}
+#       - name: {{ .Values.global.DDS_ENV | quote }}
+#         value: {{ .Values.global.DDS_CONFIG | quote }}
+#       - name: ROS_DOMAIN_ID
+#         value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+#       - name: RMW_IMPLEMENTATION
+#         value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+#       - name: CHARGING_SCHEDULE_CONFIG_FILE
+#         value: {{ .Values.adapters.CHARGING_SCHEDULE_CONFIG_FILE | quote }}
+#     command: ["/bin/bash"]
+#     args:
+#       - -c
+#       - >
+#         /ros_entrypoint.sh
+#         ros2 run rmf_charging_schedule charging_schedule $(CHARGING_SCHEDULE_CONFIG_FILE) -z Asia/Singapore --ros-args
+#         -p use_sim_time:=$(RMF_USE_SIM_TIME)
+#     volumeMounts:
+#       - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+#         name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+#       - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+#         name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+# volumes:
+#   - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+#     configMap:
+#       name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+#   - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+#     hostPath:
+#       path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+# ---
+# Lift state machine
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: ot-lift-statemachine-lf001
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: ot-lift-statemachine-lf001
+      image: {{ .Values.builder_ns }}/lift-statemachine-lf001:prod-5e3467e
+      imagePullPolicy: Always
+      resources:
+        limits:
+          memory: "512Mi"
+          cpu: "0.5"
+      env:
+        - name: LIFT_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.LIFT_ADAPTER_CONFIG_FILE | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          python3 mqtt_state_machine/lift_state_machine.py -c $(LIFT_ADAPTER_CONFIG_FILE)
+      volumeMounts:
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+---
+#linen adapter
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-linen-adapter
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-linen-adapter
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG_MC_2 }}
+      imagePullPolicy: Always
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: RMF_SERVER_URI
+          value: {{ .Values.global.RMF_SERVER_URI | quote }}
+        - name: MIR_ADAPTER_LAUNCH_FILE
+          value: {{ .Values.adapters.MIR_ADAPTER_LAUNCH_FILE | quote }}
+        - name: MC_MIR_LINEN_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.MC_MIR_LINEN_ADAPTER_CONFIG_FILE | quote }}
+        - name: RMF_NAV_GRAPH_LINEN
+          value: {{ .Values.map.RMF_NAV_GRAPH_LINEN | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          update-ca-certificates &&
+          /ros_entrypoint.sh
+          ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir -c $(MC_MIR_LINEN_ADAPTER_CONFIG_FILE) -n $(RMF_NAV_GRAPH_LINEN) --ros-args -p server_uri:=$(RMF_SERVER_URI)
+          #ros2 topic echo /door_states
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_CERT_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.DEVTEST_RMF_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.RMF_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.map.POD_MAP_STORAGE_PATH | quote }}
+          name: {{ .Values.map.MAP_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_CERT_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.RMF_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_RMF_STORAGE_PATH | quote }}
+    - name: {{ .Values.map.MAP_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.map.LOCALHOST_MAP_STORAGE_PATH | quote }}
+
+---
+
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-prod-swisslog
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-prod-swisslog
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG_MC_2 }}
+      imagePullPolicy: Always
+      resources:
+        requests:
+          memory: "256Mi"
+          cpu: "0.2"
+        limits:
+          memory: "512Mi"
+          cpu: "0.5"
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMF_SERVER_URI
+          value: {{ .Values.global.RMF_SERVER_URI | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: SWISSLOG_READONLY_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.SWISSLOG_READONLY_ADAPTER_CONFIG_FILE | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          update-ca-certificates &&
+          /ros_entrypoint.sh
+          ros2 launch cgh cgh_read_only.launch.xml
+          #ros2 run cgh_mc_fleet_adapter_mir read_only_fleet_driver -c $(SWISSLOG_READONLY_ADAPTER_CONFIG_FILE)
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_CERT_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+#        - mountPath: {{ .Values.adapters.POD_RMF_STORAGE_PATH | quote }}
+#          name: {{ .Values.adapters.RMF_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_CERT_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.RMF_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_RMF_STORAGE_PATH | quote }}
+  tolerations:
+    - key: reserved
+      operator: Equal
+      value: rmf
+      effect: NoSchedule
+---
+
+# Dev & test pod
+apiVersion: v1
+kind: Pod
+namespace:
+metadata:
+  name: rmf-prod-cssd
+spec:
+  restartPolicy: Always
+  hostNetwork: true
+  containers:
+    - name: rmf-prod-cssd
+      image: {{ .Values.builder_ns }}/rmf-site:{{ .Values.edits.RMF_SITE_IMAGE_TAG_MC_2 }}
+      imagePullPolicy: Always
+      env:
+        - name: {{ .Values.global.DDS_ENV | quote }}
+          value: {{ .Values.global.DDS_CONFIG | quote }}
+        - name: ROS_DOMAIN_ID
+          value: {{ .Values.global.ROS_DOMAIN_ID | quote }}
+        - name: RMW_IMPLEMENTATION
+          value: {{ .Values.global.RMW_IMPLEMENTATION | quote }}
+        - name: RMF_SERVER_URI
+          value: {{ .Values.global.RMF_SERVER_URI | quote }}
+        - name: MIR_ADAPTER_LAUNCH_FILE
+          value: {{ .Values.adapters.MIR_ADAPTER_LAUNCH_FILE | quote }}
+        - name: MC_MIR_CLEAN_ADAPTER_CONFIG_FILE
+          value: {{ .Values.adapters.MC_MIR_CLEAN_ADAPTER_CONFIG_FILE | quote }}
+        - name: RMF_NAV_GRAPH_CSSD
+          value: {{ .Values.map.RMF_NAV_GRAPH_CSSD | quote }}
+      command: ["/bin/bash"]
+      args:
+        - -c
+        - >
+          update-ca-certificates &&
+          /ros_entrypoint.sh
+          ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir -c $(MC_MIR_CLEAN_ADAPTER_CONFIG_FILE) -n $(RMF_NAV_GRAPH_CSSD) --ros-args -p server_uri:=$(RMF_SERVER_URI)
+          #ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir -c $(MC_MIR_CLEAN_ADAPTER_CONFIG_FILE) -n /opt/rmf/install/cgh_maps/share/cgh/mir_nav.yaml --ros-args -p server_uri:=$(RMF_SERVER_URI)
+      volumeMounts:
+        - mountPath: {{ .Values.global.DDS_CONFIG_MOUNTPATH | quote }}
+          name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.POD_CERT_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.adapters.DEVTEST_RMF_STORAGE_PATH | quote }}
+          name: {{ .Values.adapters.RMF_CONFIG_VOLUME | quote }}
+        - mountPath: {{ .Values.map.POD_MAP_STORAGE_PATH | quote }}
+          name: {{ .Values.map.MAP_CONFIG_VOLUME | quote }}
+  volumes:
+    - name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+      configMap:
+        name: {{ .Values.global.DDS_CONFIG_VOLUME | quote }}
+    - name: {{ .Values.adapters.ADAPTER_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.CA_CERT_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_CERT_STORAGE_PATH | quote }}
+    - name: {{ .Values.adapters.RMF_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.adapters.LOCALHOST_RMF_STORAGE_PATH | quote }}
+    - name: {{ .Values.map.MAP_CONFIG_VOLUME | quote }}
+      hostPath:
+        path: {{ .Values.map.LOCALHOST_MAP_STORAGE_PATH | quote }}
+---

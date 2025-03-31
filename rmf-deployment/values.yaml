@@ -1,0 +1,74 @@
+replicas: 1
+registryUrl: CGHROMIVPAPP03.shses.shs.com.sg:5000
+builder_ns: CGHROMIVPAPP03.shses.shs.com.sg:5000/prod
+common_ns: CGHROMIVPAPP03.shses.shs.com.sg:5000/common
+hostName: cghromivplb00.shses.shs.com.sg
+
+global:
+  ROS_DOMAIN_ID: 15
+  DDS_CONFIG_MOUNTPATH: /etc/cyclonedds
+  DDS_CONFIG_VOLUME: cyclonedds-configmap
+  DDS_ENV: CYCLONEDDS_URI
+  DDS_CONFIG: /etc/cyclonedds/cyclonedds.xml
+  RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+
+  RMF_USE_SIM_TIME: "false"
+  RMF_BIDDING_TIME_WINDOW: "2.0"
+  RMF_TRAJECTORY_VISUALIZER_LEVEL_NAME: "CSSD_OT-B1"
+  RMF_FAILOVER_MODE: "false"
+  RMF_SERVER_URI: "ws://localhost:8000/_internal"
+
+map:
+  LOCALHOST_MAP_STORAGE_PATH: "/romih_t1/etc/rmf/maps/cgh"
+  MAP_CONFIG_VOLUME: map-configmap
+  POD_MAP_STORAGE_PATH: "/opt/rmf/install/cgh_maps/share/cgh"
+  ## Edits may happen here:
+  RMF_BUILDING_MAP: "/opt/rmf/install/cgh_maps/share/cgh/cgh_deploy.building.yaml"
+  RMF_NAV_GRAPH_OT: "/opt/rmf/install/cgh_maps/share/cgh/ot_mir_nav.yaml"
+  RMF_NAV_GRAPH_LINEN: "/opt/rmf/install/cgh_maps/share/cgh/mc_mir_linen_nav.yaml"
+  RMF_NAV_GRAPH_CSSD: "/opt/rmf/install/cgh_maps/share/cgh/mc_mir_cssd_nav.yaml"
+  #RMF_NAV_GRAPH_CSSD: ""
+  #RMF_BUILDING_MAP: "/opt/rmf/install/cgh_maps/share/cgh_maps/cgh/cgh_deploy.building.yaml"
+  #RMF_NAV_GRAPH_OT: "/opt/rmf/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/0.yaml"
+
+adapters:
+  LOCALHOST_CERT_STORAGE_PATH: "/romih_t1/etc/ssl_certs/ca_cert.crt"
+  POD_CERT_STORAGE_PATH: "/usr/local/share/ca-certificates/ca_cert.crt"
+  CA_CERT_CONFIG_VOLUME: ca-cert
+  LOCALHOST_ADAPTER_CONFIG_STORAGE_PATH: "/romih_t1/etc/rmf/adapter_configs"
+  POD_ADAPTER_CONFIG_STORAGE_PATH: "/opt/rmf/install/adapter_configs"
+  POD_LOG_STORAGE_PATH: "/rmf_logs"
+  POD_LOG_VOLUME: rmf-logvolume
+  ADAPTER_CONFIG_VOLUME: adapter-configmap
+  NAV_GRAPH_FILE_PATH: "/opt/rmf/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/0.yaml"
+  ## Edits may happen here:
+  MIR_ADAPTER_CONFIG_FILE: "/opt/rmf/install/adapter_configs/ot_mir_config.yaml"
+  MC_MIR_CLEAN_ADAPTER_CONFIG_FILE: "/opt/rmf/install/adapter_configs/mc_mir_clean_config.yaml"
+  MC_MIR_LINEN_ADAPTER_CONFIG_FILE: "/opt/rmf/install/adapter_configs/mc_mir_linen_config.yaml"
+  #MC_MIR_CSSD_ADAPTER_CONFIG_FILE: ""
+  DOOR_ADAPTER_CONFIG_FILE: "/opt/rmf/install/adapter_configs/ot_door_adapter_config.yaml"
+  LIFT_ADAPTER_CONFIG_FILE: "/opt/rmf/install/adapter_configs/ot_lift_adapter_config.yaml"
+  MC_LIFT_ADAPTER_CONFIG_FILE: "/opt/rmf/install/adapter_configs/mc_lift_adapter_config.yaml"
+  BEACON_ADAPTER_CONFIG_FILE: "/opt/rmf/install/adapter_configs/ot_beacon_adapter_config.yaml"
+  CHARGING_SCHEDULE_CONFIG_FILE: "/opt/rmf/install/adapter_configs/ot_mir_charging_schedule.yaml"
+  RMF_CONFIG_VOLUME: rmf-configmap
+  LOCALHOST_RMF_STORAGE_PATH: "/romih_t1/opt/rmf/rmf"
+  POD_RMF_STORAGE_PATH: "/opt/rmf"
+  DEVTEST_RMF_STORAGE_PATH: "/opt/rmf"
+  LOCALHOST_RMF_LOG_STORAGE_PATH: "/romih_t3/logs"
+
+edits:
+  DASHBOARD_IMAGE_TAG: "f604ab51"
+  #DASHBOARD_IMAGE_TAG: "db4feb0f"
+  #DASHBOARD_IMAGE_TAG: "prod-64d46fe"
+
+  API_SERVER_IMAGE_TAG: "31e18210"
+  #API_SERVER_IMAGE_TAG: "db4feb0f"
+  #API_SERVER_IMAGE_TAG: "prod-64d46fe"
+
+  RMF_WEB_SCAS_IMAGE_TAG: "d2f9fce"
+  RMF_SITE_IMAGE_TAG: "prod-cdc8d2b"
+  RMF_SITE_IMAGE_TAG_MC_1: "c62abaa" #MC december 2024 version with websocket issues
+  RMF_SITE_IMAGE_TAG_MC_2: "prod-6d502c3" # mc 25 version with websocker issues and trajectory solved
+  RMF_IMAGE_TAG: "prod-cdc8d2b"
+  DEVTEST_POD_IMAGE_TAG: "prod-cdc8d2b"

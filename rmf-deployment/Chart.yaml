@@ -1,0 +1,8 @@
+apiVersion: v2
+name: rmf-deployment
+description: Helm Chart for a demo RMF deployment fro CGH
+version: 1.0.1
+appVersion: 1.0.1
+maintainers:
+  - name: Akash
+    email: aroboticist@intrinsic.ai

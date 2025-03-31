@@ -9,26 +9,31 @@ node_names:
 conversions:
   reference_coordinates:
     CSSD_OT-L3:
-      rmf: [[14.35, -35.42], # Exit_CR
-            [45.63, -36.00], # Fire_Case_1
-            [69.3, -37.67], # PACU
-            [101.71, -14.95]] # DSOT
-
-      mir: [[52.187, 130.064], # Exit_CR
-            [51.540, 97.070], # Fire_Case_1
-            [49.918, 71.763], # PACU
-            [73.505, 38.147]] # DSOT
+      rmf: [[148.017, -51.308], # SCM-C
+            [181.439, -73.662], # Beacon_1
+            [208.700, -51.234], # PACU_a
+            [243.671, -30.502]] # DSOT
+      # rmf: [
+      #      [152.17, -41.83],   # SCM-C
+      #      [185.85, -79.53],   # Beacon_1
+      #      [214.92, -41.73],   # PACU_a
+      #      [251.07, -8.02]     # DSOT
+      #     ]
+      mir: [[53.572, 130.778], # SCM-C
+            [31.625, 99.175], # Beacon_1
+            [53.543, 71.850], # PACU_a
+            [73.492, 38.150]] # DSOT
 
     CSSD_OT-B1:
-      rmf: [[54.2322, -32.5952], # CSSD_Lift_Lobby_1
-            [54.2012, -31.5708], # CSSD_Lift_Lobby_2
-            [55.5981, -29.2115], # CSSD_Sterile_Zone_1
-            [55.6291, -25.3001]] # CSSD_Sterile_Zone_5
+      rmf: [[192.266, -49.608], # CSSD_Lift_Lobby_1
+            [192.233, -48.499], # CSSD_Lift_Lobby_2
+            [193.678, -45.911], # CSSD_Sterile_Zone_1
+            [193.678, -40.903]] # CSSD_Sterile_Zone_5
 
-      mir: [[10.650, 8.603], # CSSD_Lift_Lobby_1
-            [10.650, 9.635], # CSSD_Lift_Lobby_2
-            [11.944, 12.126], # CSSD_Sterile_Zone_1
-            [11.944, 16.179]] # CSSD_Sterile_Zone_5
+      mir: [[10.858, 8.649], # CSSD_Lift_Lobby_1
+            [10.860, 9.768], # CSSD_Lift_Lobby_2
+            [11.857, 12.124], # CSSD_Sterile_Zone_1
+            [12.106, 16.955]] # CSSD_Sterile_Zone_5
 
   # RMF to MIR map names
   maps:
@@ -116,7 +121,7 @@ rmf_fleet:
     delivery: True
     clean: False
   finishing_request: "charge" # [park, charge, nothing]
-  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
+  actions: ["ot_delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
   reassign_task_interval: 300 # seconds, specify how often a task reassignment should be triggered in the fleet
   robots:
     mir001:
@@ -128,11 +133,12 @@ rmf_fleet:
         user: "application/json"
         password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
     mir002:
-      charger: "24V_Charger_3"
+      charger: "24V_Charger_2"
       max_merge_waypoint_distance: 0.25
       max_merge_lane_distance: 1.0
       mir_config:
         base_url: "https://mir002/api/v2.0.0/"
+       #base_url: "https://mir005/api/v2.0.0/"
         user: "application/json"
         password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
     mir003:
