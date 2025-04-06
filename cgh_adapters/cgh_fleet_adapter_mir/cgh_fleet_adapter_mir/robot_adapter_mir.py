@@ -1158,7 +1158,7 @@ class RobotAdapterMiR:
         task_id = self.update_handle.more().current_task_id()
 
         # If custom delivery pickup
-        if category == 'delivery_pickup':
+        if category == 'ot_delivery_pickup':
             cart_id = description.get('cart_id')
             pickup_lot = description.get('pickup_lot')
             if cart_id is None or pickup_lot is None:
@@ -1279,7 +1279,7 @@ class RobotAdapterMiR:
             f'[{self.name}] New pickup requested for cart [{cart_id}]')
 
         # If A to B delivery
-        if pickup_type == 'delivery_pickup':
+        if pickup_type == 'ot_delivery_pickup':
             self.pickup = Pickup(
                 state=PickupState.AT_PICKUP,
                 type=pickup_type,
@@ -1859,7 +1859,7 @@ class RobotAdapterMiR:
 
                 pickup_place = ''
                 delivery_type = ''
-                if pickup_type == 'delivery_pickup':
+                if pickup_type == 'ot_delivery_pickup':
                     delivery_type = 'a 1:1'
                     pickup_lot = pickup.pickup_points[0]
                     pickup_place = f'Lot [{pickup_lot}]'
@@ -1960,7 +1960,7 @@ class RobotAdapterMiR:
                 ori_diff = diff
                 localize_pos = pos_name
         return localize_pos
-    
+
     def wrap_in_180(self, ang):
         while ang > 180:
             ang -= 360
