@@ -38,7 +38,6 @@ class Mission:
         self.queue_id = queue_id
         self.start_time = start_time
 
-
 @dataclass
 class Pickup:
     state: PickupState
@@ -47,6 +46,9 @@ class Pickup:
     execution: Any
     mission: Mission
     latching: bool
+    retry_docking: int = 0
+    retry_pickup: int = 0
+    docked_status: str = None
 
 
 @dataclass
@@ -87,11 +89,12 @@ class CartDelivery(MirAction):
         self.dock_to_cart_mission = self.action_config['missions']['dock_to_cart']
         self.pickup_mission = self.action_config['missions']['pickup']
         self.dropoff_mission = self.action_config['missions']['dropoff']
-        self.exit_mission = self.action_config['missions']['exit_lot']
+        self.exit_mission = self.action_config['missions']['exit_lot'] # Used for "Error" behaviours
         self.footprint_mission = self.action_config['missions'].get('update_footprint')  # Optional
 
         # Initialize cart marker type
         self.cart_marker_type_guid = self.api.docking_offsets_guid_get(self.action_config['marker_types']['cart'])
+        # self.robot_marker_type_guid = self.api.docking_offsets_guid_get(self.action_config['marker_types']['robot'])
 
         # Store the params for latching and rfid scanning
         self.scan_plc = self.action_config['scan_plc']
@@ -122,6 +125,37 @@ class CartDelivery(MirAction):
     def perform_action(self, category, description, execution):
         # Check that the perform action category matches
         match category:
+            case 'double-compose-delivery':
+                # Check if the robot's latch is currently open
+                if self.is_latch_open():
+                    # Latch is open, unable to perform pickup
+                    self.node.get_logger().info(f'Robot [{self.name}] latch is open, unable to perform pickup, cancelling task...')
+                    task_id = self.update_handle.more().current_task_id()
+                    self.cancel_task()
+                    # Publish alert to inform users that robot cannot perform pickup
+                    with self.alert:
+                        self.alert = self.publish_alert(
+                            task_id=task_id,
+                            title='Task cancelled alert',
+                            subtitle=f'Robot [{self.name}] latch is open.',
+                            message=f'Requested robot [{self.name}] to pick up ' + \
+                                    f'cart but robot\'s latch is currently open' + \
+                                    f'. Cancelling task, please resubmit again ' + \
+                                    'after checking that latch is closed.',
+                            tier=Alert.TIER_ERROR
+                        )
+                    return
+
+                self.node.get_logger().info(f'New pickup requested for robot [{self.name}]')
+                # FIXME: we need to ensure that pickup_lot is present
+                self.pickup = Pickup(
+                    state=PickupState.AT_PICKUP,
+                    pickup_lots=[description.get('pickup_lot', '')],  # TODO(XY): Allow multiple pickups?
+                    cart_id=description.get('cart_id'),
+                    execution=execution,
+                    mission=None,
+                    latching=False
+                )
             case 'delivery_pickup':
                 # Check if the robot's latch is currently open
                 if self.is_latch_open():
@@ -185,6 +219,7 @@ class CartDelivery(MirAction):
         self.node.get_logger().debug(f'PickupState: {pickup.state.name}')
         match pickup.state:
             case PickupState.AT_PICKUP:
+                pickup.docked_status = None
                 # Send rmf_dock_to_cart mission
                 assert self.dock_to_cart_mission is not None
                 current_wp_name = pickup.pickup_lots[0]
@@ -194,6 +229,7 @@ class CartDelivery(MirAction):
                     self.cancel_task()
                     pickup.state = PickupState.TASK_CANCELLED
                     return
+                self.node.get_logger().info(f'MiR Shelf Position [{mir_pos}] found on robot [{self.name}]')
                 cart_marker_guid = mir_pos['guid']
                 cart_marker_param = self.api.get_mission_params_with_value(self.dock_to_cart_mission, 'docking', 'cart_marker', cart_marker_guid)
                 marker_type_param = self.api.get_mission_params_with_value(self.dock_to_cart_mission, 'docking', 'cart_marker_type', self.cart_marker_type_guid)
@@ -217,6 +253,13 @@ class CartDelivery(MirAction):
                 # Mission completed, move onto the next state
                 if self.api.mission_completed(pickup.mission.queue_id):
                     self.node.get_logger().info(f'Robot [{self.name}] dock to cart mission {pickup.mission.queue_id} completed or timed out.')
+                    # check the status of the mission if it is 'Done' or 'Aborted', this should still be the latest mission, which would be the docking to shelf 
+                    mission_status = self.api.mission_queue_id_get(pickup.mission.queue_id)
+                    if 'state' in mission_status:
+                        pickup.docked_status = mission_status['state']
+                        self.node.get_logger().info(f'Dock to cart mission status = {pickup.docked_status}')
+
+                    pickup.old_dock_mission_id = pickup.mission.queue_id
                     pickup.mission = None
                     pickup.state = PickupState.DOCK_COMPLETED
                     return
@@ -238,9 +281,42 @@ class CartDelivery(MirAction):
 
             case PickupState.DOCK_COMPLETED:
                 # Check if robot docked under a cart successfully
+                cart_check = 0
                 cart_check = self.is_under_cart()
+                # print the scanned cart ID  
+                self.node.get_logger().info(f'Robot at pickup point [{self.pickup.pickup_lots[0]}], cart ID: [{cart_check}] was scanned...')
+
+                # Check the status of the docking mission that was just finished, if the docking mission is not completed properly
+                # The mission would most likely fail here if there is no cart to be found
+                # If the cart is moved away duing the docking mission, the mission can be excuted and the docking mission can be done successfully, therefore we need the next check
+                if pickup.docked_status != 'Done':
+                    self.node.get_logger().info(f'Dock to cart mission status is not "Done", dock to cart mission was was unsucessful...')
+                    pickup.mission = None  # Explicitly reset mission
+
+                    if pickup.retry_docking < self.max_retries:
+                        # increase the docking retry counter
+                        pickup.retry_docking += 1
+                        self.node.get_logger().info(f"Retrying Docking... [Retry Number: {pickup.retry_docking} / Max Retries: {self.max_retries}]")
+                        pickup.state = PickupState.AT_PICKUP
+                        return
+                    else:
+                        pickup_lot = pickup.pickup_lots[0]
+                        pickup.retry_docking = 0
+                        self.alert = self.publish_alert(
+                            task_id=task_id,
+                            title='Missing Alert: Docking Failed',
+                            subtitle=f'No RFID cart detected in lot {pickup_lot}',
+                            message=f'Please make sure that the correct RFID cart ' + \
+                                    f'is present and aligned properly in the lot before ' + \
+                                    f'resuming the task.',
+                            tier=Alert.TIER_WARNING
+                        )
+                        pickup.state = PickupState.WARNING_ALERT_PUBLISHED
+                        return
+                        
+                # If successfully docked under cart, send pickup mission
+                # Docking mission should always work unless the cart is moved away suddnely, therefore cart check is an additional check to make sure that the cart is above the robot
                 if cart_check:
-                    # If successfully docked under cart, send pickup mission
                     assert self.pickup_mission is not None
                     mission_queue_id = self.api.queue_mission_by_name(self.pickup_mission)
                     if not mission_queue_id:
@@ -250,8 +326,9 @@ class CartDelivery(MirAction):
                     pickup.mission = Mission(mission_queue_id, now)
                     pickup.latching = True
                     pickup.cart_id = cart_check
-                    self.node.get_logger().info(f'Robot [{self.name}] found cart [{cart_check}], pickup mission requested with mission queue id {mission_queue_id}')
+                    self.node.get_logger().info(f'Robot [{self.name}] found cart at [{self.pickup.pickup_lots[0]}], pickup mission requested with mission queue id {mission_queue_id}')
                     pickup.state = PickupState.PICKUP_REQUESTED
+                    return
                 else:
                     # If cart is missing, publish an alert
                     self.node.get_logger().info(
@@ -272,16 +349,58 @@ class CartDelivery(MirAction):
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
 
             case PickupState.PICKUP_REQUESTED:
-                # Pickup mission completed
-                if self.api.mission_completed(pickup.mission.queue_id):
+                # Reset the dock mission status after the dock completed step, so that there wont be false positives =
+                pickup.docked_status = None
+
+                mission_status = self.api.mission_queue_id_get(pickup.mission.queue_id)
+                if 'state' in mission_status:
+                    pickup_status = mission_status['state']
+                    self.node.get_logger().info(f'Pickup mission status = {pickup_status}')
+                
+                if pickup_status in ['Aborted', 'Failed']:
+                    # Likely the robot is in the lot and needs to come out of the lot before restarting the mission
+                    self.node.get_logger().info(f'Robot [{self.name}] found cart at [{self.pickup.pickup_lots[0]}], pickup mission FAILED')
+                    self.exit_lot()
+                    pickup.mission = None  # Explicitly reset mission
+
+                    if pickup.retry_pickup < self.max_retries:
+                        # increase the pickup retry counter
+                        pickup.retry_pickup += 1
+                        self.node.get_logger().info(f"Retrying Pickup... [Retry Number: {pickup.retry_pickup} / Max Retries: {self.max_retries}]")
+                        pickup.state = PickupState.AT_PICKUP
+                        return
+                
+                    pickup_lot = pickup.pickup_lots[0]
+                    pickup.retry_pickup = 0
+                    self.alert = self.publish_alert(
+                        task_id=task_id,
+                        title='Missing alert: Pickup Failed',
+                        subtitle=f'Cart detected but is unable to pick up the cart at [{pickup_lot}]',
+                        message=f'Please realign the cart before ' + \
+                                f'resuming the task.',
+                        tier=Alert.TIER_WARNING
+                    )
+                    pickup.state = PickupState.WARNING_ALERT_PUBLISHED
+                    return  
+
+                if pickup_status == 'Done':
+                    self.node.get_logger().info(f'Robot [{self.name}] found cart at [{self.pickup.pickup_lots[0]}], pickup mission SUCCESS')
                     pickup.state = PickupState.PICKUP_SUCCESS
                     pickup.mission = None
                     pickup.latching = False
-
+                    return
+            
+                # old check for pickup mission completed, now we check the state of the misison instead "done, aborted, failed, executing"
+                #if self.api.mission_completed(pickup.mission.queue_id):
+                #    self.node.get_logger().info(f'Robot [{self.name}] found cart at [{self.pickup.pickup_lots[0]}], pickup mission SUCCESS')
+                #   pickup.state = PickupState.PICKUP_SUCCESS
+                #    pickup.mission = None
+                #    pickup.latching = False
+               
             case PickupState.PICKUP_SUCCESS:
                 # Correct ID, we can end the delivery now
                 self.node.get_logger().info(f'Robot [{self.name}] successfully received cart, exiting lot with cart and ending mission')
-                self.exit_lot()
+                # self.exit_lot()
                 if pickup.execution is not None:
                     pickup.execution.finished()
                 return True
@@ -359,6 +478,8 @@ class CartDelivery(MirAction):
                     return
 
             case PickupState.TASK_CANCELLED:
+                # reset here, again to prevent false positives from docking status 
+                pickup.docked_status = None
                 self.node.get_logger().info(f'Robot [{self.name}] is in pickup cancelled state.')
                 # If some MiR mission is in progress, we abort it unless it is latching
                 if pickup.mission and not self.api.mission_completed(pickup.mission.queue_id):
@@ -458,8 +579,9 @@ class CartDelivery(MirAction):
         if self.is_latch_open():
             self.node.get_logger().info(f'Robot [{self.name}] detected to have latch open, dropping off cart...')
             self.dropoff = Dropoff(
-                execution=None,
-                mission_queue_id=None)
+                    execution=execution,
+                    mission=None
+                )
             # Dropoff mission will take care of the lot exit, so we can return here
             return
         # If robot is under a cart, exit lot
