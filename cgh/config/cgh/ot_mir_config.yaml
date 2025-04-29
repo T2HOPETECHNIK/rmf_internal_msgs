@@ -1,0 +1,191 @@
+# To init the ROS2 node names used in the script
+node_names:
+  robot_command_handle: "rmf_mir_fleet_command_handler"
+  fleet_state_publisher: "rmf_mir_fleet_state_publisher"
+  rmf_fleet_adapter: "CGHDeliveryAdapter"
+
+
+# Conversions between RMF data and MiR data
+conversions:
+  reference_coordinates:
+    CSSD_OT-L3:
+      rmf: [[14.35, -35.42], # Exit_CR
+            [45.63, -36.00], # Fire_Case_1
+            [69.3, -37.67], # PACU
+            [101.71, -14.95]] # DSOT
+
+      mir: [[52.187, 130.064], # Exit_CR
+            [51.540, 97.070], # Fire_Case_1
+            [49.918, 71.763], # PACU
+            [73.505, 38.147]] # DSOT
+
+    CSSD_OT-B1:
+      rmf: [[54.2322, -32.5952], # CSSD_Lift_Lobby_1
+            [54.2012, -31.5708], # CSSD_Lift_Lobby_2
+            [55.5981, -29.2115], # CSSD_Sterile_Zone_1
+            [55.6291, -25.3001]] # CSSD_Sterile_Zone_5
+
+      mir: [[10.650, 8.603], # CSSD_Lift_Lobby_1
+            [10.650, 9.635], # CSSD_Lift_Lobby_2
+            [11.944, 12.126], # CSSD_Sterile_Zone_1
+            [11.944, 16.179]] # CSSD_Sterile_Zone_5
+
+  # RMF to MIR map names
+  maps:
+    CSSD_OT-L3: "CGH MOT Level 3"
+    CSSD_OT-B1: "CGH MOT Basement 1"
+
+  missions:
+    move: "rmf_move" # This mission must be predefined
+    dock_and_charge: "rmf_dock_and_charge" # This mission must be predefined
+    localize: "rmf_localize"
+    dock_to_cart: "rmf_dock_to_cart"
+    pickup: "rmf_pickup_cart"
+    dropoff: "rmf_dropoff_cart"
+    exit_lot: "rmf_exit_lot"
+    go_to: "rmf_move_to_position"
+    check_footprint: "rmf_update_footprint"
+    cart_footprint: "rmf_cart_footprint"
+
+  lift_positions:
+    cgh-mb-romi-lf001:
+      CSSD_OT-B1:
+        name: "CSSD_B1_to_L3_Lift"
+        lift_pos: [3.013, 2.466]
+        localize:
+          CSSD_L3_to_B1_Lift:
+            orientation: 90
+          CSSD_B1_to_L3_Lift:
+            orientation: -90
+        rotation: 90 # rotation from L3
+        tolerance: 1.0
+      CSSD_OT-L3:
+        name: "MOT_L3_to_B1_Lift"
+        lift_pos: [49.062, 95.853]
+        localize:
+          MOT_B1_to_L3_Lift:
+            orientation: -180
+          MOT_L3_to_B1_Lift:
+            orientation: 0
+        rotation: -90 # rotation from B1
+        tolerance: 1.0
+
+  cart:
+    scan: 20 # for scanning cart RFID
+    type: "register" # [register, io]
+    latch: 8
+    unlatch: 7
+    latching: 14
+
+  footprints:
+    robot: "CGH MIR200"
+    cart: "HostShelfCart850"
+
+# RMF Fleet parameters
+rmf_fleet:
+  name: "mir"
+  strict_lanes:
+    - ["B1_Lift_PreEntry", "CSSD_B1_to_L3_Lift"]
+    - ["L3_Lift_Entry", "MOT_L3_to_B1_Lift"]
+  limits:
+    linear: [0.7, 0.3] # velocity, acceleration
+    angular: [1.0, 0.45]
+  profile: # Robot profile is modelled as a circle
+    footprint: 0.25
+    vicinity: 0.25
+  reversible: False
+  battery_system:
+    voltage: 24.0
+    capacity: 40.0
+    charging_current: 26.4
+  mechanical_system:
+    mass: 80.0
+    moment_of_inertia: 20.0
+    friction_coefficient: 0.20
+  ambient_system:
+    power: 20.0
+  tool_system:
+    power: 650.0
+  recharge_threshold: 0.35
+  recharge_soc: 0.75
+  account_for_battery_drain: True
+  max_delay: 300.0
+  publish_fleet_state: 1.0 # Publish frequency (Hz) for the fleet state
+  task_capabilities: # Specify the types of RMF Tasks that robots in this fleet are capable of performing
+    loop: True
+    delivery: True
+    clean: False
+  finishing_request: "charge" # [park, charge, nothing]
+  actions: ["delivery_pickup", "delivery_sequential_lot_pickup", "delivery_area_pickup", "delivery_dropoff", "dropoff_if_carrying_payload"]
+  reassign_task_interval: 300 # seconds, specify how often a task reassignment should be triggered in the fleet
+  robots:
+    mir001:
+     #charger: "SCM_Parking_1"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "https://mir001/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
+    mir002:
+          ##charger: "24V_Charger_1"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "https://mir002/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
+    mir003:
+       #charger: "24V_Charger_2"
+      max_merge_waypoint_distance: 0.25
+      max_merge_lane_distance: 1.0
+      mir_config:
+        base_url: "https://mir003/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic YXBpOjcxMTc1YjE3NGM0NDVmMjg1Y2ZkYWE0NzIxM2U0MjI4MTJhMDlkYjZlY2M5YWQ4ZWY2YmQ5NGEwNTA4ZjRlZjc="
+
+  robot_state_update_frequency: 1
+  debug: False
+
+  # Trigger lane closure when a waypoint is occupied by X number of robots
+  lane_closures:
+    OT_L3_deconfliction:
+      target_wp: "L3_lift_lobby"
+      target_wp_map: "CSSD_OT-L3"
+      lane_entry_wp: "L3_lift_lobby_queue"
+      lane_exit_wp: "L3_lift_lobby_wait"
+      robot_limit: 2 # no. of robots
+      threshold: 3.0 # metres
+
+  # area_threshold_m: 3.0 # metres
+  # robot_limit: 2 # robots
+  # target_wp: "L3_lift_lobby"
+  # target_wp_map: "CSSD_OT-L3"
+  # lane_entry_wp: "L3_lift_lobby_queue"
+  # lane_exit_wp: "L3_lift_lobby_wait"
+
+# Delivery configuration
+rmf_delivery:
+  latch_timeout: 15 # seconds, maximum duration allowed for pickup mission, otherwise we say latching failed
+  search_timeout: 60 # seconds, duration to keep trying to pick up the cart. Successful missions complete in 30-50 seconds
+  wait_timeout: 300 # seconds, duration to wait till manual intervention
+  zones:
+    # RMF waypoint names
+    L3_SCM: ["SCM-A",
+             "SCM-B",
+             "SCM-C"]
+    B1_CSSD_Sterile: ["CSSD_Sterile_Zone-1",
+                      "CSSD_Sterile_Zone-2",
+                      "CSSD_Sterile_Zone-3",
+                      "CSSD_Sterile_Zone-4",
+                      "CSSD_Sterile_Zone-5"]
+  cart_assignment:
+    SCM:
+      start: 101
+      end: 199
+    CSSD:
+      start: 201
+      end: 299
+  retries: 10
+  replan: 1 # number of replans allowed before sending an alert to the web to seek human intervention to remove obstacles
+  rmf_update_footprint: False # whether RMF tracks robot mission and updates footprint

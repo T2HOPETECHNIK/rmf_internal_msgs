@@ -1,0 +1,108 @@
+coordinate_system: reference_image
+crowd_sim:
+  agent_groups:
+    - {agents_name: [], agents_number: 0, group_id: 0, profile_selector: external_agent, state_selector: external_static, x: 0, y: 0}
+  agent_profiles:
+    - {ORCA_tau: 1, ORCA_tauObst: 0.40000000000000002, class: 1, max_accel: 0, max_angle_vel: 0, max_neighbors: 10, max_speed: 0, name: external_agent, neighbor_dist: 5, obstacle_set: 1, pref_speed: 0, r: 0.25}
+  enable: 0
+  goal_sets: []
+  model_types: []
+  obstacle_set: {class: 1, file_name: L1_navmesh.nav, type: nav_mesh}
+  states:
+    - {final: 1, goal_set: -1, name: external_static, navmesh_file_name: ""}
+  transitions: []
+  update_time_step: 0.10000000000000001
+graphs:
+  {}
+levels:
+  L1:
+    drawing:
+      filename: host_office.png
+    elevation: 0
+    fiducials:
+      - [339.34399999999999, 407.221, bottom_right]
+      - [352.17200000000003, 35.926000000000002, top_right]
+      - [25.774000000000001, 241.172, side_left]
+    lanes:
+      - [2, 3, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [2, 6, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [3, 7, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [5, 4, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [4, 3, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [3, 8, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [8, 5, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [10, 9, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [3, 11, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [11, 10, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [10, 12, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [12, 13, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+    layers:
+      {}
+    measurements:
+      - [0, 1, {distance: [3, 4.5800000000000001]}]
+    vertices:
+      - [110.15600000000001, 168.68600000000001, 0, ""]
+      - [177.83500000000001, 254.78999999999999, 0, ""]
+      - [88.941000000000003, 184.745, 0, host_1A, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [159.79599999999999, 238.25, 0, host_1B_Pickup, {pickup_dispenser: [1, host_1B]}]
+      - [290.86799999999999, 274.73500000000001, 0, elevator_exit_L1, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"L1_ElevatorPos\", \"end_waypoint\": \"L1_ElevatorExit\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"exit_lift_L1\"}"]}]
+      - [291.96600000000001, 313.25, 0, elevator_L1, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"L1_ElevatorEntry\", \"end_waypoint\": \"L1_ElevatorPos\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_L1\"}"], lift_cabin: [1, clean_lift]}]
+      - [74.689999999999998, 204.93299999999999, 0, host_lot_1A, {dock_name: [1, ""]}]
+      - [152.32599999999999, 293.88299999999998, 0, host_1B, {dock_name: [1, ""], dropoff_ingestor: [1, host_1C]}]
+      - [292.91399999999999, 271.81999999999999, 0, elevator_entry_L1]
+      - [203.37200000000001, 220.72499999999999, 0, host_1C, {dock_name: [1, ""], dropoff_ingestor: [1, host_1C]}]
+      - [204.03800000000001, 249.505, 0, host_1C_Pickup, {pickup_dispenser: [1, host_1C]}]
+      - [181.767, 243.839, 0, L1_Pixel]
+      - [249.14400000000001, 261.11700000000002, 0, host_1D_Pickup]
+      - [248.999, 297.99700000000001, 0, host_1D]
+  L2:
+    drawing:
+      filename: host_office.png
+    elevation: 0
+    fiducials:
+      - [24.797999999999998, 239.917, side_left]
+      - [351.85700000000003, 36.662999999999997, top_right]
+      - [341.62099999999998, 414.90100000000001, bottom_right]
+    lanes:
+      - [0, 1, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [2, 1, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [5, 0, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [2, 6, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [1, 7, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [7, 5, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 0], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+    layers:
+      {}
+    measurements:
+      - [3, 4, {distance: [3, 5.46]}]
+    vertices:
+      - [291.95999999999998, 356.78399999999999, 0, elevator_exit_L2, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"L2_ElevatorPos\", \"end_waypoint\": \"L2_ElevatorExit\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"exit_lift_L2\"}"]}]
+      - [158.64599999999999, 239.452, 0, host_2B]
+      - [89.061000000000007, 183.90899999999999, 0, host_2A]
+      - [104.441, 172.04900000000001, 0, ""]
+      - [172.184, 257.89499999999998, 0, ""]
+      - [291.99400000000003, 316.92399999999998, 0, elevator_L2, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"L2_ElevatorEntry\", \"end_waypoint\": \"L2_ElevatorPos\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"enter_lift_L2\"}"], lift_cabin: [1, lift_1]}]
+      - [73.960999999999999, 206.90700000000001, 0, host_lot_2A, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"host_2A\", \"end_waypoint\": \"host_lot_2A\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"dropoff_2A\"}"]}]
+      - [289.97199999999998, 359.01299999999998, 0, elevator_entry_L2]
+lifts:
+  clean_lift:
+    depth: 2
+    doors:
+      name:
+        door_type: 2
+        motion_axis_orientation: 0
+        width: 1
+        x: 0
+        y: -1
+    highest_floor: L2
+    initial_floor_name: L1
+    level_doors:
+      L1: [name]
+      L2: [name]
+    lowest_floor: L1
+    plugins: true
+    reference_floor_name: L2
+    width: 2
+    x: 291.95800000000003
+    y: 315.86599999999999
+    yaw: 0
+name: mir_host_office

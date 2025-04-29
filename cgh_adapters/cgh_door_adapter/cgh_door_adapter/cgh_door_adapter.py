@@ -17,6 +17,7 @@ class Door:
         self.id = id
         self.door_mode = DoorMode.MODE_CLOSED
         self.open_door = False
+        self.check_status = False
         self.door_close_feature = door_close_feature
         self.door_signal_period = door_signal_period
 
@@ -143,3 +144,4 @@ def main(argv=sys.argv):
 
 if __name__ == '__main__':
     main(sys.argv)
+

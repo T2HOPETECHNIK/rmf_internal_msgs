@@ -113,8 +113,9 @@ class MilkrunDelivery(MirAction):
                 )
                 # We'll need to publish an alert to begin the waiting
                 msg = Alert()
-                msg.id = datetime.datetime.now().strftime(
-                    "alert-%Y-%m-%d-%H-%M-%S")
+                msg.id = datetime.datetime.now().strftime(f"alert-{self.name}-%Y-%m-%d-%H-%M-%S-%f")[:-3]
+
+                #msg.id = datetime.datetime.now().strftime("alert-%Y-%m-%d-%H-%M-%S-%f")[:-3]
                 msg.title = f'Robot [{self.name}] has begun waiting at ' + \
                             f'{location}.'
                 msg.display = False
@@ -159,8 +160,9 @@ class MilkrunDelivery(MirAction):
                 # to let users know to collect all their items
                 if end_collection:
                     msg = Alert()
-                    msg.id = datetime.datetime.now().strftime(
-                        "alert-%Y-%m-%d-%H-%M-%S")
+                    msg.id = datetime.datetime.now().strftime(f"alert-{self.name}-%Y-%m-%d-%H-%M-%S-%f")[:-3]
+
+                    #msg.id = datetime.datetime.now().strftime("alert-%Y-%m-%d-%H-%M-%S-%f")[:-3]
                     msg.title = f'Pickup alert'
                     msg.subtitle = \
                         f'Robot [{self.name}] has reached {location}.'
@@ -168,8 +170,9 @@ class MilkrunDelivery(MirAction):
                         f'Robot [{self.name}] has reached the end ' + \
                         f'collection point [{location}], please remove all ' + \
                         f'remaining items in the cart.'
-                    msg.display = True
+                    msg.display = False
                     msg.tier = Alert.TIER_INFO
+                    
                     # let the end_collection point wait for a response to check if items are collected
                     msg.responses_available = ['success', 'fail']
                     msg.alert_parameters = []
@@ -368,8 +371,9 @@ class MilkrunDelivery(MirAction):
                 # We publish a new Alert to check whether all deliveries
                 # for this task have been completed
                 msg = Alert()
-                msg.id = datetime.datetime.now().strftime(
-                    "alert-%Y-%m-%d-%H-%M-%S")
+                msg.id = datetime.datetime.now().strftime(f"alert-{self.name}-%Y-%m-%d-%H-%M-%S-%f")[:-3]
+
+                #msg.id = datetime.datetime.now().strftime("alert-%Y-%m-%d-%H-%M-%S-%f")[:-3]
                 msg.title = "Robot is at final location, checking if all items have been delivered"
                 msg.display = False
                 msg.tier = Alert.TIER_INFO
@@ -415,3 +419,4 @@ class MilkrunDelivery(MirAction):
         except Exception as err:
             print(f"Other  error: {err}")
             return None
+
