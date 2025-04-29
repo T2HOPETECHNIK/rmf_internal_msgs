@@ -1,0 +1,13 @@
+# ----------------------------------
+# TO BE UPLOADED TO SPECIFIC BEACON
+# ----------------------------------
+beacon:
+  name: "cgh-mb-romi-be001"
+  level: "CSSD_OT-L3"  # level on which this beacon is installed
+  mqtt:
+    server_url: "localhost"
+    user: "orio"
+    password: "oriopw"
+    beacon_request_topic: "cgh/cgh-mb-romi-be001/toggle_beacon_topic"
+    beacon_response_topic: "cgh/cgh-mb-romi-be001/beacon_status_topic"
+  dry_run: False # if running without connecting to GPIO chip

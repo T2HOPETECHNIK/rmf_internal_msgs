@@ -64,9 +64,8 @@ class MirStatus:
 
 
 class MirAPI:
-    def __init__(self, name, prefix, headers, conversions, rmf_missions, timeout=10.0, debug=False):
+    def __init__(self, prefix, headers, conversions, rmf_missions, timeout=10.0, debug=False):
         #HTTP connection
-        self.name = name
         self.prefix =  prefix
         self.debug = False
         self.headers = headers
@@ -142,7 +141,6 @@ class MirAPI:
         self.dropoff_mission: str | None = make_optional_mission('dropoff')
         self.exit_mission: str | None = make_optional_mission('exit_lot')
         self.footprint_mission: str | None = make_optional_mission('check_footprint')
-        self.cart_footprint_mission: str | None = make_optional_mission('cart_footprint')
         self.go_to: str | None = make_optional_mission('go_to')
 
         if self.localize_mission is not None:
@@ -329,16 +327,17 @@ class MirAPI:
             mission_params = end_param
         return self.queue_mission_by_name(mission_name, mission_params)
 
-    def localize(self, map, estimate, index, position_name):
+    def localize(self, map, estimate, index):
         if self.localize_mission is None:
             raise Exception(
                 'The fleet was not configured with a localize mission'
             )
 
-        if position_name is None:
-            raise Exception('No localize position name provided!')
-        ic(f'[{self.name}] Retrieving position [{position_name}] from MiR')
-
+        if index is not None:
+            position_name = f'cgh_1810_localize_{index}'
+        else:
+            p = estimate
+            position_name = f'cgh_1810_localize_{map}_{p[0]:.2f}_{p[1]:.2f}'
         mir_map = self.map_conversions.rmf_to_mir[map]
         map_id = self.known_maps[mir_map]
         position_guid = self.get_position_guid(position_name, map_id, estimate)
@@ -349,8 +348,6 @@ class MirAPI:
             if param.get('input_name') == LocalizationParamPosition:
                 param['value'] = position_guid
 
-        ic(f'[{self.name}] Localizing robot to position [{position_name}]')
-
         return self.queue_mission_by_name(
             self.localize_mission,
             mission_params=mission_params
@@ -358,12 +355,10 @@ class MirAPI:
 
 
     def get_position_guid(self, name, map_id, location):
-        if not name:
-            return None
         attempts = 0
         max_attempts = 10
-        while attempts < max_attempts:
-            attempts += 1
+        while True:
+            attempts +=1
             if attempts >= max_attempts:
                 print(
                     f'Too many attempts [{max_attempts}] to set a localization '
@@ -386,31 +381,24 @@ class MirAPI:
                 return True
 
             if position is None:
-                ic(f'[{self.name}] No position named [{name}] found on MiR, attempting to post...')
                 # The position does not exist so we need to create a new one
                 position_guid = self.positions_post(name, map_id, location)
                 if position_guid is not None:
-                    ic(f'[{self.name}] Successfully created position [{name}] on MiR with coordinates {location}')
                     return position_guid
                 # For some reason posting the new position failed. Maybe there
                 # was a timeout or an argument error. We will update the known
                 # positions and retry this loop.
-                ic(f'[{self.name}] Failed to create position [{name}] on MiR with coordinates {location}')
                 self.update_known_positions()
+            elif not position_matches(position):
+                if self.positions_put(position['guid'], name, map_id, location):
+                    return position['guid']
             else:
                 return position['guid']
-        if attempts >= max_attempts:
-            print(
-                f'Too many attempts [{max_attempts}] to set a localization '
-                'position.'
-            )
-            return None
 
 
     def queue_mission_by_name(self, mission_name, mission_params=None):
         mir_mission = self.known_missions.get(mission_name)
         if mir_mission is None:
-            ic(f'[{self.name}]: mir_mission name [{mission_name}] was not found in known missions')
             return None
         mission_guid = mir_mission['guid']
         mission_description = None
@@ -424,16 +412,8 @@ class MirAPI:
             }
 
         response = self.mission_queue_post(mission_guid, mission_description)
-        if response is None:
-            ic(f'[{self.name}]: response from mission_queue_post is None')
+        if response is None or 'id' not in response:
             return None
-        elif 'id' not in response:
-            ic(f'[{self.name}]: id not in response from mission_queue_post')
-            ic(f'[{self.name}]: response was {response}')
-            return None
-        # if response is None or 'id' not in response:
-        #     print(f'response from mission_queue_post ')
-        #     return None
         mission_queue_id = response['id']
         return mission_queue_id
 
@@ -1072,8 +1052,3 @@ class MirAPI:
                                                        'footprint',
                                                        ft_guid)
         return self.queue_mission_by_name(self.footprint_mission, ft_params)
-
-    def update_cart_footprint(self):
-        if not self.connected:
-            return None
-        return self.queue_mission_by_name(self.cart_footprint_mission)

@@ -84,6 +84,7 @@ class CartDelivery(MirAction):
         self.dropoff: Dropoff = None
         self.search_timeout = self.action_config.get('search_timeout', 60)  # seconds
         self.wait_timeout = self.action_config.get('wait_timeout', 300) # seconds
+        self.max_retries = self.action_config.get('max_retries', 5) # Number of Retries for Pickup
 
         # Store the mission names to be used during the action
         self.dock_to_cart_mission = self.action_config['missions']['dock_to_cart']
@@ -142,6 +143,7 @@ class CartDelivery(MirAction):
                                     f'cart but robot\'s latch is currently open' + \
                                     f'. Cancelling task, please resubmit again ' + \
                                     'after checking that latch is closed.',
+                            display=False,
                             tier=Alert.TIER_ERROR
                         )
                     return
@@ -173,6 +175,7 @@ class CartDelivery(MirAction):
                                     f'cart but robot\'s latch is currently open' + \
                                     f'. Cancelling task, please resubmit again ' + \
                                     'after checking that latch is closed.',
+                            display=False,
                             tier=Alert.TIER_ERROR
                         )
                     return
@@ -332,22 +335,36 @@ class CartDelivery(MirAction):
                 else:
                     # If cart is missing, publish an alert
                     self.node.get_logger().info(
-                        f'Robot [{self.name}] was unable to dock under any '
+                        f'Robot [{self.name}] was docked but was not u under any '
                         f'carts, publishing alert. Please check that cart is '
                         f'present before resuming task.'
                     )
+                    
+                    # If somehow the dock to cart mission works then since
+                    if pickup.docked_status == 'Done':
+                        self.exit_lot()                        
+                    
+                    if pickup.retry_pickup < self.max_retries:
+                        # increase the pickup retry counter
+                        pickup.retry_pickup += 1
+                        self.node.get_logger().info(f"Retrying Pickup... [Retry Number: {pickup.retry_pickup} / Max Retries: {self.max_retries}]")
+                        pickup.state = PickupState.AT_PICKUP
+                        return
+                    
                     pickup_lot = pickup.pickup_lots[0]
+                    pickup.retry_pickup = 0
                     self.alert = self.publish_alert(
                         task_id=task_id,
-                        title='Missing alert',
-                        subtitle=f'No cart detected in lot {pickup_lot}',
-                        message=f'Please make sure that the correct cart ' + \
-                                f'is present and aligned properly before ' + \
+                        title='Missing alert: Pickup Failed',
+                        subtitle=f'No cart detected above the Robot in lot {pickup_lot}',
+                        message=f'Please make sure that the correct cart type is in the lot and ' + \
+                                f'is not moved during the docking sequence before ' + \
                                 f'resuming the task.',
                         tier=Alert.TIER_WARNING
                     )
                     pickup.state = PickupState.WARNING_ALERT_PUBLISHED
-
+                    return
+            
             case PickupState.PICKUP_REQUESTED:
                 # Reset the dock mission status after the dock completed step, so that there wont be false positives =
                 pickup.docked_status = None
@@ -454,6 +471,7 @@ class CartDelivery(MirAction):
                                     f'but did not receive any user response' + \
                                     f' in time, task is automatically ' + \
                                     f'cancelled.',
+                            display=False,
                             tier=Alert.TIER_ERROR,
                             id=alert.id
                         )

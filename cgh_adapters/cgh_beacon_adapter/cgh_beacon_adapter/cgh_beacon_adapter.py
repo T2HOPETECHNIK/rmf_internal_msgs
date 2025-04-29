@@ -23,7 +23,7 @@ class BeaconAdapter(Node):
         self.fleet_states_topic = config_yaml['robot_pos_sub']['topic']
 
         # Publisher for beacon updates, used in the client API
-        update_pub = self.create_publisher(BeaconState, '/beacon_state', 10)
+        update_pub = self.create_publisher(BeaconState, '/beacon_state', 100)
 
         # Set up beacon API
         self.api = BeaconClientAPI(config_yaml, update_pub)
@@ -34,7 +34,7 @@ class BeaconAdapter(Node):
             FleetState,
             self.fleet_states_topic,
             self.fleet_states_cb,
-            10)
+            100)
 
     def fleet_states_cb(self, msg: FleetState):
         for robot in msg.robots:
