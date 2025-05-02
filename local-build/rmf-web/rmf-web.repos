@@ -1,0 +1,5 @@
+repositories:
+  rmf-web:
+    type: git
+    url: https://github.com/T2HOPETECHNIK/snw-rmf-web.git
+    version: deploy/hammer-humble

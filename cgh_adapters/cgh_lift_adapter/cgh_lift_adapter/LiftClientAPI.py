@@ -35,7 +35,7 @@ class LiftAPI:
     # The constructor accepts a safe loaded YAMLObject, which should
     # contain all information that is required to run any of these API calls.
     def __init__(self, config: YAMLObject, logger: RcutilsLogger):
-        self.name = 'cgh_lift_adapter'
+        self.name = config['lift']['name']
         self.config = config
         self.logger = logger
         self.timeout = 10.0

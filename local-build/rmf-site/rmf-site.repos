@@ -1,0 +1,5 @@
+repositories:
+  cgh:
+    type: git
+    url: git@github.com:T2HOPETECHNIK/SNW-CGH.git
+    version: cgh/deploy

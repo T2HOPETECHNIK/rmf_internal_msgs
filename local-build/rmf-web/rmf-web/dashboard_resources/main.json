@@ -1,0 +1,55 @@
+{
+    "dispensers":{},
+    "robots":{
+        "mir":{
+            "icons":{
+                "mir":"/mirRobot.png"
+            },
+            "scale": 0.0053
+        }
+    },
+    "logos":{
+        "headerLogo":{
+            "icons":{
+                "headerLogo":"/CGH_logo_keyline-WhiteText.png"
+            }
+        }
+    },
+    "defaultZoom": 5.0,
+    "defaultRobotZoom": 50.0,
+    "attributionPrefix": "CGH Support: 6850 4455",
+    "pickupZones": ["L3_SCM", "B1_CSSD"],
+    "cartIds": ["CSSD1", "CSSD2", "CSSD3", "CSSD4", "CSSD5", "CSSD6", "CSSD7", "CSSD8", "CSSD9", "CSSD10",
+                "CSSD11", "CSSD12", "CSSD13", "CSSD14", "CSSD15", "CSSD16", "CSSD17", "CSSD18", "CSSD19", "CSSD20",
+                "CSSD21", "CSSD22", "CSSD23", "CSSD24",
+                "SCM1", "SCM2", "SCM3", "SCM4", "SCM5", "SCM6", "SCM7", "SCM8"],
+    "loggedInDisplayLevel": "CGH",
+    "helpLink": "https://edocs.cgh.shs.com.sg/Operating%20Theatre/For%20OT%20staff/[Intrinsic%2020240105]%20CGH%20Training%20Slides.pdf",
+    "allowedTasks": [
+        {
+          "task_definition_id": "double-compose-delivery",
+          "display_name": "Linen delivery"
+        },
+        {
+          "task_definition_id": "delivery_pickup"
+        },
+        {
+          "task_definition_id": "delivery_sequential_lot_pickup"
+        },
+        {
+          "task_definition_id": "delivery_area_pickup"
+        },
+        {
+          "task_definition_id": "patrol"
+        },
+        {
+          "task_definition_id": "custom_compose"
+        },
+        {
+          "task_definition_id": "single_pickup_multi_dropoff"
+        },
+        {
+          "task_definition_id": "multi_pickup_single_dropoff"
+        }
+    ]
+}

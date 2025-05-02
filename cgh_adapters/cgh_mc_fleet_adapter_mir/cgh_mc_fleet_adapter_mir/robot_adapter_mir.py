@@ -363,6 +363,7 @@ class RobotAdapterMiR:
                     message=f'Please check and make sure that the robot\'s ' + \
                             f'surrounding is clear and/or there is nothing ' + \
                             f'blocking its dropoff point.',
+                    display=False,
                     tier=Alert.TIER_WARNING,
                     id=id
                 )

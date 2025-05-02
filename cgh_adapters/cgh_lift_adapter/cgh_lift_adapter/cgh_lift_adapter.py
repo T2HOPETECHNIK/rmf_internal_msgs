@@ -38,7 +38,8 @@ from .LiftClientAPI import LiftAPI
 
 class CGHLiftAdapter(Node):
     def __init__(self, args, config: YAMLObject):
-        super().__init__('cgh_lift_adapter')
+        node_name = f'ttsh_lift_adapter_{args.name}'.replace("-", "_")
+        super().__init__(node_name)
 
         self.lift_name = args.name
         self.lift_config = config
