@@ -14,7 +14,7 @@ WORKDIR /opt/rmf
 RUN echo ${NETRC} > /root/.netrc
 
 # copy rmf source repos
-COPY rmf-src src
+COPY local-build/rmf/rmf-src src
 
 RUN rosdep update --rosdistro $ROS_DISTRO
 RUN rosdep install --from-paths src --ignore-src --rosdistro $ROS_DISTRO \
