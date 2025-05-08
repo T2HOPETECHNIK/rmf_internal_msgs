@@ -6,6 +6,7 @@ on:
       
   pull_request:
     branches: [ 'cgh/deploy' ]
+    types: [closed]
 
   schedule:
     - cron: "0 0 * * *"
