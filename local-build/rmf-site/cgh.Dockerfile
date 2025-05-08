@@ -9,15 +9,14 @@ RUN mkdir -p /opt/rmf/src/cgh_door_adapter
 RUN mkdir -p /opt/rmf/src/cgh_lift_adapter
 RUN mkdir -p /opt/rmf/src/cgh_fleet_adapter_mir
 
-COPY rmf-site-src/cgh/cgh /opt/rmf/src/cgh
-COPY rmf-site-src/cgh/cgh_maps /opt/rmf/src/cgh_maps
-COPY rmf-site-src/cgh/cgh_adapters/cgh_beacon_adapter /opt/rmf/src/cgh_beacon_adapter
-COPY rmf-site-src/cgh/cgh_adapters/cgh_door_adapter /opt/rmf/src/cgh_door_adapter
-COPY rmf-site-src/cgh/cgh_adapters/cgh_lift_adapter /opt/rmf/src/cgh_lift_adapter
-COPY rmf-site-src/cgh/cgh_adapters/cgh_mc_fleet_adapter_mir /opt/rmf/src/cgh_mc_fleet_adapter_mir
-COPY rmf-site-src/cgh/cgh_adapters/cgh_fleet_adapter_mir_actions /opt/rmf/src/cgh_fleet_adapter_mir_actions
-COPY rmf-site-src/cgh/cgh_adapters/cgh_fleet_adapter_mir_tasks /opt/rmf/src/cgh_fleet_adapter_mir_tasks
-
+COPY /local-build/rmf-site/rmf-site-src/cgh/cgh /opt/rmf/src/cgh
+COPY /local-build/rmf-site/rmf-site-src/cgh/cgh_maps /opt/rmf/src/cgh_maps
+COPY /local-build/rmf-site/rmf-site-src/cgh/cgh_adapters/cgh_beacon_adapter /opt/rmf/src/cgh_beacon_adapter
+COPY /local-build/rmf-site/rmf-site-src/cgh/cgh_adapters/cgh_door_adapter /opt/rmf/src/cgh_door_adapter
+COPY /local-build/rmf-site/rmf-site-src/cgh/cgh_adapters/cgh_lift_adapter /opt/rmf/src/cgh_lift_adapter
+COPY /local-build/rmf-site/rmf-site-src/cgh/cgh_adapters/cgh_mc_fleet_adapter_mir /opt/rmf/src/cgh_mc_fleet_adapter_mir
+COPY /local-build/rmf-site/rmf-site-src/cgh/cgh_adapters/cgh_fleet_adapter_mir_actions /opt/rmf/src/cgh_fleet_adapter_mir_actions
+COPY /local-build/rmf-site/rmf-site-src/cgh/cgh_adapters/cgh_fleet_adapter_mir_tasks /opt/rmf/src/cgh_fleet_adapter_mir_tasks
 
 SHELL ["bash", "-c"]
 

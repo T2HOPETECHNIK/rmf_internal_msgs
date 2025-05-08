@@ -15,7 +15,7 @@ WORKDIR /opt/rmf
 RUN echo ${NETRC} > /root/.netrc
 
 # copy rmf messages repos
-COPY rmf-src/rmf/*_msgs src/rmf
+COPY local-build/rmf/rmf-src/rmf/*_msgs src/rmf
 
 RUN rosdep update --rosdistro $ROS_DISTRO
 RUN rosdep install --from-paths src --ignore-src --rosdistro $ROS_DISTRO \
@@ -39,7 +39,7 @@ RUN . /opt/ros/$ROS_DISTRO/setup.sh \
 RUN sed -i '$isource "/opt/rmf/install/setup.bash"' /ros_entrypoint.sh
 
 # copy rmf-web source files
-COPY rmf-web-src src
+COPY local-build/rmf-web/rmf-web-src src
 
 RUN apt-get update && apt-get install -y python3-venv
 

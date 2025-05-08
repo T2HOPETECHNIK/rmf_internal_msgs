@@ -1,8 +1,12 @@
 repositories:
   rmf-web:
     type: git
-    url: https://github.com/open-rmf/rmf-web.git
-    version: deploy/hammer
+    url: git@github.com:T2HOPETECHNIK/snw-rmf-web.git
+    version: zac/merged-mc-ot-task-forms
+  smart_cart_api_server:
+    type: git
+    url: git@github.com:T2HOPETECHNIK/snw-scas.git
+    version: deploy/cgh
   rmf/ament_cmake_catch2:
     type: git
     url: https://github.com/open-rmf/ament_cmake_catch2.git
@@ -26,11 +30,11 @@ repositories:
   rmf/rmf_internal_msgs:
     type: git
     url: https://github.com/open-rmf/rmf_internal_msgs.git
-    version: fd124ad
+    version: e3f2dc6
   rmf/rmf_ros2:
     type: git
-    url: https://github.com/open-rmf/rmf_ros2
-    version: xiyu/strict_lanes_and_release_lift_timeout
+    url: git@github.com:T2HOPETECHNIK/rmf_ros2.git
+    version: cgh_ot_main
   rmf/rmf_task:
     type: git
     url: https://github.com/open-rmf/rmf_task.git

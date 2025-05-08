@@ -37,35 +37,9 @@ As we are currently undergoing active development for the deployment, it is enco
    **OT deployment**
    ```bash
    cd ~/cgh_ws/src
-   git clone https://github.com/OpenSourceRobotics/romih-production-cgh.git -b cgh/deploy
+   git clone git@github.com:T2HOPETECHNIK/SNW-CGH.git -b cgh/deploy
    cd ~/cgh_ws
-   vcs import src < romih-production-cgh/ot.repos
-   ```
-
-   **MC deployment**
-   ```bash
-   cd ~/cgh_ws/src
-   git clone https://github.com/OpenSourceRobotics/romih-production-cgh.git -b cgh/deploy
-   cd ~/cgh_ws
-   vcs import src < romih-production-cgh/mc.repos
-   ```
-
-   **Simulation (Humble)**
-   ```bash
-   cd ~/cgh_ws/src
-   git clone https://github.com/OpenSourceRobotics/romih-production-cgh.git -b cgh/deploy
-   cd ~/cgh_ws
-   vcs import src < romih-production-cgh/sim_humble.repos
-   ```
-
-   **Simulation (Jazzy)**
-
-   If you are running Ubuntu 24.04 Noble + ROS 2 Jazzy built RMF from source (all `main` branches), you may run the simulation with a different set of RMF repos:
-   ```bash
-   cd ~/cgh_ws/src
-   git clone https://github.com/OpenSourceRobotics/romih-production-cgh.git -b cgh/deploy
-   cd ~/cgh_ws
-   vcs import src < romih-production-cgh/sim.repos
+   vcs import src < SNW-CGH/ot.repos
    ```
 
 3. Build

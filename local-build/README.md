@@ -3,7 +3,7 @@
 use the `temp/staging/local-build` branch
 ### build rosdep-builder and rmf image using:
 ```
-cd ~/SNW-CGH/rmf
+cd ~/SNW-CGH/local-build/rmf
 docker build -t builder-rosdep:latest -f builder-rosdep.Dockerfile .
 mkdir rmf-src && vcs import rmf-src < rmf.repos
 #### Temp fix for the fleet adpater for the websocket issues 
@@ -14,10 +14,11 @@ docker build --no-cache=true -t rmf:latest -f rmf.Dockerfile .
 ```
 ### build rmf-site image using:
 ```
-cd ~/SNW-CGH/rmf-site
+cd ~/SNW-CGH/local-build/rmf-site
 mkdir -p rmf-site-src && vcs import rmf-site-src < rmf-site.repos
 cp source/read_only_config.yaml rmf-site-src/cgh/cgh/config/cgh/read_only_config.yaml
-docker build --no-cache=true -t rmf-site:latest -f cgh.Dockerfile .
+cd ../..
+docker build --no-cache=true -t rmf-site:latest -f local-build/rmf-site/cgh.Dockerfile .
 
 ```
 ### Tag and save docker image if needed using:
@@ -30,17 +31,15 @@ docker save -o rmf-site.tar rmf-site:$new_tag # saves the tar file in the curren
 ### build builder-rmf-web image using:
 ```
 cd ~/SNW-CGH/rmf-web
-mkdir rmf-src && vcs import rmf-src < ~/SNW-CGH/rmf/rmf.repos
+
 ```
 Clone snw-rmf-web into rmf-web-src and rename as rmf-web
 Update the resources like images and logos under /rmf-web/dashboard_resources and task definition ids if needed
 ```
-mkdir rmf-web-src && cd rmf-web-src
-cd rmf-web-src
-git clone git@github.com:T2HOPETECHNIK/snw-rmf-web.git # checkout the branch that the image needs to be built
-git checkout $branch_name
-mv snw-rmf-web rmf-web
-docker build --no-cache=true -t builder-rmf-web:$commit_hash -f builder-rmf-web.Dockerfile .
+mkdir rmf-web-src
+mkdir rmf-web-src && vcs import rmf-web-src < rmf-web.repos
+cd ../..
+docker build --no-cache=true -t builder-rmf-web:latest -f local-build/rmf-web/builder-rmf-web.Dockerfile .
 ```
 
 ### build rmf-web-dashboard image using:
@@ -51,7 +50,7 @@ Update the following according to your setup:
 - keycloak config if needed
 
 ```
-docker build --no-cache=true -t rmf-web-dashboard:$Date -f rmf-web-dashboard.Dockerfile .
+docker build --no-cache=true -t rmf-web-dashboard:latest -f local-build/rmf-web/rmf-web-dashboard.Dockerfile .
 ```
 
 ### build rmf-web-rmf-server image using:

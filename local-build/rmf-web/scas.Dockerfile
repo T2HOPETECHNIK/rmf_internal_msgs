@@ -4,7 +4,7 @@ RUN apt update && apt install -y python3 git curl
 RUN curl -sSL https://install.python-poetry.org | python3 -
 ENV PATH=/root/.local/bin:$PATH
 
-COPY ./snw-scas/ /build
+COPY local-build/rmf-web/rmf-web-src/smart_cart_api_server/ /build
 
 RUN cd /build && poetry build -fwheel
 

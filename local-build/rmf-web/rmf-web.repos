@@ -1,5 +1,10 @@
 repositories:
   rmf-web:
     type: git
-    url: https://github.com/T2HOPETECHNIK/snw-rmf-web.git
-    version: deploy/hammer-humble
+    url: git@github.com:T2HOPETECHNIK/snw-rmf-web.git
+    version: zac/merged-mc-ot-task-forms
+
+  smart_cart_api_server:
+    type: git
+    url: git@github.com:T2HOPETECHNIK/snw-scas.git
+    version: deploy/cgh

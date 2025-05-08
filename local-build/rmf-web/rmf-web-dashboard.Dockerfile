@@ -19,7 +19,7 @@ ARG REACT_APP_KEYCLOAK_CONFIG='{"realm": "rmf-web", "clientId": "dashboard", "ur
 SHELL ["bash", "-c"]
 
 RUN mkdir /opt/rmf/src/rmf-web/packages/dashboard/src/assets/resources
-COPY rmf-web/dashboard_resources/* /opt/rmf/src/rmf-web/packages/dashboard/src/assets/resources/
+COPY /local-build/rmf-web/rmf-web/dashboard_resources/* /opt/rmf/src/rmf-web/packages/dashboard/src/assets/resources/
 
 RUN . /opt/rmf/install/setup.bash 
 
