@@ -258,10 +258,12 @@ class CartDelivery(MirAction):
                     self.node.get_logger().info(f'Robot [{self.name}] dock to cart mission {pickup.mission.queue_id} completed or timed out.')
                     # check the status of the mission if it is 'Done' or 'Aborted', this should still be the latest mission, which would be the docking to shelf 
                     mission_status = self.api.mission_queue_id_get(pickup.mission.queue_id)
-                    if 'state' in mission_status:
-                        pickup.docked_status = mission_status['state']
-                        self.node.get_logger().info(f'Dock to cart mission status = {pickup.docked_status}')
-
+                    if mission_status is not None:
+                        if 'state' in mission_status:
+                            pickup.docked_status = mission_status['state']
+                            self.node.get_logger().info(f'Dock to cart mission status = {pickup.docked_status}')
+                    else: 
+                        self.node.get_logger().info("Mission status is none")
                     pickup.old_dock_mission_id = pickup.mission.queue_id
                     pickup.mission = None
                     pickup.state = PickupState.DOCK_COMPLETED
@@ -370,6 +372,10 @@ class CartDelivery(MirAction):
                 pickup.docked_status = None
 
                 mission_status = self.api.mission_queue_id_get(pickup.mission.queue_id)
+                
+                if mission_status is None:
+                    return
+                
                 if 'state' in mission_status:
                     pickup_status = mission_status['state']
                     self.node.get_logger().info(f'Pickup mission status = {pickup_status}')
