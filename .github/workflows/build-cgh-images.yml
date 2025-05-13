@@ -2,7 +2,7 @@ name: Build cgh docker images
 
 on:
   push:
-    branches: ['cgh/deploy', 'SC2-462-CGH-lift-reached-destination-but-did-not-exit'] 
+    branches: ['cgh/deploy', 'SC2-491-Fix-git-hub-action-login-issue'] 
       
   pull_request:
     branches: [ 'cgh/deploy' ]
@@ -31,12 +31,7 @@ jobs:
     - name: Get short git commit SHA
       id: vars
       run: echo "git_sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_ENV    
-
-    #- name: Log in to Docker Hub
-    #  uses: docker/login-action@v3
-    #  with:
-    #      username: hopetechnik
-    #      password: Hope@608614
+ 
     # Step 1: Build rosdep 
     - run: docker build --no-cache=true -t builder-rosdep:latest -f local-build/rmf/builder-rosdep.Dockerfile .
     # Step 2: Build ros core 
@@ -55,8 +50,8 @@ jobs:
     # Step 4: Build RMF web api server  
     - run: mkdir -p local-build/rmf-web/rmf-web-src 
     - run: vcs import local-build/rmf-web/rmf-web-src < local-build/rmf-web/rmf-web.repos
-    - run: docker build --no-cache=true -t rmf-webapi-cgh:latest -f local-build/rmf-web/builder-rmf-web.Dockerfile .
-    - run: docker tag rmf-webapi-cgh:latest hopetechnik/rmf-webapi-cgh:${{ env.git_sha_short }}
+    - run: docker build --no-cache=true -t builder-rmf-web:latest -f local-build/rmf-web/builder-rmf-web.Dockerfile .
+
     # Step 5: Build rmf web dashboard 
     - run: docker build --no-cache=true -t rmf-web-dashboard-cgh:latest -f local-build/rmf-web/rmf-web-dashboard.Dockerfile .
     - run: docker tag rmf-web-dashboard-cgh:latest hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
@@ -68,11 +63,22 @@ jobs:
     - run: docker tag rmf-web-scas:latest hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
     
     # Step 8: Push to docker hub 
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: hopetechnik
+        password: Hope@608614
+
     - run: docker push hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     - run: docker push hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
     - run: docker push hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
     - run: docker push hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
     - run: docker push hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+    - run: docker rmi hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
+    - run: docker rmi hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+    - run: docker rmi hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+    - run: docker rmi hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
+    - run: docker rmi hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
 
     #- name: Clone T2HOPETECHNIK/SNW-CGH PRIVATE repository
     #  uses: GuillaumeFalourd/clone-github-repo-action@main
