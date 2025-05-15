@@ -21,12 +21,12 @@ repositories:
     version: f230e69
   rmf/rmf_internal_msgs:
     type: git
-    url: https://github.com/open-rmf/rmf_internal_msgs.git
-    version: e3f2dc6
+    url: git@github.com:T2HOPETECHNIK/rmf_internal_msgs.git
+    version: 703c624
   rmf/rmf_ros2:
     type: git
     url: git@github.com:T2HOPETECHNIK/rmf_ros2.git
-    version: d780117
+    version: f237d37
   rmf/rmf_task:
     type: git
     url: https://github.com/open-rmf/rmf_task.git

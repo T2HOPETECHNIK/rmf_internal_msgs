@@ -73,12 +73,14 @@ jobs:
     - run: docker push hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
     - run: docker push hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
     - run: docker push hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
+    # Step 9: Peforming cleanup in the local docker hub store  
     - run: docker push hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
     - run: docker rmi hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     - run: docker rmi hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
     - run: docker rmi hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
     - run: docker rmi hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
     - run: docker rmi hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+    - run: docker system prune
 
     #- name: Clone T2HOPETECHNIK/SNW-CGH PRIVATE repository
     #  uses: GuillaumeFalourd/clone-github-repo-action@main
