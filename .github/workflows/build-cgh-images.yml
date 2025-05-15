@@ -2,7 +2,7 @@ name: Build cgh docker images
 
 on:
   push:
-    branches: ['cgh/deploy', 'SC2-491-Fix-git-hub-action-login-issue'] 
+    branches: ['cgh/deploy'] 
       
   pull_request:
     branches: [ 'cgh/deploy' ]
@@ -80,7 +80,7 @@ jobs:
     - run: docker rmi hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
     - run: docker rmi hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
     - run: docker rmi hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
-    - run: docker system prune
+    - run: docker system prune -f
 
     #- name: Clone T2HOPETECHNIK/SNW-CGH PRIVATE repository
     #  uses: GuillaumeFalourd/clone-github-repo-action@main
