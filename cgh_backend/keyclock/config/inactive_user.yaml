@@ -2,10 +2,10 @@
 inactiveUser:
   name: "Inactive User Handle"
   keycloak:
-    client_id: "admin-cli"
-    client_secret: "a66644f6-b32a-43b4-bd14-7d10b59b256f"
-    realm: "master"
+    client_id: "inactive_user_manager"
+    client_secret: "dab51ff9-e5c7-4484-b673-c0e28794fad9"
+    realm: "rmf-web"
     base_url: "http://localhost:8080/auth"
-  deleteUser: false #delete user now 
-  inactive_days: 30
-  duration: 24 #hr 
+  deleteUser: true #delete user now
+  inactive_days: 90
+  duration: 24 #hr
