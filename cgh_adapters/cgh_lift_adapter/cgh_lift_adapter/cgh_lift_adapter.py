@@ -30,7 +30,7 @@ from rclpy.qos import QoSHistoryPolicy as History
 from rclpy.qos import QoSDurabilityPolicy as Durability
 from rclpy.qos import QoSReliabilityPolicy as Reliability
 from rmf_lift_msgs.msg import LiftState, LiftRequest
-
+from rmf_fleet_msgs.msg import EmergencySignal
 from std_msgs.msg import Bool
 
 from .LiftClientAPI import LiftAPI
@@ -81,7 +81,7 @@ class CGHLiftAdapter(Node):
             self.lift_request_callback,
             qos_profile=transient_qos)
         self.fire_alarm_pub = self.create_publisher(
-            Bool,
+            EmergencySignal,
             'fire_alarm_trigger',
             qos_profile=qos_profile_system_default)
         self.update_timer = self.create_timer(0.5, self.update_callback)
@@ -144,8 +144,8 @@ class CGHLiftAdapter(Node):
         new_state.current_mode = current_mode
         # Fire alarm toggle
         if current_mode == LiftState.MODE_EMERGENCY or current_mode == LiftState.MODE_FIRE:
-            alarm_msg = Bool()
-            alarm_msg.data = True
+            lifts_triggered = [self.lift_name]
+            alarm_msg = EmergencySignal(lifts_triggered, True)
             self.get_logger().info(f'Publishing fire alarm!')
             self.fire_alarm_pub.publish(alarm_msg)
             self.fire_alarm_toggle = True
