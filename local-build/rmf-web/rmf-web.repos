@@ -2,7 +2,7 @@ repositories:
   rmf-web:
     type: git
     url: git@github.com:T2HOPETECHNIK/snw-rmf-web.git
-    version: zac/merged-mc-ot-task-forms
+    version: cgh/deploy
 
   smart_cart_api_server:
     type: git
