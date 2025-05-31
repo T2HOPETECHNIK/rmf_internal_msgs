@@ -1,4 +1,4 @@
-ARG TAG="latest"
+ARG TAG="6f76d62"
 
 FROM builder-rmf-web:$TAG
 
@@ -16,8 +16,7 @@ COPY --from=0 /opt/rmf/src/rmf-web/packages/api-server/dist/ .
 
 SHELL ["bash", "-c"]
 RUN pip3 install $(ls -1 | grep '.*.whl')[postgres]
-RUN pip3 install aiohttp
-
+RUN pip3 install aiohttp psutils
 # cleanup
 RUN rm -rf /opt/rmf/src
 RUN rm -rf /var/lib/apt/lists && \
