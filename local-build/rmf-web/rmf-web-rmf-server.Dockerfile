@@ -1,4 +1,4 @@
-#ARG TAG="6f76d62"
+ARG TAG="latest"
 
 FROM builder-rmf-web:latest
 
