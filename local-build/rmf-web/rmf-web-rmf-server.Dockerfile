@@ -1,6 +1,6 @@
-ARG TAG="6f76d62"
+#ARG TAG="6f76d62"
 
-FROM builder-rmf-web:$TAG
+FROM builder-rmf-web:latest
 
 SHELL ["bash", "-c"]
 
