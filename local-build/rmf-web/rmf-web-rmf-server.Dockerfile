@@ -1,6 +1,6 @@
 ARG TAG="latest"
 
-FROM builder-rmf-web:latest
+FROM builder-rmf-web:$TAG
 
 SHELL ["bash", "-c"]
 

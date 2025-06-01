@@ -649,7 +649,7 @@ levels:
       - [8975.4779999999992, 6354.1549999999997, 0, MC_Linen_11, {dropoff_ingestor: [1, MC_Linen_11], mutex: [1, MC_B1_linen_store_charger], spawn_robot_name: [1, linen_trolley_11_dispensable], spawn_robot_type: [1, MIRCart]}]
       - [9010.0280000000002, 6328.7340000000004, 0, MC_Linen_10_Pickup, {mutex: [1, MC_B1_linen_store_charger], pickup_dispenser: [1, MC_Linen_10]}]
       - [9009.777, 6354.1549999999997, 0, MC_Linen_10, {dropoff_ingestor: [1, MC_Linen_10], mutex: [1, MC_B1_linen_store_charger], spawn_robot_name: [1, linen_trolley_10_dispensable], spawn_robot_type: [1, MIRCart]}]
-      - [8979.1280000000006, 6255.3410000000003, 0, Linen_Store_Entry_Point, {mutex: [1, ""]}]
+      - [8979.1280000000006, 6260.3410000000003, 0, Linen_Store_Entry_Point, {mutex: [1, ""]}]
       - [8830.2260000000006, 6105.3040000000001, 0, MC_Linen_13_Pickup, {mutex: [1, MC_B1_outside_linen_store], pickup_dispenser: [1, MC_Linen_13]}]
       - [8830.9120000000003, 6145.1180000000004, 0, MC_Linen_14_Pickup, {pickup_dispenser: [1, MC_Linen_14]}]
       - [8833.7469999999994, 6184.6869999999999, 0, MC_Linen_15_Pickup, {mutex: [1, MC_B1_outside_linen_store], pickup_dispenser: [1, MC_Linen_15]}]
