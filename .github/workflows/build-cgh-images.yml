@@ -30,7 +30,7 @@ jobs:
       run: echo "git_sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_ENV    
  
     # Step 1: Build rosdep 
-    - run: docker build --no-cache=true -t builder-rosdep:latest -f local-build/rmf/builder-rosdep.Dockerfile .
+    #- run: docker build --no-cache=true -t builder-rosdep:latest -f local-build/rmf/builder-rosdep.Dockerfile .
     # Step 2: Build ros core 
     - run: mkdir local-build/rmf/rmf-src && vcs import local-build/rmf/rmf-src < local-build/rmf/rmf.repos
     # Update the visualization.launch.xml file to enable auto restart of trajectory visualizaer 
