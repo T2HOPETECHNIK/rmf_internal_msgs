@@ -1,3 +1,4 @@
+#test build
 name: Build cgh docker images
 
 on:
