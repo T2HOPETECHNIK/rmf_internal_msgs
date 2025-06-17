@@ -33,8 +33,10 @@ jobs:
     #- run: docker build --no-cache=true -t builder-rosdep:latest -f local-build/rmf/builder-rosdep.Dockerfile .
     # Step 2: Build ros core 
     - run: mkdir local-build/rmf/rmf-src && vcs import local-build/rmf/rmf-src < local-build/rmf/rmf.repos
-    # Update the visualization.launch.xml file to enable auto restart of trajectory visualizaer 
-    - run: cp local-build/rmf/source/visualization.launch.xml local-build/rmf/rmf-src/rmf/rmf_visualization/rmf_visualization/launch/visualization.launch.xml
+    - name: copy files
+      if: always()
+      # Update the visualization.launch.xml file to enable auto restart of trajectory visualizaer 
+      run: cp local-build/rmf/source/visualization.launch.xml local-build/rmf/rmf-src/rmf/rmf_visualization/rmf_visualization/launch/visualization.launch.xml
     - run: docker build --no-cache=true -t rmf:latest -f local-build/rmf/rmf.Dockerfile .
     - run: docker tag rmf:latest hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     # Step 3: Build rmf-site-cgh: cgh/deploy 
