@@ -37,49 +37,104 @@ jobs:
       if: always()
       # Update the visualization.launch.xml file to enable auto restart of trajectory visualizaer 
       run: cp local-build/rmf/source/visualization.launch.xml local-build/rmf/rmf-src/rmf/rmf_visualization/rmf_visualization/launch/visualization.launch.xml
-    - run: docker build --no-cache=true -t rmf:latest -f local-build/rmf/rmf.Dockerfile .
-    - run: docker tag rmf:latest hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
+    - name: build rmf 
+      if: always()
+      run: docker build --no-cache=true -t rmf:latest -f local-build/rmf/rmf.Dockerfile .
+
+    - name: build rmf tag 
+      if: always()
+      run: docker tag rmf:latest hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     # Step 3: Build rmf-site-cgh: cgh/deploy 
-    - run: mkdir -p local-build/rmf-site/rmf-site-src 
-    - run: vcs import local-build/rmf-site/rmf-site-src < local-build/rmf-site/rmf-site.repos
+    - name: step 3
+      if: always()
+      run: mkdir -p local-build/rmf-site/rmf-site-src & vcs import local-build/rmf-site/rmf-site-src < local-build/rmf-site/rmf-site.repos
     # Copy updated read only config file for swiss log fleet adapter 
-    - run: cp local-build/rmf-site/source/read_only_config.yaml local-build/rmf-site/rmf-site-src/cgh/cgh/config/cgh/read_only_config.yaml
-    - run: docker build --no-cache=true -t rmf-site-cgh:latest -f local-build/rmf-site/cgh.Dockerfile .
-    - run: docker tag rmf-site-cgh:latest hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+    - name: step 3.1
+      if: always()
+      run: cp local-build/rmf-site/source/read_only_config.yaml local-build/rmf-site/rmf-site-src/cgh/cgh/config/cgh/read_only_config.yaml
+    - name: step 3.2
+      if: always()
+      run: docker build --no-cache=true -t rmf-site-cgh:latest -f local-build/rmf-site/cgh.Dockerfile .
+    - name: step 3.3
+      if: always()
+      run: docker tag rmf-site-cgh:latest hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
     # Step 4: Build RMF web api server  
-    - run: mkdir -p local-build/rmf-web/rmf-web-src 
-    - run: vcs import local-build/rmf-web/rmf-web-src < local-build/rmf-web/rmf-web.repos
-    - run: docker build --no-cache=true -t builder-rmf-web:latest -f local-build/rmf-web/builder-rmf-web.Dockerfile .
+    - name: step 4
+      if: always()
+      run: mkdir -p local-build/rmf-web/rmf-web-src 
+    - name: step 4.1
+      if: always()
+      run: vcs import local-build/rmf-web/rmf-web-src < local-build/rmf-web/rmf-web.repos
+    - name: step 4.2
+      if: always()
+    - name: step 4.3
+      if: always()
+      run: docker build --no-cache=true -t builder-rmf-web:latest -f local-build/rmf-web/builder-rmf-web.Dockerfile .
 
     # Step 5: Build rmf web dashboard 
-    - run: docker build --no-cache=true -t rmf-web-dashboard-cgh:latest -f local-build/rmf-web/rmf-web-dashboard.Dockerfile .
-    - run: docker tag rmf-web-dashboard-cgh:latest hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
+    - name: step 5
+      if: always()
+      run: docker build --no-cache=true -t rmf-web-dashboard-cgh:latest -f local-build/rmf-web/rmf-web-dashboard.Dockerfile .
+    - name: step 5.1
+      if: always()
+      run: docker tag rmf-web-dashboard-cgh:latest hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
     # Step 6: Build rmf WEB rmf  server
-    - run: docker build --no-cache=true -t rmf-web-rmf-server:latest -f local-build/rmf-web/rmf-web-rmf-server.Dockerfile . 
-    - run: docker tag rmf-web-rmf-server:latest hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+    - name: step 5.1
+      if: always()
+      run: docker build --no-cache=true -t rmf-web-rmf-server:latest -f local-build/rmf-web/rmf-web-rmf-server.Dockerfile . 
+    - name: step 5.2
+      if: always()
+      run: docker tag rmf-web-rmf-server:latest hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
     # Step 7: Build SCAS server
-    - run: docker build --no-cache=true -t rmf-web-scas:latest -f local-build/rmf-web/scas.Dockerfile .
-    - run: docker tag rmf-web-scas:latest hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+    - name: step 5.2
+      if: always()
+      run: docker build --no-cache=true -t rmf-web-scas:latest -f local-build/rmf-web/scas.Dockerfile .
+    - name: step 5.3
+      if: always()
+      run: docker tag rmf-web-scas:latest hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
     
     # Step 8: Push to docker hub 
     - name: Log in to Docker Hub
+      if: always()
       uses: docker/login-action@v3
       with:
         username: hopetechnik
         password: Hope@608614
 
-    - run: docker push hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
-    - run: docker push hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
-    - run: docker push hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
-    - run: docker push hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
+    - name: step 9.1
+      if: always()
+      run: docker push hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
+    - name: step 9.2
+      if: always()
+      run: docker push hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+    - name: step 9.3
+      if: always()
+      run: docker push hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+    - name: step 9.4
+      if: always()
+      run: docker push hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
     # Step 9: Peforming cleanup in the local docker hub store  
-    - run: docker push hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
-    - run: docker rmi hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
-    - run: docker rmi hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
-    - run: docker rmi hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
-    - run: docker rmi hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
-    - run: docker rmi hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
-    - run: docker system prune -f
+    - name: step 9.5
+      if: always()
+      run: docker push hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+    - name: step 9.6
+      if: always()
+      run: docker rmi hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
+    - name: step 9.7
+      if: always()
+      run: docker rmi hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+    - name: step 9.8
+      if: always()
+      run: docker rmi hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+    - name: step 9.9
+      if: always()
+      run: docker rmi hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
+    - name: step 9.10
+      if: always()
+      run: docker rmi hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+    - name: step 9.11
+      if: always()
+      run: docker system prune -f
 
     #- name: Clone T2HOPETECHNIK/SNW-CGH PRIVATE repository
     #  uses: GuillaumeFalourd/clone-github-repo-action@main
