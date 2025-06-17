@@ -59,14 +59,12 @@ jobs:
       if: always()
       run: docker tag rmf-site-cgh:latest hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
     # Step 4: Build RMF web api server  
-    - name: step 4
-      if: always()
-      run: mkdir -p local-build/rmf-web/rmf-web-src 
     - name: step 4.1
       if: always()
-      run: vcs import local-build/rmf-web/rmf-web-src < local-build/rmf-web/rmf-web.repos
+      run: mkdir -p local-build/rmf-web/rmf-web-src 
     - name: step 4.2
       if: always()
+      run: vcs import local-build/rmf-web/rmf-web-src < local-build/rmf-web/rmf-web.repos
     - name: step 4.3
       if: always()
       run: docker build --no-cache=true -t builder-rmf-web:latest -f local-build/rmf-web/builder-rmf-web.Dockerfile .
