@@ -58,4 +58,4 @@ repositories:
   thirdparty/pybind11_json_vendor:
     type: git
     url: https://github.com/open-rmf/pybind11_json_vendor.git
-    version: 830f769f
+    version: 830f769
