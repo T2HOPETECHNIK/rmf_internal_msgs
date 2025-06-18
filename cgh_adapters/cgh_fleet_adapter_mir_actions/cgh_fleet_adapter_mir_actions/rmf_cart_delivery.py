@@ -510,12 +510,13 @@ class CartDelivery(MirAction):
                     if pickup.latching:
                         self.node.get_logger().info(f'Robot [{self.name}] is performing latching, cancelling task after this action is complete.')
                         return False
-                    self.api.mission_queue_id_delete(pickup.mission.queue_id)
-                    pickup.mission = None
                 # Clear any errors
                 self.api.clear_error()
                 self.api.status_put(state_id=MiRStateCode.READY)
                 self.release_cart()
+                if pickup.mission:
+                    self.api.mission_queue_id_delete(pickup.mission.queue_id)
+                    pickup.mission = None
                 # Mark pickup session as completed
                 return True
 
@@ -602,11 +603,13 @@ class CartDelivery(MirAction):
         # If robot latch is open, close it
         if self.is_latch_open():
             self.node.get_logger().info(f'Robot [{self.name}] detected to have latch open, dropping off cart...')
-            self.dropoff = Dropoff(
-                    execution=execution,
+            if hasattr(self.pickup, 'execution') and self.pickup.execution:
+                self.dropoff = Dropoff(
+                    execution=self.pickup.execution,
                     mission=None
                 )
-            # Dropoff mission will take care of the lot exit, so we can return here
+            else:
+                self.node.get_logger().warn(f'[{self.name}] Cannot assign execution in release_cart — no valid pickup execution found.')
             return
         # If robot is under a cart, exit lot
         if self.is_under_cart():

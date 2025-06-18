@@ -840,7 +840,7 @@ class RobotAdapterMiR:
 
     @parallel
     def request_localize(self, estimate, mission: MissionHandle):
-        retry_count = 10
+        retry_count = 40
         count = 0
         fail = False
         mission_queue_id = None
@@ -893,7 +893,7 @@ class RobotAdapterMiR:
                     f'Failed to localize on map {estimate.map}: {err}. '
                     f'Retrying...'
                 )
-            time.sleep(1)
+            time.sleep(3)
 
         if not mission_queue_id:
             self.node.get_logger().info(
