@@ -53,6 +53,8 @@ class LiftAPI:
         self.lift_response_topic = mqtt_config['topic']['state_machine_response']
         self.lift_response = {}
 
+        self.lift_
+
         def _on_message(client, user_data, msg):
             # Receive response from Orio
             if msg.topic == self.lift_response_topic:
@@ -82,7 +84,7 @@ class LiftAPI:
                                          mqtt_config['connect']['password'])
         self.mqtt_client.on_connect = _on_connect
         self.mqtt_client.on_message = _on_message
-        self.mqtt_client.connect(mqtt_config['connect']['server_url'])
+        self.mqtt_client.connect(mqtt_config['connect']['server_url'], 1883, 60)
         self.mqtt_client.subscribe(self.lift_response_topic)
         self.mqtt_client.loop_start()
 
