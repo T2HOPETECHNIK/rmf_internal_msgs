@@ -148,6 +148,7 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdap
     assert adapter, ("Adapter could not be init! "
                      "Ensure a ROS2 scheduler node is running")
 
+    task_replan_interval = config_yaml['rmf_fleet'].get('reassign_task_interval', 300)  # second
     cmd_node.declare_parameter('server_uri', '')
     server_uri = cmd_node.get_parameter(
         'server_uri'
@@ -159,6 +160,13 @@ def create_fleet(fleet_config, config_yaml, cmd_node, rmf_missions) -> FleetAdap
     fleet_handle = adapter.add_easy_fleet(fleet_config)
     fleet_name = fleet_config.fleet_name
 
+    # Add task replan to fleet adapter
+    def _reassign_dispatched_tasks():
+        fleet_handle.more().reassign_dispatched_tasks()
+        cmd_node.get_logger().info(
+            f'Fleet [{fleet_config.fleet_name}] trigger task reassignment!'
+        )
+    cmd_node.create_timer(task_replan_interval, _reassign_dispatched_tasks)
 
     # Lane closure pending robot proximity to a target waypoint
     transient_qos = QoSProfile(

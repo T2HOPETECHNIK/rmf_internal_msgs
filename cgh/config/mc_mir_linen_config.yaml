@@ -118,6 +118,7 @@ rmf_fleet:
     clean: False
   finishing_request: "charge" # [park, charge, nothing]
   actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff", "double-compose-delivery"]
+  reassign_task_interval: 120 # seconds, specify how often a task reassignment should be triggered in the fleet
   robots:
     LINDI-1:
       charger: "MC_Linen_Charger_1"
