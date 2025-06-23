@@ -55,7 +55,7 @@ class CGHLiftAdapter(Node):
 
         # Set start time for lift adapter to receive lift requests
         start_gap = config['fleet'].get('start_gap', 5)  # minutes
-        # Fleets using the lift  
+        # Fleets using the lift
         self.fleet_names = config['fleet'].get('names', [])
         self.start_gap_sec = start_gap * 60  # seconds
 
@@ -89,7 +89,7 @@ class CGHLiftAdapter(Node):
         self.emergency_pub = self.create_publisher(
             EmergencySignal,
             'emergency_signal',
-            qos_profile=qos_profile_system_default)
+            qos_profile=transient_qos)
         self.get_logger().info(f'Initializing with .{self.fire_alarm_pub}')
         self.update_timer = self.create_timer(0.5, self.update_callback)
         self.pub_state_timer = self.create_timer(1.0, self.publish_state)
@@ -106,11 +106,11 @@ class CGHLiftAdapter(Node):
         # No request to consider
         if self.lift_request is None:
             return
-        
+
     def publich_emergency_signal(self, is_emergency: bool):
         if is_emergency != self.fire_alarm_toggle:
             self.get_logger().info(
-                f'Fire alarm toggle changed to {is_emergency} for lift {self.lift_name}')
+                f'Fire alarm toggle changed to {is_emergency} for lift {self.lift_name} to {self.fleet_names}')
 
         if len(self.fleet_names) > 0:
             alarm_msg = EmergencySignal()
@@ -166,14 +166,14 @@ class CGHLiftAdapter(Node):
                                      LiftState.MODE_EMERGENCY]
         current_mode = self.lift_api.current_mode()
         new_state.current_mode = current_mode
-        
+
         # Fire alarm toggle
         if current_mode == LiftState.MODE_EMERGENCY or current_mode == LiftState.MODE_FIRE:
-            self.publich_emergency_signal(is_emergency=True)  
-        elif self.fire_alarm_toggle:
+            self.publich_emergency_signal(is_emergency=True)
+       # elif self.fire_alarm_toggle:
             # If the lift is not in emergency mode, we can reset the fire alarm toggle
-            self.publich_emergency_signal(is_emergency=False)
-       
+        #    self.publich_emergency_signal(is_emergency=False)
+
         if self.lift_request is not None:
             if self.lift_request.request_type == \
                     LiftRequest.REQUEST_END_SESSION:

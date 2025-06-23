@@ -1,0 +1,22 @@
+# ----------------------------------------
+# same config for both ORIO and adapter
+# ----------------------------------------
+lift:
+  name: "cgh-mc-romi-lf002"
+  timeout: 10 # no. of minutes from last robot update to release lift automatically
+  update_gap: 0.5 # no. of seconds between each update on orio
+  door_close: 30
+fleet:
+  names: ["mc_mir_linen", "mc_mir_cssd"]
+  retries: 3  # no. of times we retry submitting lift requests from adapter
+  start_gap: 2  # no. of minutes from startup before accepting lift requests
+mqtt:
+  connect:
+    username: "orio"
+    password: "oriopw"
+    server_url: "cghromivsapp01"
+  topic:
+    state_machine_request: "orio/cgh-mc-romi-lf002/sm_request_topic"
+    state_machine_response: "orio/cgh-mc-romi-lf002/sm_response_topic"
+    bridge_response: "orio/cgh-mc-romi-lf002/bridge_response_topic"
+    fleet_manager: "orio/cgh-mc-romi-lf002/fleet_manager_topic"
