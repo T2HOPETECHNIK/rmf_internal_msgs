@@ -7,4 +7,4 @@ repositories:
   smart_cart_api_server:
     type: git
     url: git@github.com:T2HOPETECHNIK/snw-scas.git
-    version: zac/cgh-smart-cart-access
+    version: cgh/deploy
