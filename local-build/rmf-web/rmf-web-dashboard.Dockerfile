@@ -6,7 +6,7 @@ FROM builder-rmf-web:$TAG
 # Default env used for during build time of static react dashboard
 # Note: When refer to the rmf_deployment_template, user just needs
 #       to specify the correct 'DOMAIN_URL'
-ARG DOMAIN_URL="cghromivsapp01.ses.shsu.com.sg"
+ARG DOMAIN_URL="cghromivplb00.shses.shs.com.sg"
 
 ARG PUBLIC_URL="/dashboard"
 ARG REACT_APP_TRAJECTORY_SERVER="wss://${DOMAIN_URL}/trajectory"
