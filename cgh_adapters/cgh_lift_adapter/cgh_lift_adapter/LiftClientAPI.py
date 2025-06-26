@@ -53,8 +53,6 @@ class LiftAPI:
         self.lift_response_topic = mqtt_config['topic']['state_machine_response']
         self.lift_response = {}
 
-        self.lift_
-
         def _on_message(client, user_data, msg):
             # Receive response from Orio
             if msg.topic == self.lift_response_topic:
