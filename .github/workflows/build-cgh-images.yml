@@ -111,12 +111,10 @@ jobs:
     - name: step 9.8
       run: docker rmi hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
     - name: step 9.9
-      run: docker rmi hopetechnik/rmf-web-dashboard-cgh:${{ env.git_sha_short }}
-    - name: step 9.10
       run: docker rmi hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
-    - name: step 9.11
+    - name: step 9.10
       run: docker rmi hopetechnik/rmf-web-dashboard-cgh-staging:${{ env.git_sha_short }}
-    - name: step 9.12
+    - name: step 9.11
       run: docker system prune -f
 
     #- name: Clone T2HOPETECHNIK/SNW-CGH PRIVATE repository
