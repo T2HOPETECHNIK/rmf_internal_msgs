@@ -5,6 +5,9 @@ on:
   push:
     branches: ['cgh/deploy', 'Update-build-workflow'] 
     
+  pull_request:
+    branches: ['cgh/deploy']
+    
   schedule:
     - cron: "0 0 * * *"
 
