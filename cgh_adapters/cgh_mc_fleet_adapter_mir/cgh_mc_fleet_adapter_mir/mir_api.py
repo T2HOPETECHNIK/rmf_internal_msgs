@@ -79,7 +79,7 @@ class MirAPI:
             print(f"HTTP error: {http_err}")
             return
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error during attempt connection: {err}")
             return
 
         self.connected = True
@@ -518,7 +518,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting status: {err}")
 
     def load_missions(self):
         robot_missions = self.missions_get()
@@ -544,7 +544,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f'HTTP error: {http_err}')
         except Exception as err:
-            print(f'Other error: {err}')
+            print(f'Other error while getting users: {err}')
 
     def mission_groups_get(self):
         if not self.connected:
@@ -555,7 +555,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other here error: {err}")
+            print(f"Other error while getting the mission groups: {err}")
 
     def actions_get(self):
         if not self.connected:
@@ -568,7 +568,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting the actions: {err}")
 
     def action_type_get(self, action_type: str):
         if not self.connected:
@@ -581,7 +581,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting the actions type: {err}")
 
     def missions_get(self):
         if not self.connected:
@@ -594,7 +594,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting the missions: {err}")
 
     def positions_get(self):
         if not self.connected:
@@ -607,7 +607,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting the positions: {err}")
 
     def mission_queue_get(self):
         if not self.connected:
@@ -618,7 +618,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other here error: {err}")
+            print(f"Other error while getting the mission queue: {err}")
 
     def mission_queue_id_get(self, mission_queue_id):
         if not self.connected:
@@ -629,7 +629,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other here error: {err}")
+            print(f"Other error while getting the mission queue id: {err}")
 
     def mission_queue_post(self, mission_id, full_mission_description=None):
         if not self.connected:
@@ -650,7 +650,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other here error: {err}")
+            print(f"Other error while posting the mission queue: {err}")
 
     def missions_mission_id_actions_post(self, mission_id, body):
         if not self.connected:
@@ -664,7 +664,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while posting the mission actions: {err}")
 
     def missions_mission_id_actions_get(self, mission_id):
         if not self.connected:
@@ -678,7 +678,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting the mission actions: {err}")
 
     def mission_groups_post(self, group_name):
         if not self.connected:
@@ -697,7 +697,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while posting the mission groups: {err}")
 
     def missions_post(self, mission, mission_group_id):
         if not self.connected:
@@ -715,7 +715,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while posting the missions: {err}")
 
     def positions_guid_get(self, guid):
         if not self.connected:
@@ -728,7 +728,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting the position guid: {err}")
 
     def status_put(self, state_id):
         if not self.connected:
@@ -742,7 +742,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while updating the status: {err}")
 
     def clear_error(self):
         if not self.connected:
@@ -756,7 +756,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while clearing the error: {err}")
 
     def mission_queue_delete(self):
         if not self.connected:
@@ -770,7 +770,7 @@ class MirAPI:
             print(f"HTTP error: {http_err}")
             return False
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while deleting the mission queue: {err}")
             return False
 
     def mission_queue_id_delete(self, mission_queue_id):
@@ -789,7 +789,7 @@ class MirAPI:
             print(f"HTTP error: {http_err}")
             return False
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while delete the mission queue id: {err}")
             return False
 
     def missions_guid_delete(self, guid):
@@ -804,7 +804,7 @@ class MirAPI:
             print(f"HTTP error: {http_err}")
             return False
         except Exception as err:
-            print(f"Other  error: {err}")
+            print(f"Other  error while deleting the mission guid: {err}")
             return False
 
     def maps_get(self):
@@ -819,7 +819,7 @@ class MirAPI:
             print(f"HTTP error: {http_err}")
             return []
         except Exception as err:
-            print(f"Other  error: {err}")
+            print(f"Other  error while getting the maps: {err}")
             return []
 
     def docking_offsets_get(self):
@@ -833,7 +833,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting the docking offsets: {err}")
 
     def docking_offsets_guid_get(self, offset_name: str):
         offsets = self.docking_offsets_get()
@@ -853,7 +853,7 @@ class MirAPI:
         except HTTPError as http_err:
             print(f"HTTP error: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while getting the footprints: {err}")
 
     def footprints_guid_get(self, footprint_name: str):
         footprints = self.footprints_get()

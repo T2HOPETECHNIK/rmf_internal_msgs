@@ -1927,8 +1927,12 @@ class RobotAdapterMiR:
 
     def assign_cart(self, cart_id: int) -> str:
         if not cart_id:
+            self.node.get_logger().info(
+                f'[{self.name}] Unable to assign the cart due to missing cart_id')
             return None
 
+        self.node.get_logger().info(
+            f'[{self.name}] trying to assign cart for the [{cart_id}]')
         # Return the cart name
         cart_name = None
         for zone, range in self.cart_assignment.items():
