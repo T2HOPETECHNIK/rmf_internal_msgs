@@ -69,7 +69,7 @@ jobs:
     - name: step 5
       run: docker build --no-cache=true -t rmf-web-dashboard-cgh-prod:latest -f local-build/rmf-web/rmf-web-dashboard.Dockerfile .
     - name: step 5.1
-      run: docker tag rmf-web-dashboard-cgh:latest hopetechnik/rmf-web-dashboard-cgh-prod:${{ env.git_sha_short }}
+      run: docker tag rmf-web-dashboard-cgh-prod:latest hopetechnik/rmf-web-dashboard-cgh-prod:${{ env.git_sha_short }}
     - name: step 5.2
       run: docker build --no-cache=true -t rmf-web-dashboard-cgh-staging:latest -f local-build/rmf-web/rmf-web-dashboard-staging.Dockerfile .
     - name: step 5.3
