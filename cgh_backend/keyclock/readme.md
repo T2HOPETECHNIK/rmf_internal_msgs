@@ -6,13 +6,14 @@ Docker engine installed with docker build and docker compose tools.
 
 ## Step 1 Download keycloak test image
 
-Download [keycloak sample image(13.0.1)](https://htlinksg.sharepoint.com/:u:/s/T2PV00104-SNW2-CGH/EWZXN05_KQhHhy7d9b7R4r4BPAvGudWsRBVAa5eaZMix1A?e=3UBq8y) from company hard drive. The file name is: keyloack_inactive_user.tar. It will be used as the sample keycloak server to test the application
+### To run the keycloakd docker image 
 
-    ```
-    # load the image inside docker  
-    docker load -i keyloack_inactive_user.tar.tar.gz 
-    ```
-The default user name is admin, default password is admin 
+'''docker run -p 127.0.0.1:8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin quay.io/keycloak/keycloak:26.3.2 start-dev1```
+
+After that, log in to the server using admin:admin. 
+Add some user groups, add some users. Add users to some groups.
+
+Need to configure keycloak client access (allowing rest api calls)
 
 ## Step 2 Run the application
 

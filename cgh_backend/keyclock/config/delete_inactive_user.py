@@ -57,6 +57,39 @@ class KeycloakClient:
                 f"Failed to check user existence: {response.status_code}"
             )
 
+
+    def get_groups(self): 
+        token = self.get_access_token()
+
+        response = requests.get(
+            f"{self.server_url}/admin/realms/{self.realm}/groups",
+            headers={"Authorization": f"Bearer {token}", "cache-control": "no-cache"},
+            params={"first": 0, "max": 100, "enabled": "true"}
+        )
+        if response.status_code == 200:
+            groups = json.loads(response.text)
+            return groups
+        else:
+            raise Exception(
+                f"Failed to check groups existence: {response.status_code}"
+            )
+
+    def get_group_members(self, groupId): 
+        token = self.get_access_token()
+
+        response = requests.get(
+            f"{self.server_url}/admin/realms/{self.realm}/groups/{groupId}/members",
+            headers={"Authorization": f"Bearer {token}", "cache-control": "no-cache"},
+            params={"first": 0, "max": 100, "enabled": "true"}
+        )
+        if response.status_code == 200:
+            users = json.loads(response.text)
+            return users
+        else:
+            raise Exception(
+                f"Failed to get members from group: {response.status_code}"
+            )
+
     def get_users(self):
         token = self.get_access_token()
 
@@ -74,6 +107,22 @@ class KeycloakClient:
                 f"Failed to check user existence: {response.status_code}"
             )
 
+    def get_user_info(self, userId):
+        token = self.get_access_token()
+
+        response = requests.get(
+            f"{self.server_url}/admin/realms/{self.realm}/users/{userId}",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+
+        if response.status_code == 200:
+            user_info = response.json()
+            return user_info
+        else:
+            raise Exception(
+                f"Failed to get user info: {response.status_code}"
+            )
+
     def get_user_events(self, userId):
         token = self.get_access_token()
 
@@ -88,8 +137,17 @@ class KeycloakClient:
             return events;
         else:
             raise Exception(
-                f"Failed to check user existence: {response.status_code}"
+                f"Failed to check user events: {response.status_code}"
             )
+            
+    # check whether user is newly created 
+    def is_new_user(self, userId, daysDiff):
+        userInfo = self.get_user_info(userId)
+        creation_date = datetime.fromtimestamp(userInfo['createdTimestamp']/1000)
+        difference = datetime.now() - creation_date
+        if difference.days < (daysDiff + 1):
+            return True
+        return False
 
     def get_user_events(self, userId, dateFrom, dateTo):
         token = self.get_access_token()
@@ -156,6 +214,12 @@ class KeycloakClient:
             return True
         else:
             return False
+    
+    def has_user_events(self, userId, dateFrom, dateTo): 
+        userEvents = self.get_user_events(userId, dateFrom, dateTo)
+        if len(userEvents) > 0:
+            return True
+        return False
 
 def initLogger():
     logging.basicConfig(
@@ -172,11 +236,10 @@ def initLogger():
 
 # main entry point
 def main(argv=sys.argv):
-
     try:
         parser = argparse.ArgumentParser(
-        prog="cgh_inactive_user_handle",
-        description="Configure and run the inactive user handle")
+            prog        ="cgh_inactive_user_handle",
+            description ="Configure and run the inactive user handle")
 
         logger = initLogger()
 
@@ -184,54 +247,68 @@ def main(argv=sys.argv):
                             help="Path to the config.yaml file")
         args = parser.parse_args(argv[1:])
 
-        logger.info(f"Starting inactive user handle")
+        logger.info(f"Starting inactive user handle") 
 
         with open(args.config_file, "r") as f:
             config = yaml.safe_load(f)
-        print('loaded yaml file')
-        daysDiff = config['inactiveUser']['inactive_days']
-        checkDuration = config['inactiveUser']['duration']
-        deleteUser = config['inactiveUser']['deleteUser']
 
-        client = KeycloakClient(config, logger)
-        users = client.get_users()
-        logger.info('getting user done')
-        dtNow = datetime.now() + timedelta(2)
-        dayStart =  datetime.now() - timedelta(days=daysDiff)
-        dateTo= str(dtNow)[:10]
-        dateFrom = str(dayStart)[:10]
-        print('next')
+        logger.info('Loaded config yaml file')
+        
+        daysDiff        = config['inactiveUser']['inactive_days']
+        checkDuration   = config['inactiveUser']['duration']
+        deleteUser      = config['inactiveUser']['deleteUser']
+
+        client           = KeycloakClient(config, logger)
+
+        dtNow            = datetime.now() + timedelta(2)
+        dayStart         = datetime.now() - timedelta(days=daysDiff)
+        dateTo           = str(dtNow)[:10]
+        dateFrom         = str(dayStart)[:10]
+
         # Print the local datetime
         logger.info(f"From: {dateFrom} to {dateTo}")
 
         while True:
-            logger.info(f"Checking inactive user at time: {dtNow}")
-            count = 0
-            for user in users:
-                userId = user["id"]
-                userName = user["username"]
-                count = count + 1
-                #logger.info(user)
-                #logger.info(f'{userName} checked')
-                userGroups = client.get_user_groups(userId)
-                for group in userGroups:
-                    groupName = group["name"]
-                    logger.info(f"{groupName} for {userName}")
-                    userEvents = client.get_user_events(userId, dateFrom, dateTo)
-                    logger.info(f'User {count}: {userName} has {len(userEvents)} events from {dateFrom} to {dateTo}')
-                    if len(userEvents) == 0:
-                        groupId = group["id"]
-                        groupName = group["name"]
-                        #logger.info(group)
-                        # remove target user form group
-                        if deleteUser:
-                            result = client.remove_user_from_group(userId, groupId)
-                            #result = "Nothing "
-                            logger.info(f"Deactivated user {userName} from {groupName}: {result}")
-                        else:
-                            logger.info(f"To Remove user {userName} from {groupName}");
-                time.sleep(0.01)
-            duration = checkDuration * 60 * 60
+            startTime   = datetime.now() 
+            groups      = client.get_groups()
+            logger.info(f'getting groups done {groups}')
+            for group in groups:
+
+                groupId     = group["id"]
+                groupName   = group["name"]
+                logger.info(f"checking {groupName}")
+                members     = client.get_group_members(groupId)
+
+                if members is None or len(members) == 0:
+                    logger.info(f"No members found in group {groupName}")
+                    continue
+                
+                for member in members:
+                    userId      = member["id"]
+                    userInfo    = client.get_user_info(userId)
+                    userName    = userInfo["username"] if userInfo else "Unknown"
+                    
+                    # If user is just created 
+                    isNewUser   = client.is_new_user(userId, daysDiff) 
+                    if isNewUser:
+                        logger.info(f"User {userName} is new, skipping removal from group {groupName}")
+                        continue
+                    
+                    hasUserEvents = client.has_user_events(userId, dateFrom, dateTo)
+                    if hasUserEvents: 
+                        logger.info(f"User {userName} has events, skipping removal from group {groupName}")
+                        continue
+                    
+                    if deleteUser:
+                        logger.info(f"Deactivating user {userName}");
+                        result = client.remove_user_from_group(userId, groupId)
+
+                    elif not deleteUser:
+                        logger.info(f"User {userName} is not to be deactivated");
+
+            endTime         = datetime.now()
+            totalCheckTime  = (endTime - startTime).total_seconds()
+            duration        = checkDuration * 60 * 60 - totalCheckTime
             logger.info(f"Sleeping for {checkDuration} hr = {duration} s for the next check");
             time.sleep(duration)
     except KeyboardInterrupt:
