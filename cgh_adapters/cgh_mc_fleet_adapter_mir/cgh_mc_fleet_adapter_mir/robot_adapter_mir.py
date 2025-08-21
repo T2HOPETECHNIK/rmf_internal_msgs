@@ -284,10 +284,11 @@ class RobotAdapterMiR:
                 self.update_rmf_finished(mission)
 
             # If Swisslog is in the area, we do not want the MiR to update its status
-            if self.swisslog_state.is_in_area:
-                if mission is not None:
-                    self.swisslog_divert_request(mission)
-                return
+            if "mc_mir_cssd" in self.name: 
+                if self.swisslog_state.is_in_area:
+                    if mission is not None:
+                        self.swisslog_divert_request(mission)
+                    return
             
             # Check if we need to replan after a disconnect, making sure that
             # we have completed any ongoing mission and have updated the EFC
