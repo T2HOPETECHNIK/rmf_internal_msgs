@@ -762,6 +762,14 @@ class RobotAdapterMiR:
 
         mission_handle.set_mission_queue_id(mission_queue_id)
 
+    @parallel
+    def request_go_to_known_postion_and_wait(
+        self,
+        position_name: str,
+        mission_handle: MissionHandle
+    ):
+        mission_queue_id = self.api.go_to_known_position_and_wait(position_name)
+        mission_handle.set_mission_queue_id(mission_queue_id)
 
     @parallel
     def request_dock(
