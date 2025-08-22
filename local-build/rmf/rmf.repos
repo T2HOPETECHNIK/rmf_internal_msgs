@@ -22,7 +22,7 @@ repositories:
   rmf/rmf_internal_msgs:
     type: git
     url: git@github.com:T2HOPETECHNIK/rmf_internal_msgs.git
-    version: 703c624
+    version: 3acff47
   rmf/rmf_ros2:
     type: git
     url: git@github.com:T2HOPETECHNIK/rmf_ros2.git

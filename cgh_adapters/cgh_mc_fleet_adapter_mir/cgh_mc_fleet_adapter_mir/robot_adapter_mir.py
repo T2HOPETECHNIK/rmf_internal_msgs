@@ -321,8 +321,13 @@ class RobotAdapterMiR:
     def is_charging(self, status: MirStatus):
         # Note: Not the best way to verify that robot is charging but there's
         # currently no other option
+        main_string = status.response.get('mission_text')
+        substring = "Charging... Time left: "
+
         if (status.response.get('mission_text') ==
                 "Charging... Waiting for new mission..."):
+            return True
+        elif (main_string is not None and substring in main_string):
             return True
         return False
 
