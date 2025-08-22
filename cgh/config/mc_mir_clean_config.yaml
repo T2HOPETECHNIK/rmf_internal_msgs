@@ -66,6 +66,8 @@ conversions:
     dock_and_charge: "rmf_dock_and_charge" # This mission must be predefined
     localize: "rmf_localize"
     go_to: "rmf_move_to_position"
+    move_and_wait: "rmf_move_to_position_until" # Used for swisslog indefinate holding
+
 
   lift_positions:
     cgh-mc-romi-lf002: # Name of lift matching the navigation graph
