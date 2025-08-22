@@ -3,7 +3,7 @@ name: Build cgh docker images
 
 on:
   push:
-    branches: ['cgh/deploy', 'Update-build-workflow'] 
+    branches: ['cgh/deploy'] 
     
   pull_request:
     branches: ['cgh/deploy']
