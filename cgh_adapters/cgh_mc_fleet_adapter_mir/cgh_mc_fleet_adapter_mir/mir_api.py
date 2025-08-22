@@ -123,6 +123,7 @@ class MirAPI:
 
         self.localize_mission: str | None = make_optional_mission('localize')
         self.go_to: str | None = make_optional_mission('go_to')
+        self.move_and_wait: str | None = make_optional_mission('move_and_wait')
 
         if self.localize_mission is not None:
             localize_actions = self.missions_mission_id_actions_get(
@@ -273,6 +274,11 @@ class MirAPI:
         if not position_name in self.known_positions:
             return None
         return self.dock(self.go_to, None, position_name)
+
+    def go_to_known_position_and_wait(self, position_name):
+        if not position_name in self.known_positions:
+            return None
+        return self.dock(self.move_and_wait , None, position_name)
 
     def dock(self, mission_name, start_waypoint, end_waypoint, check_positions=None):
         mission_params = None
