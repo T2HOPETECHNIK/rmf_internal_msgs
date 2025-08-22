@@ -19,6 +19,7 @@ from rclpy.qos import QoSReliabilityPolicy as Reliability
 from rmf_task_msgs.msg import Alert
 from rmf_task_msgs.msg import AlertResponse
 from rmf_task_msgs.msg import AlertParameter
+from rmf_fleet_msgs.msg import SwisslogRenalArea
 
 import rclpy
 import rclpy.node as Node
@@ -39,6 +40,17 @@ def parallel(f):
 
     return run_in_parallel
 
+class SwisslogStatus:
+    direction: str
+    old_mission_id: str
+    mir_mission_id: str
+    is_in_area: bool
+    
+    def __init__(self):
+        self.direction = ""
+        self.old_mission_id = None
+        self.mir_mission_id = None
+        self.is_in_area = False
 
 class MissionHandle:
     def __init__(self,
@@ -159,6 +171,21 @@ class RobotAdapterMiR:
             qos_profile=transient_qos
         )
 
+        # Swisslog Renal Deconfliction 
+        self.swisslog_mir_goto_waypoints = {
+            "eastward": "MB_B1_Holding_Point_1", 
+            "westward": "MB_B1_Holding_Point_3"
+        }
+    
+        self.swisslog_state = SwisslogStatus()
+       
+        self.swisslog_sub = self.node.create_subscription(
+            SwisslogRenalArea,
+            '/swisslog_renal_area_sub',
+            self.receive_swisslog_renal_area_sub,
+            transient_qos
+        )
+
         self.fleet_handle = fleet_handle
         self.update_handle = fleet_handle.add_robot(
             self.name,
@@ -169,6 +196,24 @@ class RobotAdapterMiR:
 
         self.current_action = None  # Tracks the current ongoing action
         self.plugin_config = plugin_config  # Stores plugin-related configs
+
+    def receive_swisslog_renal_area_sub(self, msg: SwisslogRenalArea):
+        ## Swisslog was in the area and now the incoming message is changing it to false after swisslog left the area
+        if self.swisslog_state.is_in_area is True:
+            if msg.is_in_area is False:
+                self.requested_replan = True
+                self.node.get_logger().info(
+                    f'[SWISSLOG RENAL AREA SUB] Reset Renal Topic from true to false'
+                    )
+                if self.api.mission_queue_id_delete(self.swisslog_state.mir_mission_id):
+                    self.node.get_logger().info(
+                        f'[SWISSLOG RENAL AREA SUB] Go to position and wait: mission Deleted'
+                    )
+                    self.swisslog_state.mir_mission_id = None
+                    self.swisslog_state.old_mission_id = None
+                #self.mission.set_mission_queue_id(self.mission.mission_queue_id)
+        self.swisslog_state.direction = msg.direction
+        self.swisslog_state.is_in_area = msg.is_in_area
 
     @property
     def activity(self):
@@ -221,7 +266,7 @@ class RobotAdapterMiR:
             mission = self.mission
             if mission is not None:
                 self.update_mission_status(status, mission)
-
+            
             # Update RMF with the latest RobotState unless robot is in the
             # middle of a localize mission
             if (mission is None or
@@ -238,6 +283,13 @@ class RobotAdapterMiR:
             if mission is not None and mission.done:
                 self.update_rmf_finished(mission)
 
+            # If Swisslog is in the area, we do not want the MiR to update its status
+            if "mc_mir_cssd" in self.name: 
+                if self.swisslog_state.is_in_area:
+                    if mission is not None:
+                        self.swisslog_divert_request(mission)
+                    return
+            
             # Check if we need to replan after a disconnect, making sure that
             # we have completed any ongoing mission and have updated the EFC
             # handle with our latest robot status
@@ -610,6 +662,14 @@ class RobotAdapterMiR:
         mission_queue_id = None
         retry_count = 10
         count = 0
+
+        if self.swisslog_divert_request(mission_handle):
+            if self.swisslog_state.is_in_area:
+                self.node.get_logger().info(
+                    f"[Request Navigate] SwissLog:[{self.swisslog_state.is_in_area}]"
+                )
+            return
+
         while count < retry_count and not mission_queue_id:
             try:
                 if destination.name:
@@ -703,6 +763,14 @@ class RobotAdapterMiR:
 
         mission_handle.set_mission_queue_id(mission_queue_id)
 
+    @parallel
+    def request_go_to_known_postion_and_wait(
+        self,
+        position_name: str,
+        mission_handle: MissionHandle
+    ):
+        mission_queue_id = self.api.go_to_known_position_and_wait(position_name)
+        mission_handle.set_mission_queue_id(mission_queue_id)
 
     @parallel
     def request_dock(
@@ -808,6 +876,13 @@ class RobotAdapterMiR:
 
     @parallel
     def request_stop(self, mission: MissionHandle):
+        if self.swisslog_divert_request(mission):
+            if self.swisslog_state.is_in_area:
+                self.node.get_logger().info(
+                    f"[Request Stop] SwissLog:[{self.swisslog_state.is_in_area}]"
+                )
+            return
+        
         if mission is not None:
             with mission.mutex:
                 if (mission.mission_queue_id is not None and
@@ -1007,3 +1082,42 @@ class RobotAdapterMiR:
         assert(len(A) > 1)
         assert(len(B) > 1)
         return math.sqrt((A[0] - B[0])**2 + (A[1] - B[1])**2)
+    
+    def swisslog_divert_request(self, mission: MissionHandle) -> bool:
+        if self.swisslog_state.is_in_area is True:
+            if self.current_map == "L2":
+                status = self.api.status_get()
+                charge = self.is_charging(status)
+                if charge is not None and charge is True:
+                    self.node.get_logger().info(
+                        f'[SWISSLOG DIVERT][{self.name}] MiR is currently charging, do not divert '
+                        f'MiR to another position.')
+                    return False
+                
+                if status.response["state_id"] == MiRStateCode.EXECUTING:
+                    # Cancel the current MiR mission and send our diverted MiR position
+                    # Cancel only if we are not running our own mission
+                    # swisslog divert id needs to be present and different than the current task id
+                    # if it is, delete the current mission
+                    if self.swisslog_state.old_mission_id is None:
+                        if self.swisslog_state.old_mission_id != self.mission.mission_queue_id:
+                            current_mission_id = self.mission.mission_queue_id
+                            self.node.get_logger().info(
+                                f'[SWISSLOG DIVERT][{self.name}] MiR is executing a mission, ' \
+                                f'cancelling mission [{current_mission_id}] to divert MiR to a new position.')
+                            self.api.mission_queue_id_delete(current_mission_id)
+                            self.swisslog_state.old_mission_id = current_mission_id
+
+                dest_name : str = ""
+                d = self.swisslog_state.direction
+                if self.swisslog_mir_goto_waypoints.get(d):
+                    dest_name = self.swisslog_mir_goto_waypoints[d]
+              
+                if self.swisslog_state.mir_mission_id is None:         
+                    self.node.get_logger().info(
+                        f"[SWISSLOG DIVERT][{self.name}] Swisslog in area: direction: [{d}], moving to MiR position[{dest_name}]"
+                    )                     
+                    self.swisslog_state.mir_mission_id = self.api.go_to_known_position_and_wait(dest_name)
+                return True
+        return False
+

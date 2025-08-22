@@ -1,8 +1,11 @@
 rmf_fleet:
   fleet_name: read_only_bots
   map_name: CSSD_MC-B1
-  speed: 1.0
-
+  speed: 0.5
+  robot_type: otsaw
+  robot_model: otsaw
+  robot_radius: 0.5
+  
 conversions:
   reference_coordinates:
     CSSD_MC-B1:
