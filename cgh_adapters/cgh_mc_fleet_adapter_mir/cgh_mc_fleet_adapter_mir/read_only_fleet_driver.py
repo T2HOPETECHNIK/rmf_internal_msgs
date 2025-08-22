@@ -19,12 +19,117 @@ from rmf_adapter import Transformation
 import rmf_adapter.easy_full_control as rmf_easy
 
 from rmf_fleet_msgs.msg import FleetState, RobotState, Location
+from rmf_fleet_msgs.msg import SwisslogRenalArea
 
 from rclpy.qos import QoSProfile
 from rclpy.qos import QoSHistoryPolicy as History
 from rclpy.qos import QoSDurabilityPolicy as Durability
 from rclpy.qos import QoSReliabilityPolicy as Reliability
 
+# Define the waypoints for eastward checking, 
+# first waypoint is the start of the corridor, 
+# and the last waypoint is the end of the corridor
+sw_waypoints_eastward = [
+    "MC.B1.OW1.WL51.ToMC_1",
+    "MC.B1.OW1.WL51.ToMC_2",
+    "MC.B1.OW1.WL51.ToMC_3",
+    "MC.B1.OW1.WL51.ToMC_4",
+    "MC.B1.OW1.WL51.ToMC_5",
+    "MC.B1.OW1.WL51.ToMC_6",
+    "MC.B1.OW1.WL51.ToMC_7",
+    "MC.B1.OW1.WL51.ToMC_8",
+    "MC.B1.OW1.WL51.ToMC_9",
+    "MC.B1.OW1.WL51.ToMC_10",
+    "MC.B1.OW1.WL51.ToMC_11",
+    "MC.B1.OW1.WL51.ToMC_12",
+    "MC.B1.OW1.WL51.ToMC_13",
+    "MC.B1.OW1.WL51.ToMC_14",
+    "MC.B1.OW1.WL51.ToMC_15",
+    "MC.B1.OW1.WL51.ToMC_16",
+    "MC.B1.OW1.WL51.ToMC_17",
+    "MC.B1.OW1.WL51.ToMC_18",
+    "MC.B1.OW1.WL51.ToMC_19",
+    "MC.B1.OW1.WL51.ToMC_20",
+    "MC.B1.OW1.WL51.ToMC_21",
+    "MC.B1.OW1.WL51.ToMC_22",
+    "MC.B1.OW1.WL51.ToMC_23",
+    "MC.B1.OW1.WL51.ToMC_24",
+    "MC.B1.OW1.WL51.ToMC_25",
+    "MC.B1.OW1.WL51.ToMC_26",
+    "MC.B1.OW1.WL51.ToMC_27",
+    "MC.B1.OW1.WL51.ToMC_28",
+    "MC.B1.OW1.WL51.ToMC_29",
+    "MC.B1.OW1.WL51.ToMC_30",
+    "MC.B1.OW1.WL51.ToMC_31",
+    "MC.B1.OW1.WL51.ToMC_32"
+]
+# Define the waypoints for westward checking,
+# first waypoint is the start of the corridor,
+# and the last waypoint is the end of the corridor
+sw_waypoints_westward = [
+    "MC.B1.OW1.WL51.FromMC_52",
+    "MC.B1.OW1.WL51.FromMC_53",
+    "MC.B1.OW1.WL51.FromMC_54",
+    "MC.B1.OW1.WL51.FromMC_55",
+    "MC.B1.OW1.WL51.FromMC_56",
+    "MC.B1.OW1.WL51.FromMC_57",
+    "MC.B1.OW1.WL51.FromMC_58",
+    "MC.B1.OW1.WL51.FromMC_59",
+    "MC.B1.OW1.WL51.FromMC_60",
+    "MC.B1.OW1.WL51.FromMC_61",
+    "MC.B1.OW1.WL51.FromMC_62",
+    "MC.B1.OW1.WL51.FromMC_63",
+    "MC.B1.OW1.WL51.FromMC_64",
+    "MC.B1.OW1.WL51.FromMC_65",
+    "MC.B1.OW1.WL51.FromMC_66",
+    "MC.B1.OW1.WL51.FromMC_67",
+    "MC.B1.OW1.WL51.FromMC_68",
+    "MC.B1.OW1.WL51.FromMC_69",
+    "MC.B1.OW1.WL51.FromMC_70",
+    "MC.B1.OW1.WL51.FromMC_71",
+    "MC.B1.OW1.WL51.FromMC_72",
+    "MC.B1.OW1.WL51.FromMC_73",
+    "MC.B1.OW1.WL51.FromMC_74",
+    "MC.B1.OW1.WL51.FromMC_75",
+    "MC.B1.OW1.WL51.FromMC_76",
+    "MC.B1.OW1.WL51.FromMC_77",
+    "MC.B1.OW1.WL51.FromMC_78",
+    "MC.B1.OW1.WL51.FromMC_79",
+    "MC.B1.OW1.WL51.FromMC_80",
+    "MC.B1.OW1.WL51.FromMC_81",
+    "MC.B1.OW1.WL51.FromMC_82",
+    "MC.B1.OW1.WL51.FromMC_83",
+    "MC.B1.OW1.WL51.FromMC_84",
+    "MC.B1.OW1.WL51.FromMC_85"
+]
+
+class SwisslogAlertState:
+    location: str
+    is_eastward: bool
+    is_westward: bool
+    robot_id: int
+    
+    def __init__(self):
+        self.is_eastward = False  # Direction
+        self.is_westward = False  # Direction
+        self.location: str = ""   # User-defined location
+        self.robot_id: int = None    # Robot ID
+        
+    def set_is_eastward(self, location: str):
+        self.is_eastward = True
+        self.is_westward = False
+        self.location = location
+
+    def set_is_westward(self, location: str):
+        self.is_westward = True
+        self.is_eastward = False
+        self.location = location
+        
+    def reset(self):
+        self.is_eastward = False
+        self.is_westward = False
+        self.location = ""
+        self.robot_id = None
 
 class FleetDriver(Node):
     def __init__(self, config):
@@ -58,6 +163,13 @@ class FleetDriver(Node):
             FleetState,
             'fleet_states',
             qos_profile=volatile_qos)
+
+        # Set up MQTT pub for renal area
+        self.swisslog_area_pub = self.create_publisher(
+            SwisslogRenalArea,
+            'renal_states',
+            qos_profile=volatile_qos
+        )
 
         # Set up MQTT to receive robot states
         self.timeout = 10.0
@@ -120,6 +232,9 @@ class FleetDriver(Node):
         fleet_state_msg = FleetState()
         robots = []
 
+        swisslog_state_msg = SwisslogRenalArea()
+        sw_state = SwisslogAlertState()
+
         for robot in payload_robots:
             # Robot current pose
             current_pose = robot['currentPose']
@@ -149,6 +264,7 @@ class FleetDriver(Node):
             location.yaw = rmf_pose[2]
             location.level_name = current_rmf_map
             robot_state.location = location
+            robot_list = []
             # Robot path
             robot_state.path = []
             checkpoints = robot['checkpoints']
@@ -172,19 +288,89 @@ class FleetDriver(Node):
                 pt_loc.yaw = rmf_pt_pose[2]
                 pt_loc.level_name = pt_rmf_map
 
+                if (self.speed is None or self.speed <= 0):
+                    self.get_logger().warn(
+                        f"Speed is not set or set to {self.speed}, which is not valid. "
+                        "Setting speed to 0.1 m/s."
+                    )
+                    self.speed = 0.1
+                    #return
+            
                 estimate_t = self.euclidean_distance(pt_loc.x, pt_loc.y, location.x, location.y)/self.speed
                 pt_time = robot_time + Duration(seconds=estimate_t)
                 pt_loc.t = pt_time.to_msg()
-
+                
                 robot_state.path.append(pt_loc)
+            
+            # For detecting robot's state
+            current_node = robot['currentNode']['name']
+            next_node = robot['nextNode']['name']
+                            
+            if sw_state.robot_id is not None and sw_state.robot_id != robot['id']:
+                # Swisslog went missing, reset state
+                sw_state.reset()
+                continue
+            
+            # Check eastbound corridor first
+            if current_node in sw_waypoints_eastward:
+                self.get_logger().info(
+                    f"Swisslog Current Position: current waypoint [{current_node}], next waypoint [{next_node}]"
+                )
+                idx = sw_waypoints_eastward.index(current_node)
+                # If the robot is at the first waypoint, it is not in the area
+                # Moving east means the next waypoint is the next item in the eastward list
+                if idx + 1 < len(sw_waypoints_eastward) and next_node == sw_waypoints_eastward[idx + 1]:
+                    sw_state.set_is_eastward(current_node)
+                    self.get_logger().info(f"Direction detected: EASTBOUND from {current_node}")
+                
+                if current_node == sw_waypoints_eastward[-1]:
+                    # If the robot is at the end of the eastward corridor, it is not in the area
+                    sw_state.reset()
+                    self.get_logger().info(f"Robot reached the end of the eastward corridor: {current_node}")
+                
+                # If the robot suddenly gets lost or changes ID, This case should not happen
+                if sw_state.robot_id is not None and sw_state.robot_id != robot['id']:    
+                    sw_state.reset()
+        
+            # Check westbound corridor next
+            elif current_node in sw_waypoints_westward:
+                self.get_logger().info(
+                    f"Swisslog Current Position: current waypoint [{current_node}], next waypoint [{next_node}]"
+                )
+                sw_state.robot_id = robot['id']
+                idx = sw_waypoints_westward.index(current_node)
 
+                # Moving west means the next waypoint is the next item in the westward list
+                if idx + 1 < len(sw_waypoints_westward) and next_node == sw_waypoints_westward[idx + 1]:
+                    sw_state.set_is_westward(current_node)
+                    self.get_logger().info(f"Direction detected: WESTBOUND from {current_node}")
+
+                if current_node == sw_waypoints_westward[-1]:
+                    # If the robot is at the end of the westward corridor, it is not in the area
+                    sw_state.reset()
+                    self.get_logger().info(f"Robot reached the end of the westward corridor: {current_node}")
+                
+                # If the robot suddenly gets lost or changes ID, This case should not happen
+                if sw_state.robot_id is not None and sw_state.robot_id != robot['id']:    
+                    sw_state.reset()
+
+            if sw_state.is_eastward or sw_state.is_westward:
+                swisslog_state_msg.direction = "Eastward" if sw_state.is_eastward else "Westward"
+                swisslog_state_msg.is_in_area = True
+            else:
+                swisslog_state_msg.direction = ""
+                swisslog_state_msg.is_in_area = False
+
+            # Create and publish the SwissLogAlert message
+            # Add the point to the robot's path
+            self.swisslog_area_pub.publish(swisslog_state_msg)
             robots.append(robot_state)
-
+        
         # Publish fleet state
         fleet_state_msg.name = self.fleet_name
         fleet_state_msg.robots = robots
         self.fleet_state_pub.publish(fleet_state_msg)
-
+        
     def compute_transforms(self, level, coords):
         rotation = None
         scale = None
