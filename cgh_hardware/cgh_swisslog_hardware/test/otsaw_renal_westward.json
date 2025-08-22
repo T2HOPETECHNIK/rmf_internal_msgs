@@ -1,0 +1,99 @@
+{
+    "timestamp": {
+        "secs": 1729569497,
+        "usecs": 796241
+    },
+    "robots": [
+        {
+            "id": 8,
+            "status": 1,
+            "jobId": 140167,
+            "batteryLevel": 92,
+            "currentNode": {
+                "name": "MC.B1.OW1.WL51.FromMC_44",
+                "x": -57685,
+                "y": -58747,
+                "orientation": 3.142,
+                "level": 1
+            },
+            "nextNode": {
+                "name": "MC.B1.OW1.WL51.FromMC_45",
+                "x": -59560,
+                "y": -58747,
+                "orientation": 3.142,
+                "level": 1
+            },
+            "targetNode": {
+                "name": "IB-L.4L.L02.Ward64.R1.R",
+                "x": -67574,
+                "y": -62991,
+                "orientation": 0,
+                "level": 5
+            },
+            "currentPose": {
+                "x": -57735,
+                "y": -58747,
+                "orientation": 6,
+                "level": 1
+            },
+            "checkpoints": [
+                {
+                    "name": "IB.B1.Kitchen.S.2.S",
+                    "x": -57685,
+                    "y": -58747,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 0
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.S2_End",
+                    "x": -59560,
+                    "y": -58747,
+                    "orientation": 3.142,
+                    "level": 1,
+                    "index": 1
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.ExitS2_2",
+                    "x": -60405,
+                    "y": -58747,
+                    "orientation": 1.571,
+                    "level": 1,
+                    "index": 2
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.ExitS2_3",
+                    "x": -60405,
+                    "y": -57897,
+                    "orientation": 1.571,
+                    "level": 1,
+                    "index": 3
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.ExitS1_2",
+                    "x": -60405,
+                    "y": -55750,
+                    "orientation": 1.571,
+                    "level": 1,
+                    "index": 4
+                },
+                {
+                    "name": "IB.B1.Kitchen.X.ExitS1_3",
+                    "x": -60405,
+                    "y": -54900,
+                    "orientation": 1.377,
+                    "level": 1,
+                    "index": 5
+                },
+                {
+                    "name": "IB.B1.Kitchen.WPFD09",
+                    "x": -60241,
+                    "y": -54066,
+                    "orientation": 1.377,
+                    "level": 1,
+                    "index": 6
+                }
+            ]
+        }
+    ]
+}
