@@ -101,6 +101,8 @@ jobs:
       run: docker push hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
     - name: step 9.4
       run: docker push hopetechnik/rmf-web-dashboard-cgh-prod:${{ env.git_sha_short }}
+    - name: step 9.4
+      run: docker push hopetechnik/rmf-web-dashboard-cgh-staging:${{ env.git_sha_short }}
     # Step 9: Peforming cleanup in the local docker hub store
     - name: step 9.5
       run: docker push hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
