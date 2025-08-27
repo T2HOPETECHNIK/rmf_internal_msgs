@@ -167,7 +167,7 @@ class FleetDriver(Node):
         # Set up MQTT pub for renal area
         self.swisslog_area_pub = self.create_publisher(
             SwisslogRenalArea,
-            'renal_states',
+            '/swisslog_renal_area_trigger',
             qos_profile=volatile_qos
         )
 
@@ -302,9 +302,24 @@ class FleetDriver(Node):
                 
                 robot_state.path.append(pt_loc)
             
-            # For detecting robot's state
-            current_node = robot['currentNode']['name']
-            next_node = robot['nextNode']['name']
+            robots.append(robot_state)
+
+            try:
+                current_node = robot['currentNode']['name']
+            except (KeyError, TypeError):
+                current_node = None
+
+            try:
+                next_node = robot['nextNode']['name']
+            except (KeyError, TypeError):
+                next_node = None    
+            
+            # For detecting robot's direction in the renal area
+            if  current_node is None or next_node is None:
+                continue
+        
+            #current_node = robot['currentNode']['name']
+            #next_node = robot['nextNode']['name']
                             
             if sw_state.robot_id is not None and sw_state.robot_id != robot['id']:
                 # Swisslog went missing, reset state
@@ -316,6 +331,7 @@ class FleetDriver(Node):
                 self.get_logger().info(
                     f"Swisslog Current Position: current waypoint [{current_node}], next waypoint [{next_node}]"
                 )
+                sw_state.robot_id = robot['id']
                 idx = sw_waypoints_eastward.index(current_node)
                 # If the robot is at the first waypoint, it is not in the area
                 # Moving east means the next waypoint is the next item in the eastward list
@@ -364,7 +380,6 @@ class FleetDriver(Node):
             # Create and publish the SwissLogAlert message
             # Add the point to the robot's path
             self.swisslog_area_pub.publish(swisslog_state_msg)
-            robots.append(robot_state)
         
         # Publish fleet state
         fleet_state_msg.name = self.fleet_name
