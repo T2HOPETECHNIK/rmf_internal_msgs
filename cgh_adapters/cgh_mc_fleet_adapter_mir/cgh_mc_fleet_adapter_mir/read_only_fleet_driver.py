@@ -53,7 +53,7 @@ sw_waypoints_eastward = [
     "MC.B1.OW1.WL52.ToMC_28",
     "MC.B1.OW1.WL53.ToMC_31",
     "MC.B1.OW1.WL53.ToMC_32",
-    "MC.B1.ML.ToMC_33"
+    "MC.B1.ML.ToMC_33",
 ]
 
 # Old List
@@ -119,7 +119,7 @@ sw_waypoints_westward = [
     "MC.B1.OW1.ML.FromMC_77",
     "MC.B1.OW1.DB51.FromMC_80",
     "MC.B1.OW1.ML.FromMC_81",
-    "MC.B1.OW1.WL51.FromMC_82"
+    "MC.B1.OW1.WL51.FromMC_82",
 ]
 # Old List
 # sw_waypoints_westward = [
@@ -230,7 +230,7 @@ class FleetDriver(Node):
         # Set up MQTT pub for renal area
         self.swisslog_area_pub = self.create_publisher(
             SwisslogRenalArea,
-            'renal_states',
+            'swisslog_renal_area_trigger',
             qos_profile=transient_qos
         )
 

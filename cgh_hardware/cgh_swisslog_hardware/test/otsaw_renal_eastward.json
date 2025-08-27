@@ -59,12 +59,12 @@
             "checkpoints": []
         },
         {
-            "id": 8,
+            "id": 11,
             "status": 1,
             "jobId": 140167,
             "batteryLevel": 92,
             "currentNode": {
-                "name": "MC.B1.OW1.WL51.ToMC_1",
+                "name": "start_of_corridor_eastward",
                 "x": -57685,
                 "y": -58747,
                 "orientation": 3.142,
