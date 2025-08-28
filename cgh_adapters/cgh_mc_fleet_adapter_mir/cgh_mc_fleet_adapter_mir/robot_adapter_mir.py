@@ -1218,10 +1218,10 @@ class RobotAdapterMiR:
         if self.swisslog_state.mir_direction is None:
             return None
         
-        if self.swisslog_state.mir_direction == "Eastward" and self.swisslog_state.direction == "Eastward":
+        if self.swisslog_state.mir_direction == "Eastward" and self.swisslog_state.sw_direction == "Eastward":
             return "Eastward"
 
-        if self.swisslog_state.mir_direction == "Westward" and self.swisslog_state.direction == "Westward":
+        if self.swisslog_state.mir_direction == "Westward" and self.swisslog_state.sw_direction == "Westward":
             return "Westward"
        
         return None
