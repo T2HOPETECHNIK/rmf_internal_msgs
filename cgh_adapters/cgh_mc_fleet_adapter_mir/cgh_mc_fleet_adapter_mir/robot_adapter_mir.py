@@ -241,6 +241,7 @@ class RobotAdapterMiR:
                     )
                     self.swisslog_state.mir_mission_id = None
                     self.swisslog_state.old_mission_id = None
+                    self.swisslog_state.old_mir_destination = None
                 #self.mission.set_mission_queue_id(self.mission.mission_queue_id)
         # self.node.get_logger().info(
         #     f'[SWISSLOG RENAL AREA SUB] Robot [{self.name}] Swisslog is_in_area: {msg.is_in_area}, direction: {msg.direction}'
