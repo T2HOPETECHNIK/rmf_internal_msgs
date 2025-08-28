@@ -40,15 +40,42 @@ def parallel(f):
 
     return run_in_parallel
 
+CSSD_waypoints_eastward = [
+    "MB-Renal_Entry",
+    "renal_1",
+    "renal_2",
+    "renal_3",
+    "renal_4",
+    "renal_5",
+    "renal_6",
+    "MB-Renal_Exit"
+]
+
+CSSD_waypoints_westward = [
+    "MC-Renal_Entry",
+    "MB-Renal_Exit",
+    "renal_6",
+    "renal_5",
+    "renal_4",
+    "renal_3",
+    "renal_2",
+    "renal_1",
+    "MC-Renal_Exit"
+]
+
 class SwisslogStatus:
-    direction: str
+    sw_direction: str
+    mir_direction: str
+    old_mir_destination: str
     old_mission_id: str
     mir_mission_id: str
     is_in_area: bool
     swisslog_replan: bool
 
     def __init__(self):
-        self.direction = ""
+        self.sw_direction = ""
+        self.mir_direction = ""
+        self.old_mir_destination = None
         self.old_mission_id = None
         self.mir_mission_id = None
         self.is_in_area = False
@@ -218,7 +245,7 @@ class RobotAdapterMiR:
         # self.node.get_logger().info(
         #     f'[SWISSLOG RENAL AREA SUB] Robot [{self.name}] Swisslog is_in_area: {msg.is_in_area}, direction: {msg.direction}'
         # )
-        self.swisslog_state.direction = msg.direction
+        self.swisslog_state.sw_direction = msg.direction
         self.swisslog_state.is_in_area = msg.is_in_area
 
     @property
@@ -268,12 +295,20 @@ class RobotAdapterMiR:
                 else:
                     more.override_status(None)
 
-            if  self.swisslog_state.swisslog_replan:
-                self.swisslog_state.swisslog_replan = False
-                self.node.get_logger().info(
-                    f'[SWISSLOG][{self.name}] Swisslog has left the area, cancelling renal mission and replan'
-                )
-                self.update_handle.more().replan()
+            if "STERI-" in self.name: 
+                if self.swisslog_divert_request():
+                    if self.swisslog_state.is_in_area:
+                        self.node.get_logger().info(
+                            f"[Request Navigate] SwissLog:[{self.swisslog_state.is_in_area}]"
+                        )
+                    return
+            
+            # if  self.swisslog_state.swisslog_replan:
+            #     self.swisslog_state.swisslog_replan = False
+            #     self.node.get_logger().info(
+            #         f'[SWISSLOG][{self.name}] Swisslog has left the area, cancelling renal mission and replan'
+            #     )
+            #     self.update_handle.more().replan()
 
             # Update the stored mission status from MiR
             mission = self.mission
@@ -295,18 +330,6 @@ class RobotAdapterMiR:
             # Update RMF to mark the ActionExecution as finished
             if mission is not None and mission.done:
                 self.update_rmf_finished(mission)
-
-            # If Swisslog is in the area, we do not want the MiR to update its status
-            if "STERI-" in self.name: 
-                if self.swisslog_state.is_in_area:
-                    if mission is not None:
-                        self.node.get_logger().info(
-                            f"[REQUEST UPDATE][SWISSLOG DIVERT] Robot [{self.name}] is in the renal"
-                            f" deconfliction area, cancelling current mission "
-                            f"and sending robot to holding point."
-                        )
-                        self.swisslog_divert_request(mission)
-                    return
             
             # Check if we need to replan after a disconnect, making sure that
             # we have completed any ongoing mission and have updated the EFC
@@ -503,6 +526,9 @@ class RobotAdapterMiR:
         return callbacks
 
     def navigate(self, destination, execution):
+        # update the MiR direction based on the destination
+        if destination is not None:
+            self.update_mir_direction(destination.name)
         # If robot is disconnected and we are unable to retrieve any robot
         # status, we'll ignore all commands from RMF until robot is re-connected
         with self.disconnect_mutex:
@@ -682,6 +708,7 @@ class RobotAdapterMiR:
         self.mission = MissionHandle(execution,
                                      lift_entry_exit=lift_entry_exit,
                                      do_not_cancel=lift_entry_exit)
+
         self.request_navigate(destination, self.mission)
 
     @parallel
@@ -693,14 +720,6 @@ class RobotAdapterMiR:
         mission_queue_id = None
         retry_count = 10
         count = 0
-
-        if "STERI-" in self.name: 
-            if self.swisslog_divert_request(mission_handle):
-                if self.swisslog_state.is_in_area:
-                    self.node.get_logger().info(
-                        f"[Request Navigate] SWISSLOG:[{self.swisslog_state.is_in_area}]"
-                    )
-                return
 
         while count < retry_count and not mission_queue_id:
             try:
@@ -907,15 +926,7 @@ class RobotAdapterMiR:
                 self.mission = None
 
     @parallel
-    def request_stop(self, mission: MissionHandle):
-        if "STERI-" in self.name: 
-            if self.swisslog_divert_request(mission):
-                if self.swisslog_state.is_in_area:
-                    self.node.get_logger().info(
-                        f"[Request Stop] SWISSLOG:[{self.swisslog_state.is_in_area}]"
-                    )
-                return
-        
+    def request_stop(self, mission: MissionHandle):   
         if mission is not None:
             with mission.mutex:
                 if (mission.mission_queue_id is not None and
@@ -1116,7 +1127,7 @@ class RobotAdapterMiR:
         assert(len(B) > 1)
         return math.sqrt((A[0] - B[0])**2 + (A[1] - B[1])**2)
     
-    def swisslog_divert_request(self, mission: MissionHandle) -> bool:
+    def swisslog_divert_request(self) -> bool:
         if self.swisslog_state.is_in_area is True:
             if self.current_map == "CSSD_MC-B1":
                 status = self.api.status_get()
@@ -1143,15 +1154,74 @@ class RobotAdapterMiR:
                             self.swisslog_state.old_mission_id = current_mission_id
 
                 dest_name : str = ""
-                d = self.swisslog_state.direction
-                if self.swisslog_mir_goto_waypoints.get(d):
-                    dest_name = self.swisslog_mir_goto_waypoints[d]
+                s = self.swisslog_state.sw_direction
+                m = self.swisslog_state.mir_direction
+
+                self.swisslog_state.mir_direction()
+                if self.check_mir_swisslog_same_direction() is not None:
+                    dest_name = self.swisslog_mir_goto_waypoints[self.check_mir_swisslog_same_direction()]
               
                 if self.swisslog_state.mir_mission_id is None:         
                     self.node.get_logger().info(
-                        f"[SWISSLOG DIVERT][{self.name}] Swisslog in area: direction: [{d}], moving to MiR position[{dest_name}]"
+                        f"[SWISSLOG DIVERT][{self.name}] Swisslog in area: SW direction: [{s}], MiR direction: [{m}]  moving to MiR position[{dest_name}]"
                     )                     
                     self.swisslog_state.mir_mission_id = self.api.go_to_known_position_and_wait(dest_name)
                 return True
         return False
+
+    def update_mir_direction(self, destination_name: str) -> str | None:
+        if not destination_name or self.current_map != "CSSD_MC-B1" or "STERI-" not in self.name:
+            return None
+
+        old_dest = getattr(self.swisslog_state, "old_mir_destination", None)
+        if not old_dest:
+            return getattr(self, "mir_direction", None)
+
+        east = self.CSSD_waypoints_eastward
+        west = self.CSSD_waypoints_westward
+
+        def forward_adjacent(seq, a, b) -> bool:
+            # iterator-style scan over consecutive pairs
+            for x, y in zip(seq, seq[1:]):
+                if x == a and y == b:
+                    return True
+            return False
+
+        # 1) If direction is not yet known, infer it from an adjacent step in either list
+        if getattr(self, "mir_direction", None) not in ("Eastward", "Westward"):
+            if forward_adjacent(east, old_dest, destination_name):
+                self.mir_direction = "Eastward"
+                return "Eastward"
+            if forward_adjacent(west, old_dest, destination_name):
+                self.mir_direction = "Westward"
+                return "Westward"
+            # Not adjacent in either list → direction still unknown
+            return None
+
+        # 2) Direction already locked; only accept forward-adjacent in that list
+        if self.mir_direction == "Eastward":
+            return "Eastward" if forward_adjacent(east, old_dest, destination_name) else None
+
+        if self.mir_direction == "Westward":
+            return "Westward" if forward_adjacent(west, old_dest, destination_name) else None
+
+        return None
+
+    def check_mir_swisslog_same_direction(self) -> str | None:
+        if self.swisslog_state.is_in_area is False:
+            return None
+        
+        if self.swisslog_state.sw_direction is None:
+            return None
+
+        if self.swisslog_state.mir_direction is None:
+            return None
+        
+        if self.swisslog_state.mir_direction == "Eastward" and self.swisslog_state.direction == "Eastward":
+            return "Eastward"
+
+        if self.swisslog_state.mir_direction == "Westward" and self.swisslog_state.direction == "Westward":
+            return "Westward"
+       
+        return None
 
