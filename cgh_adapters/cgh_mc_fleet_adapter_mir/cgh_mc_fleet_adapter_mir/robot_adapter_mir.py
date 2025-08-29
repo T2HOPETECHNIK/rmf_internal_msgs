@@ -1154,15 +1154,14 @@ class RobotAdapterMiR:
                             self.api.mission_queue_id_delete(current_mission_id)
                             self.swisslog_state.old_mission_id = current_mission_id
 
-                dest_name : str = ""
+                dest_name = None
                 s = self.swisslog_state.sw_direction
                 m = self.swisslog_state.mir_direction
 
-                self.swisslog_state.mir_direction()
                 if self.check_mir_swisslog_same_direction() is not None:
                     dest_name = self.swisslog_mir_goto_waypoints[self.check_mir_swisslog_same_direction()]
               
-                if self.swisslog_state.mir_mission_id is None:         
+                if self.swisslog_state.mir_mission_id is None and dest_name is not None:         
                     self.node.get_logger().info(
                         f"[SWISSLOG DIVERT][{self.name}] Swisslog in area: SW direction: [{s}], MiR direction: [{m}]  moving to MiR position[{dest_name}]"
                     )                     
@@ -1192,18 +1191,24 @@ class RobotAdapterMiR:
         if getattr(self, "mir_direction", None) not in ("Eastward", "Westward"):
             if forward_adjacent(east, old_dest, destination_name):
                 self.mir_direction = "Eastward"
+                # set direction if forward-adjacent in either list
+                self.old_mir_destination = destination_name
                 return "Eastward"
             if forward_adjacent(west, old_dest, destination_name):
                 self.mir_direction = "Westward"
+                # set direction if forward-adjacent in either list
+                self.old_mir_destination = destination_name
                 return "Westward"
             # Not adjacent in either list → direction still unknown
             return None
 
         # 2) Direction already locked; only accept forward-adjacent in that list
         if self.mir_direction == "Eastward":
+            self.old_mir_destination = destination_name
             return "Eastward" if forward_adjacent(east, old_dest, destination_name) else None
 
         if self.mir_direction == "Westward":
+            self.old_mir_destination = destination_name
             return "Westward" if forward_adjacent(west, old_dest, destination_name) else None
 
         return None
