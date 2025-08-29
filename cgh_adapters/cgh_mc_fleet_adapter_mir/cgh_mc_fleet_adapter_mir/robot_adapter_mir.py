@@ -1190,6 +1190,8 @@ class RobotAdapterMiR:
 
         # 1) If direction is not yet known, infer it from an adjacent step in either list
         if getattr(self, "mir_direction", None) not in ("Eastward", "Westward"):
+            # set direction if forward-adjacent in either list
+            self.old_mir_destination = destination_name
             if forward_adjacent(east, old_dest, destination_name):
                 self.mir_direction = "Eastward"
                 return "Eastward"
@@ -1201,9 +1203,11 @@ class RobotAdapterMiR:
 
         # 2) Direction already locked; only accept forward-adjacent in that list
         if self.mir_direction == "Eastward":
+            self.old_mir_destination = destination_name
             return "Eastward" if forward_adjacent(east, old_dest, destination_name) else None
 
         if self.mir_direction == "Westward":
+            self.old_mir_destination = destination_name
             return "Westward" if forward_adjacent(west, old_dest, destination_name) else None
 
         return None
