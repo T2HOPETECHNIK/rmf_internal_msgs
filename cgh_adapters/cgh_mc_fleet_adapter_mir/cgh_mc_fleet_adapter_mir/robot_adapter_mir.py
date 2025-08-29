@@ -1195,9 +1195,6 @@ class RobotAdapterMiR:
             if forward_adjacent(east, old_dest, destination_name):
                 self.mir_direction = "Eastward"
                 return "Eastward"
-            if forward_adjacent(west, old_dest, destination_name):
-                self.mir_direction = "Westward"
-                return "Westward"
             # Not adjacent in either list → direction still unknown
             return None
 
