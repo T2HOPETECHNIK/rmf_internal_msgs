@@ -366,6 +366,7 @@ class FleetDriver(Node):
                 
                 robot_state.path.append(pt_loc)
             
+            # Add the point to the robot's path
             robots.append(robot_state)
               
             # since we only get data from current node we can ignore next node 
@@ -381,7 +382,7 @@ class FleetDriver(Node):
             # do this one time to get the robot id
             if self.sw_state.robot_id is None:
                 # if there is a direction detected, assign the robot id
-                if self.swisslog_direction_update(current_node) is not None:
+                if self.swisslog_direction_update(current_node):
                     self.sw_state.robot_id = robot['id']
 
             # once we know which robot is in the renal area, we only track that robot
@@ -389,27 +390,26 @@ class FleetDriver(Node):
                 # Swisslog went missing, reset state
                 continue
 
-            if self.swisslog_direction_update(current_node) is None:
+            if self.swisslog_direction_update(current_node):
                 # Robot is not in the renal area
-                self.sw_state.robot_id = None
                 self.sw_state.reset()
                 continue
     
-            if self.sw_state.is_eastward or self.sw_state.is_westward:
-                swisslog_state_msg.direction = "Eastward" if self.sw_state.is_eastward else "Westward"
+            if self.sw_state.is_eastward:
+                swisslog_state_msg.direction = "Eastward" 
+                swisslog_state_msg.is_in_area = True
+            elif self.sw_state.is_westward:
+                swisslog_state_msg.direction = "Westward" 
                 swisslog_state_msg.is_in_area = True
             else:
                 swisslog_state_msg.direction = ""
                 swisslog_state_msg.is_in_area = False
 
-            # Create and publish the SwissLogAlert message
-            # Add the point to the robot's path
-            self.swisslog_area_pub.publish(swisslog_state_msg)
-          
         # Publish fleet state
         fleet_state_msg.name = self.fleet_name
         fleet_state_msg.robots = robots
         self.fleet_state_pub.publish(fleet_state_msg)
+        # Create and publish the SwissLogAlert message
         self.swisslog_area_pub.publish(swisslog_state_msg)
 
         
@@ -442,18 +442,18 @@ class FleetDriver(Node):
             translation
         )
     
-    def swisslog_direction_update(self, current_node: str) :
+    def swisslog_direction_update(self, current_node: str):
         if current_node in sw_waypoints_eastward:
             self.get_logger().info(f"Direction detected: EASTBOUND from {current_node}")
             self.sw_state.set_is_eastward(current_node)
-            return "Eastward"
+            return True
         
         elif current_node in sw_waypoints_westward:
             self.get_logger().info(f"Direction detected: WESTBOUND from {current_node}")
             self.sw_state.set_is_westward(current_node)
-            return "Westward"
-        else:
-            return None
+            return True
+        
+        return False
     
     
 def main(argv=sys.argv):
