@@ -1177,12 +1177,16 @@ class RobotAdapterMiR:
         if not destination_name or self.current_map != "CSSD_MC-B1" or "STERI-" not in self.name:
             return None
 
-        old_dest = getattr(self.swisslog_state, "old_mir_destination", None)
-        if not old_dest:
-            return getattr(self, "mir_direction", None)
+        self.node.get_logger().info(
+            f"[SWISSLOG DIVERT UPDATE MIR DIR][{self.name}], [{destination_name}], [{self.swisslog_state.old_mir_destination}], [{self.swisslog_state.mir_directiona}]"
+        )
 
-        east = self.CSSD_waypoints_eastward
-        west = self.CSSD_waypoints_westward
+        old_dest = getattr(self.swisslog_state, "old_mir_destination", None)
+        if old_dest is None:
+            self.swisslog_state.mir_direction = None
+
+        east = CSSD_waypoints_eastward
+        west = CSSD_waypoints_westward
 
         def forward_adjacent(seq, a, b) -> bool:
             # iterator-style scan over consecutive pairs
@@ -1195,7 +1199,7 @@ class RobotAdapterMiR:
             return False
 
         # 1) If direction is not yet known, infer it from an adjacent step in either list
-        if getattr(self, "mir_direction", None) not in ("Eastward", "Westward"):
+        if getattr(self.swisslog_state, "mir_direction", None) not in ("Eastward", "Westward"):
             self.node.get_logger().info(
                 f"[SWISSLOG DIVERT][{self.name}] MiR direction is not yet known, inferring from adjacent step"
             )
