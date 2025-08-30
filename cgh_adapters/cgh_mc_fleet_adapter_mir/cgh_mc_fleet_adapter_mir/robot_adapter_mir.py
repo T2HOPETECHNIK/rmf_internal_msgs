@@ -202,8 +202,8 @@ class RobotAdapterMiR:
 
         # Swisslog Renal Deconfliction 
         self.swisslog_mir_goto_waypoints = {
-            "eastward": "MB-Renal_Entry", 
-            "westward": "MC-Renal_Entry"
+            "Eastward": "MB-Renal_Entry", 
+            "Westward": "MC-Renal_Entry"
         }
     
         self.swisslog_state = SwisslogStatus()
@@ -297,7 +297,7 @@ class RobotAdapterMiR:
                     more.override_status(None)
 
             if "STERI-" in self.name: 
-                #if self.swisslog_state.old_mir_destination is not None:
+            #    if self.swisslog_state.mir_direction is not None:
                 if self.swisslog_divert_request():
                     if self.swisslog_state.is_in_area:
                         self.node.get_logger().info(
@@ -1136,17 +1136,20 @@ class RobotAdapterMiR:
                 if status is not None:
                     charge = self.is_charging(status)
                     if charge is not None and charge is True:
-                        self.node.get_logger().info(
-                            f'[SWISSLOG DIVERT][{self.name}] MiR is currently charging, do not divert '
-                            f'MiR to another position.')
+                        # self.node.get_logger().info(
+                        #     f'[SWISSLOG DIVERT][{self.name}] MiR is currently charging, do not divert '
+                        #     f'MiR to another position.')
                         return False
                     
-                dest_name = None
-                if self.check_mir_swisslog_same_direction() is not None:
-                    dest_name = self.swisslog_mir_goto_waypoints[self.check_mir_swisslog_same_direction()]
-                else:
+                if self.check_mir_swisslog_differnt_direction() is False:
                     return False
-
+                
+                dest_name = None
+                dest_name = self.swisslog_mir_goto_waypoints[self.swisslog_state.mir_direction]
+                self.node.get_logger().info(
+                    f"[SWISSLOG DIVERT][{self.name}] MiR is diverting to [{dest_name}]"
+                )
+            
                 if status.response["state_id"] == MiRStateCode.EXECUTING:
                     # Cancel the current MiR mission and send our diverted MiR position
                     # Cancel only if we are not running our own mission
@@ -1160,7 +1163,6 @@ class RobotAdapterMiR:
                                 f'cancelling mission [{current_mission_id}] to divert MiR to a new position.')
                             self.api.mission_queue_id_delete(current_mission_id)
                             self.swisslog_state.old_mission_id = current_mission_id
-
                 
                 s = self.swisslog_state.sw_direction
                 m = self.swisslog_state.mir_direction
@@ -1178,12 +1180,12 @@ class RobotAdapterMiR:
             return None
 
         self.node.get_logger().info(
-            f"[SWISSLOG DIVERT UPDATE MIR DIR][{self.name}], [{destination_name}], [{self.swisslog_state.old_mir_destination}], [{self.swisslog_state.mir_directiona}]"
+            f"[SWISSLOG DIVERT UPDATE MIR DIR][{self.name}], [{destination_name}], [{self.swisslog_state.old_mir_destination}], [{self.swisslog_state.mir_direction}]"
         )
 
         old_dest = getattr(self.swisslog_state, "old_mir_destination", None)
         if old_dest is None:
-            self.swisslog_state.mir_direction = None
+            self.swisslog_state.mir_direction = ""
 
         east = CSSD_waypoints_eastward
         west = CSSD_waypoints_westward
@@ -1204,27 +1206,34 @@ class RobotAdapterMiR:
                 f"[SWISSLOG DIVERT][{self.name}] MiR direction is not yet known, inferring from adjacent step"
             )
             if forward_adjacent(east, old_dest, destination_name):
-                self.mir_direction = "Eastward"
+                self.swisslog_state.mir_direction = "Eastward"
                 # set direction if forward-adjacent in either list
                 self.old_mir_destination = destination_name
+                self.node.get_logger().info(
+                    f"[SWISSLOG DIVERT][{self.name}] MiR direction is Eastward"
+                )
                 return "Eastward"
             elif forward_adjacent(west, old_dest, destination_name):
-                self.mir_direction = "Westward"
+                self.swisslog_state.mir_direction = "Westward"
+                
                 # set direction if forward-adjacent in either list
                 self.old_mir_destination = destination_name
+                self.node.get_logger().info(
+                    f"[SWISSLOG DIVERT][{self.name}] MiR direction is Westward"
+                )
                 return "Westward"
             # Not adjacent in either list → direction still unknown
             return None
         
         # 2) Direction already locked; only accept forward-adjacent in that list
-        if self.mir_direction == "Eastward":
+        if self.swisslog_state.mir_direction == "Eastward":
             self.old_mir_destination = destination_name
             self.node.get_logger().info(
                 f"[SWISSLOG DIVERT][{self.name}] MiR direction is Eastward, inferring from adjacent step"
             )
             return "Eastward" if forward_adjacent(east, old_dest, destination_name) else None
 
-        if self.mir_direction == "Westward":
+        if self.swisslog_state.mir_direction == "Westward":
             self.old_mir_destination = destination_name
             self.node.get_logger().info(
                 f"[SWISSLOG DIVERT][{self.name}] MiR direction is Westward, inferring from adjacent step"
@@ -1233,25 +1242,27 @@ class RobotAdapterMiR:
 
         return None
 
-    def check_mir_swisslog_same_direction(self) -> str | None:
+    def check_mir_swisslog_differnt_direction(self) -> bool:
         if self.swisslog_state.is_in_area is False:
-            return None
+            return False
         
         if self.swisslog_state.sw_direction is None:
-            return None
+            return False
 
         if self.swisslog_state.mir_direction is None:
-            return None
-        
-        self.node.get_logger().info(
-            f"[SWISSLOG DIVERT][{self.name}] MiR direction is [{self.swisslog_state.mir_direction}], Swisslog direction is [{self.swisslog_state.sw_direction}]"
-        )
+            return False
         
         if self.swisslog_state.mir_direction == "Eastward" and self.swisslog_state.sw_direction == "Westward":
-            return "eastward"
+            self.node.get_logger().info(
+                f"[SWISSLOG DIVERT][{self.name}] MiR direction is [{self.swisslog_state.mir_direction}], Swisslog direction is [{self.swisslog_state.sw_direction}]"
+            )
+            return True
 
         if self.swisslog_state.mir_direction == "Westward" and self.swisslog_state.sw_direction == "Eastward":
-            return "westward"
+            self.node.get_logger().info(
+                f"[SWISSLOG DIVERT][{self.name}] MiR direction is [{self.swisslog_state.mir_direction}], Swisslog direction is [{self.swisslog_state.sw_direction}]"
+            )
+            return True
        
-        return None
+        return False
 
