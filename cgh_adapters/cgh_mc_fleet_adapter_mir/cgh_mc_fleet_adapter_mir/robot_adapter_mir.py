@@ -1191,55 +1191,80 @@ class RobotAdapterMiR:
         west = CSSD_waypoints_westward
 
         def forward_adjacent(seq, a, b) -> bool:
-            # iterator-style scan over consecutive pairs
             if a is None:
                 if b in seq:
+                    self.node.get_logger().info(
+                        f"[SWISSLOG DIVERT][{self.name}][FORWARD_ADJACENT-TRUE-First], {a}, {b}"
+                    )
                     return True
-            for x, y in zip(seq, seq[1:]):   # (seq[i], seq[i+1])
-                if x == a and y == b:
-                    return True
-            return False
+            try:
+                idx = seq.index(a)
+                self.node.get_logger().info(
+                    f"[SWISSLOG DIVERT][{self.name}][FORWARD_ADJACENT-TRUE], {a}, {b}"
+                )
+                return idx + 1 < len(seq) and seq[idx + 1] == b
+            except ValueError:
+                self.node.get_logger().info(
+                    f"[SWISSLOG DIVERT][{self.name}][FORWARD_ADJACENT-FALSE], {a}, {b}"
+                )
+                return False
+
+            # iterator-style scan over consecutive pairs
+            # if a is None:
+            #     if b is seq[0]:
+            #         self.node.get_logger().info(
+            #             f"[SWISSLOG DIVERT][{self.name}][FORWARD_ADJACENT-TRUE], {a}, {b}, {seq}"
+            #         )
+            #         return True
+            # for x, y in zip(seq, seq[1:]):   # (seq[i], seq[i+1])
+            #     if x == a and y == b:
+            #         self.node.get_logger().info(
+            #             f"[SWISSLOG DIVERT][{self.name}][FORWARD_ADJACENT-TRUE], {a}, {b}, {seq}, {seq[1:]}"
+            #         )
+            #         return True
+            # self.node.get_logger().info(
+            #         f"[SWISSLOG DIVERT][{self.name}][FORWARD_ADJACENT-FALSE], {a}, {b}, {seq}, {seq[1:]}"
+            #     )
+            # return False
 
         # 1) If direction is not yet known, infer it from an adjacent step in either list
-        if getattr(self.swisslog_state, "mir_direction", None) not in ("Eastward", "Westward"):
+        if getattr(self.swisslog_state, "mir_direction", "") not in ("Eastward", "Westward"):
             self.node.get_logger().info(
-                f"[SWISSLOG DIVERT][{self.name}] MiR direction is not yet known, inferring from adjacent step"
+                f"[SWISSLOG DIVERT][{self.name}] MiR direction is not yet known, inferring from adjacent step, old destination [{self.swisslog_state.old_mir_destination}], new destinaiton [{destination_name}]"
             )
             if forward_adjacent(east, old_dest, destination_name):
                 self.swisslog_state.mir_direction = "Eastward"
                 # set direction if forward-adjacent in either list
-                self.old_mir_destination = destination_name
+                self.swisslog_state.old_mir_destination = destination_name
                 self.node.get_logger().info(
-                    f"[SWISSLOG DIVERT][{self.name}] MiR direction is Eastward"
+                    f"[SWISSLOG DIVERT][{self.name}] MiR direction is Eastward, {self.swisslog_state.old_mir_destination}"
                 )
                 return "Eastward"
             elif forward_adjacent(west, old_dest, destination_name):
                 self.swisslog_state.mir_direction = "Westward"
                 
                 # set direction if forward-adjacent in either list
-                self.old_mir_destination = destination_name
+                self.swisslog_state.old_mir_destination = destination_name
                 self.node.get_logger().info(
-                    f"[SWISSLOG DIVERT][{self.name}] MiR direction is Westward"
+                    f"[SWISSLOG DIVERT][{self.name}] MiR direction is Westward, {self.swisslog_state.old_mir_destination}"
                 )
                 return "Westward"
             # Not adjacent in either list → direction still unknown
             return None
         
         # 2) Direction already locked; only accept forward-adjacent in that list
-        if self.swisslog_state.mir_direction == "Eastward":
-            self.old_mir_destination = destination_name
+        if forward_adjacent(east, old_dest, destination_name):
+            self.swisslog_state.old_mir_destination = destination_name
             self.node.get_logger().info(
                 f"[SWISSLOG DIVERT][{self.name}] MiR direction is Eastward, inferring from adjacent step"
             )
-            return "Eastward" if forward_adjacent(east, old_dest, destination_name) else None
-
-        if self.swisslog_state.mir_direction == "Westward":
-            self.old_mir_destination = destination_name
+            return "Eastward"
+        elif forward_adjacent(west, old_dest, destination_name):
+            self.swisslog_state.old_mir_destination = destination_name
             self.node.get_logger().info(
                 f"[SWISSLOG DIVERT][{self.name}] MiR direction is Westward, inferring from adjacent step"
             )
-            return "Westward" if forward_adjacent(west, old_dest, destination_name) else None
-
+            return "Westward"
         return None
 
     def check_mir_swisslog_differnt_direction(self) -> bool:
