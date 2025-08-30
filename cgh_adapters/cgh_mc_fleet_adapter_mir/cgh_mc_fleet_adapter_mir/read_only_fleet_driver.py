@@ -384,6 +384,7 @@ class FleetDriver(Node):
                 # if there is a direction detected, assign the robot id
                 if self.swisslog_direction_update(current_node):
                     self.sw_state.robot_id = robot['id']
+                continue
 
             # once we know which robot is in the renal area, we only track that robot
             if self.sw_state.robot_id is not None and self.sw_state.robot_id != robot['id']:
