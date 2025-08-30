@@ -33,6 +33,8 @@ sw_waypoints_eastward = [
     "MB.B1.WL004.XL11.TG.toL12_7",
     "MC.B1.WPDB51_ToMC_2",
     "MC.B1.OW1.ML.ToMC_3",
+    "MC.B1.OWL.ML.ToMC_4",
+    "MC.B1.OW1.DB51.ToMC_5",
     "MC.B1.OW1.DB51.ToMC_6",
     "MC.B1.OW1.ML.ToMC_7",
     "MC.B1.OW1.ML.ToMC_8",
@@ -51,6 +53,7 @@ sw_waypoints_eastward = [
     "MC.B1.OW1.ML.ToMC_24",
     "MC.B1.OW1.WL52.ToMC_26",
     "MC.B1.OW1.WL52.ToMC_28",
+    "MC.B1.OW1.WL53.ToMC_30",
     "MC.B1.OW1.WL53.ToMC_31",
     "MC.B1.OW1.WL53.ToMC_32",
     "MC.B1.ML.ToMC_33",
@@ -99,6 +102,7 @@ sw_waypoints_westward = [
     "MC.B1.OW1.ML.FromMC_51",
     "MC.B1.OW1.WL53.FromMC_53",
     "MC.B1.OW1.WL53.FromMC_54",
+    "MC.B1.OW1.ML.FromMC_55"
     "MC.B1.OW1.ML.FromMC_56",
     "MC.B1.OW1.WL52.FromMC_57",
     "MC.B1.OW1.WL52.FromMC_59",
@@ -108,7 +112,9 @@ sw_waypoints_westward = [
     "MC.B1.FromMC_63",
     "MC.B1.OW1.ML.FromMC_64",
     "MC.B1.OW1.ML.FromMC_65",
+    "MC.B1.OW1.DB52.FromMC_66",
     "MC.B1.OW1.DB52.FromMC_67",
+    "MC.B1.OW1.DB52.FromMC_68",
     "MC.B1.OW1.WL51.FromMC_70",
     "MC.B1.OW1.WL51.FromMC_71",
     "MC.B1.OW1.ML.WPFromMC_72",
@@ -379,23 +385,28 @@ class FleetDriver(Node):
             if  current_node is None:
                 continue
             
+            
             # do this one time to get the robot id
             if self.sw_state.robot_id is None:
                 # if there is a direction detected, assign the robot id
                 if self.swisslog_direction_update(current_node):
                     self.sw_state.robot_id = robot['id']
                 continue
-
+            
             # once we know which robot is in the renal area, we only track that robot
             if self.sw_state.robot_id is not None and self.sw_state.robot_id != robot['id']:
                 # Swisslog went missing, reset state
                 continue
 
-            if self.swisslog_direction_update(current_node):
+            self.get_logger().warn(
+                f"Swisslog robot [{robot['id']}], Current Node: [{current_node}]"
+            )
+            
+            if self.swisslog_direction_update(current_node) is False:
                 # Robot is not in the renal area
                 self.sw_state.reset()
                 continue
-    
+            
             if self.sw_state.is_eastward:
                 swisslog_state_msg.direction = "Eastward" 
                 swisslog_state_msg.is_in_area = True
@@ -449,7 +460,7 @@ class FleetDriver(Node):
             self.sw_state.set_is_eastward(current_node)
             return True
         
-        elif current_node in sw_waypoints_westward:
+        if current_node in sw_waypoints_westward:
             self.get_logger().info(f"Direction detected: WESTBOUND from {current_node}")
             self.sw_state.set_is_westward(current_node)
             return True

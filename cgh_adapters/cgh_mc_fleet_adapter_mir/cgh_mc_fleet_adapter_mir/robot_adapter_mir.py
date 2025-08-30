@@ -1239,6 +1239,10 @@ class RobotAdapterMiR:
         if self.swisslog_state.mir_direction is None:
             return None
         
+        self.node.get_logger().info(
+            f"[SWISSLOG DIVERT][{self.name}] MiR direction is [{self.swisslog_state.mir_direction}], Swisslog direction is [{self.swisslog_state.sw_direction}]"
+        )
+        
         if self.swisslog_state.mir_direction == "Eastward" and self.swisslog_state.sw_direction == "Westward":
             return "eastward"
 
