@@ -315,7 +315,8 @@ class RobotAdapterMiR:
                         self.swisslog_state.old_mission_id = None
                         self.swisslog_state.old_mir_destination = None
                     return
-
+                
+                self.swisslog_state.mir_direction = None
                 self.swisslog_state.swisslog_replan = False
                 self.node.get_logger().info(
                     f'[SWISSLOG][{self.name}] Swisslog has left the area, cancelling renal mission and replan'
@@ -1143,14 +1144,16 @@ class RobotAdapterMiR:
         if self.swisslog_state.is_in_area is True:
             if self.current_map == "CSSD_MC-B1":
                 status = self.api.status_get()
-                if status is not None:
-                    charge = self.is_charging(status)
-                    if charge is not None and charge is True:
-                        # self.node.get_logger().info(
-                        #     f'[SWISSLOG DIVERT][{self.name}] MiR is currently charging, do not divert '
-                        #     f'MiR to another position.')
-                        return False
+                if status is None:
+                    return False
 
+                charge = self.is_charging(status)
+                if charge is not None and charge is True:
+                    # self.node.get_logger().info(
+                    #     f'[SWISSLOG DIVERT][{self.name}] MiR is currently charging, do not divert '
+                    #     f'MiR to another position.')
+                    return False
+            
                 if self.check_mir_swisslog_differnt_direction() is False:
                     return False
 
