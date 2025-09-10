@@ -404,7 +404,7 @@ class FleetDriver(Node):
                 # Robot is not in the renal area
                 self.sw_state.reset()
                 continue
-            
+    
             if self.sw_state.is_eastward:
                 swisslog_state_msg.direction = "Eastward" 
                 swisslog_state_msg.is_in_area = True
