@@ -31,132 +31,136 @@ from rclpy.qos import QoSReliabilityPolicy as Reliability
 # and the last waypoint is the end of the corridor
 sw_waypoints_eastward = [
     "MB.B1.WL004.XL11.TG.toL12_7",
-    "MC.B1.WPDB51_ToMC_2",
-    "MC.B1.OW1.ML.ToMC_3",
-    "MC.B1.OW1.DB51.ToMC_6",
-    "MC.B1.OW1.ML.ToMC_7",
-    "MC.B1.OW1.ML.ToMC_8",
-    "MC.B1.OW1.ML.ToMC_9",
-    "MC.B1.OW1.ML.ToMC_11",
-    "MC.B1.OW1.ML.WPDB52_ToMC_12",
-    "MC.B1.OW1.WL51.ToMC_14",
-    "MC.B1.OW1.WL51.ToMC_15",
-    "MC.B1.OW1.DB52.ToMC_16",
-    "MC.B1.OW1.DB52.ToMC_17",
-    "MC.B1.OW1.ML.ToMC_18",
-    "MC.B1.OW1.ML.ToMC_19",
-    "MC.B1.OW1.ML.ToMC_20",
-    "MC.B1.OW1.ML.ToMC_22",
-    "MC.B1.OW1.ML.ToMC_23",
-    "MC.B1.OW1.ML.ToMC_24",
-    "MC.B1.OW1.WL52.ToMC_26",
-    "MC.B1.OW1.WL52.ToMC_28",
-    "MC.B1.OW1.WL53.ToMC_31",
-    "MC.B1.OW1.WL53.ToMC_32",
-    "MC.B1.ML.ToMC_33",
+    "ToMC_2",
+    "ToMC_3",
+    "ToMC_4",
+    "ToMC_5",
+    "ToMC_6",
+    "ToMC_7",
+    "ToMC_8",
+    "ToMC_9",
+    "ToMC_10",
+    "ToMC_11",
+    "ToMC_12",
+    "ToMC_13",
+    "ToMC_14",
+    "ToMC_15",
+    "ToMC_16",
+    "ToMC_17",
+    "ToMC_18",
+    "ToMC_19",
+    "ToMC_20",
+    "ToMC_21",
+    "ToMC_22",
+    "ToMC_23",
+    "ToMC_24",
+    "ToMC_25",
+    "ToMC_26",
+    "ToMC_27",
+    "ToMC_28",
+    "ToMC_29",
+    "ToMC_30",
+    "ToMC_31",
+    "ToMC_32",
+    "ToMC_33",
 ]
-
-# Old List
+# 31 Aug 2025 tested
 # sw_waypoints_eastward = [
-#     "MC.B1.OW1.WL51.ToMC_1",
-#     "MC.B1.OW1.WL51.ToMC_2",
-#     "MC.B1.OW1.WL51.ToMC_3",
-#     "MC.B1.OW1.WL51.ToMC_4",
-#     "MC.B1.OW1.WL51.ToMC_5",
-#     "MC.B1.OW1.WL51.ToMC_6",
-#     "MC.B1.OW1.WL51.ToMC_7",
-#     "MC.B1.OW1.WL51.ToMC_8",
-#     "MC.B1.OW1.WL51.ToMC_9",
-#     "MC.B1.OW1.WL51.ToMC_10",
-#     "MC.B1.OW1.WL51.ToMC_11",
-#     "MC.B1.OW1.WL51.ToMC_12",
-#     "MC.B1.OW1.WL51.ToMC_13",
+#     "MB.B1.WL004.XL11.TG.toL12_7",
+#     "MC.B1.WPDB51_ToMC_2",
+#     "MC.B1.OW1.ML.ToMC_3",
+#     "MC.B1.OWL.ML.ToMC_4",
+#     "MC.B1.OW1.DB51.ToMC_5",
+#     "MC.B1.OW1.DB51.ToMC_6",
+#     "MC.B1.OW1.ML.ToMC_7",
+#     "MC.B1.OW1.ML.ToMC_8",
+#     "MC.B1.OW1.ML.ToMC_9",
+#     "MC.B1.OW1.ML.ToMC_11",
+#     "MC.B1.OW1.ML.WPDB52_ToMC_12",
 #     "MC.B1.OW1.WL51.ToMC_14",
 #     "MC.B1.OW1.WL51.ToMC_15",
-#     "MC.B1.OW1.WL51.ToMC_16",
-#     "MC.B1.OW1.WL51.ToMC_17",
-#     "MC.B1.OW1.WL51.ToMC_18",
-#     "MC.B1.OW1.WL51.ToMC_19",
-#     "MC.B1.OW1.WL51.ToMC_20",
-#     "MC.B1.OW1.WL51.ToMC_21",
-#     "MC.B1.OW1.WL51.ToMC_22",
-#     "MC.B1.OW1.WL51.ToMC_23",
-#     "MC.B1.OW1.WL51.ToMC_24",
-#     "MC.B1.OW1.WL51.ToMC_25",
-#     "MC.B1.OW1.WL51.ToMC_26",
-#     "MC.B1.OW1.WL51.ToMC_27",
-#     "MC.B1.OW1.WL51.ToMC_28",
-#     "MC.B1.OW1.WL51.ToMC_29",
-#     "MC.B1.OW1.WL51.ToMC_30",
-#     "MC.B1.OW1.WL51.ToMC_31",
-#     "MC.B1.OW1.WL51.ToMC_32"
+#     "MC.B1.OW1.DB52.ToMC_16",
+#     "MC.B1.OW1.DB52.ToMC_17",
+#     "MC.B1.OW1.ML.ToMC_18",
+#     "MC.B1.OW1.ML.ToMC_19",
+#     "MC.B1.OW1.ML.ToMC_20",
+#     "MC.B1.OW1.ML.ToMC_22",
+#     "MC.B1.OW1.ML.ToMC_23",
+#     "MC.B1.OW1.ML.ToMC_24",
+#     "MC.B1.OW1.WL52.ToMC_26",
+#     "MC.B1.OW1.WL52.ToMC_28",
+#     "MC.B1.OW1.WL53.ToMC_30",
+#     "MC.B1.OW1.WL53.ToMC_31",
+#     "MC.B1.OW1.WL53.ToMC_32",
+#     "MC.B1.ML.ToMC_33",
 # ]
 
 # Define the waypoints for westward checking,
 # first waypoint is the start of the corridor,
 # and the last waypoint is the end of the corridor
 sw_waypoints_westward = [
-    "MC.B1.OW1.ML.FromMC_51",
-    "MC.B1.OW1.WL53.FromMC_53",
-    "MC.B1.OW1.WL53.FromMC_54",
-    "MC.B1.OW1.ML.FromMC_56",
-    "MC.B1.OW1.WL52.FromMC_57",
-    "MC.B1.OW1.WL52.FromMC_59",
-    "MC.B1.OW1.WL52.FromMC_60",
-    "MC.B1.OW1.ML.FromMC_61",
-    "MC.B1.OW1.ML.FromMC_62",
-    "MC.B1.FromMC_63",
-    "MC.B1.OW1.ML.FromMC_64",
-    "MC.B1.OW1.ML.FromMC_65",
-    "MC.B1.OW1.DB52.FromMC_67",
-    "MC.B1.OW1.WL51.FromMC_70",
-    "MC.B1.OW1.WL51.FromMC_71",
-    "MC.B1.OW1.ML.WPFromMC_72",
-    "MC.B1.OW1.ML.FromMC_73",
-    "MC.B1.OW1.ML.FromMC_74",
-    "MC.B1.OW1.ML.FromMC_75",
-    "MC.B1.OW1.ML.FromMC_76",
-    "MC.B1.OW1.ML.FromMC_77",
-    "MC.B1.OW1.DB51.FromMC_80",
-    "MC.B1.OW1.ML.FromMC_81",
-    "MC.B1.OW1.WL51.FromMC_82",
+    "FromMC_51",
+    "FromMC_52",
+    "FromMC_53",
+    "FromMC_54",
+    "FromMC_55",
+    "FromMC_56",
+    "FromMC_57",
+    "FromMC_58",
+    "FromMC_59",
+    "FromMC_60",
+    "FromMC_61",
+    "FromMC_62",
+    "FromMC_63",
+    "FromMC_64",
+    "FromMC_65",
+    "FromMC_66",
+    "FromMC_67",
+    "FromMC_68",
+    "FromMC_69",
+    "FromMC_70",
+    "FromMC_71",
+    "FromMC_72",
+    "FromMC_73",
+    "FromMC_74",
+    "FromMC_75",
+    "FromMC_76",
+    "FromMC_77",
+    "FromMC_78",
+    "FromMC_79",
+    "FromMC_80",
+    "FromMC_81",
+    "FromMC_82",
 ]
-# Old List
+# 31 Aug 2025 Tested 
 # sw_waypoints_westward = [
-#     "MC.B1.OW1.WL51.FromMC_52",
-#     "MC.B1.OW1.WL51.FromMC_53",
-#     "MC.B1.OW1.WL51.FromMC_54",
-#     "MC.B1.OW1.WL51.FromMC_55",
-#     "MC.B1.OW1.WL51.FromMC_56",
-#     "MC.B1.OW1.WL51.FromMC_57",
-#     "MC.B1.OW1.WL51.FromMC_58",
-#     "MC.B1.OW1.WL51.FromMC_59",
-#     "MC.B1.OW1.WL51.FromMC_60",
-#     "MC.B1.OW1.WL51.FromMC_61",
-#     "MC.B1.OW1.WL51.FromMC_62",
-#     "MC.B1.OW1.WL51.FromMC_63",
-#     "MC.B1.OW1.WL51.FromMC_64",
-#     "MC.B1.OW1.WL51.FromMC_65",
-#     "MC.B1.OW1.WL51.FromMC_66",
-#     "MC.B1.OW1.WL51.FromMC_67",
-#     "MC.B1.OW1.WL51.FromMC_68",
-#     "MC.B1.OW1.WL51.FromMC_69",
+#     "MC.B1.OW1.ML.FromMC_51",
+#     "MC.B1.OW1.WL53.FromMC_53",
+#     "MC.B1.OW1.WL53.FromMC_54",
+#     "MC.B1.OW1.ML.FromMC_55"
+#     "MC.B1.OW1.ML.FromMC_56",
+#     "MC.B1.OW1.WL52.FromMC_57",
+#     "MC.B1.OW1.WL52.FromMC_59",
+#     "MC.B1.OW1.WL52.FromMC_60",
+#     "MC.B1.OW1.ML.FromMC_61",
+#     "MC.B1.OW1.ML.FromMC_62",
+#     "MC.B1.FromMC_63",
+#     "MC.B1.OW1.ML.FromMC_64",
+#     "MC.B1.OW1.ML.FromMC_65",
+#     "MC.B1.OW1.DB52.FromMC_66",
+#     "MC.B1.OW1.DB52.FromMC_67",
+#     "MC.B1.OW1.DB52.FromMC_68",
 #     "MC.B1.OW1.WL51.FromMC_70",
 #     "MC.B1.OW1.WL51.FromMC_71",
-#     "MC.B1.OW1.WL51.FromMC_72",
-#     "MC.B1.OW1.WL51.FromMC_73",
-#     "MC.B1.OW1.WL51.FromMC_74",
-#     "MC.B1.OW1.WL51.FromMC_75",
-#     "MC.B1.OW1.WL51.FromMC_76",
-#     "MC.B1.OW1.WL51.FromMC_77",
-#     "MC.B1.OW1.WL51.FromMC_78",
-#     "MC.B1.OW1.WL51.FromMC_79",
-#     "MC.B1.OW1.WL51.FromMC_80",
-#     "MC.B1.OW1.WL51.FromMC_81",
+#     "MC.B1.OW1.ML.WPFromMC_72",
+#     "MC.B1.OW1.ML.FromMC_73",
+#     "MC.B1.OW1.ML.FromMC_74",
+#     "MC.B1.OW1.ML.FromMC_75",
+#     "MC.B1.OW1.ML.FromMC_76",
+#     "MC.B1.OW1.ML.FromMC_77",
+#     "MC.B1.OW1.DB51.FromMC_80",
+#     "MC.B1.OW1.ML.FromMC_81",
 #     "MC.B1.OW1.WL51.FromMC_82",
-#     "MC.B1.OW1.WL51.FromMC_83",
-#     "MC.B1.OW1.WL51.FromMC_84",
-#     "MC.B1.OW1.WL51.FromMC_85"
 # ]
 
 class SwisslogAlertState:
@@ -379,18 +383,24 @@ class FleetDriver(Node):
             if  current_node is None:
                 continue
             
+            
             # do this one time to get the robot id
             if self.sw_state.robot_id is None:
                 # if there is a direction detected, assign the robot id
                 if self.swisslog_direction_update(current_node):
                     self.sw_state.robot_id = robot['id']
-
+                continue
+            
             # once we know which robot is in the renal area, we only track that robot
             if self.sw_state.robot_id is not None and self.sw_state.robot_id != robot['id']:
                 # Swisslog went missing, reset state
                 continue
 
-            if self.swisslog_direction_update(current_node):
+            self.get_logger().warn(
+                f"Swisslog robot [{robot['id']}], Current Node: [{current_node}]"
+            )
+
+            if self.swisslog_direction_update(current_node) is False:
                 # Robot is not in the renal area
                 self.sw_state.reset()
                 continue
@@ -443,15 +453,22 @@ class FleetDriver(Node):
         )
     
     def swisslog_direction_update(self, current_node: str):
-        if current_node in sw_waypoints_eastward:
-            self.get_logger().info(f"Direction detected: EASTBOUND from {current_node}")
-            self.sw_state.set_is_eastward(current_node)
-            return True
+        for wp in sw_waypoints_eastward:
+            if wp in current_node:
+                self.get_logger().info(f"Direction detected: EASTBOUND from {current_node}")
+                self.sw_state.set_is_eastward(current_node)
+                return True
+        else:
+            self.get_logger().info(f"Direction detected: EASTBOUND, current node not in list {current_node}")
+
         
-        elif current_node in sw_waypoints_westward:
-            self.get_logger().info(f"Direction detected: WESTBOUND from {current_node}")
-            self.sw_state.set_is_westward(current_node)
-            return True
+        for wp in sw_waypoints_westward:
+            if wp in current_node:
+                self.get_logger().info(f"Direction detected: WESTBOUND from {current_node}")
+                self.sw_state.set_is_westward(current_node)
+                return True
+        else:
+            self.get_logger().info(f"Direction detected: WESTBOUND, current node not in list {current_node}")
         
         return False
     
