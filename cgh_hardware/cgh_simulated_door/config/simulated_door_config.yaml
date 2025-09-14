@@ -1,0 +1,137 @@
+# CGH Simulated Door Configuration File
+# This file configures the simulated door system with door definitions,
+# simulation parameters, and system settings.
+
+# Simulation Configuration
+simulation_rate: 10.0          # Hz - Update rate for door simulation
+publish_rate: 1.0              # Hz - Rate for publishing door states
+auto_close_enabled: true       # Enable automatic door closing
+auto_close_delay: 10.0         # Seconds before auto-close
+coordinate_adjacent_doors: true # Coordinate doors in groups
+
+# Door Definitions
+doors:
+  # Main Entrance - Single Sliding Door
+  sim_door_001:
+    type: SINGLE_SLIDING
+    geometry:
+      v1_x: 10.0               # X coordinate of first vertex
+      v1_y: 5.0                # Y coordinate of first vertex
+      v2_x: 12.0               # X coordinate of second vertex
+      v2_y: 5.0                # Y coordinate of second vertex
+      height: 2.2               # Door height in meters
+      thickness: 0.03           # Door thickness in meters
+    motion_direction: 1         # Direction of motion (+1 or -1)
+    motion_range: 0.0           # Not used for sliding doors
+    open_duration: 3.0          # Time to fully open in seconds
+    close_duration: 3.0         # Time to fully close in seconds
+    auto_close_enabled: true    # Enable auto-close for this door
+    auto_close_delay: 15.0      # Auto-close delay in seconds
+
+  # Main Entrance - Double Sliding Door
+  sim_door_002:
+    type: DOUBLE_SLIDING
+    geometry:
+      v1_x: 15.0
+      v1_y: 5.0
+      v2_x: 18.0
+      v2_y: 5.0
+      height: 2.2
+      thickness: 0.03
+    motion_direction: 1
+    motion_range: 0.0
+    open_duration: 4.0
+    close_duration: 4.0
+    auto_close_enabled: true
+    auto_close_delay: 20.0
+
+  # Storage Room - Single Swing Door
+  sim_door_003:
+    type: SINGLE_SWING
+    geometry:
+      v1_x: 25.0               # Hinge point
+      v1_y: 8.0
+      v2_x: 27.0               # Door end point
+      v2_y: 8.0
+      height: 2.2
+      thickness: 0.03
+    motion_direction: 1
+    motion_range: 1.570796      # 90 degrees in radians
+    open_duration: 2.5
+    close_duration: 2.5
+    auto_close_enabled: false   # No auto-close for storage room
+    auto_close_delay: 0.0
+
+  # Emergency Exit - Double Swing Door
+  sim_door_004:
+    type: DOUBLE_SWING
+    geometry:
+      v1_x: 30.0               # Left hinge
+      v1_y: 10.0
+      v2_x: 33.0               # Right hinge
+      v2_y: 10.0
+      height: 2.2
+      thickness: 0.03
+    motion_direction: 1
+    motion_range: 1.570796      # 90 degrees in radians
+    open_duration: 3.0
+    close_duration: 3.0
+    auto_close_enabled: true
+    auto_close_delay: 30.0      # Longer delay for emergency exit
+
+  # Service Corridor - Single Telescoping Door
+  sim_door_005:
+    type: SINGLE_TELESCOPE
+    geometry:
+      v1_x: 5.0
+      v1_y: 15.0
+      v2_x: 7.0
+      v2_y: 15.0
+      height: 2.2
+      thickness: 0.03
+    motion_direction: 1
+    motion_range: 0.0
+    open_duration: 1.5          # Fast opening for service areas
+    close_duration: 1.5
+    auto_close_enabled: true
+    auto_close_delay: 5.0       # Quick auto-close for service areas
+
+# Door Groups for Coordinated Operation
+door_groups:
+  # Main entrance group - both doors open/close together
+  main_entrance:
+    - sim_door_001
+    - sim_door_002
+  
+  # Emergency exit group
+  emergency_exit:
+    - sim_door_004
+  
+  # Service area group
+  service_area:
+    - sim_door_005
+
+# System Configuration
+system:
+  emergency_stop_enabled: true   # Enable emergency stop functionality
+  obstruction_detection: true    # Enable obstruction detection simulation
+  logging_level: INFO            # Logging level (DEBUG, INFO, WARNING, ERROR)
+  max_doors: 50                 # Maximum number of doors supported
+  
+# Network Configuration
+network:
+  door_states_topic: "door_states"      # Topic for publishing door states
+  door_requests_topic: "door_requests"  # Topic for receiving door requests
+  door_info_topic: "door_info"          # Topic for publishing door information
+  
+# Performance Configuration
+performance:
+  max_command_queue_size: 100   # Maximum commands in queue
+  command_processing_timeout: 5.0  # Timeout for command processing
+  state_update_batch_size: 10   # Batch size for state updates
+  
+# Testing Configuration
+testing:
+  enable_test_doors: false      # Enable test door creation
+  test_door_count: 2            # Number of test doors to create
+  test_door_prefix: "test_"     # Prefix for test door names
