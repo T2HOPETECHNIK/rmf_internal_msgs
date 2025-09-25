@@ -157,6 +157,7 @@ class RobotAdapterMiR:
         self.last_known_status: MirStatus = status
         self.current_map = status.state.map
         self.fleet_config = fleet_config
+        self.last_known_charging = False
 
         self.api.update_known_positions()
         self.api.positions_delete()
@@ -298,6 +299,9 @@ class RobotAdapterMiR:
                 else:
                     more.override_status(None)
 
+            #Check for charging status if it changes
+            self.update_charger_status_when_no_rmf_mission(status)
+
             if "STERI-" in self.name:
             #    if self.swisslog_state.mir_direction is not None:
                 if self.swisslog_divert_request():
@@ -390,6 +394,31 @@ class RobotAdapterMiR:
         elif (main_string is not None and substring in main_string):
             return True
         return False
+
+    def update_charger_status_when_no_rmf_mission(self, status):
+        more = self.update_handle.more()
+        if more is None:
+            self.node.get_logger().info(
+                    f'Warning: more() is None for robot [{self.name}]!'
+                )
+            return
+        #Check for charging status if it changes
+        if self.last_known_charging != self.is_charging(status):
+            self.node.get_logger().info(
+                    f'Robot [{self.name}] status has changed'
+                )
+            if self.is_charging(status):  
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] is charging'
+                )
+                more.override_status('charging')
+            else:
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] left the charger'
+                )
+                self.request_stop(self.mission)
+                more.override_status('idle')
+            self.last_known_charging = self.is_charging(status)
 
     def update_rmf_finished(self, mission: MissionHandle):
         if not mission.execution:
