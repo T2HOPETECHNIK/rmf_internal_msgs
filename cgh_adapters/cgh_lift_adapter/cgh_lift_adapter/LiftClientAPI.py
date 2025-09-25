@@ -74,16 +74,21 @@ class LiftAPI:
             if rc == 0:
                 print(f'[{self.name}] connected to MQTT broker!')
                 self.connected = True
+                self.mqtt_client.subscribe(self.lift_response_topic)
             else:
                 print(f'[{self.name}] failed to connect, return code {rc}')
+
+        def _on_disconnect(client, userdata, rc):
+            print(f'[{self.name}] disconnected from MQTT broker, return code {rc}')
+            self.connected = False
 
         self.mqtt_client = mqtt.Client(self.name)
         self.mqtt_client.username_pw_set(mqtt_config['connect']['username'],
                                          mqtt_config['connect']['password'])
         self.mqtt_client.on_connect = _on_connect
+        self.mqtt_client.on_disconnect = _on_disconnect
         self.mqtt_client.on_message = _on_message
         self.mqtt_client.connect(mqtt_config['connect']['server_url'], 1883, 60)
-        self.mqtt_client.subscribe(self.lift_response_topic)
         self.mqtt_client.loop_start()
 
         # Test initial connectivity

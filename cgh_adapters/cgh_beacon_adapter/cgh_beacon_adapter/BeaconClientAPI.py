@@ -64,12 +64,17 @@ class BeaconClientAPI:
             else:
                 print(f'[{self.name}] failed to connect, return code {rc}')
 
+        def _on_disconnect(client, userdata, rc):
+            print(f'[{self.name}] disconnected from MQTT broker, return code {rc}')
+            self.connected = False  
+
         self.mqtt_client = mqtt.Client(self.name)
         self.mqtt_client.username_pw_set(config['mqtt']['user'],
                                          config['mqtt']['password'])
         self.mqtt_client.on_connect = _on_connect
         self.mqtt_client.on_message = _on_message
         self.mqtt_client.connect(config['mqtt']['server_url'])
+        self.mqtt_client.on_disconnect  = _on_disconnect
         self.mqtt_client.subscribe(self.mqtt_sub_topics)
         self.mqtt_client.loop_start()
 
@@ -129,9 +134,13 @@ class BeaconClientAPI:
             return True
         return False
 
-    def update_beacon(self, robot_name, robot_loc: Location):
+    def update_beacon(self, robot_name, robot_loc: Location): 
         if self.mqtt_client is None:
             # If no MQTT client is set up, means there's no beacon signalling system
+            return
+
+        # if beacon client lost connection with the server, will not update beacon 
+        if not self.connected: 
             return
 
         for beacon_id, beacon_data in self.beacons.items():

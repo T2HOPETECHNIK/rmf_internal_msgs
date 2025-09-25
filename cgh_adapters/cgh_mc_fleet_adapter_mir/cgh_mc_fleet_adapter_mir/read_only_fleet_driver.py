@@ -271,6 +271,7 @@ class FleetDriver(Node):
             if rc == 0:
                 print(f'[{self.fleet_name}] connected to MQTT broker!')
                 self.connected = True
+                self.mqtt_client.subscribe(mqtt_sub_topics)
             else:
                 print(f'[{self.fleet_name}] failed to connect, return code {rc}')
 
@@ -279,8 +280,7 @@ class FleetDriver(Node):
                                          mqtt_config['connect']['password'])
         self.mqtt_client.on_connect = _on_connect
         self.mqtt_client.on_message = _on_message
-        self.mqtt_client.connect(mqtt_config['connect']['server_url'])
-        self.mqtt_client.subscribe(mqtt_sub_topics)
+        self.mqtt_client.connect(mqtt_config['connect']['server_url']) 
         self.mqtt_client.loop_start()
 
         # Test initial connectivity
