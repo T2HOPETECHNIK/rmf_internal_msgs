@@ -30,7 +30,7 @@ from rclpy.qos import QoSReliabilityPolicy as Reliability
 # first waypoint is the start of the corridor, 
 # and the last waypoint is the end of the corridor
 sw_waypoints_eastward = [
-    "ToMC_2",
+    "WPDB51_ToMC_2",
     "ToMC_3",
     "ToMC_4",
     "ToMC_5",
@@ -40,7 +40,7 @@ sw_waypoints_eastward = [
     "ToMC_9",
     "ToMC_10",
     "ToMC_11",
-    "ToMC_12",
+    "ML.WPDB52_ToMC_12",
     "ToMC_13",
     "ToMC_14",
     "ToMC_15",
@@ -89,7 +89,7 @@ sw_waypoints_westward = [
     "FromMC_69",
     "FromMC_70",
     "FromMC_71",
-    "FromMC_72",
+    "WPFromMC_72",
     "FromMC_73",
     "FromMC_74",
     "FromMC_75",
@@ -103,96 +103,37 @@ sw_waypoints_westward = [
 ]
 
 sw_waypoints_3_lift = [
-    "ToMC_1",
-    "ToMC_2"
+    "WPDB51_ToMC_1",
+    "WPDB51_ToMC_2"
 ]
 
-# 31 Aug 2025 tested
-# sw_waypoints_eastward = [
-#     "MB.B1.WL004.XL11.TG.toL12_7",
-#     "MC.B1.WPDB51_ToMC_2",
-#     "MC.B1.OW1.ML.ToMC_3",
-#     "MC.B1.OWL.ML.ToMC_4",
-#     "MC.B1.OW1.DB51.ToMC_5",
-#     "MC.B1.OW1.DB51.ToMC_6",
-#     "MC.B1.OW1.ML.ToMC_7",
-#     "MC.B1.OW1.ML.ToMC_8",
-#     "MC.B1.OW1.ML.ToMC_9",
-#     "MC.B1.OW1.ML.ToMC_11",
-#     "MC.B1.OW1.ML.WPDB52_ToMC_12",
-#     "MC.B1.OW1.WL51.ToMC_14",
-#     "MC.B1.OW1.WL51.ToMC_15",
-#     "MC.B1.OW1.DB52.ToMC_16",
-#     "MC.B1.OW1.DB52.ToMC_17",
-#     "MC.B1.OW1.ML.ToMC_18",
-#     "MC.B1.OW1.ML.ToMC_19",
-#     "MC.B1.OW1.ML.ToMC_20",
-#     "MC.B1.OW1.ML.ToMC_22",
-#     "MC.B1.OW1.ML.ToMC_23",
-#     "MC.B1.OW1.ML.ToMC_24",
-#     "MC.B1.OW1.WL52.ToMC_26",
-#     "MC.B1.OW1.WL52.ToMC_28",
-#     "MC.B1.OW1.WL53.ToMC_30",
-#     "MC.B1.OW1.WL53.ToMC_31",
-#     "MC.B1.OW1.WL53.ToMC_32",
-#     "MC.B1.ML.ToMC_33",
-# ]
-# 31 Aug 2025 Tested 
-# sw_waypoints_westward = [
-#     "MC.B1.OW1.ML.FromMC_51",
-#     "MC.B1.OW1.WL53.FromMC_53",
-#     "MC.B1.OW1.WL53.FromMC_54",
-#     "MC.B1.OW1.ML.FromMC_55"
-#     "MC.B1.OW1.ML.FromMC_56",
-#     "MC.B1.OW1.WL52.FromMC_57",
-#     "MC.B1.OW1.WL52.FromMC_59",
-#     "MC.B1.OW1.WL52.FromMC_60",
-#     "MC.B1.OW1.ML.FromMC_61",
-#     "MC.B1.OW1.ML.FromMC_62",
-#     "MC.B1.FromMC_63",
-#     "MC.B1.OW1.ML.FromMC_64",
-#     "MC.B1.OW1.ML.FromMC_65",
-#     "MC.B1.OW1.DB52.FromMC_66",
-#     "MC.B1.OW1.DB52.FromMC_67",
-#     "MC.B1.OW1.DB52.FromMC_68",
-#     "MC.B1.OW1.WL51.FromMC_70",
-#     "MC.B1.OW1.WL51.FromMC_71",
-#     "MC.B1.OW1.ML.WPFromMC_72",
-#     "MC.B1.OW1.ML.FromMC_73",
-#     "MC.B1.OW1.ML.FromMC_74",
-#     "MC.B1.OW1.ML.FromMC_75",
-#     "MC.B1.OW1.ML.FromMC_76",
-#     "MC.B1.OW1.ML.FromMC_77",
-#     "MC.B1.OW1.DB51.FromMC_80",
-#     "MC.B1.OW1.ML.FromMC_81",
-#     "MC.B1.OW1.WL51.FromMC_82",
-# ]
-
 class SwisslogAlertState:
-    location: str | None
-    is_eastward: bool | None
-    is_westward: bool | None
-    robot_id_renal: int | None
-    robot_id_3Lift: int | None
-    
-    def __init__(self):
-        self.is_eastward = False  # Direction
-        self.is_westward = False  # Direction
-        self.is_3Lift = False   # Location
-        self.location = ""   # User-defined location
-        self.robot_id_renal = None    # Robot ID
-        self.robot_id_3Lift = None    # Robot ID of swisslog in 3 lift area
-        
+    def __init__(self, node, countdown=60):
+        self.node = node
+        self.is_eastward = False
+        self.is_westward = False
+        self.is_3Lift = False
+        self.location = ""
+        self.robot_id_renal = None
+        self.robot_id_3Lift = None
+        self.timer = 0
+        self.countdown = countdown
+        self._ros_timer = None  # ✅ initialize so it's always defined
+
     def set_is_eastward(self, location: str):
         self.is_eastward = True
         self.is_westward = False
         self.location = location
+        self.reset_timer()
+        self.start_timer()
 
     def set_is_westward(self, location: str):
         self.is_westward = True
         self.is_eastward = False
         self.location = location
-        
+        self.reset_timer()
+        self.start_timer()
+
     def reset(self):
         self.is_eastward = False
         self.is_westward = False
@@ -200,6 +141,32 @@ class SwisslogAlertState:
         self.location = ""
         self.robot_id_renal = None
         self.robot_id_3Lift = None
+        self.stop_timer()  # ✅ stop background ticking when resetting
+        self.countdown = 60
+
+    # ---------- TIMER MANAGEMENT ----------
+    def _tick(self):
+        self.timer += 1
+        self.node.get_logger().debug(f"[renal] tick {self.timer}/{self.countdown}")
+        if self.timer >= self.countdown:
+            self.node.get_logger().warn("[renal] direction timed out; clearing state")
+            self.reset()  # ✅ will also stop the timer
+
+    def start_timer(self):
+        if self._ros_timer is None:
+            self.node.get_logger().debug("[renal] starting countdown timer")
+            self._ros_timer = self.node.create_timer(1.0, self._tick)
+
+    def reset_timer(self):
+        self.node.get_logger().debug("[renal] resetting countdown timer")
+        self.timer = 0
+
+    def stop_timer(self):
+        if self._ros_timer is not None:
+            self.node.get_logger().debug("[renal] stopping countdown timer")
+            self._ros_timer.cancel()
+            self._ros_timer = None
+        self.timer = 0
 
 class FleetDriver(Node):
     def __init__(self, config):
@@ -248,7 +215,7 @@ class FleetDriver(Node):
             qos_profile=transient_qos
         )
 
-        self.sw_state = SwisslogAlertState()
+        self.sw_state = SwisslogAlertState(node=self, countdown=60)
 
         # Set up MQTT to receive robot states
         self.timeout = 10.0
@@ -270,7 +237,6 @@ class FleetDriver(Node):
             if rc == 0:
                 print(f'[{self.fleet_name}] connected to MQTT broker!')
                 self.connected = True
-                self.mqtt_client.subscribe(mqtt_sub_topics)
             else:
                 print(f'[{self.fleet_name}] failed to connect, return code {rc}')
 
@@ -279,7 +245,8 @@ class FleetDriver(Node):
                                          mqtt_config['connect']['password'])
         self.mqtt_client.on_connect = _on_connect
         self.mqtt_client.on_message = _on_message
-        self.mqtt_client.connect(mqtt_config['connect']['server_url']) 
+        self.mqtt_client.connect(mqtt_config['connect']['server_url'])
+        self.mqtt_client.subscribe(mqtt_sub_topics)
         self.mqtt_client.loop_start()
 
         # Test initial connectivity
@@ -342,7 +309,7 @@ class FleetDriver(Node):
             location.yaw = rmf_pose[2]
             location.level_name = current_rmf_map
             robot_state.location = location
-            robot_list = []
+            cp_node_list = []
             # Robot path
             robot_state.path = []
             checkpoints = robot['checkpoints']
@@ -380,21 +347,19 @@ class FleetDriver(Node):
 
                 robot_state.path.append(pt_loc)
 
-                try:
-                    current_node = robot['currentNode']['name']
-                except (KeyError, TypeError):
-                    current_node = None
-
+                current_node = self.check_valid_node(robot['currentNode']['name'])
+          
                 # For detecting robot's direction in the renal area
                 if  current_node is None:
                     continue
                 
                 in_area = self.check_node_in_list(pt['name'], sw_waypoints_3_lift)
-
+                #cp_node_list.append(pt['name'])
                 # First time we see a robot in the area, remember which one
                 if self.sw_state.robot_id_3Lift is None and in_area:
                     self.sw_state.robot_id_3Lift = robot['id']
                     self.sw_state.is_3Lift = True
+                    self.sw_state.reset()
                     self.get_logger().warn(
                         f"Found Swisslog robot [{robot['id']}], trajectory extends into Fire lift area, Current Node: [{current_node}]"
                     )
@@ -413,18 +378,17 @@ class FleetDriver(Node):
                     if self.sw_state.is_3Lift:
                         self.sw_state.is_3Lift = False
                         self.sw_state.robot_id_3Lift = None
-                    self.get_logger().info(
-                        f"Swisslog robot [{robot['id']}] trajectory has left Fire lift area, Current Node: [{current_node}]"
-                    )
-   
+                        self.get_logger().info(
+                            f"Swisslog robot [{robot['id']}] trajectory has left Fire lift area, Current Node: [{current_node}]"
+                        )
+
+            # self.get_logger().warn(
+            #         f"Robot with ID: [{robot['id']}], CP node list: [{cp_node_list}]"
+            #     )
             # Add the point to the robot's path
             robots.append(robot_state)
               
-            # since we only get data from current node we can ignore next node 
-            try:
-                current_node = robot['currentNode']['name']
-            except (KeyError, TypeError):
-                current_node = None
+            current_node = self.check_valid_node(robot['currentNode']['name'])
 
             # For detecting robot's direction in the renal area
             if  current_node is None:
@@ -454,21 +418,22 @@ class FleetDriver(Node):
                 self.sw_state.reset()
                 continue
     
-            if self.sw_state.is_eastward:
-                swisslog_state_msg.direction = "Eastward" 
-                swisslog_state_msg.is_in_area = True
-            elif self.sw_state.is_westward:
-                swisslog_state_msg.direction = "Westward" 
-                swisslog_state_msg.is_in_area = True
-            else:
-                swisslog_state_msg.direction = ""
-                swisslog_state_msg.is_in_area = False
-
         # Publish fleet state
         fleet_state_msg.name = self.fleet_name
         fleet_state_msg.robots = robots
         self.fleet_state_pub.publish(fleet_state_msg)
         # Create and publish the SwissLogAlert message
+
+        if self.sw_state.is_eastward:
+            swisslog_state_msg.direction = "Eastward" 
+            swisslog_state_msg.is_in_area = True
+        elif self.sw_state.is_westward:
+            swisslog_state_msg.direction = "Westward" 
+            swisslog_state_msg.is_in_area = True
+        else:
+            swisslog_state_msg.direction = ""
+            swisslog_state_msg.is_in_area = False
+
         self.swisslog_area_pub.publish(swisslog_state_msg)
 
     def compute_transforms(self, level, coords):
@@ -501,19 +466,52 @@ class FleetDriver(Node):
         )
     
     def swisslog_direction_update(self, current_node: str):
-        if self.check_node_in_list(current_node, sw_waypoints_eastward):
-            self.get_logger().info(f"Direction detected: EASTBOUND from {current_node}")
-            self.sw_state.set_is_eastward(current_node)
-            return True 
-        # TODO: simple fix for now, if robot is in 3 lift area, we assume it is going westward, can extend the logic later with different rmf_msg for different areas 
-        # e.g. 3 lift area vs renal area: is_in_3lift_area, is_in_renal_area, direction_3lift, direction_renal etc.
-        elif self.check_node_in_list(current_node, sw_waypoints_westward) or self.sw_state.is_3Lift:
-            self.get_logger().info(f"Direction detected: WESTBOUND from {current_node}")
+        
+        eastward = self.check_node_in_list(current_node, sw_waypoints_eastward)
+        westward = self.check_node_in_list(current_node, sw_waypoints_westward)
+        
+        # if we already know the direction, check if we have exited the renal area
+        if self.sw_state.is_eastward:
+            if self.check_last_node_in_list(current_node, sw_waypoints_eastward):
+                self.get_logger().warn(f"Swisslog has exited Renal Area going EASTBOUND, Current Node: {current_node}")
+                self.sw_state.stop_timer()
+                self.sw_state.reset()
+                return False
+            if eastward:
+                # reset timer if still in the area
+                self.sw_state.reset_timer()
+            self.get_logger().info(f"Direction detected: EASTBOUND from {current_node}, reset countdown: {self.sw_state.countdown - self.sw_state.timer}")
+            return True
+        
+        elif self.sw_state.is_westward:
+            if self.check_last_node_in_list(current_node, sw_waypoints_westward):
+                self.get_logger().warn(f"Swisslog has exited Renal Area going WESTBOUND, Current Node: {current_node}")
+                self.sw_state.stop_timer()
+                self.sw_state.reset()
+                return False           
+            if westward:
+                # reset timer if still in the area
+                self.sw_state.reset_timer() 
+            self.get_logger().info(f"Direction detected: WESTBOUND from {current_node}, reset countdown: {self.sw_state.countdown - self.sw_state.timer}")
+            return True
+                
+        # if we don't know the direction yet, check if we can determine it
+        if westward:
+            self.get_logger().info(f"Swisslog has entered Renal Area going WESTBOUND, Current Node: {current_node}")
             self.sw_state.set_is_westward(current_node)
             return True
-        else:
-            self.get_logger().warn(f"Current node not in any lists, {current_node}")
+        # TODO: simple fix for now, if robot is in 3 lift area, we assume it is going westward, can extend the logic later with different rmf_msg for different areas 
+        # e.g. 3 lift area vs renal area: is_in_3lift_area, is_in_renal_area, direction_3lift, direction_renal etc.
+        elif eastward or self.sw_state.is_3Lift:
+            self.get_logger().info(f"Swisslog has entered Renal Area going EASTBOUND, Current Node: {current_node}")
+            self.sw_state.set_is_eastward(current_node)
+            return True 
+        # elif self.sw_state.is_3Lift:
+        #     self.get_logger().info(f"Swisslog has entered Lift area Area going EASTBOUND, Current Node: {current_node}")
+        #     self.sw_state.set_is_eastward(current_node)
+        #     return True 
         
+        self.get_logger().warn(f"Current node not in any lists, {current_node}")
         return False
 
     def check_node_in_list(self, node_name: str, wp_list: list) -> bool:
@@ -521,6 +519,19 @@ class FleetDriver(Node):
             return False
         last_segment = node_name.split('.')[-1]  # get last segment after "."
         return last_segment in set(wp_list)
+
+    def check_last_node_in_list(self, node_name: str, wp_list: list) -> bool:
+        if node_name is None or node_name == "":
+            return False
+        last_segment = node_name.split('.')[-1]  # get last segment after "."
+        return last_segment in wp_list[-1]
+    
+    def check_valid_node(self, node):
+        try:
+            current_node = node
+        except (KeyError, TypeError):
+            current_node = None
+        return current_node
 
 def main(argv=sys.argv):
     # Init rclpy
