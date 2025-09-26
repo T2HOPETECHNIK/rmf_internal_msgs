@@ -99,11 +99,10 @@ sw_waypoints_westward = [
     "FromMC_79",
     "FromMC_80",
     "FromMC_81",
-    "FromMC_82",
+    "FromMC_82"
 ]
 
 sw_waypoints_3_lift = [
-    "toL12_7",
     "ToMC_1",
     "ToMC_2"
 ]
@@ -381,28 +380,43 @@ class FleetDriver(Node):
 
                 robot_state.path.append(pt_loc)
 
-                # Check if any Swisslog is in the 3 lift area
-                if self.sw_state.robot_id_3Lift is None:
-                    if self.check_node_in_list(pt['name'], sw_waypoints_3_lift):
-                        self.sw_state.robot_id_3Lift = robot['id']
-                        self.sw_state.is_3Lift = True
-                        self.get_logger().warn(
-                            f"Found Swisslog robot with ID: [{robot['id']}], trajectory extends into Fire lift area, Current Node: [{current_node}]"
-                        )
+                try:
+                    current_node = robot['currentNode']['name']
+                except (KeyError, TypeError):
+                    current_node = None
+
+                # For detecting robot's direction in the renal area
+                if  current_node is None:
+                    continue
+                
+                in_area = self.check_node_in_list(pt['name'], sw_waypoints_3_lift)
+
+                # First time we see a robot in the area, remember which one
+                if self.sw_state.robot_id_3Lift is None and in_area:
+                    self.sw_state.robot_id_3Lift = robot['id']
+                    self.sw_state.is_3Lift = True
+                    self.get_logger().warn(
+                        f"Found Swisslog robot [{robot['id']}], trajectory extends into Fire lift area, Current Node: [{current_node}]"
+                    )
+
                 # Filter out other robots once we know which robot is in the 3 lift area
                 if self.sw_state.robot_id_3Lift is not None and self.sw_state.robot_id_3Lift != robot['id']:
                     continue
-
-                self.get_logger().info(
-                    f"Swisslog robot [{robot['id']}] trajectory extends into Fire lift area, Current Node: [{current_node}]"
-                )
-                # If the robot was in the 3 lift area but now is not, reset the state
-                if self.check_node_in_list(pt['name'], sw_waypoints_3_lift) is False:
-                    self.sw_state.is_3Lift = False
+                
+                if in_area:
+                    if not self.sw_state.is_3Lift:
+                        self.sw_state.is_3Lift = True
+                        self.get_logger().info(
+                            f"Swisslog robot [{robot['id']}] trajectory extends into Fire lift area, Current Node: [{current_node}]"
+                        )
+                else: # Swisslog is out of the 3 lift area
+                    if self.sw_state.is_3Lift:
+                        self.sw_state.is_3Lift = False
+                        self.sw_state.robot_id_3Lift = None
                     self.get_logger().info(
                         f"Swisslog robot [{robot['id']}] trajectory has left Fire lift area, Current Node: [{current_node}]"
                     )
-            
+   
             # Add the point to the robot's path
             robots.append(robot_state)
               
@@ -490,26 +504,23 @@ class FleetDriver(Node):
         if self.check_node_in_list(current_node, sw_waypoints_eastward):
             self.get_logger().info(f"Direction detected: EASTBOUND from {current_node}")
             self.sw_state.set_is_eastward(current_node)
-            return True
-        else:
-            self.get_logger().info(f"Direction detected: EASTBOUND, current node not in list {current_node}")
-        
+            return True 
         # TODO: simple fix for now, if robot is in 3 lift area, we assume it is going westward, can extend the logic later with different rmf_msg for different areas 
         # e.g. 3 lift area vs renal area: is_in_3lift_area, is_in_renal_area, direction_3lift, direction_renal etc.
-        if self.check_node_in_list(current_node, sw_waypoints_westward) or self.sw_state.is_3Lift:
+        elif self.check_node_in_list(current_node, sw_waypoints_westward) or self.sw_state.is_3Lift:
             self.get_logger().info(f"Direction detected: WESTBOUND from {current_node}")
             self.sw_state.set_is_westward(current_node)
             return True
         else:
-            self.get_logger().warn(f"Current node not in list {current_node}")
+            self.get_logger().warn(f"Current node not in any lists, {current_node}")
         
         return False
 
-    def check_node_in_list(self, node_name: str, wp_list: list):
-        for wp in wp_list:
-            if wp in node_name:
-                return True
-        return False
+    def check_node_in_list(self, node_name: str, wp_list: list) -> bool:
+        if node_name is None or node_name == "":
+            return False
+        last_segment = node_name.split('.')[-1]  # get last segment after "."
+        return last_segment in set(wp_list)
 
 def main(argv=sys.argv):
     # Init rclpy
