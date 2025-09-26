@@ -398,7 +398,7 @@ class RobotAdapterMiR:
     def update_charger_status_when_no_rmf_mission(self, status):
         more = self.update_handle.more()
         if more is None:
-            self.node.get_logger().info(
+            self.node.get_logger().warn(
                     f'Warning: more() is None for robot [{self.name}]!'
                 )
             return
