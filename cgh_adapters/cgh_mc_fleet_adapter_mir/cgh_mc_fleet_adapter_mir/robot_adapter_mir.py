@@ -41,6 +41,7 @@ def parallel(f):
     return run_in_parallel
 
 CSSD_waypoints_eastward = [
+    "MB_Renal_Holding_Point_2",
     "MB-Renal_Entry",
     "renal_1",
     "renal_2",
@@ -416,7 +417,6 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(
                     f'Robot [{self.name}] left the charger'
                 )
-                self.request_stop(self.mission)
                 more.override_status('idle')
             self.last_known_charging = self.is_charging(status)
 
