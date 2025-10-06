@@ -41,7 +41,6 @@ def parallel(f):
     return run_in_parallel
 
 CSSD_waypoints_eastward = [
-    "MB_Renal_Holding_Point_2",
     "MB-Renal_Entry",
     "renal_1",
     "renal_2",
@@ -297,8 +296,9 @@ class RobotAdapterMiR:
                         'EmergencyStop'):
                     more.override_status('error')
                     self.is_error = True
-                # elif self.is_charging(status):
-                #     more.override_status('charging')
+                #elif self.is_charging(status):
+                #    self.node.get_logger().info("Updated status to charging")
+                #    more.override_status('charging')
                 elif self.is_error:
                     more.override_status(None)
                     self.is_error = False
@@ -323,7 +323,7 @@ class RobotAdapterMiR:
                         self.swisslog_state.old_mission_id = None
                         self.swisslog_state.old_mir_destination = None
                     return
-                
+
                 self.swisslog_state.mir_direction = None
                 self.swisslog_state.swisslog_replan = False
                 self.node.get_logger().info(
@@ -411,7 +411,7 @@ class RobotAdapterMiR:
             self.node.get_logger().info(
                     f'Robot [{self.name}] status has changed'
                 )
-            if self.is_charging(status):  
+            if self.is_charging(status):
                 self.node.get_logger().info(
                     f'Robot [{self.name}] is charging'
                 )
@@ -420,7 +420,12 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(
                     f'Robot [{self.name}] left the charger'
                 )
+                self.request_stop(self.mission)
                 more.override_status('idle')
+                self.node.get_logger().info(
+                    f'Robot [{self.name}] status overwriteen'
+                )
+
             self.last_known_charging = self.is_charging(status)
 
     def update_rmf_finished(self, mission: MissionHandle):
@@ -451,6 +456,7 @@ class RobotAdapterMiR:
                 mission.done = True
                 more = self.update_handle.more()
                 if more is not None:
+                    self.node.get_logger().info("Updated status to charging 2")
                     more.override_status('charging')
             return
 
@@ -1185,7 +1191,7 @@ class RobotAdapterMiR:
                     #     f'[SWISSLOG DIVERT][{self.name}] MiR is currently charging, do not divert '
                     #     f'MiR to another position.')
                     return False
-            
+
                 if self.check_mir_swisslog_differnt_direction() is False:
                     return False
 
