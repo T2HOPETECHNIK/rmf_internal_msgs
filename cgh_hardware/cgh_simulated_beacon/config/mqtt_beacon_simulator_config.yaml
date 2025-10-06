@@ -1,0 +1,78 @@
+beacon:
+  name: "sim_beacon_001"
+  level: 1
+  dry_run: true  # Always true for simulation
+  debug: true
+  
+  # MQTT Configuration
+  mqtt:
+    server_url: "localhost"
+    port: 1884
+    user: "beacon_user"
+    password: "beacon_password"
+    beacon_request_topic: "beacon/requests"
+    beacon_response_topic: "beacon/responses"
+  
+  # Beacon Configuration
+  beacons:
+    sim_beacon_001:
+      type: "VISUAL"
+      geometry:
+        x: 10.0
+        y: 5.0
+        z: 2.5
+        radius: 0.1
+      level: 1
+      blink_rate: 1.0
+      pulse_rate: 2.0
+      brightness: 1.0
+      category: "visual"
+    
+    sim_beacon_002:
+      type: "VISUAL_AUDIO"
+      geometry:
+        x: 15.0
+        y: 5.0
+        z: 2.5
+        radius: 0.1
+      level: 1
+      blink_rate: 2.0
+      pulse_rate: 1.5
+      brightness: 0.8
+      category: "visual_audio"
+    
+    sim_beacon_003:
+      type: "EMERGENCY"
+      geometry:
+        x: 20.0
+        y: 5.0
+        z: 2.5
+        radius: 0.15
+      level: 1
+      blink_rate: 3.0
+      pulse_rate: 4.0
+      brightness: 1.0
+      category: "emergency"
+    
+    sim_beacon_004:
+      type: "NAVIGATION"
+      geometry:
+        x: 25.0
+        y: 5.0
+        z: 2.0
+        radius: 0.08
+      level: 1
+      blink_rate: 0.5
+      pulse_rate: 1.0
+      brightness: 0.6
+      category: "navigation"
+  
+  # Beacon Groups (beacons that operate together)
+  beacon_groups:
+    main_corridor:
+      - sim_beacon_001
+      - sim_beacon_002
+    emergency_zone:
+      - sim_beacon_003
+    navigation_path:
+      - sim_beacon_004
