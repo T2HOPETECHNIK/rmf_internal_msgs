@@ -48,8 +48,16 @@ spec:
     spec:
       containers:
         - name: postgresql
-          image: {{ .Values.common_ns }}/postgres:13.13
-          imagePullPolicy: IfNotPresent
+          image: {{ .Values.common_ns }}/postgres:13.20
+          imagePullPolicy: Always
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "0.2"
+            limits:
+              memory: "512Mi"
+              cpu: "0.5"
+
           env:
             - name: POSTGRES_USER
               valueFrom:
@@ -109,35 +117,61 @@ spec:
     spec:
       containers:
         - name: keycloak
-          image: {{ .Values.common_ns }}/keycloak:13.0.1
+          image: {{ .Values.common_ns }}/keycloak:24.0.3
+          command: ["/bin/bash"]
+          args: ["-c", "/opt/keycloak/bin/kc.sh build && /opt/keycloak/bin/kc.sh start"]
           imagePullPolicy: IfNotPresent
           env:
-            - name: KEYCLOAK_USER
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-secret
-                  key: KEYCLOAK_USER
-            - name: KEYCLOAK_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-secret
-                  key: KEYCLOAK_PASSWORD
-            - name: PROXY_ADDRESS_FORWARDING
-              value: 'true'
-            - name: DB_VENDOR
-              value: postgres
-            - name: DB_ADDR
+            - name: KC_DB_URL_HOST
               value: keycloak-db
-            - name: DB_USER
+            - name: KC_DB_URL_PORT
+              value: "5432"
+            - name: KC_DB_URL_DATABASE
+              value: keycloak
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_USERNAME
               valueFrom:
                 secretKeyRef:
                   name: keycloak-secret
                   key: DB_USER
-            - name: DB_PASSWORD
+            - name: KC_DB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: keycloak-secret
                   key: DB_PASSWORD
+            - name: KC_HOSTNAME
+              value: {{ .Values.hostName }}
+            - name: KC_PROXY
+              value: edge
+            - name: KC_HTTP_RELATIVE_PATH
+              value: /auth
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            - name: KC_METRICS_ENABLED
+              value: "true"
+            - name: KEYCLOAK_ADMIN
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KEYCLOAK_USER
+            - name: KEYCLOAK_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KEYCLOAK_PASSWORD
+            - name: KC_CACHE
+              value: local
+            - name: KC_TRUSTSTORE_PATHS
+              value: /opt/keycloak/certs
+            - name: KC_TLS_HOSTNAME_VERIFIER
+              value: ANY
+            - name: JAVA_OPTS_APPEND
+              value: "-Dcom.sun.jndi.ldap.object.disableEndpointIdentification=true"
+          volumeMounts:
+            - mountPath: /opt/keycloak/certs
+              name: truststore-volume
+              readOnly: true
           ports:
             - name: http
               containerPort: 8080
@@ -145,9 +179,13 @@ spec:
               containerPort: 8443
           readinessProbe:
             httpGet:
-              path: /auth/realms/master
+              path: auth/realms/master
               port: 8080
-
+      volumes:
+        - name: truststore-volume
+          hostPath:
+            path: /romih_t1/etc/keycloak_certs
+            type: Directory
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -161,7 +199,7 @@ spec:
     - host: {{ .Values.hostName | quote }}
       http:
         paths:
-          - path: /auth
+          - path: /auth(/|$)(.*)
             pathType: Prefix
             backend:
               service:
@@ -171,4 +209,4 @@ spec:
   tls:
     - hosts:
         - {{ .Values.hostName | quote }}
-      secretName: tls-certificate-secret-name
+      secretName: romih-tls
