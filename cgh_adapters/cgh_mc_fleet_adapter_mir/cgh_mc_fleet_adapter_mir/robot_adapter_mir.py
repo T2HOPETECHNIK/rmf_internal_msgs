@@ -1207,13 +1207,14 @@ class RobotAdapterMiR:
                     # swisslog divert id needs to be present and different than the current task id
                     # if it is, delete the current mission
                     if self.swisslog_state.old_mission_id is None:
-                        if self.swisslog_state.old_mission_id != self.mission.mission_queue_id:
-                            current_mission_id = self.mission.mission_queue_id
-                            self.node.get_logger().info(
-                                f'[SWISSLOG DIVERT][{self.name}] MiR is executing a mission, ' \
-                                f'cancelling mission [{current_mission_id}] to divert MiR to a new position.')
-                            self.api.mission_queue_id_delete(current_mission_id)
-                            self.swisslog_state.old_mission_id = current_mission_id
+                        if self.mission.mission_queue_id is not None: 
+                            if self.swisslog_state.old_mission_id != self.mission.mission_queue_id:
+                                current_mission_id = self.mission.mission_queue_id
+                                self.node.get_logger().info(
+                                    f'[SWISSLOG DIVERT][{self.name}] MiR is executing a mission, ' \
+                                    f'cancelling mission [{current_mission_id}] to divert MiR to a new position.')
+                                self.api.mission_queue_id_delete(current_mission_id)
+                                self.swisslog_state.old_mission_id = current_mission_id
 
                 s = self.swisslog_state.sw_direction
                 m = self.swisslog_state.mir_direction
