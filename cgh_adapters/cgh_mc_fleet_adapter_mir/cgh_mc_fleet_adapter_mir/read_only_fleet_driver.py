@@ -107,6 +107,8 @@ sw_waypoints_3_lift = [
     "WPDB51_ToMC_2"
 ]
 
+MAX_DIRECTION_NOT_DETECTED = 5
+
 class SwisslogAlertState:
     def __init__(self, node, countdown=60):
         self.node = node
@@ -142,7 +144,7 @@ class SwisslogAlertState:
         self.robot_id_renal = None
         self.robot_id_3Lift = None
         self.stop_timer()  # ✅ stop background ticking when resetting
-        self.countdown = 60
+        self.countdown = 30
 
     # ---------- TIMER MANAGEMENT ----------
     def _tick(self):
@@ -174,6 +176,10 @@ class FleetDriver(Node):
         super().__init__(f'{self.fleet_name}_fleet_driver')
         self.map_name = config['rmf_fleet']['map_name']
         self.speed = config['rmf_fleet']['speed']
+        self.swisslog_state_msg = SwisslogRenalArea() 
+        self.swisslog_state_msg.direction = ""
+        self.swisslog_state_msg.is_in_area = False
+        self.number_direction_not_detected = 0
 
         # Set up map conversions
         self.rmf_to_robot_map = {}
@@ -278,8 +284,6 @@ class FleetDriver(Node):
         fleet_state_msg = FleetState()
         robots = []
 
-        swisslog_state_msg = SwisslogRenalArea()
-
         for robot in payload_robots:
             # Robot current pose
             current_pose = robot['currentPose']
@@ -326,6 +330,7 @@ class FleetDriver(Node):
                      pt['y'],
                      pt['orientation']*math.pi/180]  # if sim, no need to convert from deg->rad
                 )
+
                 rmf_pt_pose = map_transform.apply(pt_pose)
                 pt_loc = Location()
                 pt_loc.x = rmf_pt_pose[0]
@@ -357,9 +362,9 @@ class FleetDriver(Node):
                 #cp_node_list.append(pt['name'])
                 # First time we see a robot in the area, remember which one
                 if self.sw_state.robot_id_3Lift is None and in_area:
+                    self.sw_state.reset()
                     self.sw_state.robot_id_3Lift = robot['id']
                     self.sw_state.is_3Lift = True
-                    self.sw_state.reset()
                     self.get_logger().warn(
                         f"Found Swisslog robot [{robot['id']}], trajectory extends into Fire lift area, Current Node: [{current_node}]"
                     )
@@ -425,16 +430,22 @@ class FleetDriver(Node):
         # Create and publish the SwissLogAlert message
 
         if self.sw_state.is_eastward:
-            swisslog_state_msg.direction = "Eastward" 
-            swisslog_state_msg.is_in_area = True
+            self.swisslog_state_msg.direction = "Eastward" 
+            self.swisslog_state_msg.is_in_area = True
+            self.number_direction_not_detected = 0
         elif self.sw_state.is_westward:
-            swisslog_state_msg.direction = "Westward" 
-            swisslog_state_msg.is_in_area = True
+            self.swisslog_state_msg.direction = "Westward" 
+            self.swisslog_state_msg.is_in_area = True
+            self.number_direction_not_detected = 0
         else:
-            swisslog_state_msg.direction = ""
-            swisslog_state_msg.is_in_area = False
+            if self.number_direction_not_detected > MAX_DIRECTION_NOT_DETECTED:
+                self.swisslog_state_msg.direction = ""
+                self.swisslog_state_msg.is_in_area = False
+                self.number_direction_not_detected = 0
+            else: 
+                self.number_direction_not_detected += 1
 
-        self.swisslog_area_pub.publish(swisslog_state_msg)
+        self.swisslog_area_pub.publish(self.swisslog_state_msg)
 
     def compute_transforms(self, level, coords):
         rotation = None
@@ -524,7 +535,7 @@ class FleetDriver(Node):
         if node_name is None or node_name == "":
             return False
         last_segment = node_name.split('.')[-1]  # get last segment after "."
-        return last_segment in wp_list[-1]
+        return last_segment == wp_list[-1]
     
     def check_valid_node(self, node):
         try:

@@ -78,7 +78,7 @@ class SwisslogStatus:
 
     def __init__(self):
         self.sw_direction = ""
-        self.mir_direction = ""
+        self.mir_direction = None
         self.old_mir_destination = None
         self.old_mission_id = None
         self.mir_mission_id = None
