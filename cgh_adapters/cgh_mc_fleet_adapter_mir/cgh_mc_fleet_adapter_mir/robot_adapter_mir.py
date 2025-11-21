@@ -63,23 +63,28 @@ CSSD_waypoints_westward = [
     "MC-Renal_Exit"
 ]
 
+MAX_CONSECUTIVE_NO_DETECTION = 10
+
 class SwisslogStatus:
     sw_direction: str
-    mir_direction: str | None
-    old_mir_destination: str | None
-    old_mission_id: str | None
-    mir_mission_id: str | None
+    mir_direction: str
+    old_mir_destination: str
+    old_mission_id: str
+    mir_mission_id: str
     is_in_area: bool
     swisslog_replan: bool
+    no_direction_not_detected: int 
+
 
     def __init__(self):
         self.sw_direction = ""
-        self.mir_direction = None
+        self.mir_direction = ""
         self.old_mir_destination = None
         self.old_mission_id = None
         self.mir_mission_id = None
         self.is_in_area = False
         self.swisslog_replan = False
+        self.no_direction_not_detected = 0
 
 class MissionHandle:
     def __init__(self,
@@ -299,6 +304,8 @@ class RobotAdapterMiR:
                 #elif self.is_charging(status):
                 #    self.node.get_logger().info("Updated status to charging")
                 #    more.override_status('charging')
+                #else:
+                #    more.override_status(None)
                 elif self.is_error:
                     more.override_status(None)
                     self.is_error = False
@@ -576,10 +583,23 @@ class RobotAdapterMiR:
 
         return callbacks
 
+    # if MAX_CONSECUTIVE_NO_DETECTION(5) number of consecutive times that mir dirction is not detected, reset mir_direction to be none
+    def examine_reset_mir_direction(self, direction_detected): 
+        if self.swisslog_state.mir_direction is not None: 
+            if direction_detected is None: 
+                self.no_direction_not_detected += 1
+            else: 
+                self.no_direction_not_detected = 0
+            
+            if self.no_direction_not_detected > MAX_CONSECUTIVE_NO_DETECTION:
+                self.swisslog_state.mir_direction = None 
+
     def navigate(self, destination, execution):
         # update the MiR direction based on the destination
         if destination is not None:
-            self.update_mir_direction(destination.name)
+            direction = self.update_mir_direction(destination.name)
+            self.examine_reset_mir_direction(direction)
+
         # If robot is disconnected and we are unable to retrieve any robot
         # status, we'll ignore all commands from RMF until robot is re-connected
         with self.disconnect_mutex:
@@ -1207,7 +1227,7 @@ class RobotAdapterMiR:
                     # swisslog divert id needs to be present and different than the current task id
                     # if it is, delete the current mission
                     if self.swisslog_state.old_mission_id is None:
-                        if self.mission.mission_queue_id is not None: 
+                        if self.mission is not None and self.mission.mission_queue_id is not None:
                             if self.swisslog_state.old_mission_id != self.mission.mission_queue_id:
                                 current_mission_id = self.mission.mission_queue_id
                                 self.node.get_logger().info(
@@ -1275,7 +1295,6 @@ class RobotAdapterMiR:
                     f"[SWISSLOG DIVERT][{self.name}][FORWARD_ADJACENT, NotFound], {old_des}, {new_des}"
                 )
                 return False
-            return False # should not reach here
 
         self.swisslog_state.old_mir_destination = destination_name
         if forward_adjacent(east, old_dest, destination_name):
@@ -1294,10 +1313,6 @@ class RobotAdapterMiR:
             )
             return "Westward"
             # Not adjacent in either list → direction still unknown
-        self.swisslog_state.mir_direction = None
-        self.node.get_logger().info(
-            f"[SWISSLOG DIVERT][{self.name}] MiR direction is None, {self.swisslog_state.old_mir_destination}"
-        )   
         return None
 
     def check_mir_swisslog_differnt_direction(self) -> bool:
