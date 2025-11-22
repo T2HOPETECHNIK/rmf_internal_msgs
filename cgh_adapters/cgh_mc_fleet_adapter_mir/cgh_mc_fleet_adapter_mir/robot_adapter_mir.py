@@ -1313,6 +1313,11 @@ class RobotAdapterMiR:
             )
             return "Westward"
             # Not adjacent in either list → direction still unknown
+        else:
+            self.node.get_logger().info(
+                f"[SWISSLOG DIVERT][{self.name}] MiR direction is Unknown, {self.swisslog_state.old_mir_destination}"
+            )
+            self.swisslog_state.mir_direction = ""
         return None
 
     def check_mir_swisslog_differnt_direction(self) -> bool:
