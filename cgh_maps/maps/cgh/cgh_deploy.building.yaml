@@ -333,7 +333,7 @@ levels:
       - [335, 393, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [393, 392, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [392, 391, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [390, 336, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [390, 336, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, Renal_Mutex], orientation: [1, ""], speed_limit: [3, 0]}]
       - [394, 316, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       MC_B1_Lift_Lobby:
@@ -765,7 +765,7 @@ levels:
       - [8874.3629999999994, 6184.7039999999997, 0, "", {mutex: [1, MC_B1_outside_linen_store]}]
       - [8874.6769999999997, 6145.134, 0, "", {mutex: [1, MC_B1_outside_linen_store]}]
       - [8761.3709999999992, 5687.2089999999998, 0, MC_B1_Holding_Point_1_queue, {is_holding_point: [4, true]}]
-      - [8531.2240000000002, 4794.9260000000004, 0, renal_5, {is_passthrough_point: [4, false], mutex: [1, Renal_Mutex]}]
+      - [8536.0049999999992, 4870.0789999999997, 0, renal_5, {is_passthrough_point: [4, false], mutex: [1, Renal_Mutex]}]
       - [8568.6579999999994, 4794.9759999999997, 0, MB_B1_Holding_Point_4, {is_holding_point: [4, true]}]
       - [8873.9930000000004, 6231.2020000000002, 0, "", {mutex: [1, MC_B1_outside_linen_store]}]
       - [6576.607, 4008.54, 0, ""]
@@ -2179,7 +2179,7 @@ levels:
       - [1326.7080000000001, 1205.905, 0, MC_Linen_3G_A, {dropoff_ingestor: [1, MC_Linen_3G_A]}]
       - [1339.78, 1170.9929999999999, 0, MC_Linen_3G_B_Pickup_old, {pickup_dispenser: [1, MC_Linen_3G_B_old]}]
       - [1312.71, 1181.0909999999999, 0, MC_Linen_3G_B_old, {dropoff_ingestor: [1, MC_Linen_3G_B_old]}]
-      - [1453.4259999999999, 1257.722, 0, MC_L3_Door_4_Entry, {mutex: [1, 3G_B Mutex]}]
+      - [1453.4259999999999, 1257.722, 0, MC_L3_Door_4_Entry, {mutex: [1, ""]}]
       - [1568.99, 1258.143, 0, ""]
       - [2354.0819999999999, 1259.991, 0, ""]
       - [2506.0949999999998, 1260.519, 0, ""]
