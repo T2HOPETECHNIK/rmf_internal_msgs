@@ -585,14 +585,14 @@ class RobotAdapterMiR:
 
     # if MAX_CONSECUTIVE_NO_DETECTION(5) number of consecutive times that mir dirction is not detected, reset mir_direction to be none
     def examine_reset_mir_direction(self, direction_detected): 
-        if self.swisslog_state.mir_direction is not None: 
+        if self.swisslog_state.mir_direction is not None and self.swisslog_state.sw_direction != "": 
             if direction_detected is None: 
                 self.swisslog_state.no_direction_not_detected += 1
             else: 
                 self.swisslog_state.no_direction_not_detected = 0
             
             if self.swisslog_state.no_direction_not_detected > MAX_CONSECUTIVE_NO_DETECTION:
-                self.swisslog_state.mir_direction = None 
+                self.swisslog_state.mir_direction = ""
 
     def navigate(self, destination, execution):
         # update the MiR direction based on the destination
