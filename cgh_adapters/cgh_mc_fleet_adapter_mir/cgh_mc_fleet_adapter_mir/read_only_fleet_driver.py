@@ -107,7 +107,7 @@ sw_waypoints_3_lift = [
     "WPDB51_ToMC_2"
 ]
 
-MAX_DIRECTION_NOT_DETECTED = 5
+MAX_DIRECTION_NOT_DETECTED = 30
 
 class SwisslogAlertState:
     def __init__(self, node, countdown=60):

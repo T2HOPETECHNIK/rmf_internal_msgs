@@ -74,7 +74,7 @@ class SwisslogStatus:
     is_in_area: bool
     swisslog_replan: bool
     no_direction_not_detected: int 
-
+    is_mir_diverted: bool
 
     def __init__(self):
         self.sw_direction = ""
@@ -85,6 +85,7 @@ class SwisslogStatus:
         self.is_in_area = False
         self.swisslog_replan = False
         self.no_direction_not_detected = 0
+        self.is_mir_diverted = False
 
 class MissionHandle:
     def __init__(self,
@@ -237,7 +238,13 @@ class RobotAdapterMiR:
         ## Swisslog was in the area and now the incoming message is changing it to false after swisslog left the area
         if self.swisslog_state.is_in_area is True:
             if msg.is_in_area is False:
-                self.swisslog_state.swisslog_replan = True
+                if self.swisslog_state.is_mir_diverted is True:
+                    self.node.get_logger().info(
+                        f'[SWISSLOG RENAL AREA SUB][{self.name}] Robot has been diverted already, no need to replan again.'
+                    )
+                    self.swisslog_state.swisslog_replan = True
+                    self.swisslog_state.is_mir_diverted = False
+                    return
                 #self.replan_after_disconnect = True
                 self.node.get_logger().info(
                     f'[SWISSLOG RENAL AREA SUB][{self.name}] Reset Renal Topic from true to false {{self.swisslog_state.mir_mission_id}}'
@@ -250,7 +257,7 @@ class RobotAdapterMiR:
                     self.swisslog_state.old_mission_id = None
                     self.swisslog_state.old_mir_destination = None
             else:
-                self.node.get_logger().info("Not called")
+                self.node.get_logger().info(f'[{self.name}] Not called')
             #self.mission.set_mission_queue_id(self.mission.mission_queue_id)
         # self.node.get_logger().info(
         #     f'[SWISSLOG RENAL AREA SUB] Robot [{self.name}] Swisslog is_in_area: {msg.is_in_area}, direction: {msg.direction}'
@@ -1224,6 +1231,7 @@ class RobotAdapterMiR:
                 self.node.get_logger().info(
                     f"[SWISSLOG DIVERT][{self.name}] MiR is diverting to [{dest_name}]"
                 )
+                self.swisslog_state.is_mir_diverted = True
 
                 if status.response["state_id"] == MiRStateCode.EXECUTING:
                     # Cancel the current MiR mission and send our diverted MiR position
