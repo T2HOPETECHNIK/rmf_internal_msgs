@@ -284,6 +284,12 @@ class FleetDriver(Node):
         fleet_state_msg = FleetState()
         robots = []
 
+        if payload_robots.__len__() == 0 or payload_robots is None:
+            self.get_logger().warn(
+                f"No data recived from Swisslog."
+            )
+            return
+
         for robot in payload_robots:
             # Robot current pose
             current_pose = robot['currentPose']
@@ -351,7 +357,13 @@ class FleetDriver(Node):
                 pt_loc.t = pt_time.to_msg()
 
                 robot_state.path.append(pt_loc)
-
+                
+                if robot['currentNode'] is None:
+                    self.get_logger().warn(
+                        f"robot['currentNode'] is None."
+                    )
+                    return
+                
                 current_node = self.check_valid_node(robot['currentNode']['name'])
           
                 # For detecting robot's direction in the renal area
@@ -392,6 +404,12 @@ class FleetDriver(Node):
             #     )
             # Add the point to the robot's path
             robots.append(robot_state)
+
+            if robot['currentNode'] is None:
+                self.get_logger().warn(
+                    f"robot['currentNode'] is None."
+                )
+                return
               
             current_node = self.check_valid_node(robot['currentNode']['name'])
 
