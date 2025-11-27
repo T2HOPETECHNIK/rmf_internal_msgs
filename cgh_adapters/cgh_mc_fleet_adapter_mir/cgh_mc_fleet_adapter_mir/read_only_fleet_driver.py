@@ -358,14 +358,11 @@ class FleetDriver(Node):
 
                 robot_state.path.append(pt_loc)
                 
-                if robot['currentNode'] is None:
-                    self.get_logger().warn(
-                        f"robot['currentNode'] is None."
-                    )
-                    return
+                try:
+                    current_node = self.check_valid_node(robot['currentNode']['name'])
+                except (KeyError, TypeError):
+                    current_node = None
                 
-                current_node = self.check_valid_node(robot['currentNode']['name'])
-          
                 # For detecting robot's direction in the renal area
                 if  current_node is None:
                     continue
@@ -405,11 +402,10 @@ class FleetDriver(Node):
             # Add the point to the robot's path
             robots.append(robot_state)
 
-            if robot['currentNode'] is None:
-                self.get_logger().warn(
-                    f"robot['currentNode'] is None."
-                )
-                return
+            try:
+                current_node = self.check_valid_node(robot['currentNode']['name'])
+            except (KeyError, TypeError):
+                current_node = None
               
             current_node = self.check_valid_node(robot['currentNode']['name'])
 
