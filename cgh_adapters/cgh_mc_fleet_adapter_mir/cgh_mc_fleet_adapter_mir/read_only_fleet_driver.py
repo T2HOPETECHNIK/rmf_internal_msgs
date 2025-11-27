@@ -407,8 +407,6 @@ class FleetDriver(Node):
             except (KeyError, TypeError):
                 current_node = None
               
-            current_node = self.check_valid_node(robot['currentNode']['name'])
-
             # For detecting robot's direction in the renal area
             if  current_node is None:
                 continue
