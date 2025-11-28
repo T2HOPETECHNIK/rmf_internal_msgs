@@ -137,6 +137,8 @@ class FleetDriver(Node):
         robots = []
 
         for robot in payload_robots:
+            if 'cgh-romi-swisslog-IB' not in str(robot['id']):
+                continue
             # Robot current pose
             current_pose = robot['currentPose']
             current_robot_map = current_pose['level']
@@ -155,7 +157,7 @@ class FleetDriver(Node):
             rmf_pose = map_transform.apply(robot_pose)
             # Create RobotState
             robot_state = RobotState()
-            robot_state.name = "Kitchen_ReadOnly"  # if sim, this name needs to be 'deliveryBot_1'
+            robot_state.name = str(robot['id'])  # if sim, this name needs to be 'deliveryBot_1'
             robot_state.battery_percent = float(robot['batteryLevel'])
             location = Location()
             location.t = self.get_clock().now().to_msg()
