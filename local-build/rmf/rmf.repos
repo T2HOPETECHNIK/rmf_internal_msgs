@@ -26,7 +26,7 @@ repositories:
   rmf/rmf_ros2:
     type: git
     url: git@github.com:T2HOPETECHNIK/rmf_ros2.git
-    version: b38963c
+    version: 81d0852
   rmf/rmf_task:
     type: git
     url: https://github.com/open-rmf/rmf_task.git
@@ -37,8 +37,8 @@ repositories:
     version: 9c7747dc
   rmf/rmf_traffic_editor:
     type: git
-    url: https://github.com/open-rmf/rmf_traffic_editor.git
-    version: e1d7a3e
+    url: git@github.com:T2HOPETECHNIK/snw-rmf-traffic-editor.git
+    version: cgh/deploy
   rmf/rmf_utils:
     type: git
     url: https://github.com/open-rmf/rmf_utils.git

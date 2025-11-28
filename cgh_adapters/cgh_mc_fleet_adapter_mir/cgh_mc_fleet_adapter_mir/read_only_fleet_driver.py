@@ -291,6 +291,8 @@ class FleetDriver(Node):
             return
 
         for robot in payload_robots:
+            if 'cgh-romi-swisslog-MB' not in str(robot['id']):
+                continue
             # Robot current pose
             current_pose = robot['currentPose']
             current_robot_map = current_pose['level']
