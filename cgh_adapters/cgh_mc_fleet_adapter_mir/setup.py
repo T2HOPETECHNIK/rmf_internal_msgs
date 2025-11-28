@@ -25,6 +25,7 @@ setup(
             'lane_closure=cgh_mc_fleet_adapter_mir.lane_closure:main',
             'read_only_fleet_driver=cgh_mc_fleet_adapter_mir.read_only_fleet_driver:main',
             'read_only_publisher=cgh_mc_fleet_adapter_mir.read_only_publisher:main',
+            'ib_read_only_fleet_driver=cgh_mc_fleet_adapter_mir.ib_read_only_fleet_driver:main',
         ],
     },
 )
