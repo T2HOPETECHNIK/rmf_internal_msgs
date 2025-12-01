@@ -20,7 +20,7 @@
   <group unless="$(var use_sim_time)">
     <node pkg="cgh_mc_fleet_adapter_mir"
           exec="ib_read_only_fleet_driver"
-          args="-c $(find-pkg-share cgh)/config/cgh/ib_read_only_config.yaml -n $(find-pkg-share cgh_maps)/maps/cgh_sim_1/nav_graphs/3.yaml"
+          args="-c $(find-pkg-share cgh)/config/cgh/ib_read_only_config.yaml -n $(find-pkg-share cgh_maps)/cgh/ib_swisslog_nav.yaml"
           output="both">
 
       <param name="use_sim_time" value="$(var use_sim_time)"/>
