@@ -20,6 +20,7 @@ from rmf_task_msgs.msg import Alert
 from rmf_task_msgs.msg import AlertResponse
 from rmf_task_msgs.msg import AlertParameter
 from rmf_fleet_msgs.msg import SwisslogRenalArea
+from rmf_fleet_msgs.msg import FleetState
 
 import rclpy
 import rclpy.node as Node
@@ -41,6 +42,7 @@ def parallel(f):
     return run_in_parallel
 
 CSSD_waypoints_eastward = [
+    "MB-Renal_Entry",
     "MC-Renal_Exit",
     "renal_1",
     "renal_2",
@@ -165,6 +167,8 @@ class RobotAdapterMiR:
         self.fleet_config = fleet_config
         self.last_known_charging = False
         self.is_error = False
+        self.last_known_error = False
+        self.current_destination = None
 
         self.api.update_known_positions()
         self.api.positions_delete()
@@ -414,12 +418,46 @@ class RobotAdapterMiR:
         return False
 
     def update_charger_status_when_no_rmf_mission(self, status):
+        # if robot has an ongoing RMF mission, we do not update charger status here
         more = self.update_handle.more()
         if more is None:
             self.node.get_logger().warn(
                     f'Warning: more() is None for robot [{self.name}]!'
                 )
             return
+        
+        # if more.current_task_id() is not None:
+        #     self.node.get_logger().info(
+        #             f'Robot [{self.name}] has ongoing RMF mission, skipping '
+        #             f'charger status update.'
+        #         )
+        # else:
+        #     self.node.get_logger().info(
+        #             f'Robot [{self.name}] has no ongoing RMF mission, checking '
+        #             f'charger status.'
+        #         )
+        if self.is_charging(status) is False:
+            if (status.response.get('state_text') ==
+                        'EmergencyStop'):
+                self.last_known_error = True
+            else:
+                # Once estop is cleared, we reset last known error             
+                id = more.current_task_id()
+
+                if "charge" in id.lower():
+                    id = None
+
+                # self.node.get_logger().info(
+                #         f'Robot [{self.name}] current task is [{id}], last known error is [{self.last_known_error}].'
+                #     )
+          
+                if self.last_known_error and id is None:
+                    self.node.get_logger().info(
+                        f'Robot [{self.name}] idle Estop for charger has been cleared.'
+                    )
+                    more.override_status('idle')
+                    self.last_known_error = False
+        
         #Check for charging status if it changes
         if self.last_known_charging != self.is_charging(status):
             self.node.get_logger().info(
@@ -441,6 +479,8 @@ class RobotAdapterMiR:
                 )
 
             self.last_known_charging = self.is_charging(status)
+
+       
 
     def update_rmf_finished(self, mission: MissionHandle):
         if not mission.execution:
@@ -610,6 +650,11 @@ class RobotAdapterMiR:
             self.node.get_logger().info(
                 f'[{self.name}] Destination is None in navigate()'
             )
+        
+        try: 
+            self.current_destination = destination
+        except Exception as e:
+            self.current_destination = None
 
         # If robot is disconnected and we are unable to retrieve any robot
         # status, we'll ignore all commands from RMF until robot is re-connected
