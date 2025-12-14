@@ -346,6 +346,7 @@ levels:
       - [407, 355, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [382, 407, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [389, 378, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, Renal_Mutex], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [408, 405, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 3], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       MC_B1_Lift_Lobby:
         color: [0, 1, 0, 0.5]
@@ -838,6 +839,7 @@ levels:
       - [6605.884, 5281.9790000000003, 0, ""]
       - [6605.9700000000003, 4611.8000000000002, 0, "", {mutex: [1, Kitchen_Swisslog_Mutex]}]
       - [6806.6729999999998, 3846.8780000000002, 0, ""]
+      - [5621.085, 5255.5069999999996, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -2630,7 +2632,6 @@ levels:
       - [196, 195, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [195, 194, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [194, 193, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [190, 189, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [223, 238, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, MC_lift_entry_exit], orientation: [1, ""], speed_limit: [3, 0]}]
       - [238, 184, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, MC_lift_entry_exit], orientation: [1, ""], speed_limit: [3, 0]}]
       - [239, 240, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -2736,8 +2737,8 @@ levels:
       - [257, 255, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [185, 186, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [251, 258, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [259, 190, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [258, 259, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [258, 259, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [259, 189, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       MC_L4_bottom_left:
         color: [0, 0, 1, 0.5]
@@ -3004,7 +3005,7 @@ levels:
       - [2034.1700000000001, 2618.1210000000001, 0, ""]
       - [1888.557, 2598.2710000000002, 0, ""]
       - [1884.412, 2233.982, 0, ""]
-      - [1883, 2142.4859999999999, 0, MC_L4_Door_3_Exit]
+      - [1880, 2142.4859999999999, 0, MC_L4_Door_3_Exit]
       - [1873.211, 2031.8440000000001, 0, MC_L4_Door_3_Entry]
       - [1879.6210000000001, 1741.2860000000001, 0, ""]
       - [1885.991, 1487.1559999999999, 0, MC_L4_Door_1_Exit]
@@ -3071,8 +3072,8 @@ levels:
       - [2458.5349999999999, 2612.2550000000001, 0, MC_Linen_4C_A_room_exit, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"MC_Linen_4C_A_room_exit\"}, \"mission_name\": \"rmf_update_footprint_4C_A_cart\", \"dock_name\": \"4C_A_FP_Update_exit\"}"]}]
       - [2545.1849999999999, 2610.076, 0, MC_Linen_ChangeFootprint_4C_A, {dock_name: [1, "{\"description\": {\"end_waypoint\": \"MC_Linen_ChangeFootprint_4C_A\"}, \"mission_name\": \"rmf_revert_footprint_after_4C_A\", \"dock_name\": \"4C_A_FP_Revert\"}"]}]
       - [2469.585, 2721.04, 0, MC_Linen_4C_A_Pickup_out]
-      - [1880.626, 1957.115, 0, MC_L4_Door_3_Entry_Linen, {dock_name: [1, ""]}]
-      - [1883, 2142.4859999999999, 0, MC_L4_Door_3_Exit_Linen, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"MC_L4_Door_3_Entry_Linen\", \"end_waypoint\": \"MC_L4_Door_3_Exit_Linen\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"2E_Localise\"}"]}]
+      - [1884.4069999999999, 1957.115, 0, MC_L4_Door_3_Entry_Linen, {dock_name: [1, ""]}]
+      - [1884.4069999999999, 2221.1390000000001, 0, MC_L4_Door_3_Exit_Linen, {dock_name: [1, "{\"description\": {\"start_waypoint\": \"MC_L4_Door_3_Entry_Linen\", \"end_waypoint\": \"MC_L4_Door_3_Exit_Linen\"}, \"mission_name\": \"rmf_follow_line\", \"dock_name\": \"4E_Localise\"}"]}]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [2, 3, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
