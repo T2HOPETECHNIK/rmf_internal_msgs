@@ -3,10 +3,10 @@ name: Build cgh docker images
 
 on:
   push:
-    branches: ['cgh/deploy'] 
+    branches: ['cgh/deploy', 'SC2-731_to_separate_rmf_core_building'] 
     
   pull_request:
-    branches: ['cgh/deploy']
+    branches: ['cgh/deploy', 'SC2-731_to_separate_rmf_core_building']
     
   schedule:
     - cron: "0 0 * * *"
@@ -33,19 +33,26 @@ jobs:
       run: echo "git_sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
 
     # Step 1: Build rosdep
-    - run: docker build --no-cache=true -t builder-rosdep:latest -f local-build/rmf/builder-rosdep.Dockerfile .
+    #- run: docker build --no-cache=true -t builder-rosdep:latest -f local-build/rmf/builder-rosdep.Dockerfile .
     # Step 2: Build ros core
     - run: mkdir local-build/rmf/rmf-src && vcs import local-build/rmf/rmf-src < local-build/rmf/rmf.repos
-    - name: copy files
-      if: always()
+    
+    #- name: copy files
+    #  if: always()
       # Update the visualization.launch.xml file to enable auto restart of trajectory visualizaer 
-      run: cp local-build/rmf/source/visualization.launch.xml local-build/rmf/rmf-src/rmf/rmf_visualization/rmf_visualization/launch/visualization.launch.xml
-    - name: build rmf
-      if: always()
-      run: docker build --no-cache=true -t rmf:latest -f local-build/rmf/rmf.Dockerfile .
+    #  run: cp local-build/rmf/source/visualization.launch.xml local-build/rmf/rmf-src/rmf/rmf_visualization/rmf_visualization/launch/visualization.launch.xml
+    #- name: build rmf
+    #  if: always()
+    #  run: docker build --no-cache=true -t rmf:latest -f local-build/rmf/rmf.Dockerfile .
+    
+    - name: Get latest rmf core
+      run: docker pull hopetechnik/rmf-core:latest
 
-    - name: build rmf tag
-      run: docker tag rmf:latest hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
+    - name: tag it to rmf latest
+      run: docker tag hopetechnik/rmf-core:latest rmf:latest 
+    
+    #- name: build rmf tag
+    #  run: docker tag rmf:latest hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     # Step 3: Build rmf-site-cgh: cgh/deploy
     - name: step 3
       run: mkdir -p local-build/rmf-site/rmf-site-src & vcs import local-build/rmf-site/rmf-site-src < local-build/rmf-site/rmf-site.repos
@@ -93,8 +100,8 @@ jobs:
         username: hopetechnik
         password: Hope@608614
 
-    - name: step 9.1
-      run: docker push hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
+    #- name: step 9.1
+    #  run: docker push hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     - name: step 9.2
       run: docker push hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
     - name: step 9.3
@@ -106,8 +113,8 @@ jobs:
     # Step 9: Peforming cleanup in the local docker hub store
     - name: step 9.5
       run: docker push hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
-    - name: step 9.6
-      run: docker rmi hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
+    #- name: step 9.6
+    #  run: docker rmi hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     - name: step 9.7
       run: docker rmi hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
     - name: step 9.8
