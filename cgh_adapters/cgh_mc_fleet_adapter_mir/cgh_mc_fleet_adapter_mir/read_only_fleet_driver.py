@@ -19,6 +19,8 @@ from rmf_adapter import Transformation
 import rmf_adapter.easy_full_control as rmf_easy
 
 from rmf_fleet_msgs.msg import FleetState, RobotState, Location
+from rmf_building_map_msgs.msg import Graph, GraphNode, GraphEdge, Param
+
 from rmf_fleet_msgs.msg import SwisslogRenalArea
 
 from rclpy.qos import QoSProfile
@@ -171,7 +173,7 @@ class SwisslogAlertState:
         self.timer = 0
 
 class FleetDriver(Node):
-    def __init__(self, config):
+    def __init__(self, config, nav_path=None):
         self.fleet_name = config['rmf_fleet']['fleet_name']
         super().__init__(f'{self.fleet_name}_fleet_driver')
         self.map_name = config['rmf_fleet']['map_name']
@@ -213,6 +215,16 @@ class FleetDriver(Node):
             FleetState,
             'fleet_states',
             qos_profile=volatile_qos)
+        
+        # Publish nav graph for visualization
+
+        self.nav_graph_pub = self.create_publisher(
+            Graph,
+            'nav_graphs',
+            qos_profile=transient_qos)
+        
+        if nav_path:
+            self._publish_nav_graph(nav_path)
 
         # Set up MQTT pub for renal area
         self.swisslog_area_pub = self.create_publisher(
@@ -539,6 +551,114 @@ class FleetDriver(Node):
         self.get_logger().warn(f"Current node not in any lists, {current_node}")
         return False
 
+    def _publish_nav_graph(self, nav_graph_path):
+        """Load and publish the nav graph for visualization"""
+        import os
+        if not nav_graph_path or not os.path.exists(nav_graph_path):
+            self.get_logger().info(f"Skipping nav graph publishing (path: {nav_graph_path})")
+            return
+
+        self.get_logger().info(f"Loading nav graph from: {nav_graph_path}")
+        try:
+            # Parse YAML directly
+            with open(nav_graph_path, 'r') as f:
+                yaml_data = yaml.safe_load(f)
+
+            if not yaml_data or 'levels' not in yaml_data:
+                self.get_logger().error(f"Invalid nav graph format in {nav_graph_path}")
+                return
+
+            # Create graph message
+            graph_msg = Graph()
+            graph_msg.name = self.fleet_name
+
+            # Build vertex index mapping: (level_name, vertex_idx) -> global_idx
+            vertex_map = {}
+            global_vertex_idx = 0
+
+            # Process all vertices from all levels
+            for level_name, level_data in yaml_data['levels'].items():
+                if 'vertices' not in level_data:
+                    continue
+
+                for local_idx, vertex in enumerate(level_data['vertices']):
+                    node = GraphNode()
+                    node.x = float(vertex[0])
+                    node.y = float(vertex[1])
+                    node.name = vertex[2].get('name', f"{level_name}_wp_{local_idx}") if len(vertex) >= 3 and isinstance(vertex[2], dict) else f"{level_name}_wp_{local_idx}"
+
+                    # Add map name parameter
+                    map_param = Param()
+                    map_param.name = "map_name"
+                    map_param.type = 1  # STRING type
+                    map_param.value_string = level_name
+                    node.params.append(map_param)
+
+                    # Add holding point parameter if present
+                    if len(vertex) >= 3 and isinstance(vertex[2], dict):
+                        if 'is_holding_point' in vertex[2]:
+                            holding_param = Param()
+                            holding_param.name = "is_holding_point"
+                            holding_param.type = 4  # BOOL type
+                            holding_param.value_bool = vertex[2]['is_holding_point']
+                            node.params.append(holding_param)
+
+                        # Add mutex parameter if present
+                        if 'mutex' in vertex[2]:
+                            mutex_param = Param()
+                            mutex_param.name = "mutex"
+                            mutex_param.type = 1  # STRING type
+                            mutex_param.value_string = vertex[2]['mutex']
+                            node.params.append(mutex_param)
+
+                    graph_msg.vertices.append(node)
+                    vertex_map[(level_name, local_idx)] = global_vertex_idx
+                    global_vertex_idx += 1
+
+            # Process all lanes from all levels
+            for level_name, level_data in yaml_data['levels'].items():
+                if 'lanes' not in level_data:
+                    continue
+
+                for lane_data in level_data['lanes']:
+                    v1_local = lane_data[0]
+                    v2_local = lane_data[1]
+
+                    # Get global indices
+                    v1_global = vertex_map.get((level_name, v1_local))
+                    v2_global = vertex_map.get((level_name, v2_local))
+
+                    if v1_global is None or v2_global is None:
+                        self.get_logger().warn(f"Skipping lane with invalid vertex indices: {v1_local} -> {v2_local}")
+                        continue
+
+                    edge_msg = GraphEdge()
+                    edge_msg.v1_idx = v1_global
+                    edge_msg.v2_idx = v2_global
+                    edge_msg.edge_type = 0  # Regular edge
+
+                    # Add mutex parameter for lane if present
+                    if len(lane_data) >= 3 and isinstance(lane_data[2], dict):
+                        if 'mutex' in lane_data[2]:
+                            mutex_param = Param()
+                            mutex_param.name = "mutex"
+                            mutex_param.type = 1  # STRING type
+                            mutex_param.value_string = lane_data[2]['mutex']
+                            edge_msg.params.append(mutex_param)
+
+                    graph_msg.edges.append(edge_msg)
+
+            # Publish the nav graph
+            self.nav_graph_pub.publish(graph_msg)
+            self.get_logger().info(
+                f"Published nav graph '{graph_msg.name}' with "
+                f"{len(graph_msg.vertices)} vertices and {len(graph_msg.edges)} edges")
+
+        except Exception as e:
+            self.get_logger().error(f"Failed to publish nav graph: {e}")
+            import traceback
+            self.get_logger().error(traceback.format_exc())
+
     def check_node_in_list(self, node_name: str, wp_list: list) -> bool:
         if node_name is None or node_name == "":
             return False
@@ -568,6 +688,8 @@ def main(argv=sys.argv):
         description="Configure and spin up the fleet driver")
     parser.add_argument("-c", "--config_file", type=str, required=True,
                         help="Path to the config.yaml file")
+    parser.add_argument("-n", "--nav_graph", type=str, required=False,
+                        help="Path to the nav_graph for this fleet adapter")
     parser.add_argument("-sim", "--use_sim_time", action="store_true",
                         help='Use sim time, default: false')
     args = parser.parse_args(args_without_ros[1:])
@@ -576,7 +698,7 @@ def main(argv=sys.argv):
     with open(args.config_file, "r") as f:
         config = yaml.safe_load(f)
 
-    fleet_driver = FleetDriver(config)
+    fleet_driver = FleetDriver(config, args.nav_graph)
     # Enable sim time for testing offline
     if args.use_sim_time:
         param = Parameter("use_sim_time", Parameter.Type.BOOL, True)
