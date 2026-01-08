@@ -31,9 +31,11 @@ RUN apt-get update && apt-get install -y gdb
 
 
 RUN apt-get update \
-    && apt-get upgrade -y \
-    && rosdep update \
-    && rosdep install --from-paths src --ignore-src --rosdistro $ROS_DISTRO -yr
+    && apt-get upgrade -y 
+#\
+#    && rosdep update 
+#\
+#    && rosdep install --from-paths src --ignore-src --rosdistro $ROS_DISTRO -y
 
 RUN . /opt/ros/$ROS_DISTRO/setup.sh \
   && /ros_entrypoint.sh \

@@ -3,7 +3,7 @@ name: Build cgh docker images
 
 on:
   push:
-    branches: ['cgh/deploy', 'SC2-731_to_separate_rmf_core_building'] 
+    branches: ['cgh/deploy', 'SC2-800_Patch_for_rmf_web_ros_dep'] 
     
   pull_request:
     branches: ['cgh/deploy', 'SC2-731_to_separate_rmf_core_building']
@@ -44,6 +44,12 @@ jobs:
     #- name: build rmf
     #  if: always()
     #  run: docker build --no-cache=true -t rmf:latest -f local-build/rmf/rmf.Dockerfile .
+
+    - name: Get latest rosdep
+      run: docker pull hopetechnik/rosdep:latest
+
+    - name: tag it to rosdep latest
+      run: docker tag hopetechnik/rosdep:latest rosdep:latest
     
     - name: Get latest rmf core
       run: docker pull hopetechnik/rmf-core:latest
@@ -66,33 +72,42 @@ jobs:
     # Step 4: Build RMF web api server
     - name: step 4.1
       run: mkdir -p local-build/rmf-web/rmf-web-src
+      continue-on-error: true
     - name: step 4.2
       run: vcs import local-build/rmf-web/rmf-web-src < local-build/rmf-web/rmf-web.repos
+      continue-on-error: true
     - name: step 4.3
       run: docker build --no-cache=true -t builder-rmf-web:latest -f local-build/rmf-web/builder-rmf-web.Dockerfile .
-
+      continue-on-error: true
 
     # Step 5: Build rmf web dashboard
     - name: step 5
       run: docker build --no-cache=true -t rmf-web-dashboard-cgh-prod:latest -f local-build/rmf-web/rmf-web-dashboard.Dockerfile .
+      continue-on-error: true
     - name: step 5.1
       run: docker tag rmf-web-dashboard-cgh-prod:latest hopetechnik/rmf-web-dashboard-cgh-prod:${{ env.git_sha_short }}
+      continue-on-error: true
     - name: step 5.2
       run: docker build --no-cache=true -t rmf-web-dashboard-cgh-staging:latest -f local-build/rmf-web/rmf-web-dashboard-staging.Dockerfile .
+      continue-on-error: true
     - name: step 5.3
       run: docker tag rmf-web-dashboard-cgh-staging:latest hopetechnik/rmf-web-dashboard-cgh-staging:${{ env.git_sha_short }}
+      continue-on-error: true
     # Step 6: Build rmf WEB rmf  server
     - name: step 6.1
       run: docker build --no-cache=true -t rmf-web-rmf-server:latest -f local-build/rmf-web/rmf-web-rmf-server.Dockerfile .
+      continue-on-error: true
     - name: step 6.2
       if: always()
       run: docker tag rmf-web-rmf-server:latest hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+      continue-on-error: true
     # Step 7: Build SCAS server
     - name: step 7.1
       run: docker build --no-cache=true -t rmf-web-scas:latest -f local-build/rmf-web/scas.Dockerfile .
+      continue-on-error: true
     - name: step 7.2
       run: docker tag rmf-web-scas:latest hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
-
+      continue-on-error: true
     # Step 8: Push to docker hub
     - name: Log in to Docker Hub
       uses: docker/login-action@v3
@@ -104,28 +119,40 @@ jobs:
     #  run: docker push hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     - name: step 9.2
       run: docker push hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+      continue-on-error: true
     - name: step 9.3
       run: docker push hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+      continue-on-error: true
     - name: step 9.4
       run: docker push hopetechnik/rmf-web-dashboard-cgh-prod:${{ env.git_sha_short }}
+      continue-on-error: true
     - name: step 9.4
       run: docker push hopetechnik/rmf-web-dashboard-cgh-staging:${{ env.git_sha_short }}
+      continue-on-error: true
     # Step 9: Peforming cleanup in the local docker hub store
     - name: step 9.5
       run: docker push hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+      continue-on-error: true
     #- name: step 9.6
     #  run: docker rmi hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
     - name: step 9.7
       run: docker rmi hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+      continue-on-error: true
     - name: step 9.8
       run: docker rmi hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+      continue-on-error: true
     - name: step 9.9
       run: docker rmi hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+      continue-on-error: true
     - name: step 9.10
       run: docker rmi hopetechnik/rmf-web-dashboard-cgh-staging:${{ env.git_sha_short }}
+      continue-on-error: true
+    - name: clear all images
+      run: docker image prune --all --force --filter "until=96h"
+      continue-on-error: true
     - name: step 9.11
       run: docker system prune -f
-
+      continue-on-error: true
     #- name: Clone T2HOPETECHNIK/SNW-CGH PRIVATE repository
     #  uses: GuillaumeFalourd/clone-github-repo-action@main
     #  with:

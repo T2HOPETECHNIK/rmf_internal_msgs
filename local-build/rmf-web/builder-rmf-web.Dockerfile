@@ -1,6 +1,6 @@
 # Using only the packages we need to speed up build and transfer
 ARG TAG="latest"
-FROM builder-rosdep:$TAG
+FROM rosdep:$TAG
 
 ARG NETRC
 
@@ -15,23 +15,7 @@ WORKDIR /opt/rmf
 RUN echo ${NETRC} > /root/.netrc
 
 # copy rmf messages repos
-COPY local-build/rmf/rmf-src/rmf/*_msgs src/rmf
-
-RUN rosdep update --rosdistro $ROS_DISTRO
-RUN rosdep install --from-paths src --ignore-src --rosdistro $ROS_DISTRO \
-    --skip-keys roscpp  \
-    --skip-keys actionlib \
-    --skip-keys rviz \
-    --skip-keys catkin \
-    --skip-keys move_base \
-    --skip-keys amcl \
-    --skip-keys turtlebot3_navigation \
-    --skip-keys turtlebot3_bringup \
-    --skip-keys move_base_msgs \
-    --skip-keys dwa_local_planner \
-    --skip-keys map_server \
-    --skip-keys iginition \
-    -y
+COPY local-build/rmf/rmf-src/rmf/*_msgs src/rmf/rmf_internal_msgs
 
 RUN . /opt/ros/$ROS_DISTRO/setup.sh \
   && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
