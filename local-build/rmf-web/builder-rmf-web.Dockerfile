@@ -14,9 +14,6 @@ RUN mkdir -p /opt/rmf/src/rmf
 WORKDIR /opt/rmf
 RUN echo ${NETRC} > /root/.netrc
 
-# copy rmf messages repos
-COPY local-build/rmf/rmf-src/rmf/*_msgs src/rmf/rmf_internal_msgs
-
 RUN . /opt/ros/$ROS_DISTRO/setup.sh \
   && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
 
