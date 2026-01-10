@@ -46,10 +46,10 @@ jobs:
     #  run: docker build --no-cache=true -t rmf:latest -f local-build/rmf/rmf.Dockerfile .
     
     - name: Get latest rmf core
-      run: docker pull hopetechnik/rmf-core:latest
+      run: docker pull hopetechnik/rmf-core:21540e5
 
     - name: tag it to rmf latest
-      run: docker tag hopetechnik/rmf-core:latest rmf:latest 
+      run: docker tag hopetechnik/rmf-core:21540e5 rmf:latest 
     
     #- name: build rmf tag
     #  run: docker tag rmf:latest hopetechnik/rmf-core-cgh:${{ env.git_sha_short }}
