@@ -61,7 +61,6 @@ jobs:
         docker rmi hopetechnik/rosdep:latest rosdep:latest
         docker rmi hopetechnik/rmf-core:latest rmf:latest 
         docker rmi rmf-site-cgh:latest hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
-        docker rmi hopetechnik/rosdep:latest rosdep:latest 
       continue-on-error: true
 
     - name: Docker cleanup 
