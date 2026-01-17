@@ -276,24 +276,30 @@ class MilkrunDelivery(MirAction):
                     f'ending action and marking delivery as incomplete.'
                 )
                 return True
-
-            # Log the robot waiting every 30 seconds
-            seconds_passed = round(now - self.start_time)
-            if seconds_passed%30 == 0:
+            # finish the current action in case of fire alarm and publish current alert as unsuccessful
+            task_id = self.update_handle.more().current_task_id()
+            if task_id and "emergency" in task_id.lower():
                 self.node.get_logger().info(
-                    f'{seconds_passed} seconds have passed since robot '
-                    f'[{self.name}] started its waiting action.'
+                    f'marking action as completed in case of fire alarm'
                 )
-                # We keep publishing the alert every 30 seconds if the robot has
-                # not completed the action
-                if self.alert is not None:
+                self.execution.finished()
+                return True
+            else:
+                # Log the robot waiting every 30 seconds
+                seconds_passed = round(now - self.start_time)
+                if seconds_passed%30 == 0:
                     self.node.get_logger().info(
-                        f'[{self.name}] re-publishing existing Alert: '
-                        f'{self.alert}'
+                        f'{seconds_passed} seconds have passed since robot '
+                        f'[{self.name}] started its waiting action.'
                     )
-                    self.alert_pub.publish(self.alert)
-
-
+                    # We keep publishing the alert every 30 seconds if the robot has
+                    # not completed the action
+                    if self.alert is not None:
+                        self.node.get_logger().info(
+                            f'[{self.name}] re-publishing existing Alert: '
+                            f'{self.alert}'
+                        )
+                        self.alert_pub.publish(self.alert)
             return False
 
     def alert_response_cb(self, msg):
