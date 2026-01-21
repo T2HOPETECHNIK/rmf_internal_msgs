@@ -2,11 +2,9 @@
 name: Build cgh site docker images
 
 on:
-  push:
-    branches: ['cgh/deploy', 'SC2-800_Patch_for_rmf_web_ros_dep'] 
     
   pull_request:
-    branches: ['cgh/deploy', 'SC2-731_to_separate_rmf_core_building']
+    branches: ['cgh/deploy']
     
   schedule:
     - cron: "0 0 * * *"
@@ -28,7 +26,13 @@ jobs:
       run: |  
         echo "branch_name=$(echo ${GITHUB_REF_NAME} | tr '/' '_' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
         echo "git_sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
-
+        
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ vars.DOCKER_HUB_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+  
     - name: Get latest rosdep and rmf core from docker hub 
       run: |  
         docker pull hopetechnik/rosdep:latest
@@ -45,12 +49,6 @@ jobs:
       run: | 
         docker build --no-cache=true -t rmf-site-cgh:latest -f local-build/rmf-site/cgh.Dockerfile .
         docker tag rmf-site-cgh:latest hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
-
-    - name: Log in to Docker Hub
-      uses: docker/login-action@v3
-      with:
-        username: hopetechnik
-        password: Hope@608614
 
     - name: push rmf site image to server 
       run: docker push hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
