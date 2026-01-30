@@ -5,6 +5,9 @@ on:
     
   pull_request:
     branches: ['cgh/deploy']
+  
+  push: 
+    branches: ['SC2-788-Update-MC-Swisslog-Driver-with-the-Read-Only-logic']
     
   schedule:
     - cron: "0 0 * * *"
@@ -37,8 +40,8 @@ jobs:
       run: |  
         docker pull hopetechnik/rosdep:latest
         docker tag hopetechnik/rosdep:latest rosdep:latest
-        docker pull hopetechnik/rmf-core:c0695c2
-        docker tag hopetechnik/rmf-core:c0695c2 rmf:latest 
+        docker pull hopetechnik/rmf-core:3fbf357
+        docker tag hopetechnik/rmf-core:3fbf357 rmf:latest 
     
     - name: Get latest code of rmf site 
       run: |  
