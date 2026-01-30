@@ -75,7 +75,7 @@ class SwisslogStatus:
     mir_mission_id: str
     is_in_area: bool
     swisslog_replan: bool
-    no_direction_not_detected: int 
+    no_direction_not_detected: int
     is_mir_diverted: bool
 
     def __init__(self):
@@ -234,7 +234,8 @@ class RobotAdapterMiR:
             rmf_config,
             self._make_callbacks(),
         )
-
+        self.is_emergency = False
+        self.task_id = None
         self.current_action = None  # Tracks the current ongoing action
         self.plugin_config = plugin_config  # Stores plugin-related configs
 
@@ -380,6 +381,24 @@ class RobotAdapterMiR:
                     more.replan()
                     self.replan_after_disconnect = False
 
+            more = self.update_handle.more()
+            if more is not None:
+               self.task_id = more.current_task_id()
+            else:
+               self.task_id = None
+
+            if self.task_id and "emergency" in self.task_id.lower():
+               self.is_emergency = True
+               self.node.get_logger().info(
+                       f'Robot [{self.name}] is performing emergency task: [{self.task_id}]')
+            if not self.task_id and self.is_emergency:
+               self.node.get_logger().info(
+                        f'Robot [{self.name}] finished/resumed from emergency task.')
+            if self.task_id and self.is_emergency:
+               self.is_emergency = False
+               self.node.get_logger().info(
+                       f'Robot [{self.name}] back to active task from emergency: [{self.task_id}]')
+
             # PerformAction related checks
             if self.current_action:
                 if self.current_action.update_action():
@@ -425,7 +444,7 @@ class RobotAdapterMiR:
                     f'Warning: more() is None for robot [{self.name}]!'
                 )
             return
-        
+
         # if more.current_task_id() is not None:
         #     self.node.get_logger().info(
         #             f'Robot [{self.name}] has ongoing RMF mission, skipping '
@@ -441,7 +460,7 @@ class RobotAdapterMiR:
                         'EmergencyStop'):
                 self.last_known_error = True
             else:
-                # Once estop is cleared, we reset last known error             
+                # Once estop is cleared, we reset last known error
                 id = more.current_task_id()
 
                 if "charge" in id.lower():
@@ -450,14 +469,14 @@ class RobotAdapterMiR:
                 # self.node.get_logger().info(
                 #         f'Robot [{self.name}] current task is [{id}], last known error is [{self.last_known_error}].'
                 #     )
-          
+
                 if self.last_known_error and id is None:
                     self.node.get_logger().info(
                         f'Robot [{self.name}] idle Estop for charger has been cleared.'
                     )
                     more.override_status('idle')
                     self.last_known_error = False
-        
+
         #Check for charging status if it changes
         if self.last_known_charging != self.is_charging(status):
             self.node.get_logger().info(
@@ -480,7 +499,7 @@ class RobotAdapterMiR:
 
             self.last_known_charging = self.is_charging(status)
 
-       
+
 
     def update_rmf_finished(self, mission: MissionHandle):
         if not mission.execution:
@@ -631,13 +650,13 @@ class RobotAdapterMiR:
         return callbacks
 
     # if MAX_CONSECUTIVE_NO_DETECTION(5) number of consecutive times that mir dirction is not detected, reset mir_direction to be none
-    def examine_reset_mir_direction(self, direction_detected): 
-        if self.swisslog_state.mir_direction is not None and self.swisslog_state.sw_direction != "": 
-            if direction_detected is None: 
+    def examine_reset_mir_direction(self, direction_detected):
+        if self.swisslog_state.mir_direction is not None and self.swisslog_state.sw_direction != "":
+            if direction_detected is None:
                 self.swisslog_state.no_direction_not_detected += 1
-            else: 
+            else:
                 self.swisslog_state.no_direction_not_detected = 0
-            
+
             if self.swisslog_state.no_direction_not_detected > MAX_CONSECUTIVE_NO_DETECTION:
                 self.swisslog_state.mir_direction = ""
 
@@ -650,8 +669,8 @@ class RobotAdapterMiR:
             self.node.get_logger().info(
                 f'[{self.name}] Destination is None in navigate()'
             )
-        
-        try: 
+
+        try:
             self.current_destination = destination
         except Exception as e:
             self.current_destination = None
