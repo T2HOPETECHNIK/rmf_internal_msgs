@@ -53,6 +53,8 @@ class MilkrunDelivery(MirAction):
         self.checked_for_incomplete = False
         self.complete_deliveries = True
         self.log_timer = None
+        self.fire_alarm_triggered = False
+        self.category = ""
 
         # Create alert related publisher and subscribers
         transient_qos = QoSProfile(
@@ -104,6 +106,8 @@ class MilkrunDelivery(MirAction):
         end_collection = description.get('end_collection', False)
         if description.get('timeout') is not None:
             self.wait_timeout = description['timeout']
+        self.category = category
+        self.node.get_logger().info(f'Perform action {self.category}')
         # Check that the perform action category matches
         match category:
             case 'wait_until':
@@ -172,7 +176,7 @@ class MilkrunDelivery(MirAction):
                         f'remaining items in the cart.'
                     msg.display = False
                     msg.tier = Alert.TIER_INFO
-                    
+
                     # let the end_collection point wait for a response to check if items are collected
                     msg.responses_available = ['success', 'fail']
                     msg.alert_parameters = []
@@ -276,24 +280,44 @@ class MilkrunDelivery(MirAction):
                     f'ending action and marking delivery as incomplete.'
                 )
                 return True
-
-            # Log the robot waiting every 30 seconds
-            seconds_passed = round(now - self.start_time)
-            if seconds_passed%30 == 0:
+            # finish the current action in case of fire alarm and publish current alert as unsuccessful
+            task_id = self.update_handle.more().current_task_id()
+            if task_id and "emergency" in task_id.lower():
                 self.node.get_logger().info(
-                    f'{seconds_passed} seconds have passed since robot '
-                    f'[{self.name}] started its waiting action.'
+                    f'marking action as completed in case of fire alarm'
                 )
-                # We keep publishing the alert every 30 seconds if the robot has
-                # not completed the action
-                if self.alert is not None:
-                    self.node.get_logger().info(
-                        f'[{self.name}] re-publishing existing Alert: '
-                        f'{self.alert}'
-                    )
-                    self.alert_pub.publish(self.alert)
-
-
+                self.fire_alarm_triggered = True
+                #self.execution.finished()
+                #return True
+            else:
+                if self.fire_alarm_triggered:
+                    self.fire_alarm_triggered = False
+                    if self.category == "wait_until":
+                        self.category = ""
+                        self.execution.finished()
+                        return True
+                len_task_id = len(task_id)    
+                if len_task_id > 5:
+                    if self.category == "wait_until":
+                        seconds_passed = round(now - self.start_time)
+                        if seconds_passed % 30 == 0:
+                            self.node.get_logger().info(
+                                f'{seconds_passed} seconds have passed since robot '
+                                f'[{self.name}] started its waiting action.'
+                                f'task_id: {task_id}'
+                            )
+                            # We keep publishing the alert every 30 seconds if the robot has
+                            # not completed the action
+                            if self.alert is not None:
+                                self.node.get_logger().info(
+                                    f'[{self.name}] re-publishing existing Alert: '
+                                    f'{self.alert}'
+                                )
+                                self.alert_pub.publish(self.alert)
+                    else:
+                        self.node.get_logger().info(f"Not publishing alerts action is not wait_until {self.category}")
+                else:
+                    self.node.get_logger().info("Not publushing alerts either task_id empty or ation is not wait_until")
             return False
 
     def alert_response_cb(self, msg):
@@ -419,4 +443,3 @@ class MilkrunDelivery(MirAction):
         except Exception as err:
             print(f"Other  error: {err}")
             return None
-

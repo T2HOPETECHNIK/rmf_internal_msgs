@@ -1,0 +1,139 @@
+name: Manual Build on RMF Site CGH image 
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cgh/deploy # or master, depending on your default branch name      
+
+jobs:
+
+  build_cgh_site_image:
+    runs-on: self-hosted
+    #runs-on: ubuntu-latest
+    env:
+      image: ubuntu-2204
+
+    steps:
+    - name: Check out the repo
+      uses: actions/checkout@v4
+
+    - name: Display branch name 
+      #replaces slashes (/) with dashes (-) and converts uppercase characters to lowercase.
+      run: |  
+        echo "branch_name=$(echo ${GITHUB_REF_NAME} | tr '/' '_' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+        echo "git_sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+        echo "pulling hopetechnik/rmf-core:${{ vars.HOPE_RMF_CORE_COMMIT_NUMBER }}"
+
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ vars.DOCKER_HUB_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    - name: Get latest rosdep and rmf core from docker hub 
+      run: |  
+        docker pull hopetechnik/rosdep:latest
+        docker tag hopetechnik/rosdep:latest rosdep:latest
+        docker pull hopetechnik/rmf-core:${{ vars.HOPE_RMF_CORE_COMMIT_NUMBER }}
+        docker tag hopetechnik/rmf-core:${{ vars.HOPE_RMF_CORE_COMMIT_NUMBER }} rmf:latest 
+    
+    - name: Get latest code of rmf site 
+      run: |  
+        mkdir -p local-build/rmf-site/rmf-site-src 
+        sed -i 's|cgh/deploy|${{ vars.CGH_BRANCH_TO_BUILD }}|g' local-build/rmf-site/rmf-site.repos 
+        cat local-build/rmf-site/rmf-site.repos 
+        vcs import local-build/rmf-site/rmf-site-src < local-build/rmf-site/rmf-site.repos
+        cp local-build/rmf-site/source/read_only_config.yaml local-build/rmf-site/rmf-site-src/cgh/cgh/config/cgh/read_only_config.yaml
+    
+    - name: build rmf site 
+      run: | 
+        docker build --no-cache=true -t rmf-site-cgh:latest -f local-build/rmf-site/cgh.Dockerfile .
+        docker tag rmf-site-cgh:latest hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+
+    - name: push rmf site image to server 
+      run: docker push hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+      continue-on-error: true
+
+    - name: clean up images   
+      run: | 
+        docker rmi hopetechnik/rosdep:latest rosdep:latest
+        docker rmi hopetechnik/rmf-core:hopetechnik/rmf-core:$HOPE_RMF_CORE_COMMIT_NUMBER rmf:latest 
+        docker rmi rmf-site-cgh:latest hopetechnik/rmf-site-cgh:${{ env.git_sha_short }}
+      continue-on-error: true
+
+    - name: Docker cleanup 
+      run: docker system prune -f
+
+  build_cgh_web_images:
+    runs-on: self-hosted
+    env:
+      image: ubuntu-2204
+
+    steps:
+    - name: Check out the repo
+      uses: actions/checkout@v4
+
+    - name: Display Branch Name
+      #replaces slashes (/) with dashes (-) and converts uppercase characters to lowercase.
+      run: | 
+        echo "branch_name=$(echo ${GITHUB_REF_NAME} | tr '/' '_' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+        echo "git_sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+    - name: Get latest rosdep
+      run: | 
+        docker pull hopetechnik/rosdep:latest
+        docker tag hopetechnik/rosdep:latest rosdep:latest
+
+    # Step 4: Build RMF web api server
+    - name: Getting web portal souces code  
+      run: | 
+        mkdir -p local-build/rmf-web/rmf-web-src
+        vcs import local-build/rmf-web/rmf-web-src < local-build/rmf-web/rmf-web.repos
+    
+    - name: Build web portal images  
+      run: |
+        docker build --no-cache=true -t builder-rmf-web:latest -f local-build/rmf-web/builder-rmf-web.Dockerfile .
+        docker build --no-cache=true -t rmf-web-dashboard-cgh-prod:latest -f local-build/rmf-web/rmf-web-dashboard.Dockerfile .
+        docker build --no-cache=true -t rmf-web-dashboard-cgh-staging:latest -f local-build/rmf-web/rmf-web-dashboard-staging.Dockerfile .
+        docker build --no-cache=true -t rmf-web-rmf-server:latest -f local-build/rmf-web/rmf-web-rmf-server.Dockerfile .
+        docker build --no-cache=true -t rmf-web-scas:latest -f local-build/rmf-web/scas.Dockerfile .
+      continue-on-error: true
+
+    - name: tag rmf web images 
+      run: | 
+        docker tag rmf-web-dashboard-cgh-prod:latest hopetechnik/rmf-web-dashboard-cgh-prod:${{ env.git_sha_short }}
+        docker tag rmf-web-dashboard-cgh-staging:latest hopetechnik/rmf-web-dashboard-cgh-staging:${{ env.git_sha_short }}
+        docker tag rmf-web-rmf-server:latest hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+        docker tag rmf-web-scas:latest hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+      continue-on-error: true
+
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: hopetechnik
+        password: Hope@608614
+
+    - name: push web server images 
+      run: | 
+        docker push hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+        docker push hopetechnik/rmf-web-dashboard-cgh-prod:${{ env.git_sha_short }}
+        docker push hopetechnik/rmf-web-dashboard-cgh-staging:${{ env.git_sha_short }}
+        docker push hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+      continue-on-error: true
+
+    - name: remove temp and pushed images from local server 
+      run: | 
+        docker rmi hopetechnik/rosdep:latest rosdep:latest
+        docker rmi rmf-web-dashboard-cgh-prod:latest
+        docker rmi rmf-web-dashboard-cgh-staging:latest 
+        docker rmi rmf-web-rmf-server:latest 
+        docker rmi rmf-web-scas:latest 
+        docker rmi hopetechnik/rmf-web-rmf-server:${{ env.git_sha_short }}
+        docker rmi hopetechnik/rmf-web-dashboard-cgh-prod:${{ env.git_sha_short }}
+        docker rmi hopetechnik/rmf-web-dashboard-cgh-staging:${{ env.git_sha_short }}
+        docker rmi hopetechnik/rmf-web-scas:${{ env.git_sha_short }}
+      continue-on-error: true
+    #- name: clear all images
+    - name: Docker cleanup
+      run: docker system prune -f
