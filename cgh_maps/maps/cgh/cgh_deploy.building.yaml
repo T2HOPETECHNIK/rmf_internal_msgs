@@ -804,7 +804,7 @@ levels:
       - [6536.0799999999999, 2108.5189999999998, 0, chargers_holding_point, {is_holding_point: [4, true]}]
       - [10224.007, 7374.8739999999998, 0, MC_B1_Emergency-3, {is_parking_spot: [4, true]}]
       - [10219.347, 7320.7669999999998, 0, MC_B1_E-3_1]
-      - [7967.0460000000003, 4176.4099999999999, 0, MB-Renal_Entry, {is_holding_point: [4, true], mutex: [1, Renal_Mutex]}]
+      - [7968.1009999999997, 4171.6279999999997, 0, MB-Renal_Entry, {is_holding_point: [4, true], mutex: [1, Renal_Mutex]}]
       - [7382.5119999999997, 3787.904, 0, MB_B1_E-1_2]
       - [7342.5029999999997, 3787.9380000000001, 0, MB_B1_E-1_1]
       - [7301.5169999999998, 3787.9740000000002, 0, MB_B1_Emergency-1, {is_parking_spot: [4, true]}]
