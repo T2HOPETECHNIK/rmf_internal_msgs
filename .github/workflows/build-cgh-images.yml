@@ -40,8 +40,8 @@ jobs:
       run: |  
         docker pull hopetechnik/rosdep:latest
         docker tag hopetechnik/rosdep:latest rosdep:latest
-        docker pull hopetechnik/rmf-core:96d64b4
-        docker tag hopetechnik/rmf-core:96d64b4 rmf:latest 
+        docker pull hopetechnik/rmf-core:latest
+        docker tag hopetechnik/rmf-core:latest rmf:latest 
     
     - name: Get latest code of rmf site 
       run: |  
