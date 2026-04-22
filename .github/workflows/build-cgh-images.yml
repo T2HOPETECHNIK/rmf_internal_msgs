@@ -7,7 +7,7 @@ on:
     branches: ['cgh/deploy']
   
   push: 
-    branches: ['SC2-788-Update-MC-Swisslog-Driver-with-the-Read-Only-logic']
+    branches: ['cgh/deploy']
     
   schedule:
     - cron: "0 0 * * *"
