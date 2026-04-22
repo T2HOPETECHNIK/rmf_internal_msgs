@@ -523,6 +523,7 @@ class MirAPI:
         if not self.connected:
             return
         try:
+            print(f"requesting mir api for status")
             response = requests.get(self.prefix + f'status', headers=self.headers, timeout=self.timeout)
             # To prevent adapter crashing in case of error
             if response.json() is None or 'position' not in response.json():
@@ -536,9 +537,9 @@ class MirAPI:
 
             return MirStatus(response.json(), self.map_conversions, map_name)
         except HTTPError as http_err:
-            print(f"HTTP error: {http_err}")
+            print(f"HTTP error while checking status: {http_err}")
         except Exception as err:
-            print(f"Other error: {err}")
+            print(f"Other error while checking status: {err}")
 
     def load_missions(self):
         robot_missions = self.missions_get()
@@ -1021,8 +1022,7 @@ class MirAPI:
             return None
         try:
             response = requests.get(self.prefix + f'registers/{self.cart_conversions.scan_pin}', headers = self.headers, timeout = self.timeout)
-            if self.debug:
-                print(f"Response: {response.headers}")
+            print(f"Response: {response.headers}")
             # Response value is string, return integer of value
             return int(response.json().get('value', 0))
         except HTTPError as http_err:
