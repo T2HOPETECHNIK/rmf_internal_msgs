@@ -1463,6 +1463,8 @@ class RobotAdapterMiR:
                         f'[{self.name}] Unable to read cart ID from the robot, '
                         f'retrying...')
                     return
+                self.node.get_logger().info(
+                f'[{self.name}] detected cart_id: [{current_id}]')
                 current_cart = self.assign_cart(current_id)
 
                 # If correct ID, send pickup mission
