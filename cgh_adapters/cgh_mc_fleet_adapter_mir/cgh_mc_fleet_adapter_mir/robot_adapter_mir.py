@@ -146,6 +146,7 @@ class RobotAdapterMiR:
         self.mission: MissionHandle | None = None
         self.event_loop = event_loop
         self.debug = debug
+        self.update_handle = None
 
         self.disconnect = False
         self.disconnect_mutex = Lock()
@@ -169,6 +170,8 @@ class RobotAdapterMiR:
         self.is_error = False
         self.last_known_error = False
         self.current_destination = None
+        self.fire_alarm_triggered = False
+        self.reset_next_action = False
 
         self.api.update_known_positions()
         self.api.positions_delete()
@@ -290,6 +293,8 @@ class RobotAdapterMiR:
     @parallel
     def request_update(self):
         with self.disconnect_mutex:
+            if self.update_handle is None:
+                return
             # Retrieve the latest MiR status from robot
             status = self.api.status_get()
             more = self.update_handle.more()
@@ -383,21 +388,27 @@ class RobotAdapterMiR:
 
             more = self.update_handle.more()
             if more is not None:
-               self.task_id = more.current_task_id()
+                self.task_id = more.current_task_id()
             else:
-               self.task_id = None
+                self.task_id = None
 
-            if self.task_id and "emergency" in self.task_id.lower():
-               self.is_emergency = True
-               self.node.get_logger().info(
-                       f'Robot [{self.name}] is performing emergency task: [{self.task_id}]')
-            if not self.task_id and self.is_emergency:
-               self.node.get_logger().info(
-                        f'Robot [{self.name}] finished/resumed from emergency task.')
-            if self.task_id and self.is_emergency:
-               self.is_emergency = False
-               self.node.get_logger().info(
-                       f'Robot [{self.name}] back to active task from emergency: [{self.task_id}]')
+            if self.task_id and "emergency" in self.task_id.lower() and not self.fire_alarm_triggered:
+                self.node.get_logger().info(
+                    f'fire alarm triggered,setting fire alarm as true'
+                )
+                self.fire_alarm_triggered = True 
+
+            # if self.task_id and "emergency" in self.task_id.lower():
+            #    self.is_emergency = True
+            #    self.node.get_logger().info(
+            #            f'Robot [{self.name}] is performing emergency task: [{self.task_id}]')
+            # if not self.task_id and self.is_emergency:
+            #    self.node.get_logger().info(
+            #             f'Robot [{self.name}] finished/resumed from emergency task.')
+            # if self.task_id and self.is_emergency:
+            #    self.is_emergency = False
+            #    self.node.get_logger().info(
+            #            f'Robot [{self.name}] back to active task from emergency: [{self.task_id}]')
 
             # PerformAction related checks
             if self.current_action:
@@ -407,6 +418,8 @@ class RobotAdapterMiR:
                     self.node.get_logger().info(
                         f'Robot [{self.name}] has completed its current action.')
                     self.current_action = None
+                    if self.fire_alarm_triggered:
+                        self.reset_next_action = True
 
             # Clear error on updates
             if (status is not None and 'errors' in status.response and
@@ -1172,14 +1185,33 @@ class RobotAdapterMiR:
         mission.set_mission_queue_id(mission_queue_id)
 
     def perform_action(self, category, description, execution):
-        if self.current_action:
+
+        self.node.get_logger().info(
+               f' received perform action for [{self.task_id}]'
+            )
+        if self.current_action and self.fire_alarm_triggered is False:
             # Should not reach here, but we log an error anyway
             self.node.get_logger().info(
                 f'Robot is busy with another perform action! '
                 f'Ignoring new action [{category}]')
             execution.finished()
             return
-
+        if self.fire_alarm_triggered:
+            self.node.get_logger().info(
+                f' received perform action after resetting the fire alarm for [{self.task_id}]'
+            )
+            self.fire_alarm_triggered = False
+            # This is to handle the incoming perform action after resetting the fire alarm
+            # when the current action is already finished when the robot is at the pickup/drop-off lot but for final pickup/dropoff this only gets triggered on new task
+            if self.reset_next_action:
+                #self.node.get_logger().info(
+                #    f' resetting action [{self.task_id}]'
+                #)
+                execution.finished()
+                self.current_action = None
+                self.reset_next_action = False
+                return
+            
         for plugin_name, config in self.plugin_config.items():
             actions = config['actions']
             if category in actions:
