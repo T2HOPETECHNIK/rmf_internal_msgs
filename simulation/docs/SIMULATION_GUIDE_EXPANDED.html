@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CGH Simulation — Step-by-Step Guide</title>
+  <style>
+    :root {
+      --bg: #fff7ed;
+      --bg-soft: #ffedd5;
+      --panel: #fff0dc;
+      --text: #431407;
+      --muted: #9a3412;
+      --accent: #c2410c;
+      --accent-soft: #ea580c;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #dc2626;
+      --border: #fdba74;
+      --code-bg: #ffe4c4;
+      --code-text: #7c2d12;
+      --pre-bg: #3d2a1a;
+      --pre-text: #fde8c8;
+      --table-head: #fed7aa;
+      --diagram-bg: #fef3e2;
+      --diagram-text: #57534e;
+      --step-bg: #fffbf5;
+    }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(165deg, var(--bg) 0%, var(--bg-soft) 45%, #ffe8cc 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+    h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.5em; margin-bottom: 0.55em; }
+    h1 { font-size: 2rem; margin-top: 0; }
+    h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.15rem; color: var(--accent-soft); }
+    h4 { font-size: 1rem; color: var(--muted); margin-top: 1em; }
+    p, li { color: var(--text); }
+    .muted { color: var(--muted); }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .err { color: var(--err); }
+    .card, .step, nav.toc {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .step { background: var(--step-bg); }
+    .step-num {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #fff;
+      font-weight: bold;
+      width: 1.6em;
+      height: 1.6em;
+      line-height: 1.6em;
+      text-align: center;
+      border-radius: 50%;
+      margin-right: 8px;
+      font-size: 0.9em;
+    }
+    nav.toc ol { margin: 8px 0 0; padding-left: 1.2em; }
+    nav.toc li { margin: 4px 0; }
+    nav.toc a { color: var(--accent-soft); text-decoration: none; }
+    nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+    .label-copy { font-size: 0.85em; color: var(--muted); margin-bottom: 4px; }
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      color: var(--code-text);
+      font-size: 0.92em;
+    }
+    pre {
+      background: var(--pre-bg);
+      border: 1px solid #92400e;
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow: auto;
+      font-size: 0.88em;
+      margin: 8px 0 14px;
+    }
+    pre code { background: transparent; border: none; padding: 0; color: var(--pre-text); }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 0.93rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: top; }
+    th { background: var(--table-head); text-align: left; }
+    tr:nth-child(even) td { background: rgba(255, 237, 213, 0.35); }
+    .diagram {
+      background: var(--diagram-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82em;
+      line-height: 1.35;
+      white-space: pre;
+      color: var(--diagram-text);
+    }
+    hr { border: none; border-top: 1px solid var(--border); }
+    a { color: var(--accent-soft); }
+    a:hover { color: var(--accent); }
+    details { margin: 10px 0; }
+    summary { cursor: pointer; color: var(--accent-soft); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CGH Simulation — Step-by-Step Guide</h1>
+    <p>
+      This guide walks you through running the CGH hospital robot simulation from scratch.
+      Every command block below is ready to copy and paste into a terminal — no placeholders,
+      no “fill in the blank”.
+    </p>
+    <p class="muted">Last updated: 2026-06-02 · Workspace: <code>/home/jawad/cgh_ws</code></p>
+
+    <div class="card">
+      <strong>In one sentence:</strong> You run one script (<code>start_cgh_sim.sh</code>) that starts fake
+      robots, doors, and the web dashboard. With no flags it starts <strong>every fleet</strong>
+      (MC linen/CSSD, OT, Swisslog, and MB-B1 basement). Pass <code>--fleet &lt;name&gt;</code> to run
+      only one slice — e.g. <code>--fleet mb-b1</code> for ED basement work without LINDI/STERI.
+    </div>
+
+    <nav class="toc">
+      <strong>Contents</strong>
+      <ol>
+        <li><a href="#start-here">Start here (3 steps)</a></li>
+        <li><a href="#first-time">First-time setup (run once)</a></li>
+        <li><a href="#daily">Every day: start, check, stop</a></li>
+        <li><a href="#dashboard">Use the dashboard</a></li>
+        <li><a href="#fleets">Which fleet should I use?</a></li>
+        <li><a href="#tasks">Send a test task from the terminal</a></li>
+        <li><a href="#broken">Something broke? Fix it here</a></li>
+        <li><a href="#cheatsheet">Command cheat sheet</a></li>
+        <li><a href="#how-it-works">How the sim stack works</a></li>
+        <li><a href="#start-sim-explained">What <code>start_cgh_sim.sh</code> actually does</a></li>
+        <li><a href="#manual">Manual start (many terminals)</a></li>
+        <li><a href="#reference">Reference (ports, files, deps)</a></li>
+      </ol>
+    </nav>
+
+    <!-- START HERE -->
+    <h2 id="start-here">1. Start here — the 3 steps most people need</h2>
+    <p>
+      Choose how much you want running. <strong>Default</strong> (<code>./start_cgh_sim.sh start</code>)
+      brings up the full hospital sim — LINDI, STERI, OT, Swisslog, <em>and</em> ED basement robots.
+      For ED basement work only (lighter, fewer robots on the map), use
+      <code>--fleet mb-b1</code> instead.
+    </p>
+
+    <div class="card">
+      <strong>Which start command?</strong>
+      <table>
+        <thead><tr><th>Goal</th><th>Command</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Full sim — everything (default)</td>
+            <td><code>./start_cgh_sim.sh start</code></td>
+          </tr>
+          <tr>
+            <td>ED basement only — food + medication + portering (no LINDI/STERI/OT)</td>
+            <td><code>./start_cgh_sim.sh start --fleet mb-b1</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">Use the same fleet name for <code>stop</code>, <code>status</code>, and <code>restart</code>.
+      If you started with no <code>--fleet</code> flag, use <code>./start_cgh_sim.sh stop</code> (or <code>--fleet all</code>).</p>
+    </div>
+
+    <div class="step">
+      <p><span class="step-num">1</span><strong>Open a terminal and go to the simulation folder</strong></p>
+      <p class="label-copy">Copy and paste:</p>
+      <pre><code>cd /home/jawad/cgh_ws/simulation</code></pre>
+    </div>
+
+    <div class="step">
+      <p><span class="step-num">2</span><strong>Start the simulation</strong></p>
+      <p class="label-copy">Full sim (default) — copy and paste:</p>
+      <pre><code>./start_cgh_sim.sh start</code></pre>
+      <p class="label-copy">Or ED basement only (lighter) — copy and paste:</p>
+      <pre><code>./start_cgh_sim.sh start --fleet mb-b1</code></pre>
+      <p><strong>Wait about 60 seconds</strong> the first time (the dashboard has to compile). You will see log lines like <code>Starting full CGH simulation</code> or <code>Starting MB B1 stack</code> and <code>Dashboard responding on :3000</code>.</p>
+    </div>
+
+    <div class="step">
+      <p><span class="step-num">3</span><strong>Open the dashboard in your browser</strong></p>
+      <p class="label-copy">Copy and paste in the terminal (opens browser on Linux):</p>
+      <pre><code>xdg-open http://localhost:3000</code></pre>
+      <p>Or just type this URL in any browser: <code>http://localhost:3000</code></p>
+      <p class="ok"><strong>You should see:</strong> the CGH hospital map, a robot list on the side, and doors listed. Robots should show as Idle or Charging — not missing entirely.</p>
+    </div>
+
+    <div class="step">
+      <p><span class="step-num">4</span><strong>When you are done, stop everything</strong></p>
+      <p class="label-copy">Copy and paste (match how you started):</p>
+      <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh stop
+# or, if you used --fleet mb-b1:
+./start_cgh_sim.sh stop --fleet mb-b1</code></pre>
+    </div>
+
+    <!-- FIRST TIME -->
+    <h2 id="first-time">2. First-time setup (run once on a new machine)</h2>
+    <p>Skip this section if the simulation already runs on your machine.</p>
+
+    <h3>2.1 Build the workspace</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>cd /home/jawad/cgh_ws
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install \
+  --allow-overriding rmf_building_map_msgs rmf_door_msgs rmf_lift_msgs \
+  --packages-skip rmf_building_sim_gz_plugins rmf_robot_sim_gz_plugins rmf_demos_gz</code></pre>
+
+    <h3>2.2 After you edit the map in Traffic Editor</h3>
+    <p>Every time you change <code>cgh_deploy.building.yaml</code>, rebuild the map package:</p>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>cd /home/jawad/cgh_ws
+source /opt/ros/humble/setup.bash
+colcon build --packages-select cgh_maps --symlink-install</code></pre>
+
+    <h3>2.3 Make sure MQTT is available (needed for Flashbots and doors)</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>sudo systemctl start mosquitto
+nc -z 127.0.0.1 1883 && echo "MQTT OK" || echo "MQTT NOT RUNNING"</code></pre>
+
+    <h3>2.4 Python packages (if mocks fail to start)</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>pip3 install --user "paho-mqtt==1.6.1" "numpy==1.26.4" "setuptools==58.2.0" fastapi uvicorn requests</code></pre>
+
+    <!-- DAILY -->
+    <h2 id="daily">3. Every day: start, check, stop</h2>
+
+    <h3>3.1 Start commands — pick your fleet</h3>
+    <p>
+      If you omit <code>--fleet</code>, the script defaults to <code>all</code> (every fleet below).
+      Pass <code>--fleet &lt;name&gt;</code> to start <strong>only</strong> that slice.
+    </p>
+    <p class="label-copy">Always start from the simulation folder:</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation</code></pre>
+
+    <table>
+      <thead><tr><th>What you want</th><th>Command to copy and paste</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Everything</strong> (default) — MC linen/CSSD, OT, Swisslog, <em>and</em> MB-B1 basement</td>
+          <td><pre><code>./start_cgh_sim.sh start</code></pre>
+              <p class="muted">Same as <code>--fleet all</code></p></td>
+        </tr>
+        <tr>
+          <td>ED basement only — food + medication + portering (lighter; no LINDI/STERI/OT)</td>
+          <td><pre><code>./start_cgh_sim.sh start --fleet mb-b1</code></pre></td>
+        </tr>
+        <tr>
+          <td>ED food MiRs only (<code>mir010</code>, <code>mir011</code>)</td>
+          <td><pre><code>./start_cgh_sim.sh start --fleet ed-food</code></pre></td>
+        </tr>
+        <tr>
+          <td>Medication Flashbots only (<code>flashbot01</code>–<code>03</code>)</td>
+          <td><pre><code>./start_cgh_sim.sh start --fleet medication</code></pre></td>
+        </tr>
+        <tr>
+          <td>MC Linen robots (<code>LINDI-1</code>, <code>LINDI-2</code>)</td>
+          <td><pre><code>./start_cgh_sim.sh start --fleet mc-linen</code></pre></td>
+        </tr>
+        <tr>
+          <td>MC CSSD robots (<code>STERI-1</code>–<code>4</code>)</td>
+          <td><pre><code>./start_cgh_sim.sh start --fleet mc-cssd</code></pre></td>
+        </tr>
+        <tr>
+          <td>OT robots (<code>mir001</code>–<code>003</code>)</td>
+          <td><pre><code>./start_cgh_sim.sh start --fleet ot</code></pre></td>
+        </tr>
+        <tr>
+          <td>Swisslog read-only AGVs only</td>
+          <td><pre><code>./start_cgh_sim.sh start --fleet swisslog</code></pre></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>3.2 Check that everything is running</h3>
+    <p class="label-copy">Copy and paste (use the same fleet you started — or omit <code>--fleet</code> for full sim):</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh status
+# or: ./start_cgh_sim.sh status --fleet mb-b1</code></pre>
+
+    <h3>3.3 Quick health check (copy all of this)</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>curl -s http://localhost:8000/building_map | head -c 80 && echo " ... map OK"
+curl -s http://localhost:8000/fleets | python3 -m json.tool
+ss -tln | grep -E ':3000|:8000|:8006|:1883'</code></pre>
+    <p class="ok"><strong>You should see:</strong> map JSON starting with <code>{</code>, a list of fleets with robots inside, and ports 3000, 8000, 8006, 1883 listening.</p>
+
+    <h3>3.4 Stop commands</h3>
+    <p class="label-copy">Copy and paste (use the same fleet name you started with, or omit for default <code>all</code>):</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh stop
+# or: ./start_cgh_sim.sh stop --fleet mb-b1</code></pre>
+
+    <h3>3.5 Restart (stop then start)</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh restart
+# or: ./start_cgh_sim.sh restart --fleet mb-b1</code></pre>
+
+    <h3>3.6 Optional flags</h3>
+    <table>
+      <thead><tr><th>Flag</th><th>What it does</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>--no-web</code></td>
+          <td>Skip dashboard and api-server (ROS only)</td>
+          <td><code>./start_cgh_sim.sh start --fleet mb-b1 --no-web</code></td>
+        </tr>
+        <tr>
+          <td><code>--no-rmf-core</code></td>
+          <td>Start mocks only, no ROS adapters</td>
+          <td><code>./start_cgh_sim.sh start --fleet mb-b1 --no-rmf-core</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- DASHBOARD -->
+    <h2 id="dashboard">4. Use the dashboard</h2>
+    <table>
+      <thead><tr><th>Open this</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>http://localhost:3000</code></td><td>Main dashboard — map, robots, tasks, doors</td></tr>
+        <tr><td><code>http://localhost:8000/openapi.json</code></td><td>Raw API (for debugging)</td></tr>
+        <tr><td><code>http://localhost:8000/fleets</code></td><td>JSON list of all fleets and robots</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.1 Dispatch a delivery task from the dashboard</h3>
+    <ol>
+      <li>Make sure the sim is running (<code>./start_cgh_sim.sh start</code> or <code>--fleet mb-b1</code>).</li>
+      <li>Open <code>http://localhost:3000</code>.</li>
+      <li>Use the task panel to create a delivery / patrol mission and assign it to a robot.</li>
+      <li>Watch the robot status change from Charging → Working → back to Charging.</li>
+    </ol>
+
+    <h3>4.2 Open or close a door from the dashboard</h3>
+    <ol>
+      <li>Find the door in the door list (e.g. <code>ED-Sim_Door1</code>).</li>
+      <li>Click open or close. Green = open, red = closed.</li>
+    </ol>
+    <p class="warn">
+      <strong>Important:</strong> a door can show open/closed on the dashboard but robots may still
+      drive through it if the nav graph was not rebuilt with door bindings. See
+      <a href="#doors-fix">section 12.3</a> for the check command.
+    </p>
+
+    <!-- FLEETS -->
+    <h2 id="fleets">5. Which fleet should I use?</h2>
+
+    <div class="card">
+      <h3>Default: <code>all</code> (no <code>--fleet</code> flag)</h3>
+      <p>
+        <code>./start_cgh_sim.sh start</code> starts <strong>every</strong> simulated fleet:
+        MC linen (<code>LINDI-1/2</code>), MC CSSD (<code>STERI-1</code>–<code>4</code>), OT MiRs,
+        Swisslog read-only AGVs, <em>and</em> the MB-B1 basement stack (food MiRs, medication Flashbots,
+        portering Flashbots, mock handlers). Also launches SCAS on port 9090.
+      </p>
+      <p class="warn">Heavier on CPU/RAM and DDS — use only when you need cross-fleet or full-hospital testing.</p>
+    </div>
+
+    <div class="card">
+      <h3><code>mb-b1</code> — ED basement only (recommended for current ED work)</h3>
+      <p>Starts <strong>only</strong> the three ED basement robot groups (plus shared doors, RMF, web):</p>
+      <ul>
+        <li><strong>Food:</strong> <code>mir010</code>, <code>mir011</code> (MiR HTTP mocks)</li>
+        <li><strong>Medication:</strong> <code>flashbot01</code>, <code>flashbot02</code>, <code>flashbot03</code> (MQTT mocks)</li>
+        <li><strong>Portering:</strong> <code>flashbot04</code> … <code>flashbot07</code> (MQTT mocks)</li>
+      </ul>
+      <p>This is <em>not</em> just portering — it is the full ED basement test stack, without LINDI/STERI/OT/Swisslog.</p>
+    </div>
+
+    <table>
+      <thead><tr><th>Fleet flag</th><th>Robots you get</th><th>When to use it</th></tr></thead>
+      <tbody>
+        <tr><td><em>(default)</em> / <code>all</code></td><td>9 legacy MiRs + Swisslog + 2 food MiR + 7 Flashbot</td><td>Full hospital sim — everything at once</td></tr>
+        <tr><td><code>mb-b1</code></td><td>2 MiR + 7 Flashbot</td><td>ED basement only (food + medication + portering)</td></tr>
+        <tr><td><code>ed-food</code></td><td><code>mir010</code>, <code>mir011</code></td><td>Testing kitchen food delivery only</td></tr>
+        <tr><td><code>medication</code></td><td><code>flashbot01</code>–<code>03</code></td><td>Testing medication pickup/dropoff only</td></tr>
+        <tr><td><code>mc-linen</code></td><td><code>LINDI-1</code>, <code>LINDI-2</code></td><td>MC linen delivery tests</td></tr>
+        <tr><td><code>mc-cssd</code></td><td><code>STERI-1</code>–<code>4</code></td><td>MC CSSD / sterile zone tests</td></tr>
+        <tr><td><code>ot</code></td><td><code>mir001</code>–<code>003</code></td><td>OT floor robot tests</td></tr>
+      </tbody>
+    </table>
+
+    <p class="warn">
+      If you see <code>LINDI</code> or <code>STERI</code> robots on the dashboard while running
+      <code>mb-b1</code>, stop and restart — old robot entries were stuck in the database. A fresh
+      <code>./start_cgh_sim.sh start --fleet mb-b1</code> clears them automatically.
+    </p>
+
+    <!-- TASKS -->
+    <h2 id="tasks">6. Send a test task from the terminal</h2>
+    <p>The dashboard is the normal way to dispatch tasks. These terminal commands are useful for quick tests on the legacy fleets.</p>
+
+    <p class="label-copy">Copy and paste (pick one block):</p>
+    <pre><code>source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+
+# MC Linen patrol (needs --fleet mc-linen or all running):
+ros2 run rmf_demos_tasks dispatch_patrol -p MC_Linen_Charger_1 -n 1
+
+# MC CSSD patrol (needs --fleet mc-cssd or all running):
+ros2 run rmf_demos_tasks dispatch_patrol -p MC_CSSD_Charger_3 -n 1
+
+# OT patrol (needs --fleet ot or all running):
+ros2 run rmf_demos_tasks dispatch_patrol -p OT_Charger_1 -n 1</code></pre>
+
+    <p>For ED basement food/medication deliveries, use the dashboard — mission definitions live in:</p>
+    <pre><code>/home/jawad/cgh_ws/src/SNW-CGH/cgh_adapters/missions/rmf_missions.json</code></pre>
+
+    <!-- BROKEN -->
+    <h2 id="broken">7. Something broke? Fix it here</h2>
+    <p>Find your symptom. Copy the fix command. Paste it. Then restart the sim.</p>
+    <p class="muted">In the blocks below, use <code>./start_cgh_sim.sh stop</code> / <code>start</code> if you ran the default full sim; use <code>--fleet mb-b1</code> if that is what you started with.</p>
+
+    <h3>7.1 Robots missing from dashboard / empty robot list</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh stop
+./start_cgh_sim.sh start
+sleep 30
+curl -s http://localhost:8000/fleets | python3 -m json.tool</code></pre>
+    <p>If a fleet shows <code>"robots": {}</code>, run stop+start one more time (scheduler race on first boot).</p>
+
+    <h3>7.2 Wrong map loaded (EGH instead of CGH)</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh stop
+sqlite3 /home/jawad/cgh_ws/src/rmf-web/packages/api-server/run/db.sqlite3 "DELETE FROM buildingmap; DELETE FROM fleetstate;"
+./start_cgh_sim.sh start</code></pre>
+
+    <h3>7.3 Dashboard task dispatch returns HTTP 500</h3>
+    <p>A zombie api-server from a previous session is blocking port 8000.</p>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>lsof -tiTCP:8000 -sTCP:LISTEN | xargs -r kill -9
+cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh stop
+./start_cgh_sim.sh start</code></pre>
+
+    <h3>7.4 Flashbots not showing / medication or portering adapter crashed</h3>
+    <p class="label-copy">Check the log first:</p>
+    <pre><code>tail -50 /home/jawad/cgh_ws/simulation/logs/medication_fleet_adapter.log
+tail -50 /home/jawad/cgh_ws/simulation/logs/portering_fleet_adapter.log</code></pre>
+    <p class="label-copy">Then restart:</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh stop
+./start_cgh_sim.sh start</code></pre>
+    <p>Look for <code>Segmentation fault</code> (mutex issue — script strips these automatically) or <code>Unable to find nearest charging waypoint</code> (charger issue — also fixed automatically on start).</p>
+
+    <h3>7.5 Doors show OFFLINE or UNKNOWN</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>sudo systemctl start mosquitto
+nc -z 127.0.0.1 1883 && echo "MQTT OK"
+tail -30 /home/jawad/cgh_ws/simulation/logs/mock_doors_mc.log
+tail -30 /home/jawad/cgh_ws/simulation/logs/mc_door_adapter.log</code></pre>
+
+    <h3>7.6 No trajectory lines on the map</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>ss -tlnp | grep 8006
+curl -s -o /dev/null -w "HTTP %{http_code}\n" http://localhost:8006
+tail -30 /home/jawad/cgh_ws/simulation/logs/rmf_visualization.log</code></pre>
+    <p class="ok">Port 8006 should be listening. HTTP code <code>426</code> is normal (it expects a WebSocket).</p>
+    <p class="label-copy">If dead, restart:</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh restart</code></pre>
+
+    <h3>7.7 Delivery task stuck / queued forever (ED basement)</h3>
+    <p>The mock pickup/dropoff handler may not be running (needed for <code>mb-b1</code> or default <code>all</code>).</p>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh status | grep mock_handlers
+tail -20 /home/jawad/cgh_ws/simulation/logs/mock_handlers.log</code></pre>
+    <p>If not running, restart with the same fleet you used to start (<code>./start_cgh_sim.sh restart</code> or <code>restart --fleet mb-b1</code>).</p>
+
+    <h3>7.8 Mock MiR robot not responding</h3>
+    <p class="label-copy">Copy and paste (ED food bots on ports 22015/22016):</p>
+    <pre><code>curl -s http://127.0.0.1:22015/api/v2.0.0/status | python3 -m json.tool
+curl -s http://127.0.0.1:22016/api/v2.0.0/status | python3 -m json.tool</code></pre>
+    <p class="label-copy">Legacy MC Linen bot example (port 22004):</p>
+    <pre><code>curl -s http://127.0.0.1:22004/api/v2.0.0/status | python3 -m json.tool</code></pre>
+
+    <h3>7.9 Simulation won't stop cleanly</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh stop
+pkill -9 -f mock_mir_robot
+pkill -9 -f mock_flashbot_mqtt
+pkill -9 -f rmf_traffic_schedule
+pkill -9 -f api_server</code></pre>
+
+    <h3>7.10 Read the logs</h3>
+    <p class="label-copy">Copy and paste:</p>
+    <pre><code>ls -lt /home/jawad/cgh_ws/simulation/logs/*.log | head -20
+tail -50 /home/jawad/cgh_ws/simulation/logs/api_server.log
+tail -50 /home/jawad/cgh_ws/simulation/logs/ed_food_fleet_adapter.log
+tail -50 /home/jawad/cgh_ws/simulation/logs/medication_fleet_adapter.log
+tail -50 /home/jawad/cgh_ws/simulation/logs/portering_fleet_adapter.log</code></pre>
+
+    <!-- CHEATSHEET -->
+    <h2 id="cheatsheet">8. Command cheat sheet</h2>
+    <p>All commands assume you are in the simulation folder. Copy any block as-is.</p>
+
+    <h3>8.1 Environment (needed for manual ROS commands)</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+cd /home/jawad/cgh_ws/simulation</code></pre>
+
+    <h3>8.2 Start / stop / status</h3>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+
+# Full sim (default = all fleets incl. MB-B1)
+./start_cgh_sim.sh start
+./start_cgh_sim.sh stop
+./start_cgh_sim.sh status
+./start_cgh_sim.sh restart
+
+# ED basement only (lighter)
+./start_cgh_sim.sh start   --fleet mb-b1
+./start_cgh_sim.sh stop    --fleet mb-b1
+./start_cgh_sim.sh status  --fleet mb-b1
+./start_cgh_sim.sh restart --fleet mb-b1
+
+./start_cgh_sim.sh help</code></pre>
+
+    <h3>8.3 Check ports and services</h3>
+    <pre><code>ss -tln | grep -E ':3000|:8000|:8006|:1883|:22015|:22016'
+curl -s http://localhost:8000/fleets | python3 -m json.tool
+curl -s http://localhost:8000/doors | python3 -m json.tool | head -40
+curl -s http://localhost:8000/building_map | head -c 100</code></pre>
+
+    <h3>8.4 ROS topic checks</h3>
+    <pre><code>source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+ros2 topic list | grep -E 'fleet_states|door_states|lift_states|read_only'
+ros2 topic echo /door_states --once
+ros2 topic echo /fleet_states --once</code></pre>
+
+    <h3>8.5 E-stop a mock MiR robot</h3>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./scripts/simulate_estop.sh press   mir010
+./scripts/simulate_estop.sh status  mir010
+./scripts/simulate_estop.sh release mir010</code></pre>
+    <p>Also works for: <code>mir001</code>–<code>003</code>, <code>mir010</code>, <code>mir011</code>, <code>LINDI-1</code>, <code>LINDI-2</code>, <code>STERI-1</code>–<code>4</code>.</p>
+
+    <h3>8.6 Swisslog fleet (legacy full stack)</h3>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh start  --fleet swisslog
+./start_cgh_sim.sh status --fleet swisslog
+./start_cgh_sim.sh stop   --fleet swisslog</code></pre>
+
+    <h3>8.7 SCAS smoke test (runs with default start / <code>--fleet all</code>)</h3>
+    <pre><code>curl -X POST http://localhost:9090/compartment_authorization \
+  -H 'Content-Type: application/json' \
+  -d '{"dateTime":"2026-04-15T10:00:00+08:00","cartId":"STERI-1","cardId":"20763"}'</code></pre>
+
+    <h3>8.8 Check ED-Sim door nav-graph binding</h3>
+    <pre><code>rg "door_name: ED-Sim_Door" /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/*.yaml</code></pre>
+
+    <!-- HOW IT WORKS -->
+    <h2 id="how-it-works">9. How the sim stack works (plain English)</h2>
+    <p>
+      Think of it in layers. At the bottom are <strong>fake robots and fake doors</strong> (Python
+      scripts pretending to be real hardware). Above that are <strong>adapters</strong> (production
+      code that normally talks to real robots — here they talk to the fakes instead). Above that is
+      <strong>RMF</strong> (the traffic scheduler that plans paths and avoids collisions). At the top
+      are the <strong>dashboard and api-server</strong> (what you see in the browser).
+    </p>
+
+    <div class="diagram">  YOU (browser)
+       |
+       v
+  Dashboard (:3000)  --------->  API server (:8000)
+       |                              |
+       |                              | WebSocket (robot state pushed here)
+       v                              v
+  Trajectory lines (:8006)     RMF core (ROS, 7 background processes)
+                                      |
+                                      v
+                               Fleet adapters (one per robot fleet)
+                                      |
+                          +-----------+-----------+
+                          |                       |
+                     Mock MiRs (HTTP)        Mock Flashbots (MQTT)
+                     ports 22001-22016       via mosquitto :1883
+                          |                       |
+                     mock_mir_robot.py       mock_flashbot_mqtt.py</div>
+
+    <h3>What is real vs fake?</h3>
+    <table>
+      <thead><tr><th>Real production code</th><th>Fake (sim only)</th></tr></thead>
+      <tbody>
+        <tr><td>RMF schedule, task dispatcher, door/lift supervisors</td><td><code>mock_mir_robot.py</code>, <code>mock_flashbot_mqtt.py</code></td></tr>
+        <tr><td><code>cgh_mc_fleet_adapter_mir</code>, <code>fleet_adapter_flashbot_full_control</code></td><td><code>mock_door_mqtt.py</code>, <code>mock_lift_plc.py</code></td></tr>
+        <tr><td><code>cgh_door_adapter</code>, <code>cgh_lift_adapter</code></td><td><code>mock_swisslog_publisher.py</code></td></tr>
+        <tr><td>api-server, dashboard</td><td><code>mock_handlers.py</code> (fake pickup/dropoff stations)</td></tr>
+      </tbody>
+    </table>
+
+    <!-- START SIM EXPLAINED -->
+    <h2 id="start-sim-explained">10. What <code>start_cgh_sim.sh</code> actually does</h2>
+    <p>
+      You do not need to read this section to run the sim. It is here so you know what happens when
+      you run <code>./start_cgh_sim.sh start</code> (full sim) or
+      <code>./start_cgh_sim.sh start --fleet mb-b1</code> (ED basement only).
+    </p>
+
+    <h3>10.1 It sets two environment variables for every process</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77</code></pre>
+    <ul>
+      <li><strong>CycloneDDS</strong> — required because the CGH map is too large for the default FastDDS.</li>
+      <li><strong>Domain 77</strong> — keeps your sim separate from other robots/simulations on the network.</li>
+    </ul>
+
+    <h3>10.2 Default start (<code>all</code>) — startup order</h3>
+    <ol>
+      <li>MQTT broker check</li>
+      <li>Mock robots: LINDI, STERI, OT MiRs; Swisslog mock; ED food MiRs; medication + portering Flashbots</li>
+      <li>MC + OT lifts; combined mock doors (31 doors incl. ED-Sim 1–6)</li>
+      <li>RMF core (7 ROS processes) + trajectory server (:8006)</li>
+      <li>API server (:8000, clears stale DB rows) + SCAS (:9090)</li>
+      <li>Lift adapters, combined door adapter, all fleet adapters (linen, CSSD, OT, Swisslog, ed-food, medication, portering)</li>
+      <li>Lane-closure supervisors (mc-linen, mc-cssd, ot)</li>
+      <li>Mock handlers (food + medication pickup/dropoff GUIDs) + dashboard (:3000)</li>
+    </ol>
+
+    <h3>10.3 <code>--fleet mb-b1</code> — startup order (subset)</h3>
+    <ol>
+      <li>MQTT broker check (Flashbots and doors need port 1883)</li>
+      <li>Mock doors (<code>mock_door_mqtt.py</code> — includes ED-Sim doors 1–6)</li>
+      <li>RMF core — 7 ROS background processes (schedule, map, supervisors, task dispatcher)</li>
+      <li>Trajectory server on port 8006</li>
+      <li>API server on port 8000 (clears old robot/map data from its database first)</li>
+      <li>Dashboard on port 3000</li>
+      <li>Door adapter (<code>cgh_door_adapter</code> — bridges MQTT doors to RMF)</li>
+      <li>ED food MiR mocks + fleet adapter (graph 5)</li>
+      <li>Medication Flashbot mocks + fleet adapter (graph 6, mutex stripped automatically)</li>
+      <li>Portering Flashbot mocks + fleet adapter (graph 7, chargers fixed automatically)</li>
+      <li>Mock handlers (simulates pickup/dropoff stations for food and medication tasks)</li>
+    </ol>
+
+    <h3>10.4 It saves logs and process IDs</h3>
+    <ul>
+      <li>Logs: <code>/home/jawad/cgh_ws/simulation/logs/*.log</code></li>
+      <li>PID files: <code>/home/jawad/cgh_ws/simulation/logs/pids/*.pid</code></li>
+    </ul>
+
+    <h3>10.5 When you stop, it kills everything and sweeps stragglers</h3>
+    <p>
+      <code>./start_cgh_sim.sh stop</code> stops each component, then hunts down any leftover processes
+      (orphaned ROS nodes, zombie mocks, etc.) so the next start is clean.
+    </p>
+
+    <!-- MANUAL -->
+    <h2 id="manual">11. Manual start (many terminals)</h2>
+    <p>
+      <strong>Use the script instead.</strong> Only do this if you are debugging one specific
+      component and need it in the foreground. Every terminal needs the same environment first.
+    </p>
+
+    <h3>11.1 Paste this into every terminal before anything else</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+cd /home/jawad/cgh_ws/simulation</code></pre>
+
+    <h3>11.2 Terminal 1 — MQTT broker</h3>
+    <pre><code>sudo systemctl start mosquitto
+nc -z 127.0.0.1 1883 && echo "MQTT OK"</code></pre>
+
+    <h3>11.3 Terminal 2 — Mock doors</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+cd /home/jawad/cgh_ws/simulation
+python3 -u /home/jawad/cgh_ws/simulation/mock_doors/mock_door_mqtt.py \
+  --config /home/jawad/cgh_ws/simulation/configs/doors/mc_doors.yaml</code></pre>
+
+    <h3>11.4 Terminal 3 — RMF core (all 7 nodes in one terminal)</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+
+ros2 run rmf_traffic_ros2 rmf_traffic_schedule &
+ros2 run rmf_traffic_ros2 rmf_traffic_blockade &
+ros2 run rmf_building_map_tools building_map_server \
+  /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/cgh/cgh_deploy.building.yaml &
+ros2 run rmf_fleet_adapter mutex_group_supervisor &
+ros2 run rmf_fleet_adapter door_supervisor &
+ros2 run rmf_fleet_adapter lift_supervisor &
+ros2 run rmf_task_ros2 rmf_task_dispatcher &
+wait</code></pre>
+
+    <h3>11.5 Terminal 4 — Trajectory server</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+ros2 launch rmf_visualization visualization.launch.xml headless:=true map_name:=CSSD_MC-B1</code></pre>
+
+    <h3>11.6 Terminal 5 — API server</h3>
+    <pre><code>sqlite3 /home/jawad/cgh_ws/src/rmf-web/packages/api-server/run/db.sqlite3 "DELETE FROM fleetstate; DELETE FROM buildingmap;"
+cd /home/jawad/cgh_ws/src/rmf-web/packages/api-server
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 RMF_API_SERVER_CONFIG=sqlite_local_config.py \
+  /home/jawad/cgh_ws/src/rmf-web/.venv/bin/python3 -m api_server</code></pre>
+
+    <h3>11.7 Terminal 6 — Dashboard</h3>
+    <pre><code>cd /home/jawad/cgh_ws/src/rmf-web/packages/dashboard
+NODE_OPTIONS=--openssl-legacy-provider DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true \
+  GENERATE_SOURCEMAP=false BROWSER=none \
+  /home/jawad/.nvm/versions/node/v22.22.2/bin/node \
+  ./node_modules/react-scripts/bin/react-scripts.js start</code></pre>
+
+    <h3>11.8 Terminal 7 — Door adapter</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+ros2 run cgh_door_adapter cgh_door_adapter \
+  -c /home/jawad/cgh_ws/simulation/configs/door_adapters/mc_door_sim.yaml</code></pre>
+
+    <h3>11.9 Terminal 8 — ED food MiR mocks</h3>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_mir_robot.py \
+  --name mir010 --port 22015 \
+  --config /home/jawad/cgh_ws/simulation/configs/robots/mir010.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_mir_robot.py \
+  --name mir011 --port 22016 \
+  --config /home/jawad/cgh_ws/simulation/configs/robots/mir011.yaml &
+wait</code></pre>
+
+    <h3>11.10 Terminal 9 — ED food fleet adapter</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+sleep 5
+ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
+  -c /home/jawad/cgh_ws/simulation/configs/fleet/mir_ed_food_sim_config.yaml \
+  -n /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/5.yaml \
+  -r /home/jawad/cgh_ws/src/SNW-CGH/cgh_adapters/missions/rmf_missions.json \
+  --ros-args -p server_uri:=ws://localhost:8000/_internal</code></pre>
+
+    <h3>11.11 Terminal 10 — Flashbot mocks (all 7 robots)</h3>
+    <pre><code>cd /home/jawad/cgh_ws/simulation
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot01.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot02.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot03.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot04.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot05.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot06.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot07.yaml &
+wait</code></pre>
+
+    <h3>11.12 Terminal 11 — Medication fleet adapter</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+sleep 5
+ros2 run fleet_adapter_flashbot_full_control fleet_adapter \
+  -c /home/jawad/cgh_ws/simulation/configs/fleet/flashbot_medication_sim_config.yaml \
+  -n /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/6.yaml \
+  -e /home/jawad/cgh_ws/simulation/configs/fleet/flashbot_medication_sim.env \
+  --server_uri ws://localhost:8000/_internal</code></pre>
+
+    <h3>11.13 Terminal 12 — Portering fleet adapter</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+sleep 5
+ros2 run fleet_adapter_flashbot_full_control fleet_adapter \
+  -c /home/jawad/cgh_ws/simulation/configs/fleet/flashbot_portering_sim_config.yaml \
+  -n /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/7.yaml \
+  -e /home/jawad/cgh_ws/simulation/configs/fleet/flashbot_portering_sim.env \
+  --server_uri ws://localhost:8000/_internal</code></pre>
+
+    <h3>11.14 Terminal 13 — Mock pickup/dropoff handlers</h3>
+    <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=77
+source /opt/ros/humble/setup.bash
+source /home/jawad/cgh_ws/install/setup.bash
+cd /home/jawad/cgh_ws
+MOCK_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dropoff,ED_Food_Dirty_Pickup,Medi_Pickup,Medi_Dropoff" \
+  python3 /home/jawad/cgh_ws/mock_handlers.py</code></pre>
+
+    <!-- REFERENCE -->
+    <h2 id="reference">12. Reference</h2>
+
+    <h3>12.1 Ports</h3>
+    <table>
+      <thead><tr><th>What</th><th>Port</th></tr></thead>
+      <tbody>
+        <tr><td>Dashboard</td><td>3000</td></tr>
+        <tr><td>API server</td><td>8000</td></tr>
+        <tr><td>Trajectory WebSocket</td><td>8006</td></tr>
+        <tr><td>MQTT (mosquitto)</td><td>1883</td></tr>
+        <tr><td>SCAS</td><td>9090</td></tr>
+        <tr><td><code>mir001</code>–<code>mir003</code></td><td>22001–22003</td></tr>
+        <tr><td><code>LINDI-1</code>, <code>LINDI-2</code></td><td>22004–22005</td></tr>
+        <tr><td><code>STERI-1</code>–<code>STERI-4</code></td><td>22006–22009</td></tr>
+        <tr><td><code>mir010</code>, <code>mir011</code></td><td>22015–22016</td></tr>
+      </tbody>
+    </table>
+
+    <h3>12.2 Navigation graphs</h3>
+    <table>
+      <thead><tr><th>Graph file</th><th>Fleet</th><th>Robots</th></tr></thead>
+      <tbody>
+        <tr><td><code>nav_graphs/5.yaml</code></td><td>ED food</td><td><code>mir010</code>, <code>mir011</code></td></tr>
+        <tr><td><code>nav_graphs/6.yaml</code></td><td>Medication</td><td><code>flashbot01</code>–<code>03</code></td></tr>
+        <tr><td><code>nav_graphs/7.yaml</code></td><td>Portering</td><td><code>flashbot04</code>–<code>07</code></td></tr>
+        <tr><td><code>nav_graphs/0.yaml</code></td><td>OT</td><td><code>mir001</code>–<code>03</code></td></tr>
+        <tr><td><code>nav_graphs/1.yaml</code></td><td>MC Linen</td><td><code>LINDI-1</code>, <code>LINDI-2</code></td></tr>
+        <tr><td><code>nav_graphs/2.yaml</code></td><td>MC CSSD</td><td><code>STERI-1</code>–<code>4</code></td></tr>
+      </tbody>
+    </table>
+    <p>Full path prefix: <code>/home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/</code></p>
+
+    <h3 id="doors-fix">12.3 ED-Sim doors — why robots drive through closed doors</h3>
+    <p>Doors work on the dashboard (red/green) but only <strong>block robot paths</strong> if the nav graph links them to lanes.</p>
+    <p class="label-copy">Check (should print matching lines — if nothing prints, doors won't block robots):</p>
+    <pre><code>rg "door_name: ED-Sim_Door" /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/*.yaml</code></pre>
+    <p>Fix: open Traffic Editor, reconnect lanes through the door, rebuild map:</p>
+    <pre><code>cd /home/jawad/cgh_ws
+source /opt/ros/humble/setup.bash
+colcon build --packages-select cgh_maps --symlink-install</code></pre>
+
+    <h3>12.4 Important files</h3>
+    <table>
+      <thead><tr><th>File</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>simulation/start_cgh_sim.sh</code></td><td>Starts and stops everything</td></tr>
+        <tr><td><code>simulation/configs/robots/*.yaml</code></td><td>Where each robot spawns</td></tr>
+        <tr><td><code>simulation/configs/fleet/*_sim_config.yaml</code></td><td>Fleet adapter settings</td></tr>
+        <tr><td><code>simulation/configs/doors/mc_doors.yaml</code></td><td>Which doors the mock simulates</td></tr>
+        <tr><td><code>simulation/logs/</code></td><td>Error logs — read these when things break</td></tr>
+        <tr><td><code>src/SNW-CGH/cgh_maps/maps/cgh/cgh_deploy.building.yaml</code></td><td>The map (edit in Traffic Editor)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>12.5 Dependencies</h3>
+    <ul>
+      <li>Ubuntu 22.04 + ROS 2 Humble</li>
+      <li>mosquitto on port 1883</li>
+      <li>Node.js v22 (dashboard)</li>
+      <li><code>paho-mqtt==1.6.1</code>, <code>numpy==1.26.4</code>, <code>setuptools==58.2.0</code></li>
+    </ul>
+
+    <details>
+      <summary>Advanced: Swisslog read-only fleet, lane closure, SC2-850 landmine</summary>
+      <p><strong>Swisslog</strong> simulates background AGV traffic. Not shown in <code>/fleets</code> REST API — check ROS topic <code>/read_only_fleet_states</code> instead.</p>
+      <pre><code>cd /home/jawad/cgh_ws/simulation
+./start_cgh_sim.sh start --fleet swisslog
+source /opt/ros/humble/setup.bash && source /home/jawad/cgh_ws/install/setup.bash
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp ROS_DOMAIN_ID=77
+ros2 topic echo /read_only_fleet_states --once</code></pre>
+      <p><strong>Lane closure</strong> — auto-closes congested lanes on legacy fleets (mc-linen, mc-cssd, ot). Runs automatically with those fleets.</p>
+      <p><strong>SC2-850 landmine</strong> — if Swisslog driver crashes with <code>TypeError: '&lt;' not supported between instances of 'list' and 'int'</code>, check:</p>
+      <pre><code>grep -n "checkpoints *< *2\|len(checkpoints) *< *2" \
+  /home/jawad/cgh_ws/src/SNW-CGH/cgh_adapters/cgh_mc_fleet_adapter_mir/cgh_mc_fleet_adapter_mir/read_only_fleet_driver.py</code></pre>
+      <p>Expected: no output (that buggy guard should not be present).</p>
+    </details>
+
+    <hr />
+    <p class="muted">
+      Also see:
+      <code>/home/jawad/cgh_ws/src/SNW-CGH/simulation/docs/SIMULATION_GUIDE.md</code>,
+      <code>/home/jawad/cgh_ws/src/SNW-CGH/simulation/docs/HANDOVER.md</code>,
+      <code>/home/jawad/cgh_ws/src/SNW-CGH/simulation/docs/bugs-fixed.md</code>
+    </p>
+  </main>
+</body>
+</html>

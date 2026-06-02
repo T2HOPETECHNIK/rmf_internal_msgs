@@ -1,0 +1,435 @@
+- operation: Add
+  participant_description:
+    name: mir005
+    group: mir_mc_linen
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: mir004
+    group: mir_mc_linen
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: cssdmir001
+    group: mir_mc_cssd
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: cssdmir002
+    group: mir_mc_cssd
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: cssdmir003
+    group: mir_mc_cssd
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: cssdmir004
+    group: mir_mc_cssd
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: mir002
+    group: mir
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: mir003
+    group: mir
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: mir001
+    group: mir
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: LINDI-2
+    group: mir_mc_linen
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: LINDI-1
+    group: mir_mc_linen
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: STERI-4
+    group: mir_mc_cssd
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: STERI-3
+    group: mir_mc_cssd
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: STERI-2
+    group: mir_mc_cssd
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: STERI-1
+    group: mir_mc_cssd
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: cgh-romi-swisslog-MB-1
+    group: read_only_bots
+    responsiveness: Unresponsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.90000000000000002
+        - 1.2
+- operation: Add
+  participant_description:
+    name: cgh-romi-swisslog-MB-3
+    group: read_only_bots
+    responsiveness: Unresponsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.90000000000000002
+        - 1.2
+- operation: Add
+  participant_description:
+    name: mir011
+    group: mir_ed_food
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: mir010
+    group: mir_ed_food
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: flashbot01
+    group: flashbot_medication
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.55000000000000004
+        - 0.59999999999999998
+- operation: Add
+  participant_description:
+    name: flashbot02
+    group: flashbot_medication
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.55000000000000004
+        - 0.59999999999999998
+- operation: Add
+  participant_description:
+    name: deliveryBot_1
+    group: deliveryRobot
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.59999999999999998
+        - 0.80000000000000004
+- operation: Add
+  participant_description:
+    name: flashbot04
+    group: flashbot_portering
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.55000000000000004
+        - 0.59999999999999998
+- operation: Add
+  participant_description:
+    name: flashbot05
+    group: flashbot_portering
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.55000000000000004
+        - 0.59999999999999998
+- operation: Add
+  participant_description:
+    name: swisslog_ReadOnly
+    group: read_only_bots
+    responsiveness: Unresponsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.90000000000000002
+        - 1.2
+- operation: Add
+  participant_description:
+    name: swisslog_ReadOnly_1
+    group: read_only_bots
+    responsiveness: Unresponsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.90000000000000002
+        - 1.2
+- operation: Add
+  participant_description:
+    name: flashbot03
+    group: flashbot_medication
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.55000000000000004
+        - 0.59999999999999998
+- operation: Add
+  participant_description:
+    name: flashbot06
+    group: flashbot_portering
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.55000000000000004
+        - 0.59999999999999998
+- operation: Add
+  participant_description:
+    name: flashbot07
+    group: flashbot_portering
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.55000000000000004
+        - 0.59999999999999998

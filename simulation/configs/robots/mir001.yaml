@@ -1,0 +1,12 @@
+name: mir001
+port: 22001
+role: ot
+robot_type: mir
+fleet: mir
+initial_map: CGH MOT Level 3
+initial_position:
+  x: 35.996
+  y: -7.851
+  orientation: 0.0
+initial_battery: 95.0
+move_speed: 0.5

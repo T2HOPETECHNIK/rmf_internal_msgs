@@ -1,0 +1,14 @@
+name: flashbot03
+label: "CGH ED Medication AMR 3 (MED-3)"
+role: medication
+robot_type: flashbot
+fleet: flashbot_medication
+rmf_level: CSSD_MC-B1
+initial_location: Medi_Temp_Charger_3
+initial_position: {x: 126.213, y: 156.071, orientation: 0.0}
+initial_battery: 95.0
+move_speed: 0.7
+nav_graph_path: /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/6.yaml
+fleet_config_path: /home/jawad/cgh_ws/src/SNW-CGH/simulation/configs/fleet/flashbot_medication_sim_config.yaml
+mqtt:
+  topic_prefix: cgh/sim/medication/flashbot03/robot

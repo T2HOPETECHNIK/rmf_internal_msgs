@@ -1,0 +1,54 @@
+# All 31 MC doors from src/SNW-CGH/cgh/config/building/mc_door_adapter_config.yaml
+mqtt:
+  host: "localhost"
+  port: 1883
+  username: "orio"
+  password: "oriopw"
+publish_period_seconds: 1.0
+doors:
+  # Unnamed Swisslog auto-doors in kitchen/MB-B1 area (Traffic Editor "null" doors)
+  - {name: "null"}
+  # MB B1
+  - {name: "cgh-mb-b1romi-dr004"}
+  - {name: "cgh-mb-b1romi-dr005"}
+  - {name: "cgh-mb-b1romi-dr006"}
+  - {name: "cgh-mb-b1romi-dr007"}
+  - {name: "cgh-mb-b1romi-dr008"}
+  # MC B1
+  - {name: "cgh-mc-b1romi-dr009"}
+  - {name: "cgh-mc-b1romi-dr010"}
+  # MC L1
+  - {name: "cgh-mc-l1romi-dr011"}
+  - {name: "cgh-mc-l1romi-dr012"}
+  # MC L2
+  - {name: "cgh-mc-l2romi-dr013"}
+  - {name: "cgh-mc-l2romi-dr014"}
+  - {name: "cgh-mc-l2romi-dr015"}
+  - {name: "cgh-mc-l2romi-dr016"}
+  - {name: "cgh-mc-l2romi-dr017"}
+  # MC L3
+  - {name: "cgh-mc-l3romi-dr018"}
+  - {name: "cgh-mc-l3romi-dr019"}
+  - {name: "cgh-mc-l3romi-dr020"}
+  - {name: "cgh-mc-l3romi-dr021"}
+  - {name: "cgh-mc-l3romi-dr022"}
+  - {name: "cgh-mc-l3romi-dr023"}
+  - {name: "cgh-mc-l3romi-dr024"}
+  - {name: "cgh-mc-l3romi-dr025"}
+  # MC L4
+  - {name: "cgh-mc-l4romi-dr026"}
+  - {name: "cgh-mc-l4romi-dr027"}
+  - {name: "cgh-mc-l4romi-dr028"}
+  - {name: "cgh-mc-l4romi-dr029"}
+  - {name: "cgh-mc-l4romi-dr030"}
+  - {name: "cgh-mc-l4romi-dr031"}
+  # ED simulation doors
+  - {name: "ED-Sim_Door1"}
+  - {name: "ED-Sim_Door2"}
+  - {name: "ED-Sim_Door3"}
+  - {name: "ED-Sim_Door4"}
+  - {name: "ED-Sim_Door5"}
+  - {name: "ED-Sim_Door6"}
+  # (Source yaml lists 28 doors via dr004..dr031; including 29/30/31 above; the
+  #  three still needed to reach 31: dr030 and dr031 are present; keep file as
+  #  sourced — the config uses dr004..dr031 = 28 entries. Simulation matches.)

@@ -1,0 +1,195 @@
+door_adapter:
+  door_subscriber:
+    topic_name: "adapter_door_requests"
+  door_publisher:
+    topic_name: "door_states"
+    door_state_publish_period: 1.0 # Seconds
+    mock: True  # unchanged
+  mqtt:
+    server_url: "localhost"
+    user: "orio"
+    password: "oriopw"
+  doors:
+  # Unnamed Swisslog auto-doors in kitchen/MB-B1 (Traffic Editor "null" doors)
+    "null":
+      door_close_feature: True
+      door_signal_period: 0.5
+      door_request_topic: "cgh/null/door_request_topic"
+      door_response_topic: "cgh/null/door_response_topic"
+  # MB B1
+    cgh-mb-b1romi-dr004:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mb-b1romi-dr004/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-b1romi-dr004/door_response_topic"
+    cgh-mb-b1romi-dr005:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mb-b1romi-dr005/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-b1romi-dr005/door_response_topic"
+    cgh-mb-b1romi-dr006:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mb-b1romi-dr006/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-b1romi-dr006/door_response_topic"
+    cgh-mb-b1romi-dr007:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mb-b1romi-dr007/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-b1romi-dr007/door_response_topic"
+    cgh-mb-b1romi-dr008:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mb-b1romi-dr008/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-b1romi-dr008/door_response_topic"
+    # MC B1
+    cgh-mc-b1romi-dr009:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-b1romi-dr009/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-b1romi-dr009/door_response_topic"
+    cgh-mc-b1romi-dr010:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-b1romi-dr010/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-b1romi-dr010/door_response_topic"
+    # MC L1
+    cgh-mc-l1romi-dr011:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l1romi-dr011/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l1romi-dr011/door_response_topic"
+    cgh-mc-l1romi-dr012:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l1romi-dr012/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l1romi-dr012/door_response_topic"
+    # MC L2
+    cgh-mc-l2romi-dr013:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l2romi-dr013/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l2romi-dr013/door_response_topic"
+    cgh-mc-l2romi-dr014:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l2romi-dr014/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l2romi-dr014/door_response_topic"
+    cgh-mc-l2romi-dr015:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l2romi-dr015/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l2romi-dr015/door_response_topic"
+    cgh-mc-l2romi-dr016:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l2romi-dr016/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l2romi-dr016/door_response_topic"
+    cgh-mc-l2romi-dr017:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l2romi-dr017/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l2romi-dr017/door_response_topic"
+    # MC L3
+    cgh-mc-l3romi-dr018:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l3romi-dr018/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l3romi-dr018/door_response_topic"
+    cgh-mc-l3romi-dr019:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l3romi-dr019/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l3romi-dr019/door_response_topic"
+    cgh-mc-l3romi-dr020:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l3romi-dr020/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l3romi-dr020/door_response_topic"
+    cgh-mc-l3romi-dr021:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l3romi-dr021/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l3romi-dr021/door_response_topic"
+    cgh-mc-l3romi-dr022:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l3romi-dr022/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l3romi-dr022/door_response_topic"
+    cgh-mc-l3romi-dr023:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l3romi-dr023/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l3romi-dr023/door_response_topic"
+    cgh-mc-l3romi-dr024:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l3romi-dr024/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l3romi-dr024/door_response_topic"
+    cgh-mc-l3romi-dr025:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l3romi-dr025/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l3romi-dr025/door_response_topic"
+    # MC L4
+    cgh-mc-l4romi-dr026:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l4romi-dr026/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l4romi-dr026/door_response_topic"
+    cgh-mc-l4romi-dr027:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l4romi-dr027/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l4romi-dr027/door_response_topic"
+    cgh-mc-l4romi-dr028:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l4romi-dr028/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l4romi-dr028/door_response_topic"
+    cgh-mc-l4romi-dr029:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l4romi-dr029/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l4romi-dr029/door_response_topic"
+    cgh-mc-l4romi-dr030:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l4romi-dr030/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l4romi-dr030/door_response_topic"
+    cgh-mc-l4romi-dr031:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/cgh-mc-l4romi-dr031/door_request_topic"
+      door_response_topic: "cgh/cgh-mc-l4romi-dr031/door_response_topic"
+    # ED simulation doors
+    ED-Sim_Door1:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door1/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door1/door_response_topic"
+    ED-Sim_Door2:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door2/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door2/door_response_topic"
+    ED-Sim_Door3:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door3/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door3/door_response_topic"
+    ED-Sim_Door4:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door4/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door4/door_response_topic"
+    ED-Sim_Door5:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door5/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door5/door_response_topic"
+    ED-Sim_Door6:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door6/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door6/door_response_topic"

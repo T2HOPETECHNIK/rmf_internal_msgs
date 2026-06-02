@@ -1,0 +1,12 @@
+name: STERI-1
+port: 22006
+role: mc_cssd
+robot_type: mir
+fleet: mir_mc_cssd
+initial_map: CGH MC Basement 1
+initial_position:
+  x: 26.44
+  y: 180.248
+  orientation: 0.0
+initial_battery: 95.0
+move_speed: 0.5

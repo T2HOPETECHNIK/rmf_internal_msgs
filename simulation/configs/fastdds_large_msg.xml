@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  FastDDS profile that raises the message fragmentation buffer to handle the
+  large CGH building map message (floor images embedded as base64 PNG data).
+
+  Without this, building_map_server logs:
+    "sequence size exceeds remaining buffer"
+  and the api_server / dashboard never receive the building map.
+
+  Referenced by FASTRTPS_DEFAULT_PROFILES_FILE in start_cgh_sim.sh.
+-->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <participant profile_name="large_msg_participant" is_default_profile="true">
+    <rtps>
+      <sendBufferSize>16777216</sendBufferSize>  <!-- 16 MB -->
+      <receiveBufferSize>16777216</receiveBufferSize>
+      <builtin>
+        <readerHistoryMemoryPolicy>PREALLOCATED_WITH_REALLOC_MEMORY_MODE</readerHistoryMemoryPolicy>
+      </builtin>
+    </rtps>
+  </participant>
+</profiles>
