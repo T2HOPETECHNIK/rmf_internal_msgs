@@ -5,10 +5,10 @@ Mock MiR robot via MQTT (optional; food fleet uses HTTP mock_mir_robot.py).
 Publishes MiR-like status JSON on {prefix}/status at a fixed rate.
 Accepts mission commands on {prefix}/cmd/mission and stop on {prefix}/cmd/stop.
 
-Food bots mir010/mir011: use start_cgh_sim.sh --fleet ed-food.
+Food bots ed_food_1/ed_food_2: use start_cgh_sim.sh --fleet ed-food.
 
 Usage:
-  python3 mock_mir_mqtt.py --config configs/robots/mir010.yaml
+  python3 mock_mir_mqtt.py --config configs/robots/ed_food_1.yaml
 """
 
 from __future__ import annotations

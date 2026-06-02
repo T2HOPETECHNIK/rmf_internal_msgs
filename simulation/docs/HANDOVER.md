@@ -49,7 +49,7 @@ Trajectory WS: ws://localhost:8006
 | Dashboard       | rmf-web dashboard (react-scripts)    | 3000                        |
 
 Legacy 9 robots: OT `mir001..003`; MC-Linen `LINDI-1/2`; MC-CSSD `STERI-1..4`.
-MB-B1 adds `mir010/011` + `flashbot01..07`. Use `--fleet mb-b1` to run basement only.
+MB-B1 adds `ed_food_1/011` + `medi_1..07`. Use `--fleet mb-b1` to run basement only.
 
 ## Branch context
 

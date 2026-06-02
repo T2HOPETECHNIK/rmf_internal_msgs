@@ -10,7 +10,7 @@ waypoints:
   Kitchen_Trolley_Dirty_Drop-off: {x: 16.789, y: 132.273}
   Kitchen_Trolley_Clean_Dropoff: {x: 118.862, y: 161.750}
   Kitchen_Trolley_Dirty_Pick-up: {x: 118.225, y: 162.129}
-  # Medication — flashbot01..03 (MED-1..3), graph 6
+  # Medication — medi_1..medi_3 (MED-1..3), graph 6
   # Chargers
   Medi_Temp_Charger_1: {x: 126.209, y: 156.522}
   Medi_Temp_Charger_2: {x: 126.216, y: 155.353}
@@ -32,7 +32,7 @@ waypoints:
   K_Holding_point_2: {x: 43.312, y: 115.200}
   K_Holding_point_1: {x: 41.923, y: 115.178}
   Kitchen_Swisslog_Mutex_Holding: {x: 35.981, y: 115.085}
-  # Portering — flashbot04..07 (PORT-1..4), nav graph 7
+  # Portering — port_1..port_4 (PORT-1..4), nav graph 7
   Port_Temp_Charger_1: {x: 71.664, y: 116.349}
   Port_Temp_Charger_2: {x: 72.441, y: 115.547}
   Port_Temp_Charger_3: {x: 73.202, y: 114.783}

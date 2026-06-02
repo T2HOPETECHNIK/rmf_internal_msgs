@@ -90,7 +90,7 @@ rmf_fleet:
   finishing_request: "park"
   actions: ["delivery_pickup", "delivery_dropoff"]
   robots:
-    mir010:
+    ed_food_1:
       charger: "ED_MB_Food_Charger_1"
       max_merge_waypoint_distance: 0.5
       max_merge_lane_distance: 0.5
@@ -98,7 +98,7 @@ rmf_fleet:
         base_url: "http://127.0.0.1:22015/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    mir011:
+    ed_food_2:
       charger: "ED_MB_Food_Charger_2"
       max_merge_waypoint_distance: 0.5
       max_merge_lane_distance: 0.5

@@ -1,10 +1,11 @@
 door_adapter:
+  # ROS-only instant door approval (no MQTT). Required for sim; door_publisher.mock is ignored.
+  mock: True
   door_subscriber:
     topic_name: "adapter_door_requests"
   door_publisher:
     topic_name: "door_states"
     door_state_publish_period: 1.0 # Seconds
-    mock: True  # unchanged
   mqtt:
     server_url: "localhost"
     user: "orio"
@@ -29,7 +30,7 @@ door_adapter:
       door_response_topic: "cgh/cgh-mb-b1romi-dr005/door_response_topic"
     cgh-mb-b1romi-dr006:
       door_close_feature: True
-      door_signal_period: 3.0 # seconds
+      door_signal_period: 0.8 # seconds (sim: faster close after open)
       door_request_topic: "cgh/cgh-mb-b1romi-dr006/door_request_topic"
       door_response_topic: "cgh/cgh-mb-b1romi-dr006/door_response_topic"
     cgh-mb-b1romi-dr007:

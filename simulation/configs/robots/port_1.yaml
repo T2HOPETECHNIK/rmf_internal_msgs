@@ -1,14 +1,14 @@
-name: flashbot06
-label: "CGH ED Portering AMR 3 (PORT-3)"
+name: port_1
+label: "CGH ED Portering AMR 1 (PORT-1)"
 role: portering
 robot_type: flashbot
 fleet: flashbot_portering
 rmf_level: CSSD_MC-B1
-initial_location: Port_Temp_Charger_3
-initial_position: {x: 73.202, y: 114.783, orientation: 0.0}
+initial_location: Port_Temp_Charger_1
+initial_position: {x: 71.664, y: 116.349, orientation: 0.0}
 initial_battery: 95.0
 move_speed: 0.7
 nav_graph_path: /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/7.yaml
 fleet_config_path: /home/jawad/cgh_ws/src/SNW-CGH/simulation/configs/fleet/flashbot_portering_sim_config.yaml
 mqtt:
-  topic_prefix: cgh/sim/portering/flashbot06/robot
+  topic_prefix: cgh/sim/portering/port_1/robot

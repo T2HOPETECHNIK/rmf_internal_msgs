@@ -1,0 +1,159 @@
+# Simulation overlay of src/SNW-CGH/cgh/config/cgh/mir_mc_linen_config.yaml
+# Changes vs source:
+#  - mir003 replaced by ACTIVE mir004 and mir005 (per CGH docs / MC-Linen fleet)
+#  - base_url -> http://127.0.0.1:2200{4,5}/api/v2.0.0/
+#  - MQTT server_url cghromivsapp01 -> localhost (for lift adapter via MQTT)
+
+node_names:
+  robot_command_handle: "rmf_linen_fleet_command_handler"
+  fleet_state_publisher: "rmf_linen_fleet_state_publisher"
+  rmf_fleet_adapter: "CGHMCLinenDeliveryAdapter"
+
+conversions:
+  reference_coordinates:
+    CSSD_MC-B1:
+      rotation: 0.00593
+      scale: 1.04874
+      translation: [-163.25, 224.43]
+    CSSD_MC-L1:
+      rmf: [[277.155, -205.5765], [271.2196, -207.8232],
+            [291.2725, -212.4843], [288.1875, -212.4173]]
+      mir: [[8.15, 10.55], [1.754, 8.086],
+            [23.05, 3.1], [19.8, 3.05]]
+    CSSD_MC-L2:
+      rmf: [[267.1436, -197.0235], [246.8994, -193.4984],
+            [287.8241, -207.4981], [322.6387, -179.163]]
+      mir: [[35.759, 19.517], [14.12, 23.2],
+            [57.9, 8.4], [94.934, 38.799]]
+    CSSD_MC-L3:
+      rmf: [[266.3711, -194.271], [267.1821, -172.6106],
+            [235.2491, -174.5367], [329.1557, -159.7022]]
+      mir: [[57.8, 22.3], [58.65, 45.25],
+            [24.89, 43.25], [124.35, 59]]
+    CSSD_MC-L4:
+      rmf: [[267.46, -172.899], [328.7447, -186.4197],
+            [267.322, -191.8556], [249.8279, -172.5679]]
+      mir: [[41.501, 45.36], [106.366, 30.852],
+            [41.309, 25.048], [22.7, 45.63]]
+
+  maps:
+    CSSD_MC-B1: "CGH MC Basement 1"
+    CSSD_MC-L1: "CGH MC Level 1"
+    CSSD_MC-L2: "CGH MC Level 2"
+    CSSD_MC-L3: "CGH MC Level 3"
+    CSSD_MC-L4: "CGH MC Level 4"
+
+  missions:
+    move: "rmf_move"
+    dock_and_charge: "rmf_dock_and_charge"
+    localize: "rmf_localize"
+    go_to: "rmf_move_to_position"
+
+  lift_positions:
+    cgh-mc-romi-lf002:
+      CSSD_MC-B1: {name: "MC_B1_Lift"}
+      CSSD_MC-L1: {name: "MC_L1_Lift"}
+      CSSD_MC-L2: {name: "MC_L2_Lift"}
+      CSSD_MC-L3: {name: "MC_L3_Lift"}
+      CSSD_MC-L4: {name: "MC_L4_Lift"}
+
+  marker_types:
+    "charger": "Narrow asymmetric MiR500/1000 shelf"
+
+rmf_fleet:
+  name: "mir_mc_linen"
+  limits:
+    linear: [0.5, 0.3]
+    angular: [1.0, 0.45]
+  profile:
+    footprint: 0.25
+    vicinity: 0.25
+  reversible: False
+  battery_system:
+    voltage: 47.7
+    capacity: 4000
+    charging_current: 35
+  mechanical_system:
+    mass: 80.0
+    moment_of_inertia: 20.0
+    friction_coefficient: 0.0020
+  ambient_system:
+    power: 0.001
+  tool_system:
+    power: 0.001
+  recharge_threshold: 0.1
+  recharge_soc: 1.0
+  account_for_battery_drain: False
+  max_delay: 300.0
+  publish_fleet_state: 1.0
+  task_capabilities:
+    loop: True
+    delivery: True
+    clean: False
+  finishing_request: "charge"
+  actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff"]
+  robots:
+    LINDI-1:
+      charger: "MC_Linen_Charger_1"
+      max_merge_waypoint_distance: 0.5
+      max_merge_lane_distance: 10.0
+      mir_config:
+        base_url: "http://127.0.0.1:22004/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+    LINDI-2:
+      charger: "MC_Linen_Charger_2"
+      max_merge_waypoint_distance: 0.5
+      max_merge_lane_distance: 10.0
+      mir_config:
+        base_url: "http://127.0.0.1:22005/api/v2.0.0/"
+        user: "application/json"
+        password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
+
+  robot_state_update_frequency: 1
+  debug: False
+  lane_closures:
+    MC_L2_lift_lobby_right_entry:
+      target_wp: "MC_L2_Lift_Entry"
+      target_map: "CSSD_MC-L2"
+      lane_entry_wp: "MC_L2_LiftLobby_Outside_Right"
+      lane_exit_wp: "MC_L2_LiftLobby_Outside"
+      robot_limit: 1
+      threshold: 5.0
+    MC_L2_lift_lobby_left_entry:
+      target_wp: "MC_L2_Lift_Entry"
+      target_map: "CSSD_MC-L2"
+      lane_entry_wp: "MC_L2_LiftLobby_Outside_Left"
+      lane_exit_wp: "MC_L2_LiftLobby_Outside"
+      robot_limit: 1
+      threshold: 5.0
+
+plugins:
+  rmf_cart_delivery:
+    module: "cgh_fleet_adapter_mir_actions.rmf_cart_delivery"
+    class: "CartDelivery"
+    actions: ["rmf_cart_delivery", "delivery_pickup", "delivery_dropoff"]
+    missions:
+      dock_to_cart: "rmf_dock_to_cart"
+      pickup: "rmf_pickup_cart"
+      dropoff: "rmf_dropoff_cart"
+      exit_lot: "rmf_exit_lot"
+      update_footprint: "rmf_update_footprint"
+    footprints:
+      robot: "MiR 250 minimum"
+      cart: "CGH MC Linen Cart"
+    marker_types:
+      cart: "CGH MC Linen Cart"
+    missions_json: "/home/jawad/cgh_ws/src/SNW-CGH/cgh_adapters/missions/rmf_cart_missions.json"
+    search_timeout: 60
+    pickup_dist_threshold: 3.0
+    scan_plc: 20
+    io_name: "MiR internal IOs"
+    latch_io: 2
+
+fleet_manager:
+  ip: "127.0.0.1"
+  port: 22013
+  user: "some_user"
+  password: "some_password"
+  ignore_speed_limit: True

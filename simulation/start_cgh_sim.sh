@@ -3,7 +3,7 @@
 # CGH Simulation Orchestrator (MC-Linen first)
 #
 # Usage:
-#   ./start_cgh_sim.sh start   [--fleet mc-linen|mc-cssd|ot|ed-food|medication|mb-b1|all] [--no-rmf-core] [--no-web]
+#   ./start_cgh_sim.sh start   [--fleet ...] [--no-rmf-core] [--no-web] [--no-delivery-log]
 #   ./start_cgh_sim.sh stop    [--fleet ...]
 #   ./start_cgh_sim.sh status  [--fleet ...]
 #   ./start_cgh_sim.sh restart [--fleet ...]
@@ -36,6 +36,9 @@ export ROS_DOMAIN_ID=77
 FLEET="all"
 NO_RMF_CORE=false
 NO_WEB=false
+NO_DELIVERY_LOG=false
+DELIVERY_TIMING_DIR="$LOG_DIR/delivery_timing"
+DELIVERY_LOGGER_SCRIPT="$SCRIPT_DIR/scripts/delivery_task_logger.py"
 
 COMMAND="${1:-help}"
 shift || true
@@ -44,6 +47,7 @@ while [[ $# -gt 0 ]]; do
         --fleet)        FLEET="$2"; shift 2 ;;
         --no-rmf-core)  NO_RMF_CORE=true; shift ;;
         --no-web)       NO_WEB=true; shift ;;
+        --no-delivery-log) NO_DELIVERY_LOG=true; shift ;;
         *)              echo "Unknown flag: $1"; exit 1 ;;
     esac
 done
@@ -316,16 +320,16 @@ MC_CSSD_ROBOTS=("STERI-1:22006" "STERI-2:22007" "STERI-3:22008" "STERI-4:22009")
 
 ED_FOOD_NAV="$WORKSPACE_ROOT/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/5.yaml"
 ED_FOOD_CFG="$SCRIPT_DIR/configs/fleet/mir_ed_food_sim_config.yaml"
-ED_FOOD_ROBOTS=("mir010:22015" "mir011:22016")
+ED_FOOD_ROBOTS=("ed_food_1:22015" "ed_food_2:22016")
 
 MEDICATION_NAV="$WORKSPACE_ROOT/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/6.yaml"
 MEDICATION_CFG="$SCRIPT_DIR/configs/fleet/flashbot_medication_sim_config.yaml"
 MEDICATION_ENV="$SCRIPT_DIR/configs/fleet/flashbot_medication_sim.env"
-MEDICATION_FLASHBOTS=(flashbot01 flashbot02 flashbot03)
+MEDICATION_FLASHBOTS=(medi_1 medi_2 medi_3)
 PORTERING_NAV="$WORKSPACE_ROOT/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/7.yaml"
 PORTERING_CFG="$SCRIPT_DIR/configs/fleet/flashbot_portering_sim_config.yaml"
 PORTERING_ENV="$SCRIPT_DIR/configs/fleet/flashbot_portering_sim.env"
-PORTERING_FLASHBOTS=(flashbot04 flashbot05 flashbot06 flashbot07)
+PORTERING_FLASHBOTS=(port_1 port_2 port_3 port_4)
 
 FOOD_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dropoff,ED_Food_Dirty_Pickup"
 MEDICATION_HANDLER_GUIDS="Medi_Pickup,Medi_Dropoff"
@@ -464,6 +468,37 @@ stop_portering_flashbots() {
     for n in "${PORTERING_FLASHBOTS[@]}"; do kill_by_pid "mock_flashbot_${n}"; done
 }
 
+_patch_portering_nav_charger_shortcut() {
+    # Portering graph 7 routes from the temp charger cluster to Portering_Pickup
+    # through ED-Sim_Door6 (vertices 8<->9) unless a direct 6<->10 lane exists.
+    # That door segment is for MiR food traffic, not Flashbots — add a shortcut.
+    local nav_file="$1"
+    [[ -f "$nav_file" ]] || return 0
+    python3 - "$nav_file" <<'PY'
+import sys
+import yaml
+
+nav_file = sys.argv[1]
+with open(nav_file, "r") as f:
+    doc = yaml.safe_load(f) or {}
+
+level = (doc.get("levels") or {}).get("CSSD_MC-B1", {})
+lanes = level.get("lanes", [])
+have = {(a, b) for a, b, *_ in lanes if isinstance(a, int) and isinstance(b, int)}
+added = []
+for a, b in ((6, 10), (10, 6)):
+    if (a, b) not in have:
+        lanes.append([a, b, {}])
+        have.add((a, b))
+        added.append(f"{a}->{b}")
+if added:
+    level["lanes"] = lanes
+    with open(nav_file, "w") as f:
+        yaml.safe_dump(doc, f, sort_keys=False)
+    print("portering nav shortcut lanes added: " + ", ".join(added))
+PY
+}
+
 _strip_nav_graph_mutexes() {
     local nav_file="$1"
     local graph_name="$2"
@@ -535,6 +570,8 @@ start_medication_adapter() {
     # only patch graph 6 here. This runs every start so colcon rebuilds of
     # cgh_maps do not re-introduce the crash.
     _strip_nav_graph_mutexes "$MEDICATION_NAV" "graph 6"
+    _ensure_nav_graph_chargers "$MEDICATION_NAV" "CSSD_MC-B1" \
+        "Medi_Temp_Charger_1" "Medi_Temp_Charger_2" "Medi_Temp_Charger_3"
     log "Starting flashbot_medication fleet adapter (graph 6)..."
     _launch_ros "medication_fleet_adapter" fleet_adapter_flashbot_full_control fleet_adapter \
         -c "$MEDICATION_CFG" -n "$MEDICATION_NAV" -e "$MEDICATION_ENV" \
@@ -554,6 +591,7 @@ start_portering_adapter() {
         return 1
     fi
     _strip_nav_graph_mutexes "$PORTERING_NAV" "graph 7"
+    _patch_portering_nav_charger_shortcut "$PORTERING_NAV"
     _ensure_nav_graph_chargers "$PORTERING_NAV" "CSSD_MC-B1" \
         "Port_Temp_Charger_1" "Port_Temp_Charger_2" \
         "Port_Temp_Charger_3" "Port_Temp_Charger_4"
@@ -836,9 +874,22 @@ stop_all_doors() { kill_by_pid "mock_doors_all"; }
 
 start_all_door_adapter() {
     $NO_RMF_CORE && return 0
+    if [[ ! -f "$ALL_DOOR_ADAPTER_CONFIG" ]]; then
+        log "  ERROR: missing door config $ALL_DOOR_ADAPTER_CONFIG"
+        log "  Robots will hang at doors (e.g. cgh-mb-b1romi-dr006). Restore simulation/configs/door_adapters/"
+        return 1
+    fi
     log "Starting combined (MC+OT) door adapter..."
     _launch_ros "all_door_adapter" cgh_door_adapter cgh_door_adapter -c "$ALL_DOOR_ADAPTER_CONFIG"
     sleep 2
+    local pf="$PID_DIR/all_door_adapter.pid"
+    if [[ -f "$pf" ]]; then
+        local pid; pid=$(cat "$pf")
+        if ! kill -0 "$pid" 2>/dev/null; then
+            log "  ERROR: all_door_adapter exited — check logs/all_door_adapter.log"
+            return 1
+        fi
+    fi
 }
 stop_all_door_adapter() { kill_by_pid "all_door_adapter"; }
 
@@ -924,7 +975,7 @@ stop_fleet_mc_cssd() {
     fi
 }
 
-# ED food portering: 2x MiR on nav graph 5 (mir010/mir011).
+# ED food portering: 2x MiR on nav graph 5 (ed_food_1/ed_food_2).
 start_fleet_ed_food() {
     log "Starting ED food stack (RMF core + doors + web + mir_ed_food)..."
     start_mc_doors
@@ -967,7 +1018,7 @@ status_fleet_ed_food() {
     fi
 }
 
-# Medication portering: 2x Flashbot on nav graph 6 (flashbot01/02).
+# Medication portering: 3x Flashbot on nav graph 6 (medi_1..3).
 start_fleet_medication() {
     log "Starting medication stack (RMF core + doors + web + flashbot_medication)..."
     ensure_mqtt_broker || true
@@ -978,6 +1029,7 @@ start_fleet_medication() {
     start_dashboard
     start_mc_door_adapter
     start_medication_flashbots
+    _wait_flashbot_mocks_ready 8
     start_medication_adapter
     _start_mock_handlers "$MEDICATION_HANDLER_GUIDS"
 }
@@ -1013,6 +1065,12 @@ status_fleet_medication() {
 }
 
 # MB B1 traffic test: ED food (graph 5) + medication (graph 6) sharing basement routes.
+_wait_flashbot_mocks_ready() {
+    local wait_s="${1:-8}"
+    log "  Waiting ${wait_s}s for Flashbot MQTT mocks to publish robotStatus..."
+    sleep "$wait_s"
+}
+
 start_fleet_mb_b1() {
     log "Starting MB B1 stack (ED food + medication + portering)..."
     if ! ensure_mqtt_broker; then
@@ -1025,9 +1083,10 @@ start_fleet_mb_b1() {
     start_dashboard
     start_mc_door_adapter
     start_ed_food_robots
-    start_ed_food_adapter
     start_medication_flashbots
     start_portering_flashbots
+    _wait_flashbot_mocks_ready 8
+    start_ed_food_adapter
     start_medication_adapter
     start_portering_adapter
     _start_mock_handlers "$MB_B1_HANDLER_GUIDS"
@@ -1167,12 +1226,46 @@ start_api_server() {
     log "  api_server launched (PID $!)"
     if wait_for_http "http://localhost:8000/building_map" 20; then
         log "  API server responding on :8000"
+        start_delivery_task_logger
     else
         log "  WARNING: API server not responding (see $lf)"
     fi
 }
 
+start_delivery_task_logger() {
+    $NO_WEB && return 0
+    $NO_DELIVERY_LOG && { log "Skipping delivery task logger (--no-delivery-log)"; return 0; }
+    _already_running delivery_task_logger && return 0
+    if [[ ! -f "$DELIVERY_LOGGER_SCRIPT" ]]; then
+        log "  WARNING: delivery logger missing ($DELIVERY_LOGGER_SCRIPT)"
+        return 0
+    fi
+    log "Starting delivery task timing logger..."
+    mkdir -p "$DELIVERY_TIMING_DIR"
+    local lf="$LOG_DIR/delivery_task_logger.log"
+    setsid python3 "$DELIVERY_LOGGER_SCRIPT" \
+        --api-url "http://127.0.0.1:8000" \
+        --log-dir "$DELIVERY_TIMING_DIR" \
+        --fresh-session \
+        > "$lf" 2>&1 &
+    save_pid "delivery_task_logger" $!
+    log "  delivery_task_logger PID $! -> $DELIVERY_TIMING_DIR/delivery_timing_all.csv"
+}
+
+stop_delivery_task_logger() {
+    local pf="$PID_DIR/delivery_task_logger.pid"
+    if [[ -f "$pf" ]]; then
+        local pid; pid=$(cat "$pf")
+        if kill -0 "$pid" 2>/dev/null; then
+            kill -TERM "$pid" 2>/dev/null || true
+            sleep 2
+        fi
+    fi
+    kill_by_pid "delivery_task_logger"
+}
+
 stop_api_server() {
+    stop_delivery_task_logger
     kill_by_pid "api_server"
 }
 
@@ -1377,6 +1470,7 @@ start_fleet_all() {
     start_mc_cssd_adapter
     start_ot_adapter
     start_swisslog_adapter
+    _wait_flashbot_mocks_ready 8
     start_ed_food_adapter
     start_medication_adapter
     start_portering_adapter

@@ -9,26 +9,26 @@ Use `--fleet mb-b1` (or `ed-food` / `medication`) to run only ED basement slices
 
 | Fleet flag | Robots | Adapter | Nav graph |
 |------------|--------|---------|-----------|
-| `ed-food` | mir010, mir011 (MiR HTTP) | mir_ed_food | 5 |
-| `medication` | flashbot01..03 (Flashbot MQTT) | flashbot_medication | 6 |
+| `ed-food` | ed_food_1, ed_food_2 (MiR HTTP) | mir_ed_food | 5 |
+| `medication` | medi_1..03 (Flashbot MQTT) | flashbot_medication | 6 |
 | `mb-b1` | food + medication + portering | ed-food + medication + portering adapters | 5 + 6 + 7 |
 | `all` *(default)* | above + legacy MC/OT/Swisslog | all wired in `start_fleet_all` | — |
 
 | Role | Count | Hardware | Notes |
 |------|-------|----------|-------|
 | **STERIS** | 4 | MiR | `start_cgh_sim.sh --fleet mc-cssd` |
-| **Medication** | 3 | Flashbot | flashbot01..03; adapter runs 01..02 today |
-| **Portering** | 4 | Flashbot | flashbot04..07; `flashbot_portering` adapter (graph 7) |
-| **Food** | 2 | MiR | mir010/mir011 on ED food route |
+| **Medication** | 3 | Flashbot | medi_1..medi_3; `flashbot_medication` adapter (graph 6) |
+| **Portering** | 4 | Flashbot | port_1..port_4; `flashbot_portering` adapter (graph 7) |
+| **Food** | 2 | MiR | ed_food_1/ed_food_2 on ED food route |
 
 ## Robot naming
 
 | RMF name | Role | Config |
 |----------|------|--------|
-| flashbot01, flashbot02 | MED-1, MED-2 | `configs/robots/flashbot01.yaml` … |
-| flashbot03 | MED-3 | `configs/robots/flashbot03.yaml` |
-| flashbot04 … flashbot07 | PORT-1 … PORT-4 | `configs/robots/flashbot04.yaml` … |
-| mir010, mir011 | ED food | `configs/robots/mir010.yaml`, `mir011.yaml` |
+| medi_1, medi_2 | MED-1, MED-2 | `configs/robots/medi_1.yaml` … |
+| medi_3 | MED-3 | `configs/robots/medi_3.yaml` |
+| port_1 … port_4 | PORT-1 … PORT-4 | `configs/robots/port_1.yaml` … |
+| ed_food_1, ed_food_2 | ED food | `configs/robots/ed_food_1.yaml`, `ed_food_2.yaml` |
 
 ## `waypoints.yaml`
 

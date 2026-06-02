@@ -34,11 +34,11 @@ rmf_fleet:
     loop: True
     delivery: True
     clean: False
-    finishing_request: "park"
+    finishing_request: "charge"
 
 robots:
-  flashbot04:
-    mqtt_topic_prefix: cgh/sim/portering/flashbot04/robot
+  port_1:
+    mqtt_topic_prefix: cgh/sim/portering/port_1/robot
     robot_config:
       max_delay: 100.0
     rmf_config:
@@ -49,8 +49,8 @@ robots:
         orientation: 0.0
       charger:
         waypoint: "Port_Temp_Charger_1"
-  flashbot05:
-    mqtt_topic_prefix: cgh/sim/portering/flashbot05/robot
+  port_2:
+    mqtt_topic_prefix: cgh/sim/portering/port_2/robot
     robot_config:
       max_delay: 100.0
     rmf_config:
@@ -61,8 +61,8 @@ robots:
         orientation: 0.0
       charger:
         waypoint: "Port_Temp_Charger_2"
-  flashbot06:
-    mqtt_topic_prefix: cgh/sim/portering/flashbot06/robot
+  port_3:
+    mqtt_topic_prefix: cgh/sim/portering/port_3/robot
     robot_config:
       max_delay: 100.0
     rmf_config:
@@ -73,8 +73,8 @@ robots:
         orientation: 0.0
       charger:
         waypoint: "Port_Temp_Charger_3"
-  flashbot07:
-    mqtt_topic_prefix: cgh/sim/portering/flashbot07/robot
+  port_4:
+    mqtt_topic_prefix: cgh/sim/portering/port_4/robot
     robot_config:
       max_delay: 100.0
     rmf_config:

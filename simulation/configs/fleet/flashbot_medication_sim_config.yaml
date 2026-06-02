@@ -37,8 +37,8 @@ rmf_fleet:
     finishing_request: "park"
 
 robots:
-  flashbot01:
-    mqtt_topic_prefix: cgh/sim/medication/flashbot01/robot
+  medi_1:
+    mqtt_topic_prefix: cgh/sim/medication/medi_1/robot
     robot_config:
       max_delay: 100.0
     rmf_config:
@@ -49,8 +49,8 @@ robots:
         orientation: 0.0
       charger:
         waypoint: "Medi_Temp_Charger_1"
-  flashbot02:
-    mqtt_topic_prefix: cgh/sim/medication/flashbot02/robot
+  medi_2:
+    mqtt_topic_prefix: cgh/sim/medication/medi_2/robot
     robot_config:
       max_delay: 100.0
     rmf_config:
@@ -61,8 +61,8 @@ robots:
         orientation: 0.0
       charger:
         waypoint: "Medi_Temp_Charger_2"
-  flashbot03:
-    mqtt_topic_prefix: cgh/sim/medication/flashbot03/robot
+  medi_3:
+    mqtt_topic_prefix: cgh/sim/medication/medi_3/robot
     robot_config:
       max_delay: 100.0
     rmf_config:

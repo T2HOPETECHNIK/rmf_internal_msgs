@@ -1,0 +1,470 @@
+#!/usr/bin/env python3
+"""
+Poll rmf-web api-server task states and append delivery timing rows to CSV files.
+
+Watches tasks while the sim is running. When a task reaches a terminal status
+(completed, canceled, killed, failed, etc.), rows are appended to:
+
+  <log_dir>/delivery_timing_all.csv   (default: all robots in one file)
+
+Optional: <log_dir>/<robot_name>.csv with --per-robot
+
+Typical usage (started automatically by start_cgh_sim.sh when DELIVERY_LOG=1):
+
+  python3 simulation/scripts/delivery_task_logger.py \\
+    --log-dir simulation/logs/delivery_timing
+
+Manual run:
+
+  python3 SNW-CGH/simulation/scripts/delivery_task_logger.py --log-dir SNW-CGH/simulation/logs/delivery_timing
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import signal
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ACTIVE_STATUSES = frozenset({
+    "uninitialized",
+    "queued",
+    "standby",
+    "underway",
+    "delayed",
+    "blocked",
+})
+
+TERMINAL_STATUSES = frozenset({
+    "completed",
+    "canceled",
+    "killed",
+    "failed",
+    "skipped",
+    "error",
+})
+
+FLEET_TO_GROUP = {
+    "mir_ed_food": "ed_food",
+    "flashbot_medication": "medication",
+    "flashbot_portering": "portering",
+    "mir_mc_linen": "mc_linen",
+    "mir_mc_cssd": "mc_cssd",
+    "mir": "ot",
+    "mir_ot": "ot",
+}
+
+CSV_COLUMNS = [
+    "logged_at_iso",
+    "task_id",
+    "robot_name",
+    "robot_group",
+    "fleet_name",
+    "status",
+    "end_reason",
+    "category",
+    "duration_sec",
+    "task_start_iso",
+    "task_finish_iso",
+    "unix_millis_start",
+    "unix_millis_finish",
+    "first_seen_iso",
+    "terminal_at_iso",
+    "pickup_label",
+    "destination_label",
+    "requester",
+    "booking_labels",
+]
+
+DEFAULT_COMBINED_CSV = "delivery_timing_all.csv"
+
+
+def _iso_now() -> str:
+    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
+def _ms_to_iso(ms: int | None) -> str:
+    if ms is None:
+        return ""
+    return datetime.fromtimestamp(ms / 1000.0, tz=timezone.utc).astimezone().isoformat(
+        timespec="seconds"
+    )
+
+
+def _http_json(url: str, timeout: float = 5.0) -> Any:
+    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode())
+
+
+def _label_lookup(labels: list[str] | None, key: str) -> str:
+    if not labels:
+        return ""
+    prefix = f"{key}="
+    for item in labels:
+        if item.startswith(prefix):
+            return item[len(prefix):]
+    return ""
+
+
+def _duration_sec(task: dict[str, Any], first_seen_mono: float, terminal_mono: float) -> str:
+    start_ms = task.get("unix_millis_start_time")
+    finish_ms = task.get("unix_millis_finish_time")
+    if isinstance(start_ms, int) and isinstance(finish_ms, int) and finish_ms >= start_ms:
+        return f"{(finish_ms - start_ms) / 1000.0:.3f}"
+    return f"{terminal_mono - first_seen_mono:.3f}"
+
+
+class DeliveryTaskLogger:
+    def __init__(
+        self,
+        api_base: str,
+        log_dir: Path,
+        poll_interval: float,
+        page_limit: int,
+        dedup_file: Path,
+        combined_csv: Path | None,
+        per_robot_csv: bool,
+    ):
+        self.api_base = api_base.rstrip("/")
+        self.log_dir = log_dir
+        self.poll_interval = poll_interval
+        self.page_limit = page_limit
+        self.dedup_file = dedup_file
+        self.combined_csv = combined_csv
+        self.per_robot_csv = per_robot_csv
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+
+        self._tracked: dict[str, dict[str, Any]] = {}
+        self._logged_ids: set[str] = self._load_logged_ids()
+        self._headers_written: set[str] = set()
+        self._combined_header_written = (
+            self.combined_csv is not None and self.combined_csv.exists()
+        )
+        self._shutting_down = False
+
+    def _load_logged_ids(self) -> set[str]:
+        if not self.dedup_file.is_file():
+            return set()
+        try:
+            data = json.loads(self.dedup_file.read_text())
+            return set(data.get("task_ids", []))
+        except (json.JSONDecodeError, OSError):
+            return set()
+
+    def _persist_logged_ids(self) -> None:
+        self.dedup_file.write_text(
+            json.dumps({"task_ids": sorted(self._logged_ids)}, indent=2) + "\n"
+        )
+
+    def _fetch_tasks(self) -> list[dict[str, Any]]:
+        query = urllib.parse.urlencode({"limit": self.page_limit})
+        url = f"{self.api_base}/tasks?{query}"
+        data = _http_json(url)
+        if not isinstance(data, list):
+            return []
+        return [t for t in data if isinstance(t, dict)]
+
+    def _robot_name(self, task: dict[str, Any]) -> str:
+        assigned = task.get("assigned_to") or {}
+        name = assigned.get("name") if isinstance(assigned, dict) else None
+        if name:
+            return str(name)
+        return "_unassigned"
+
+    def _fleet_name(self, task: dict[str, Any]) -> str:
+        assigned = task.get("assigned_to") or {}
+        group = assigned.get("group") if isinstance(assigned, dict) else None
+        return str(group) if group else ""
+
+    def _robot_group(self, fleet_name: str, robot_name: str) -> str:
+        if fleet_name in FLEET_TO_GROUP:
+            return FLEET_TO_GROUP[fleet_name]
+        if robot_name.startswith("ed_food_"):
+            return "ed_food"
+        if robot_name.startswith("medi_"):
+            return "medication"
+        if robot_name.startswith("port_"):
+            return "portering"
+        if robot_name.startswith("LINDI-"):
+            return "mc_linen"
+        if robot_name.startswith("STERI-"):
+            return "mc_cssd"
+        if robot_name.startswith("mir00"):
+            return "ot"
+        return fleet_name or "unknown"
+
+    def _write_csv_row(self, path: Path, row: dict[str, str], header_written: bool) -> bool:
+        write_header = not header_written and not path.exists()
+        with path.open("a", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=CSV_COLUMNS, extrasaction="ignore")
+            if write_header:
+                writer.writeheader()
+            writer.writerow(row)
+        return write_header or header_written
+
+    def _append_row(self, robot: str, row: dict[str, str]) -> None:
+        if self.combined_csv is not None:
+            self._combined_header_written = self._write_csv_row(
+                self.combined_csv, row, self._combined_header_written
+            )
+        if not self.per_robot_csv:
+            return
+        path = self.log_dir / f"{robot}.csv"
+        has_header = robot in self._headers_written or path.exists()
+        self._write_csv_row(path, row, has_header)
+        self._headers_written.add(robot)
+
+    def _write_row(
+        self,
+        task_id: str,
+        meta: dict[str, Any],
+        *,
+        end_reason: str,
+        status: str,
+    ) -> None:
+        if task_id in self._logged_ids:
+            return
+        task = meta["task"]
+        robot = self._robot_name(task)
+        fleet = self._fleet_name(task)
+        booking = task.get("booking") or {}
+        labels = booking.get("labels") if isinstance(booking, dict) else None
+
+        start_ms = task.get("unix_millis_start_time")
+        finish_ms = task.get("unix_millis_finish_time")
+        row = {
+            "logged_at_iso": _iso_now(),
+            "task_id": task_id,
+            "robot_name": robot,
+            "robot_group": self._robot_group(fleet, robot),
+            "fleet_name": fleet,
+            "status": status,
+            "end_reason": end_reason,
+            "category": str((task.get("category") or "")),
+            "duration_sec": _duration_sec(
+                task, meta["first_seen_mono"], meta["last_seen_mono"]
+            ),
+            "task_start_iso": _ms_to_iso(start_ms) if isinstance(start_ms, int) else "",
+            "task_finish_iso": _ms_to_iso(finish_ms) if isinstance(finish_ms, int) else "",
+            "unix_millis_start": str(start_ms or ""),
+            "unix_millis_finish": str(finish_ms or ""),
+            "first_seen_iso": meta.get("first_seen_iso", ""),
+            "terminal_at_iso": _iso_now(),
+            "pickup_label": _label_lookup(labels, "pickup"),
+            "destination_label": _label_lookup(labels, "destination"),
+            "requester": str(booking.get("requester") or "") if isinstance(booking, dict) else "",
+            "booking_labels": ";".join(labels) if labels else "",
+        }
+        self._append_row(robot, row)
+        self._logged_ids.add(task_id)
+        self._persist_logged_ids()
+        print(
+            f"[delivery_task_logger] {robot} task {task_id} -> {status} "
+            f"({end_reason}, {row['duration_sec']}s)",
+            flush=True,
+        )
+
+    def _log_terminal_transition(self, task_id: str, meta: dict[str, Any]) -> None:
+        status = meta.get("status") or ""
+        if status not in TERMINAL_STATUSES:
+            return
+        end_reason = status
+        if status == "completed" and not meta.get("saw_active"):
+            end_reason = "completed_stale"
+        self._write_row(task_id, meta, end_reason=end_reason, status=status)
+
+    def flush_sim_stopped(self) -> None:
+        for task_id, meta in list(self._tracked.items()):
+            if task_id in self._logged_ids:
+                continue
+            status = meta.get("status") or ""
+            if status in TERMINAL_STATUSES:
+                continue
+            self._write_row(
+                task_id,
+                meta,
+                end_reason="sim_stopped",
+                status=status or "underway",
+            )
+
+    def poll_once(self) -> None:
+        for task in self._fetch_tasks():
+            booking = task.get("booking") or {}
+            if not isinstance(booking, dict):
+                continue
+            task_id = booking.get("id")
+            if not task_id:
+                continue
+            task_id = str(task_id)
+            status = task.get("status") or ""
+            now_mono = time.monotonic()
+            now_iso = _iso_now()
+
+            if task_id not in self._tracked:
+                saw_active = status in ACTIVE_STATUSES
+                self._tracked[task_id] = {
+                    "task": task,
+                    "status": status,
+                    "first_seen_mono": now_mono,
+                    "first_seen_iso": now_iso,
+                    "last_seen_mono": now_mono,
+                    "saw_active": saw_active,
+                    "seen_terminal_at_start": status in TERMINAL_STATUSES,
+                }
+                if self._tracked[task_id]["seen_terminal_at_start"]:
+                    continue
+            else:
+                meta = self._tracked[task_id]
+                prev_status = meta.get("status") or ""
+                meta["task"] = task
+                meta["status"] = status
+                meta["last_seen_mono"] = now_mono
+                if status in ACTIVE_STATUSES:
+                    meta["saw_active"] = True
+                if (
+                    prev_status not in TERMINAL_STATUSES
+                    and status in TERMINAL_STATUSES
+                ):
+                    self._log_terminal_transition(task_id, meta)
+
+    def run(self) -> None:
+        targets = []
+        if self.combined_csv is not None:
+            targets.append(str(self.combined_csv))
+        if self.per_robot_csv:
+            targets.append(f"{self.log_dir}/<robot>.csv")
+        print(
+            f"[delivery_task_logger] polling {self.api_base}/tasks every "
+            f"{self.poll_interval}s -> {', '.join(targets)}",
+            flush=True,
+        )
+
+        def _handle_stop(signum, _frame):
+            if self._shutting_down:
+                return
+            self._shutting_down = True
+            print(
+                f"[delivery_task_logger] signal {signum}: flushing in-flight tasks",
+                flush=True,
+            )
+            self.flush_sim_stopped()
+            raise SystemExit(0)
+
+        signal.signal(signal.SIGTERM, _handle_stop)
+        signal.signal(signal.SIGINT, _handle_stop)
+
+        while not self._shutting_down:
+            try:
+                self.poll_once()
+            except urllib.error.URLError as exc:
+                print(f"[delivery_task_logger] api unreachable: {exc}", flush=True)
+            except Exception as exc:  # noqa: BLE001 — keep daemon alive
+                print(f"[delivery_task_logger] poll error: {exc}", flush=True)
+            time.sleep(self.poll_interval)
+
+
+def main() -> int:
+    script_dir = Path(__file__).resolve().parent
+    sim_dir = script_dir.parent
+    default_log_dir = sim_dir / "logs" / "delivery_timing"
+
+    parser = argparse.ArgumentParser(
+        description="Log delivery task timings to combined and/or per-robot CSV"
+    )
+    parser.add_argument(
+        "--api-url",
+        default="http://127.0.0.1:8000",
+        help="rmf-web api-server base URL",
+    )
+    parser.add_argument(
+        "--log-dir",
+        type=Path,
+        default=default_log_dir,
+        help="Directory for delivery_timing_all.csv (and optional per-robot CSVs)",
+    )
+    parser.add_argument(
+        "--poll-interval",
+        type=float,
+        default=1.0,
+        help="Seconds between polls of GET /tasks",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=500,
+        help="Max tasks returned per poll (api-server pagination)",
+    )
+    parser.add_argument(
+        "--dedup-file",
+        type=Path,
+        default=None,
+        help="JSON file of task IDs already logged (default: <log-dir>/.logged_task_ids.json)",
+    )
+    parser.add_argument(
+        "--combined-file",
+        type=Path,
+        default=None,
+        help=(
+            "Single CSV for all robots/fleets (default: "
+            f"<log-dir>/{DEFAULT_COMBINED_CSV}). Pass '' to disable."
+        ),
+    )
+    parser.add_argument(
+        "--per-robot",
+        action="store_true",
+        help="Also write separate <robot_name>.csv files (default is combined file only)",
+    )
+    parser.add_argument(
+        "--no-combined",
+        action="store_true",
+        help="Per-robot CSVs only (requires --per-robot); disables delivery_timing_all.csv",
+    )
+    parser.add_argument(
+        "--fresh-session",
+        action="store_true",
+        help="Clear dedup index so stale API tasks from prior runs are ignored",
+    )
+    args = parser.parse_args()
+
+    dedup = args.dedup_file or (args.log_dir / ".logged_task_ids.json")
+    if args.fresh_session and dedup.is_file():
+        dedup.unlink()
+    combined: Path | None
+    if args.no_combined:
+        combined = None
+    elif args.combined_file is not None and str(args.combined_file) == "":
+        combined = None
+    elif args.combined_file is not None:
+        combined = args.combined_file
+    else:
+        combined = args.log_dir / DEFAULT_COMBINED_CSV
+
+    logger = DeliveryTaskLogger(
+        api_base=args.api_url,
+        log_dir=args.log_dir,
+        poll_interval=args.poll_interval,
+        page_limit=args.limit,
+        dedup_file=dedup,
+        combined_csv=combined,
+        per_robot_csv=args.per_robot or args.no_combined,
+    )
+    try:
+        logger.run()
+    except (KeyboardInterrupt, SystemExit):
+        logger.flush_sim_stopped()
+        print("[delivery_task_logger] stopped", flush=True)
+        return 0
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

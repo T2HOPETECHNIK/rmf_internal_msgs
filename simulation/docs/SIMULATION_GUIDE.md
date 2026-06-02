@@ -77,9 +77,9 @@ Flags: `--no-web` skips api-server + dashboard; `--no-rmf-core` skips ROS.
 | `--fleet`  | Robots                   | Infra                                       |
 |------------|--------------------------|---------------------------------------------|
 | `all` *(default)* | 9 legacy MiRs + Swisslog + ED food + 7 Flashbot | all lifts+doors+RMF+api+dashboard+SCAS+mock_handlers |
-| `mb-b1`    | mir010/011 + flashbot01..07 | MC doors, RMF, api, dashboard, 3 fleet adapters |
-| `ed-food`  | mir010, mir011           | MC doors, RMF, api, dashboard               |
-| `medication` | flashbot01..03         | MC doors, RMF, api, dashboard, MQTT         |
+| `mb-b1`    | ed_food_1/2 + medi_1..3 + port_1..4 | MC doors, RMF, api, dashboard, 3 fleet adapters |
+| `ed-food`  | ed_food_1, ed_food_2           | MC doors, RMF, api, dashboard               |
+| `medication` | medi_1..medi_3     | MC doors, RMF, api, dashboard, MQTT         |
 | `mc-linen` | LINDI-1/2 (mir004/005)   | MC lift, MC doors, RMF core                 |
 | `mc-cssd`  | STERI-1..4               | MC lift, MC doors, RMF core                 |
 | `mc-all`   | mc-linen + mc-cssd       | MC lift, MC doors, RMF core                 |

@@ -1,12 +1,12 @@
-name: mir011
-port: 22016
+name: ed_food_1
+port: 22015
 role: ed_food
 robot_type: mir
 fleet: mir_ed_food
 initial_map: CGH MC Basement 1
 initial_position:
-  x: 26.313
-  y: 184.151
+  x: 26.342
+  y: 183.072
   orientation: 0.0
 initial_battery: 70.0
 move_speed: 0.5

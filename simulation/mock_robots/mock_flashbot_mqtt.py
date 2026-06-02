@@ -9,9 +9,9 @@ under a per-robot topic prefix (default: cgh/sim/<role>/<name>/robot).
   Subscribes: {prefix}/rmf/goto, {prefix}/stop
 
 Usage:
-  python3 mock_flashbot_mqtt.py --config configs/robots/flashbot01.yaml
-  python3 mock_flashbot_mqtt.py --name flashbot01 --role medication \\
-      --topic-prefix cgh/sim/medication/flashbot01/robot
+  python3 mock_flashbot_mqtt.py --config configs/robots/medi_1.yaml
+  python3 mock_flashbot_mqtt.py --name medi_1 --role medication \\
+      --topic-prefix cgh/sim/medication/medi_1/robot
 """
 
 from __future__ import annotations
@@ -69,6 +69,7 @@ class MockFlashbotMqtt:
 
         self.navigation_status = "Idle"
         self.navigation_location = cfg.get("initial_location", "")
+        self.charger_location = cfg.get("initial_location", "")
         self.door_open = False
         self._target: dict | None = None
         self._nav_thread: threading.Thread | None = None
@@ -111,6 +112,7 @@ class MockFlashbotMqtt:
 
         try:
             while True:
+                self._at_charger_idle()
                 self._publish_robot_status()
                 self._publish_navigation()
                 time.sleep(self.publish_period)
@@ -219,9 +221,24 @@ class MockFlashbotMqtt:
         if not self._stop_nav.is_set():
             self._finish_nav(target["location"])
 
+    def _at_charger_idle(self):
+        """RMF flashbot adapter reports charging only when IDLE at the charger."""
+        if (
+            self.charger_location
+            and self.navigation_location == self.charger_location
+            and self.navigation_status in ("Idle", "Arrive", "Success")
+            and self._target is None
+            and not (self._nav_thread and self._nav_thread.is_alive())
+        ):
+            self.navigation_status = "Idle"
+            self.battery = min(100.0, self.battery + 0.05)
+
     def _finish_nav(self, location: str):
-        self.navigation_status = "Arrive"
         self.navigation_location = location
+        if location == self.charger_location:
+            self.navigation_status = "Idle"
+        else:
+            self.navigation_status = "Arrive"
         self._target = None
         if location in self.name_to_vertex:
             self.current_vertex = self.name_to_vertex[location]
@@ -338,10 +355,14 @@ class MockFlashbotMqtt:
                 v = int(lane[1])
                 if u not in self.graph_adj or v not in self.graph_adj:
                     continue
+                props = lane[2] if len(lane) > 2 and isinstance(lane[2], dict) else {}
+                bidir = props.get("is_bidirectional", True)
                 ux, uy, _ = self.graph_vertices_robot[u]
                 vx, vy, _ = self.graph_vertices_robot[v]
                 w = math.hypot(vx - ux, vy - uy)
                 self.graph_adj[u].append((v, w))
+                if bidir:
+                    self.graph_adj[v].append((u, w))
 
             if self.navigation_location in self.name_to_vertex:
                 self.current_vertex = self.name_to_vertex[self.navigation_location]

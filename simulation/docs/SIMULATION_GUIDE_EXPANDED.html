@@ -141,10 +141,13 @@
         <li><a href="#tasks">Send a test task from the terminal</a></li>
         <li><a href="#broken">Something broke? Fix it here</a></li>
         <li><a href="#cheatsheet">Command cheat sheet</a></li>
+        <li><a href="#mqtt">MQTT — broker, topics, how pieces connect</a></li>
         <li><a href="#how-it-works">How the sim stack works</a></li>
         <li><a href="#start-sim-explained">What <code>start_cgh_sim.sh</code> actually does</a></li>
         <li><a href="#manual">Manual start (many terminals)</a></li>
         <li><a href="#reference">Reference (ports, files, deps)</a></li>
+        <li><a href="#paths">Component paths (<code>SNW-CGH/</code>)</a></li>
+        <li><a href="#architecture">Architecture: adapters, MQTT, and HTTP</a></li>
       </ol>
     </nav>
 
@@ -251,20 +254,23 @@ nc -z 127.0.0.1 1883 && echo "MQTT OK" || echo "MQTT NOT RUNNING"</code></pre>
       <thead><tr><th>What you want</th><th>Command to copy and paste</th></tr></thead>
       <tbody>
         <tr>
-          <td><strong>Everything</strong> (default) — MC linen/CSSD, OT, Swisslog, <em>and</em> MB-B1 basement</td>
-          <td><pre><code>./start_cgh_sim.sh start</code></pre>
-              <p class="muted">Same as <code>--fleet all</code></p></td>
+          <td><strong>All bots</strong> (default) — LINDI, STERI, OT, Swisslog, ED basement</td>
+          <td><pre><code>cd /home/jawad/cgh_ws/src/SNW-CGH/simulation
+./start_cgh_sim.sh start</code></pre>
+              <p class="muted">Same as <code>--fleet all</code>. Dashboard robots:
+                <code>LINDI-1/2</code>, <code>STERI-1..4</code>, <code>mir001..003</code>,
+                <code>ed_food_1/2</code>, <code>medi_1..3</code>, <code>port_1..4</code> (+ Swisslog AGVs).</p></td>
         </tr>
         <tr>
           <td>ED basement only — food + medication + portering (lighter; no LINDI/STERI/OT)</td>
           <td><pre><code>./start_cgh_sim.sh start --fleet mb-b1</code></pre></td>
         </tr>
         <tr>
-          <td>ED food MiRs only (<code>mir010</code>, <code>mir011</code>)</td>
+          <td>ED food MiRs only (<code>ed_food_1</code>, <code>ed_food_2</code>)</td>
           <td><pre><code>./start_cgh_sim.sh start --fleet ed-food</code></pre></td>
         </tr>
         <tr>
-          <td>Medication Flashbots only (<code>flashbot01</code>–<code>03</code>)</td>
+          <td>Medication Flashbots only (<code>medi_1</code>–<code>medi_3</code>)</td>
           <td><pre><code>./start_cgh_sim.sh start --fleet medication</code></pre></td>
         </tr>
         <tr>
@@ -347,6 +353,26 @@ ss -tln | grep -E ':3000|:8000|:8006|:1883'</code></pre>
       <li>Watch the robot status change from Charging → Working → back to Charging.</li>
     </ol>
 
+    <h3>4.1a Delivery timing logs (spreadsheet / CSV)</h3>
+    <p>
+      When the API server starts (unless <code>--no-delivery-log</code>), a background
+      <strong>delivery task logger</strong> polls <code>GET /tasks</code> and appends one row per
+      finished task under <code>SNW-CGH/simulation/logs/delivery_timing/</code>.
+    </p>
+    <p><strong>One file for all robots:</strong>
+      <code>delivery_timing_all.csv</code> — columns <code>robot_name</code> (e.g. <code>ed_food_1</code>,
+      <code>medi_2</code>, <code>LINDI-1</code>), <code>robot_group</code> (<code>ed_food</code>,
+      <code>medication</code>, <code>mc_linen</code>, …), and <code>fleet_name</code> (RMF fleet id).</p>
+    <p><strong>Date/time columns:</strong> <code>logged_at_iso</code>, <code>task_start_iso</code>,
+      <code>task_finish_iso</code>, <code>first_seen_iso</code>, <code>terminal_at_iso</code> (local ISO
+      timestamps), plus raw <code>unix_millis_start</code> / <code>unix_millis_finish</code>.</p>
+    <p>Rows are written when the task reaches a terminal status:
+      <code>completed</code>, <code>canceled</code>, <code>killed</code>, <code>failed</code>, etc.</p>
+    <p>Open in Excel, LibreOffice, or Google Sheets. Disable with
+      <code>./start_cgh_sim.sh start --no-delivery-log</code>.</p>
+    <p>Daemon log: <code>simulation/logs/delivery_task_logger.log</code>. Dedup:
+      <code>delivery_timing/.logged_task_ids.json</code>.</p>
+
     <h3>4.2 Open or close a door from the dashboard</h3>
     <ol>
       <li>Find the door in the door list (e.g. <code>ED-Sim_Door1</code>).</li>
@@ -355,7 +381,7 @@ ss -tln | grep -E ':3000|:8000|:8006|:1883'</code></pre>
     <p class="warn">
       <strong>Important:</strong> a door can show open/closed on the dashboard but robots may still
       drive through it if the nav graph was not rebuilt with door bindings. See
-      <a href="#doors-fix">section 12.3</a> for the check command.
+      <a href="#mqtt">§9.3</a> (MQTT vs ROS door path) and <a href="#doors-fix">§13.3</a> (nav graph).
     </p>
 
     <!-- FLEETS -->
@@ -376,9 +402,9 @@ ss -tln | grep -E ':3000|:8000|:8006|:1883'</code></pre>
       <h3><code>mb-b1</code> — ED basement only (recommended for current ED work)</h3>
       <p>Starts <strong>only</strong> the three ED basement robot groups (plus shared doors, RMF, web):</p>
       <ul>
-        <li><strong>Food:</strong> <code>mir010</code>, <code>mir011</code> (MiR HTTP mocks)</li>
-        <li><strong>Medication:</strong> <code>flashbot01</code>, <code>flashbot02</code>, <code>flashbot03</code> (MQTT mocks)</li>
-        <li><strong>Portering:</strong> <code>flashbot04</code> … <code>flashbot07</code> (MQTT mocks)</li>
+        <li><strong>Food:</strong> <code>ed_food_1</code>, <code>ed_food_2</code> (MiR HTTP mocks)</li>
+        <li><strong>Medication:</strong> <code>medi_1</code>, <code>medi_2</code>, <code>medi_3</code> (MQTT mocks)</li>
+        <li><strong>Portering:</strong> <code>port_1</code> … <code>port_4</code> (MQTT mocks)</li>
       </ul>
       <p>This is <em>not</em> just portering — it is the full ED basement test stack, without LINDI/STERI/OT/Swisslog.</p>
     </div>
@@ -388,8 +414,8 @@ ss -tln | grep -E ':3000|:8000|:8006|:1883'</code></pre>
       <tbody>
         <tr><td><em>(default)</em> / <code>all</code></td><td>9 legacy MiRs + Swisslog + 2 food MiR + 7 Flashbot</td><td>Full hospital sim — everything at once</td></tr>
         <tr><td><code>mb-b1</code></td><td>2 MiR + 7 Flashbot</td><td>ED basement only (food + medication + portering)</td></tr>
-        <tr><td><code>ed-food</code></td><td><code>mir010</code>, <code>mir011</code></td><td>Testing kitchen food delivery only</td></tr>
-        <tr><td><code>medication</code></td><td><code>flashbot01</code>–<code>03</code></td><td>Testing medication pickup/dropoff only</td></tr>
+        <tr><td><code>ed-food</code></td><td><code>ed_food_1</code>, <code>ed_food_2</code></td><td>Testing kitchen food delivery only</td></tr>
+        <tr><td><code>medication</code></td><td><code>medi_1</code>–<code>medi_3</code></td><td>Testing medication pickup/dropoff only</td></tr>
         <tr><td><code>mc-linen</code></td><td><code>LINDI-1</code>, <code>LINDI-2</code></td><td>MC linen delivery tests</td></tr>
         <tr><td><code>mc-cssd</code></td><td><code>STERI-1</code>–<code>4</code></td><td>MC CSSD / sterile zone tests</td></tr>
         <tr><td><code>ot</code></td><td><code>mir001</code>–<code>003</code></td><td>OT floor robot tests</td></tr>
@@ -555,10 +581,10 @@ ros2 topic echo /fleet_states --once</code></pre>
 
     <h3>8.5 E-stop a mock MiR robot</h3>
     <pre><code>cd /home/jawad/cgh_ws/simulation
-./scripts/simulate_estop.sh press   mir010
-./scripts/simulate_estop.sh status  mir010
-./scripts/simulate_estop.sh release mir010</code></pre>
-    <p>Also works for: <code>mir001</code>–<code>003</code>, <code>mir010</code>, <code>mir011</code>, <code>LINDI-1</code>, <code>LINDI-2</code>, <code>STERI-1</code>–<code>4</code>.</p>
+./scripts/simulate_estop.sh press   ed_food_1
+./scripts/simulate_estop.sh status  ed_food_1
+./scripts/simulate_estop.sh release ed_food_1</code></pre>
+    <p>Also works for: <code>mir001</code>–<code>003</code>, <code>ed_food_1</code>, <code>ed_food_2</code>, <code>LINDI-1</code>, <code>LINDI-2</code>, <code>STERI-1</code>–<code>4</code>.</p>
 
     <h3>8.6 Swisslog fleet (legacy full stack)</h3>
     <pre><code>cd /home/jawad/cgh_ws/simulation
@@ -574,8 +600,320 @@ ros2 topic echo /fleet_states --once</code></pre>
     <h3>8.8 Check ED-Sim door nav-graph binding</h3>
     <pre><code>rg "door_name: ED-Sim_Door" /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/*.yaml</code></pre>
 
+    <h3>8.9 MQTT debug commands</h3>
+    <pre><code># Broker listening?
+nc -z 127.0.0.1 1883 && echo "MQTT OK"
+
+# Subscribe to one Flashbot (medication example) — Ctrl+C to stop
+mosquitto_sub -h 127.0.0.1 -p 1883 -u orio -P oriopw \
+  -t 'cgh/sim/medication/medi_1/robot/#' -v
+
+# Inject a test goto (adapter normally sends this)
+mosquitto_pub -h 127.0.0.1 -p 1883 -u orio -P oriopw \
+  -t 'cgh/sim/medication/medi_1/robot/rmf/goto' \
+  -m '{"location":"Medi_Temp_Charger_1"}'
+
+# Watch ROMI door traffic (when mock doors + non-mock adapter)
+mosquitto_sub -h 127.0.0.1 -p 1883 -u orio -P oriopw \
+  -t 'cgh/+/door_#' -v</code></pre>
+
+    <!-- MQTT -->
+    <h2 id="mqtt">9. MQTT — broker, topics, and how everything fits together</h2>
+    <p>
+      Not every robot uses MQTT in this simulation. Think of MQTT as a <strong>shared bulletin board</strong>
+      on port <code>1883</code>: processes publish messages to named topics, and other processes subscribe
+      to those topics. The CGH sim uses one broker (mosquitto) and several <strong>independent topic families</strong>
+      that must not collide.
+    </p>
+
+    <div class="card">
+      <strong>Three transport layers in one sim</strong>
+      <table>
+        <thead><tr><th>Hardware role</th><th>Sim mock</th><th>Transport</th><th>Production adapter</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>MiR (food, OT, MC)</td>
+            <td><code>mock_mir_robot.py</code></td>
+            <td><strong>HTTP</strong> on ports 22001–22016</td>
+            <td><code>cgh_mc_fleet_adapter_mir</code> / <code>cgh_fleet_adapter_mir</code></td>
+          </tr>
+          <tr>
+            <td>Pudu Flashbot (medication, portering)</td>
+            <td><code>mock_flashbot_mqtt.py</code></td>
+            <td><strong>MQTT</strong> per-robot topic prefix</td>
+            <td><code>fleet_adapter_flashbot_full_control</code></td>
+          </tr>
+          <tr>
+            <td>ROMI doors (ORIO-style)</td>
+            <td><code>mock_door_mqtt.py</code> (optional)</td>
+            <td><strong>MQTT</strong> per door <code>cgh/&lt;door_id&gt;/…</code></td>
+            <td><code>cgh_door_adapter</code></td>
+          </tr>
+          <tr>
+            <td>Pickup / dropoff stations</td>
+            <td><code>../../mock_handlers.py</code></td>
+            <td><strong>ROS</strong> (ingestor/dispenser), not MQTT</td>
+            <td>api-server + RMF task phases</td>
+          </tr>
+          <tr>
+            <td>RMF schedule, tasks, dashboard</td>
+            <td>real RMF + rmf-web</td>
+            <td><strong>ROS 2</strong> + HTTP/WebSocket</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.1 The MQTT broker (mosquitto on :1883)</h3>
+    <p>
+      <code>start_cgh_sim.sh</code> calls <code>ensure_mqtt_broker()</code> before any Flashbot or door mock starts.
+      It tries, in order:
+    </p>
+    <ol>
+      <li>An existing broker already listening on <code>127.0.0.1:1883</code></li>
+      <li>Systemd <code>mosquitto</code></li>
+      <li>Docker Compose under <code>simulation/mqtt-server/mqt55/</code></li>
+      <li>A native temporary mosquitto with password file <code>orio</code> / <code>oriopw</code></li>
+    </ol>
+    <p>Shared defaults live in <code>simulation/configs/mqtt/broker.yaml</code>:</p>
+    <pre><code>host: localhost
+port: 1883
+username: orio
+password: oriopw</code></pre>
+    <p>
+      Each robot YAML can override the <code>mqtt:</code> block; <code>mock_mqtt_common.merge_mqtt_config()</code>
+      merges robot config on top of <code>broker.yaml</code>.
+    </p>
+    <p class="warn">
+      If port 1883 is down, medication/portering Flashbots and adapters will not register. Food MiRs still work (HTTP only).
+    </p>
+
+    <h3>9.2 Flashbot MQTT — one prefix per robot</h3>
+    <p>
+      Each Flashbot has its own topic tree so seven robots do not crosstalk. The prefix is set in
+      <strong>two places that must match</strong>:
+    </p>
+    <ul>
+      <li>Robot YAML, e.g. <code>configs/robots/medi_1.yaml</code> → <code>mqtt.topic_prefix</code></li>
+      <li>Fleet YAML, e.g. <code>configs/fleet/flashbot_medication_sim_config.yaml</code> → <code>robots.medi_1.mqtt_topic_prefix</code></li>
+    </ul>
+    <p>Example prefix for medication bot 1:</p>
+    <pre><code>cgh/sim/medication/medi_1/robot</code></pre>
+
+    <h4>Topic contract (adapter ↔ mock)</h4>
+    <p>
+      Production code: <code>PuduRmfUtils</code> in <code>fleet_adapter_flashbot_full_control</code>.
+      Simulation mock: <code>mock_flashbot_mqtt.py</code>. They implement the same names under the prefix.
+    </p>
+    <table>
+      <thead><tr><th>Topic (suffix)</th><th>Publisher</th><th>Subscriber</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>…/robotStatus</code></td>
+          <td>Mock robot</td>
+          <td>Fleet adapter</td>
+          <td>JSON pose + battery: <code>{"pose":{"x","y","angle"},"battery":96}</code></td>
+        </tr>
+        <tr>
+          <td><code>…/navigationStatus</code></td>
+          <td>Mock robot</td>
+          <td>Fleet adapter</td>
+          <td>Waypoint name + status: <code>navStatus</code> is <code>Idle</code>, <code>Navigating</code>, <code>Arrive</code>, …</td>
+        </tr>
+        <tr>
+          <td><code>…/doorStatus</code></td>
+          <td>Mock robot</td>
+          <td>Fleet adapter</td>
+          <td>Simulates compartment door on the bot (not building ROMI doors)</td>
+        </tr>
+        <tr>
+          <td><code>…/rmf/goto</code></td>
+          <td>Fleet adapter</td>
+          <td>Mock robot</td>
+          <td>Command: <code>{"location":"Medi_Pickup_1"}</code> — mock follows nav graph lanes</td>
+        </tr>
+        <tr>
+          <td><code>…/stop</code></td>
+          <td>Fleet adapter</td>
+          <td>Mock robot</td>
+          <td>Cancel current motion</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Credentials for the adapter come from <code>flashbot_medication_sim.env</code> / <code>flashbot_portering_sim.env</code>
+      (<code>MQTT_BROKER_IP</code>, <code>MQTT_UNAME</code>, <code>MQTT_PASSWD</code>). The mock uses
+      <code>broker.yaml</code> (same user/password).
+    </p>
+
+    <div class="diagram">  RMF task dispatcher (ROS)
+            |
+            v
+  fleet_adapter_flashbot_full_control  (ROS node, graph 6 or 7)
+            |
+            |  MQTT publish  rmf/goto  {"location": "waypoint_name"}
+            v
+  mock_flashbot_mqtt.py  (one process per medi_N / port_N)
+            |
+            |  reads nav_graph + waypoints.yaml, moves along lanes
+            |  MQTT publish  robotStatus / navigationStatus  (~1 Hz)
+            v
+  fleet_adapter  (updates RMF robot state)
+            |
+            |  WebSocket  ws://localhost:8000/_internal
+            v
+  api-server  -->  dashboard (:3000)</div>
+
+    <h4>How the mock decides where to drive</h4>
+    <ol>
+      <li>Adapter sends a <strong>waypoint name</strong> (must exist on that fleet’s nav graph).</li>
+      <li>Mock loads <code>nav_graph_path</code> from robot YAML and applies <code>reference_coordinates</code> from fleet YAML (RMF ↔ robot frame).</li>
+      <li>It runs shortest-path over graph <strong>lanes</strong> (not a straight line in free space).</li>
+      <li>Fallback: named entries in <code>configs/robots/waypoints.yaml</code> for direct x/y.</li>
+      <li>On arrival it publishes <code>navStatus: Arrive</code> and briefly toggles <code>doorStatus</code> (compartment open/close).</li>
+    </ol>
+
+    <h4>Medication vs portering prefixes</h4>
+    <table>
+      <thead><tr><th>Role</th><th>Robots</th><th>Typical prefix pattern</th><th>Nav graph</th></tr></thead>
+      <tbody>
+        <tr><td>medication</td><td><code>medi_1</code>–<code>medi_3</code></td><td><code>cgh/sim/medication/&lt;name&gt;/robot</code></td><td><code>nav_graphs/6.yaml</code></td></tr>
+        <tr><td>portering</td><td><code>port_1</code>–<code>port_4</code></td><td><code>cgh/sim/portering/&lt;name&gt;/robot</code></td><td><code>nav_graphs/7.yaml</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>9.3 ROMI building doors — separate MQTT namespace</h3>
+    <p>
+      Physical CGH doors use ORIO-style MQTT topics configured in
+      <code>simulation/configs/door_adapters/mc_door_sim.yaml</code>. Each door has a pair:
+    </p>
+    <ul>
+      <li><strong>Request:</strong> <code>cgh/&lt;door_id&gt;/door_request_topic</code> — adapter publishes open/close</li>
+      <li><strong>Response:</strong> <code>cgh/&lt;door_id&gt;/door_response_topic</code> — PLC (or mock) publishes state reads</li>
+    </ul>
+    <p>ED basement sim doors use the same pattern, e.g.:</p>
+    <pre><code>cgh/ED-Sim_Door1/door_request_topic
+cgh/ED-Sim_Door1/door_response_topic
+… through ED-Sim_Door6</code></pre>
+    <p>Message shapes (production <code>DoorClientAPI</code>):</p>
+    <pre><code># Adapter → door hardware (open)
+{"id": "ED-Sim_Door1", "request": "open"}
+
+# Hardware → adapter (state read)
+{"id": "ED-Sim_Door1", "response": "read", "data": true}   # true = open</code></pre>
+
+    <div class="diagram">  RMF door_supervisor (ROS)
+            |
+            |  ROS  adapter_door_requests
+            v
+  cgh_door_adapter
+            |
+            +--[sim default: mock: True]---> auto-approve on ROS /door_states (no MQTT)
+            |
+            +--[production / full MQTT test]---> MQTT door_request_topic
+                        |
+                        v
+                 mock_door_mqtt.py  (simulates PLC responses on door_response_topic)</div>
+
+    <p>
+      <strong>Important for MB-B1 today:</strong> <code>mc_door_sim.yaml</code> sets <code>door_adapter.mock: True</code>.
+      In that mode the adapter never connects to MQTT for doors — it immediately publishes the requested
+      door mode on ROS <code>/door_states</code>. That is why the dashboard can show doors open/closed even
+      when <code>mock_door_mqtt.py</code> is not running. For a full MQTT door loop test, set
+      <code>mock: False</code> and run <code>mock_door_mqtt.py</code> against <code>configs/doors/mc_doors.yaml</code>.
+    </p>
+    <p>
+      RMF still needs <code>door_name:</code> on nav-graph lanes for robots to <em>wait</em> at doors; MQTT/ROS
+      state alone does not block paths. See <a href="#doors-fix">section 13.3</a>.
+    </p>
+
+    <h3>9.4 MiR food robots — HTTP, not MQTT</h3>
+    <p>
+      <code>ed_food_1</code> and <code>ed_food_2</code> use <code>mock_mir_robot.py</code> (FastAPI MiR REST API on
+      <code>22015</code> / <code>22016</code>). The ED food fleet adapter polls HTTP; it does not use the Flashbot
+      MQTT topics. Only the shared RMF core, api-server, and (optionally) door/lift infrastructure overlap.
+    </p>
+
+    <h3>9.5 End-to-end: one ED delivery task across MQTT and ROS</h3>
+    <p>Typical medication delivery with <code>--fleet mb-b1</code>:</p>
+    <ol>
+      <li><strong>Dashboard</strong> → HTTP → <strong>api-server</strong> creates a task.</li>
+      <li><strong>rmf_task_dispatcher</strong> (ROS) assigns phases to the medication fleet.</li>
+      <li><strong>fleet_adapter_flashbot_full_control</strong> plans a path on graph 6 and MQTT-publishes <code>rmf/goto</code> for each leg.</li>
+      <li><strong>mock_flashbot_mqtt</strong> moves the robot and MQTT-publishes <code>navigationStatus</code> until <code>Arrive</code>.</li>
+      <li>At pickup/dropoff waypoints, <code>../../mock_handlers.py</code> (ROS ingestor/dispenser) simulates the station — not MQTT.</li>
+      <li>If the route crosses a ROMI door with graph binding, <strong>door_supervisor</strong> → <strong>cgh_door_adapter</strong> → ROS or MQTT door state.</li>
+      <li>Adapter pushes fleet state to api-server via <code>ws://localhost:8000/_internal</code>; dashboard updates.</li>
+    </ol>
+
+    <h3>9.6 What <code>start_cgh_sim.sh</code> wires for MQTT (mb-b1)</h3>
+    <table>
+      <thead><tr><th>Step</th><th>Process</th><th>MQTT?</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>ensure_mqtt_broker</code></td><td>Starts / verifies :1883</td></tr>
+        <tr><td>2</td><td><code>mock_door_mqtt.py</code> (via <code>start_mc_doors</code>)</td><td>Subscribes/publishes per-door ROMI topics (PLC sim)</td></tr>
+        <tr><td>3</td><td><code>cgh_door_adapter</code></td><td>Usually <em>skipped</em> for door MQTT when <code>mock: True</code></td></tr>
+        <tr><td>4</td><td>7× <code>mock_flashbot_mqtt.py</code></td><td>Yes — required</td></tr>
+        <tr><td>5</td><td>medication + portering fleet adapters</td><td>Yes — subscribe/publish Flashbot topics</td></tr>
+        <tr><td>6</td><td>2× <code>mock_mir_robot.py</code> + ed_food adapter</td><td>No — HTTP only</td></tr>
+      </tbody>
+    </table>
+
+    <h3>9.7 MQTT troubleshooting</h3>
+    <table>
+      <thead><tr><th>Symptom</th><th>Likely cause</th><th>What to check</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Flashbot missing on dashboard</td>
+          <td>Broker down or topic prefix mismatch</td>
+          <td><code>nc -z 127.0.0.1 1883</code>; compare prefix in robot YAML vs fleet YAML; <code>tail simulation/logs/medication_fleet_adapter.log</code></td>
+        </tr>
+        <tr>
+          <td>Robot never moves after task</td>
+          <td>goto waypoint unknown to mock</td>
+          <td>Mock log: “unknown waypoint”; verify name exists on nav graph 6/7</td>
+        </tr>
+        <tr>
+          <td>Adapter exits immediately</td>
+          <td>MQTT auth / connection</td>
+          <td><code>flashbot_*_sim.env</code> must match <code>broker.yaml</code> credentials</td>
+        </tr>
+        <tr>
+          <td>Doors OFFLINE on dashboard</td>
+          <td>ROS path, not Flashbot MQTT</td>
+          <td><code>mock: True</code> uses ROS only; check <code>mc_door_adapter</code> log</td>
+        </tr>
+        <tr>
+          <td>Task stuck at pickup</td>
+          <td>Handlers, not MQTT</td>
+          <td><code>mock_handlers</code> running; GUIDs in <code>MB_B1_HANDLER_GUIDS</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>9.8 Key files (MQTT-related)</h3>
+    <p>All paths prefixed with <code>SNW-CGH/</code> unless noted.</p>
+    <table>
+      <thead><tr><th>Path</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>SNW-CGH/simulation/configs/mqtt/broker.yaml</code></td><td>Shared broker host, port, credentials</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/robots/medi_*.yaml</code>, <code>port_*.yaml</code></td><td>Per-bot MQTT prefix + nav graph path</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/flashbot_*_sim_config.yaml</code></td><td>Adapter-side <code>mqtt_topic_prefix</code> per robot</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/flashbot_*_sim.env</code></td><td>Adapter MQTT broker env vars</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_robots/mock_mqtt_common.py</code></td><td>Shared paho client helpers</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_robots/mock_flashbot_mqtt.py</code></td><td>Pudu-style robot MQTT mock</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_doors/mock_door_mqtt.py</code></td><td>ROMI door PLC mock</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/door_adapters/mc_door_sim.yaml</code></td><td>Per-door MQTT topic map + <code>mock:</code> flag</td></tr>
+        <tr><td><code>SNW-CGH/cgh_adapters/fleet_adapter_flashbot_full_control/…/PuduRmfUtils.py</code></td><td>Production Flashbot MQTT client</td></tr>
+        <tr><td><code>SNW-CGH/cgh_adapters/cgh_door_adapter/cgh_door_adapter/DoorClientAPI.py</code></td><td>Production door MQTT client</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Structured overview (adapters, HTTP vs MQTT, FAQs): <a href="#architecture">section 14</a>.
+      Paths: <a href="#paths">section 13.5</a>.</p>
+
     <!-- HOW IT WORKS -->
-    <h2 id="how-it-works">9. How the sim stack works (plain English)</h2>
+    <h2 id="how-it-works">10. How the sim stack works (plain English)</h2>
     <p>
       Think of it in layers. At the bottom are <strong>fake robots and fake doors</strong> (Python
       scripts pretending to be real hardware). Above that are <strong>adapters</strong> (production
@@ -599,9 +937,15 @@ ros2 topic echo /fleet_states --once</code></pre>
                           +-----------+-----------+
                           |                       |
                      Mock MiRs (HTTP)        Mock Flashbots (MQTT)
-                     ports 22001-22016       via mosquitto :1883
+                     ports 22001-22016       per-robot prefix on :1883
                           |                       |
-                     mock_mir_robot.py       mock_flashbot_mqtt.py</div>
+                     mock_mir_robot.py       mock_flashbot_mqtt.py
+                          |                       |
+                     (no broker)            mosquitto :1883
+                                                |
+                     ROMI doors (optional MQTT)  cgh/&lt;door&gt;/door_*_topic
+                          mock_door_mqtt.py ----+</div>
+    <p>Full MQTT topic layout and message formats: <a href="#mqtt">section 9</a>.</p>
 
     <h3>What is real vs fake?</h3>
     <table>
@@ -610,19 +954,19 @@ ros2 topic echo /fleet_states --once</code></pre>
         <tr><td>RMF schedule, task dispatcher, door/lift supervisors</td><td><code>mock_mir_robot.py</code>, <code>mock_flashbot_mqtt.py</code></td></tr>
         <tr><td><code>cgh_mc_fleet_adapter_mir</code>, <code>fleet_adapter_flashbot_full_control</code></td><td><code>mock_door_mqtt.py</code>, <code>mock_lift_plc.py</code></td></tr>
         <tr><td><code>cgh_door_adapter</code>, <code>cgh_lift_adapter</code></td><td><code>mock_swisslog_publisher.py</code></td></tr>
-        <tr><td>api-server, dashboard</td><td><code>mock_handlers.py</code> (fake pickup/dropoff stations)</td></tr>
+        <tr><td>api-server, dashboard</td><td><code>../../mock_handlers.py</code> (fake pickup/dropoff stations)</td></tr>
       </tbody>
     </table>
 
     <!-- START SIM EXPLAINED -->
-    <h2 id="start-sim-explained">10. What <code>start_cgh_sim.sh</code> actually does</h2>
+    <h2 id="start-sim-explained">11. What <code>start_cgh_sim.sh</code> actually does</h2>
     <p>
       You do not need to read this section to run the sim. It is here so you know what happens when
       you run <code>./start_cgh_sim.sh start</code> (full sim) or
       <code>./start_cgh_sim.sh start --fleet mb-b1</code> (ED basement only).
     </p>
 
-    <h3>10.1 It sets two environment variables for every process</h3>
+    <h3>11.1 It sets two environment variables for every process</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77</code></pre>
     <ul>
@@ -630,7 +974,7 @@ export ROS_DOMAIN_ID=77</code></pre>
       <li><strong>Domain 77</strong> — keeps your sim separate from other robots/simulations on the network.</li>
     </ul>
 
-    <h3>10.2 Default start (<code>all</code>) — startup order</h3>
+    <h3>11.2 Default start (<code>all</code>) — startup order</h3>
     <ol>
       <li>MQTT broker check</li>
       <li>Mock robots: LINDI, STERI, OT MiRs; Swisslog mock; ED food MiRs; medication + portering Flashbots</li>
@@ -642,7 +986,7 @@ export ROS_DOMAIN_ID=77</code></pre>
       <li>Mock handlers (food + medication pickup/dropoff GUIDs) + dashboard (:3000)</li>
     </ol>
 
-    <h3>10.3 <code>--fleet mb-b1</code> — startup order (subset)</h3>
+    <h3>11.3 <code>--fleet mb-b1</code> — startup order (subset)</h3>
     <ol>
       <li>MQTT broker check (Flashbots and doors need port 1883)</li>
       <li>Mock doors (<code>mock_door_mqtt.py</code> — includes ED-Sim doors 1–6)</li>
@@ -657,44 +1001,44 @@ export ROS_DOMAIN_ID=77</code></pre>
       <li>Mock handlers (simulates pickup/dropoff stations for food and medication tasks)</li>
     </ol>
 
-    <h3>10.4 It saves logs and process IDs</h3>
+    <h3>11.4 It saves logs and process IDs</h3>
     <ul>
       <li>Logs: <code>/home/jawad/cgh_ws/simulation/logs/*.log</code></li>
       <li>PID files: <code>/home/jawad/cgh_ws/simulation/logs/pids/*.pid</code></li>
     </ul>
 
-    <h3>10.5 When you stop, it kills everything and sweeps stragglers</h3>
+    <h3>11.5 When you stop, it kills everything and sweeps stragglers</h3>
     <p>
       <code>./start_cgh_sim.sh stop</code> stops each component, then hunts down any leftover processes
       (orphaned ROS nodes, zombie mocks, etc.) so the next start is clean.
     </p>
 
     <!-- MANUAL -->
-    <h2 id="manual">11. Manual start (many terminals)</h2>
+    <h2 id="manual">12. Manual start (many terminals)</h2>
     <p>
       <strong>Use the script instead.</strong> Only do this if you are debugging one specific
       component and need it in the foreground. Every terminal needs the same environment first.
     </p>
 
-    <h3>11.1 Paste this into every terminal before anything else</h3>
+    <h3>12.1 Paste this into every terminal before anything else</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 source /opt/ros/humble/setup.bash
 source /home/jawad/cgh_ws/install/setup.bash
 cd /home/jawad/cgh_ws/simulation</code></pre>
 
-    <h3>11.2 Terminal 1 — MQTT broker</h3>
+    <h3>12.2 Terminal 1 — MQTT broker</h3>
     <pre><code>sudo systemctl start mosquitto
 nc -z 127.0.0.1 1883 && echo "MQTT OK"</code></pre>
 
-    <h3>11.3 Terminal 2 — Mock doors</h3>
+    <h3>12.3 Terminal 2 — Mock doors</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 cd /home/jawad/cgh_ws/simulation
 python3 -u /home/jawad/cgh_ws/simulation/mock_doors/mock_door_mqtt.py \
   --config /home/jawad/cgh_ws/simulation/configs/doors/mc_doors.yaml</code></pre>
 
-    <h3>11.4 Terminal 3 — RMF core (all 7 nodes in one terminal)</h3>
+    <h3>12.4 Terminal 3 — RMF core (all 7 nodes in one terminal)</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 source /opt/ros/humble/setup.bash
@@ -710,14 +1054,14 @@ ros2 run rmf_fleet_adapter lift_supervisor &
 ros2 run rmf_task_ros2 rmf_task_dispatcher &
 wait</code></pre>
 
-    <h3>11.5 Terminal 4 — Trajectory server</h3>
+    <h3>12.5 Terminal 4 — Trajectory server</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 source /opt/ros/humble/setup.bash
 source /home/jawad/cgh_ws/install/setup.bash
 ros2 launch rmf_visualization visualization.launch.xml headless:=true map_name:=CSSD_MC-B1</code></pre>
 
-    <h3>11.6 Terminal 5 — API server</h3>
+    <h3>12.6 Terminal 5 — API server</h3>
     <pre><code>sqlite3 /home/jawad/cgh_ws/src/rmf-web/packages/api-server/run/db.sqlite3 "DELETE FROM fleetstate; DELETE FROM buildingmap;"
 cd /home/jawad/cgh_ws/src/rmf-web/packages/api-server
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
@@ -727,14 +1071,14 @@ source /home/jawad/cgh_ws/install/setup.bash
 PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 RMF_API_SERVER_CONFIG=sqlite_local_config.py \
   /home/jawad/cgh_ws/src/rmf-web/.venv/bin/python3 -m api_server</code></pre>
 
-    <h3>11.7 Terminal 6 — Dashboard</h3>
+    <h3>12.7 Terminal 6 — Dashboard</h3>
     <pre><code>cd /home/jawad/cgh_ws/src/rmf-web/packages/dashboard
 NODE_OPTIONS=--openssl-legacy-provider DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true \
   GENERATE_SOURCEMAP=false BROWSER=none \
   /home/jawad/.nvm/versions/node/v22.22.2/bin/node \
   ./node_modules/react-scripts/bin/react-scripts.js start</code></pre>
 
-    <h3>11.8 Terminal 7 — Door adapter</h3>
+    <h3>12.8 Terminal 7 — Door adapter</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 source /opt/ros/humble/setup.bash
@@ -742,17 +1086,17 @@ source /home/jawad/cgh_ws/install/setup.bash
 ros2 run cgh_door_adapter cgh_door_adapter \
   -c /home/jawad/cgh_ws/simulation/configs/door_adapters/mc_door_sim.yaml</code></pre>
 
-    <h3>11.9 Terminal 8 — ED food MiR mocks</h3>
+    <h3>12.9 Terminal 8 — ED food MiR mocks</h3>
     <pre><code>cd /home/jawad/cgh_ws/simulation
 python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_mir_robot.py \
-  --name mir010 --port 22015 \
-  --config /home/jawad/cgh_ws/simulation/configs/robots/mir010.yaml &
+  --name ed_food_1 --port 22015 \
+  --config /home/jawad/cgh_ws/simulation/configs/robots/ed_food_1.yaml &
 python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_mir_robot.py \
-  --name mir011 --port 22016 \
-  --config /home/jawad/cgh_ws/simulation/configs/robots/mir011.yaml &
+  --name ed_food_2 --port 22016 \
+  --config /home/jawad/cgh_ws/simulation/configs/robots/ed_food_2.yaml &
 wait</code></pre>
 
-    <h3>11.10 Terminal 9 — ED food fleet adapter</h3>
+    <h3>12.10 Terminal 9 — ED food fleet adapter</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 source /opt/ros/humble/setup.bash
@@ -764,18 +1108,18 @@ ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
   -r /home/jawad/cgh_ws/src/SNW-CGH/cgh_adapters/missions/rmf_missions.json \
   --ros-args -p server_uri:=ws://localhost:8000/_internal</code></pre>
 
-    <h3>11.11 Terminal 10 — Flashbot mocks (all 7 robots)</h3>
+    <h3>12.11 Terminal 10 — Flashbot mocks (all 7 robots)</h3>
     <pre><code>cd /home/jawad/cgh_ws/simulation
-python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot01.yaml &
-python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot02.yaml &
-python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot03.yaml &
-python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot04.yaml &
-python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot05.yaml &
-python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot06.yaml &
-python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/flashbot07.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/medi_1.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/medi_2.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/medi_3.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/port_1.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/port_2.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/port_3.yaml &
+python3 -u /home/jawad/cgh_ws/simulation/mock_robots/mock_flashbot_mqtt.py --config /home/jawad/cgh_ws/simulation/configs/robots/port_4.yaml &
 wait</code></pre>
 
-    <h3>11.12 Terminal 11 — Medication fleet adapter</h3>
+    <h3>12.12 Terminal 11 — Medication fleet adapter</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 source /opt/ros/humble/setup.bash
@@ -787,7 +1131,7 @@ ros2 run fleet_adapter_flashbot_full_control fleet_adapter \
   -e /home/jawad/cgh_ws/simulation/configs/fleet/flashbot_medication_sim.env \
   --server_uri ws://localhost:8000/_internal</code></pre>
 
-    <h3>11.13 Terminal 12 — Portering fleet adapter</h3>
+    <h3>12.13 Terminal 12 — Portering fleet adapter</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 source /opt/ros/humble/setup.bash
@@ -799,7 +1143,7 @@ ros2 run fleet_adapter_flashbot_full_control fleet_adapter \
   -e /home/jawad/cgh_ws/simulation/configs/fleet/flashbot_portering_sim.env \
   --server_uri ws://localhost:8000/_internal</code></pre>
 
-    <h3>11.14 Terminal 13 — Mock pickup/dropoff handlers</h3>
+    <h3>12.14 Terminal 13 — Mock pickup/dropoff handlers</h3>
     <pre><code>export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=77
 source /opt/ros/humble/setup.bash
@@ -809,9 +1153,9 @@ MOCK_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dro
   python3 /home/jawad/cgh_ws/mock_handlers.py</code></pre>
 
     <!-- REFERENCE -->
-    <h2 id="reference">12. Reference</h2>
+    <h2 id="reference">13. Reference</h2>
 
-    <h3>12.1 Ports</h3>
+    <h3>13.1 Ports</h3>
     <table>
       <thead><tr><th>What</th><th>Port</th></tr></thead>
       <tbody>
@@ -823,25 +1167,25 @@ MOCK_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dro
         <tr><td><code>mir001</code>–<code>mir003</code></td><td>22001–22003</td></tr>
         <tr><td><code>LINDI-1</code>, <code>LINDI-2</code></td><td>22004–22005</td></tr>
         <tr><td><code>STERI-1</code>–<code>STERI-4</code></td><td>22006–22009</td></tr>
-        <tr><td><code>mir010</code>, <code>mir011</code></td><td>22015–22016</td></tr>
+        <tr><td><code>ed_food_1</code>, <code>ed_food_2</code></td><td>22015–22016</td></tr>
       </tbody>
     </table>
 
-    <h3>12.2 Navigation graphs</h3>
+    <h3>13.2 Navigation graphs</h3>
     <table>
       <thead><tr><th>Graph file</th><th>Fleet</th><th>Robots</th></tr></thead>
       <tbody>
-        <tr><td><code>nav_graphs/5.yaml</code></td><td>ED food</td><td><code>mir010</code>, <code>mir011</code></td></tr>
-        <tr><td><code>nav_graphs/6.yaml</code></td><td>Medication</td><td><code>flashbot01</code>–<code>03</code></td></tr>
-        <tr><td><code>nav_graphs/7.yaml</code></td><td>Portering</td><td><code>flashbot04</code>–<code>07</code></td></tr>
+        <tr><td><code>nav_graphs/5.yaml</code></td><td>ED food</td><td><code>ed_food_1</code>, <code>ed_food_2</code></td></tr>
+        <tr><td><code>nav_graphs/6.yaml</code></td><td>Medication</td><td><code>medi_1</code>–<code>03</code></td></tr>
+        <tr><td><code>nav_graphs/7.yaml</code></td><td>Portering</td><td><code>port_1</code>–<code>07</code></td></tr>
         <tr><td><code>nav_graphs/0.yaml</code></td><td>OT</td><td><code>mir001</code>–<code>03</code></td></tr>
         <tr><td><code>nav_graphs/1.yaml</code></td><td>MC Linen</td><td><code>LINDI-1</code>, <code>LINDI-2</code></td></tr>
         <tr><td><code>nav_graphs/2.yaml</code></td><td>MC CSSD</td><td><code>STERI-1</code>–<code>4</code></td></tr>
       </tbody>
     </table>
-    <p>Full path prefix: <code>/home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/</code></p>
+    <p>Installed nav graphs (from <code>SNW-CGH/</code>): <code>../../install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/</code></p>
 
-    <h3 id="doors-fix">12.3 ED-Sim doors — why robots drive through closed doors</h3>
+    <h3 id="doors-fix">13.3 ED-Sim doors — why robots drive through closed doors</h3>
     <p>Doors work on the dashboard (red/green) but only <strong>block robot paths</strong> if the nav graph links them to lanes.</p>
     <p class="label-copy">Check (should print matching lines — if nothing prints, doors won't block robots):</p>
     <pre><code>rg "door_name: ED-Sim_Door" /home/jawad/cgh_ws/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/*.yaml</code></pre>
@@ -850,20 +1194,168 @@ MOCK_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dro
 source /opt/ros/humble/setup.bash
 colcon build --packages-select cgh_maps --symlink-install</code></pre>
 
-    <h3>12.4 Important files</h3>
+    <h3>13.4 Important files</h3>
+    <p>Full path listing by role: <a href="#paths">section 13.5</a>. Absolute workspace root on this machine: <code>/home/jawad/cgh_ws</code>.</p>
+
+    <h3 id="paths">13.5 Component paths (from <code>SNW-CGH/</code>)</h3>
+    <p>
+      Paths below are relative to the <strong>SNW-CGH package root</strong>
+      (<code>/home/jawad/cgh_ws/src/SNW-CGH</code> in a default colcon layout).
+      A few runtime dependencies live <strong>outside</strong> this package (noted explicitly).
+    </p>
+
+    <h4>Orchestrator and logs</h4>
     <table>
-      <thead><tr><th>File</th><th>What it does</th></tr></thead>
+      <thead><tr><th>Path</th><th>Role</th></tr></thead>
       <tbody>
-        <tr><td><code>simulation/start_cgh_sim.sh</code></td><td>Starts and stops everything</td></tr>
-        <tr><td><code>simulation/configs/robots/*.yaml</code></td><td>Where each robot spawns</td></tr>
-        <tr><td><code>simulation/configs/fleet/*_sim_config.yaml</code></td><td>Fleet adapter settings</td></tr>
-        <tr><td><code>simulation/configs/doors/mc_doors.yaml</code></td><td>Which doors the mock simulates</td></tr>
-        <tr><td><code>simulation/logs/</code></td><td>Error logs — read these when things break</td></tr>
-        <tr><td><code>src/SNW-CGH/cgh_maps/maps/cgh/cgh_deploy.building.yaml</code></td><td>The map (edit in Traffic Editor)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/start_cgh_sim.sh</code></td><td>Start / stop / status / restart all sim processes</td></tr>
+        <tr><td><code>SNW-CGH/simulation/sim_start_commands.txt</code></td><td>Quick command examples</td></tr>
+        <tr><td><code>SNW-CGH/simulation/logs/</code></td><td>Runtime logs (<code>*.log</code>)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/logs/pids/</code></td><td>PID files for each launched component</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mqtt-server/mqt55/</code></td><td>Optional Docker/native MQTT broker config</td></tr>
       </tbody>
     </table>
 
-    <h3>12.5 Dependencies</h3>
+    <h4>Simulation mocks (hardware substitutes)</h4>
+    <table>
+      <thead><tr><th>Path</th><th>Protocol</th><th>Replaces</th></tr></thead>
+      <tbody>
+        <tr><td><code>SNW-CGH/simulation/mock_robots/mock_mir_robot.py</code></td><td>HTTP (FastAPI)</td><td>MiR REST API (LINDI, STERI, OT, ed_food_1/ed_food_2)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_robots/mock_flashbot_mqtt.py</code></td><td>MQTT</td><td>Pudu Flashbot (medi_1–medi_3, port_1–port_4)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_robots/mock_mqtt_common.py</code></td><td>—</td><td>Shared paho helpers for Flashbot mocks</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_robots/mock_mir_mqtt.py</code></td><td>MQTT (optional)</td><td>Alternate MiR mock; ED food uses HTTP mock instead</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_doors/mock_door_mqtt.py</code></td><td>MQTT</td><td>ROMI door PLC (<code>cgh/&lt;door&gt;/door_*_topic</code>)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_lifts/mock_lift_plc.py</code></td><td>MQTT</td><td>ORIO lift PLC</td></tr>
+        <tr><td><code>SNW-CGH/simulation/mock_swisslog/mock_swisslog_publisher.py</code></td><td>MQTT</td><td>Swisslog read-only AGV state</td></tr>
+        <tr><td><code>../../mock_handlers.py</code></td><td>ROS (workspace root)</td><td>Pickup/dispenser ingestor stations for delivery tasks</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">
+      <code>mock_handlers.py</code> is at the <strong>colcon workspace root</strong> (<code>cgh_ws/mock_handlers.py</code>),
+      not inside <code>SNW-CGH/</code>. <code>start_cgh_sim.sh</code> invokes it via <code>WORKSPACE_ROOT/mock_handlers.py</code>.
+    </p>
+
+    <h4>Simulation configs (per robot / fleet / door)</h4>
+    <table>
+      <thead><tr><th>Path</th><th>Used by</th></tr></thead>
+      <tbody>
+        <tr><td><code>SNW-CGH/simulation/configs/mqtt/broker.yaml</code></td><td>All MQTT mocks (host, port, <code>orio</code>/<code>oriopw</code>)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/robots/*.yaml</code></td><td>Per-robot mock spawn pose, port, or MQTT prefix</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/robots/waypoints.yaml</code></td><td>Flashbot named waypoint → x/y lookup</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/mir_ed_food_sim_config.yaml</code></td><td>ED food MiR fleet adapter</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/flashbot_medication_sim_config.yaml</code></td><td>Medication Flashbot fleet adapter</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/flashbot_medication_sim.env</code></td><td>MQTT env for medication adapter</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/flashbot_portering_sim_config.yaml</code></td><td>Portering Flashbot fleet adapter</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/flashbot_portering_sim.env</code></td><td>MQTT env for portering adapter</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/mir_mc_linen_sim_config.yaml</code></td><td>MC linen MiR fleet adapter</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/mir_mc_cssd_sim_config.yaml</code></td><td>MC CSSD MiR fleet adapter</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fleet/ot_mir_sim_config.yaml</code></td><td>OT MiR fleet adapter</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/doors/mc_doors.yaml</code></td><td>MC + ED-Sim door list for door mock</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/doors/ot_doors.yaml</code></td><td>OT door list</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/doors/all_doors.yaml</code></td><td>Combined door list (<code>--fleet all</code>)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/door_adapters/mc_door_sim.yaml</code></td><td><code>cgh_door_adapter</code> (MB-B1 / mc fleets)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/door_adapters/ot_door_sim.yaml</code></td><td><code>cgh_door_adapter</code> (OT)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/door_adapters/all_door_sim.yaml</code></td><td><code>cgh_door_adapter</code> (full sim)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/lifts/mc_lift_lf002.yaml</code></td><td>MC lift mock</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/lifts/ot_lift_lf001.yaml</code></td><td>OT lift mock</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/lift_adapters/mc_lift_sim.yaml</code></td><td><code>cgh_lift_adapter</code> (MC)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/lift_adapters/ot_lift_sim.yaml</code></td><td><code>cgh_lift_adapter</code> (OT)</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/swisslog/mock_swisslog.yaml</code></td><td>Swisslog MQTT mock config</td></tr>
+        <tr><td><code>SNW-CGH/simulation/configs/fastdds_large_msg.xml</code></td><td>FastDDS profile (reference; sim uses CycloneDDS)</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Production fleet adapters (ROS packages under <code>SNW-CGH/cgh_adapters/</code>)</h4>
+    <table>
+      <thead><tr><th>ROS package path</th><th>Executable (<code>ros2 run …</code>)</th><th>Sim fleet(s)</th><th>Talks to mock via</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>SNW-CGH/cgh_adapters/cgh_mc_fleet_adapter_mir/</code><br>
+              <code>…/cgh_mc_fleet_adapter_mir.py</code> (entry)</td>
+          <td><code>cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir</code></td>
+          <td>mc-linen, mc-cssd, ed-food</td>
+          <td>HTTP → <code>mock_mir_robot.py</code></td>
+        </tr>
+        <tr>
+          <td><code>SNW-CGH/cgh_adapters/cgh_fleet_adapter_mir/</code><br>
+              <code>…/cgh_fleet_adapter_mir.py</code></td>
+          <td><code>cgh_fleet_adapter_mir cgh_fleet_adapter_mir</code></td>
+          <td>ot</td>
+          <td>HTTP → <code>mock_mir_robot.py</code></td>
+        </tr>
+        <tr>
+          <td><code>SNW-CGH/cgh_adapters/fleet_adapter_flashbot_full_control/</code><br>
+              <code>…/fleet_adapter.py</code>, <code>…/PuduRmfUtils.py</code></td>
+          <td><code>fleet_adapter_flashbot_full_control fleet_adapter</code></td>
+          <td>medication, portering</td>
+          <td>MQTT → <code>mock_flashbot_mqtt.py</code></td>
+        </tr>
+        <tr>
+          <td><code>SNW-CGH/cgh_adapters/cgh_mc_fleet_adapter_mir/…/read_only_fleet_driver.py</code><br>
+              <code>…/read_only_publisher.py</code></td>
+          <td><code>cgh_mc_fleet_adapter_mir read_only_fleet_driver</code> + read-only <code>rmf_fleet_adapter</code></td>
+          <td>swisslog</td>
+          <td>MQTT → <code>mock_swisslog_publisher.py</code></td>
+        </tr>
+        <tr>
+          <td><code>SNW-CGH/cgh_adapters/cgh_mc_fleet_adapter_mir/…/lane_closure.py</code></td>
+          <td><code>cgh_mc_fleet_adapter_mir lane_closure</code></td>
+          <td>mc-linen, mc-cssd, ot</td>
+          <td>ROS only (monitors <code>/fleet_states</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Door and lift adapters</h4>
+    <table>
+      <thead><tr><th>ROS package path</th><th>Executable</th><th>Config in sim</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>SNW-CGH/cgh_adapters/cgh_door_adapter/</code><br>
+              <code>…/DoorClientAPI.py</code> (MQTT client), <code>…/cgh_door_adapter.py</code></td>
+          <td><code>cgh_door_adapter cgh_door_adapter</code></td>
+          <td><code>simulation/configs/door_adapters/*_door_sim.yaml</code></td>
+        </tr>
+        <tr>
+          <td><code>SNW-CGH/cgh_adapters/cgh_lift_adapter/cgh_lift_adapter/</code></td>
+          <td><code>cgh_lift_adapter cgh_lift_adapter</code> (MC)<br>
+              <code>cgh_ot_lift_adapter</code> package for OT lift node</td>
+          <td><code>simulation/configs/lift_adapters/*_lift_sim.yaml</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Missions and maps</h4>
+    <table>
+      <thead><tr><th>Path</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>SNW-CGH/cgh_adapters/missions/rmf_missions.json</code></td><td>Mission catalog passed to MiR fleet adapters (<code>-r</code>)</td></tr>
+        <tr><td><code>SNW-CGH/cgh_maps/maps/cgh/cgh_deploy.building.yaml</code></td><td>Traffic Editor building map (source)</td></tr>
+        <tr><td><code>../../install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/5.yaml</code></td><td>ED food nav graph (installed)</td></tr>
+        <tr><td><code>../../install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/6.yaml</code></td><td>Medication nav graph</td></tr>
+        <tr><td><code>../../install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/7.yaml</code></td><td>Portering nav graph</td></tr>
+        <tr><td><code>../../install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/0.yaml</code></td><td>OT nav graph</td></tr>
+        <tr><td><code>../../install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/1.yaml</code></td><td>MC linen nav graph</td></tr>
+        <tr><td><code>../../install/cgh_maps/share/cgh_maps/maps/cgh_deploy/nav_graphs/2.yaml</code></td><td>MC CSSD nav graph</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Install prefix <code>../../install/</code> is relative to <code>SNW-CGH/</code> (i.e. <code>cgh_ws/install/</code> after <code>colcon build</code>).</p>
+
+    <h4>Web stack and SCAS (siblings under <code>cgh_ws/src/</code>, not inside <code>SNW-CGH/</code>)</h4>
+    <table>
+      <thead><tr><th>Path (from workspace <code>src/</code>)</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>rmf-web/packages/api-server/</code></td><td>RMF API :8000, database under <code>run/db.sqlite3</code></td></tr>
+        <tr><td><code>rmf-web/packages/dashboard/</code></td><td>React dashboard :3000</td></tr>
+        <tr><td><code>rmf-web/.venv/bin/python3</code></td><td>Python venv used to run api-server</td></tr>
+        <tr><td><code>smart_cart_api_server/</code></td><td>SCAS on :9090 (<code>--fleet all</code> only)</td></tr>
+      </tbody>
+    </table>
+
+    <h4>RMF core (installed ROS packages, not in <code>SNW-CGH/</code>)</h4>
+    <p>Launched via <code>ros2 run</code> from the workspace install space, e.g. <code>rmf_traffic_ros2 rmf_traffic_schedule</code>, <code>rmf_building_map_tools building_map_server</code>, <code>rmf_fleet_adapter door_supervisor</code>, <code>rmf_task_ros2 rmf_task_dispatcher</code>, <code>rmf_visualization</code> (trajectory :8006).</p>
+
+    <h3>13.6 Dependencies</h3>
     <ul>
       <li>Ubuntu 22.04 + ROS 2 Humble</li>
       <li>mosquitto on port 1883</li>
@@ -884,6 +1376,215 @@ ros2 topic echo /read_only_fleet_states --once</code></pre>
       <pre><code>grep -n "checkpoints *< *2\|len(checkpoints) *< *2" \
   /home/jawad/cgh_ws/src/SNW-CGH/cgh_adapters/cgh_mc_fleet_adapter_mir/cgh_mc_fleet_adapter_mir/read_only_fleet_driver.py</code></pre>
       <p>Expected: no output (that buggy guard should not be present).</p>
+    </details>
+
+    <!-- ARCHITECTURE -->
+    <h2 id="architecture">14. Architecture — fleet adapters, MQTT, HTTP, and how they connect</h2>
+    <p>
+      This section explains <strong>fleet adapters</strong>, <strong>MQTT vs HTTP</strong>, and which
+      components talk to which — in one place. Topic-level MQTT detail is in <a href="#mqtt">section 9</a>;
+      day-to-day commands are in sections <a href="#daily">3</a> and <a href="#cheatsheet">8</a>.
+      File paths: <a href="#paths">section 13.5</a>.
+    </p>
+
+    <div class="card">
+      <strong>At a glance</strong>
+      <p>
+        We run <strong>real RMF and real fleet/door adapters</strong>, but we replace <strong>hardware</strong>
+        with <strong>mocks</strong>. MiR fleets talk <strong>HTTP</strong> like production MiRs; Flashbots talk
+        <strong>MQTT</strong> like production Pudus; building doors can use <strong>MQTT</strong> in production,
+        but our sim often <strong>short-circuits doors on ROS</strong> for speed. The dashboard only sees robots
+        because adapters push state into the <strong>api-server over WebSocket</strong> — not because the
+        dashboard talks to MQTT or MiR HTTP directly.
+      </p>
+    </div>
+
+    <h3>14.1 Stack layers</h3>
+    <div class="diagram">  [4] Dashboard (:3000)  &lt;---HTTP/WS---&gt;  api-server (:8000)
+              |
+              v
+  [3] RMF core + fleet/door/lift adapters  (ROS 2, production code)
+              |
+              +----------+----------+----------+
+              |          |          |          |
+  [2a] HTTP  |   [2b] MQTT :1883   |  [2c] ROS only
+              |          |          |
+              v          v          v
+  [1] mock_mir_robot   mock_flashbot_mqtt   mock_handlers (+ optional mock_door_mqtt)</div>
+    <p>
+      <strong>Brain</strong> = RMF + adapters (layer 3). <strong>Muscles</strong> = mocks (layer 1).
+      <strong>HTTP and MQTT</strong> are different cables to different robot types (layer 2).
+    </p>
+
+    <h3>14.2 What is real vs fake?</h3>
+    <table>
+      <thead><tr><th>Layer</th><th>Real (same as hospital deploy)</th><th>Sim-only</th></tr></thead>
+      <tbody>
+        <tr><td>Scheduling, tasks, map</td><td>RMF core nodes</td><td>—</td></tr>
+        <tr><td>Fleet logic</td><td><code>cgh_mc_fleet_adapter_mir</code>, <code>cgh_fleet_adapter_mir</code>, <code>fleet_adapter_flashbot_full_control</code></td><td>—</td></tr>
+        <tr><td>Door bridge</td><td><code>cgh_door_adapter</code></td><td>—</td></tr>
+        <tr><td>Web UI</td><td>rmf-web api-server + dashboard</td><td>—</td></tr>
+        <tr><td>Robots</td><td>—</td><td><code>mock_mir_robot.py</code>, <code>mock_flashbot_mqtt.py</code></td></tr>
+        <tr><td>Pickup/dropoff stations</td><td>—</td><td><code>../../mock_handlers.py</code> (ROS, workspace root)</td></tr>
+        <tr><td>ROMI door PLC</td><td>—</td><td><code>mock_door_mqtt.py</code> (optional)</td></tr>
+      </tbody>
+    </table>
+    <p>We are <strong>not</strong> simulating RMF. We simulate the <strong>last hop to hardware</strong>.</p>
+
+    <h3>14.3 Fleet adapters — what they are</h3>
+    <p>
+      A <strong>fleet adapter</strong> is a ROS node that:
+    </p>
+    <ol>
+      <li>Registers robots with the RMF traffic schedule (nav graph, footprint, chargers).</li>
+      <li>Receives RMF commands (go here, delivery phases, etc.).</li>
+      <li>Talks to each robot in that vendor’s protocol (HTTP or MQTT).</li>
+      <li>Pushes robot state to the api-server via <code>server_uri</code> → <code>ws://localhost:8000/_internal</code> (dashboard fleet list).</li>
+    </ol>
+    <p>CGH sim runs <strong>one adapter per logical fleet</strong>, not one adapter for the whole hospital:</p>
+    <table>
+      <thead><tr><th>Fleet</th><th>Robots</th><th>Adapter package</th><th>Sim config (<code>SNW-CGH/…</code>)</th><th>Mock</th></tr></thead>
+      <tbody>
+        <tr><td><code>mc-linen</code></td><td>LINDI-1/2</td><td><code>cgh_adapters/cgh_mc_fleet_adapter_mir/</code></td><td><code>simulation/configs/fleet/mir_mc_linen_sim_config.yaml</code></td><td>HTTP :22004–05</td></tr>
+        <tr><td><code>mc-cssd</code></td><td>STERI-1–4</td><td><code>cgh_adapters/cgh_mc_fleet_adapter_mir/</code></td><td><code>simulation/configs/fleet/mir_mc_cssd_sim_config.yaml</code></td><td>HTTP :22006–09</td></tr>
+        <tr><td><code>ot</code></td><td>mir001–003</td><td><code>cgh_adapters/cgh_fleet_adapter_mir/</code></td><td><code>simulation/configs/fleet/ot_mir_sim_config.yaml</code></td><td>HTTP :22001–03</td></tr>
+        <tr><td><code>ed-food</code></td><td>ed_food_1/ed_food_2</td><td><code>cgh_adapters/cgh_mc_fleet_adapter_mir/</code></td><td><code>simulation/configs/fleet/mir_ed_food_sim_config.yaml</code></td><td>HTTP :22015–16</td></tr>
+        <tr><td><code>medication</code></td><td>medi_1–medi_3</td><td><code>cgh_adapters/fleet_adapter_flashbot_full_control/</code></td><td><code>simulation/configs/fleet/flashbot_medication_sim_config.yaml</code> + <code>…_sim.env</code></td><td>MQTT</td></tr>
+        <tr><td><code>portering</code></td><td>port_1–port_4</td><td><code>cgh_adapters/fleet_adapter_flashbot_full_control/</code></td><td><code>simulation/configs/fleet/flashbot_portering_sim_config.yaml</code> + <code>…_sim.env</code></td><td>MQTT</td></tr>
+        <tr><td><code>swisslog</code></td><td>read-only AGVs</td><td><code>cgh_adapters/cgh_mc_fleet_adapter_mir/…/read_only_fleet_driver.py</code></td><td><code>simulation/configs/swisslog/mock_swisslog.yaml</code></td><td>MQTT</td></tr>
+      </tbody>
+    </table>
+    <p>Robot mock entrypoints: <code>SNW-CGH/simulation/configs/robots/&lt;name&gt;.yaml</code> →
+      <code>mock_mir_robot.py</code> or <code>mock_flashbot_mqtt.py</code>. Full tables: <a href="#paths">§13.5</a>.</p>
+
+    <h4>MiR path (HTTP)</h4>
+    <p>
+      Production MiRs expose a REST API. The adapter polls and sends missions over HTTP. In sim,
+      <code>mock_mir_robot.py</code> is a FastAPI server per robot on a dedicated port.
+    </p>
+    <p><strong>Rule of thumb:</strong> MiR in CGH sim → REST on 22xxx. Flashbot → MQTT on 1883.</p>
+
+    <h4>Flashbot path (MQTT)</h4>
+    <p>
+      Production Flashbots use Pudu-style MQTT. The adapter’s <code>PuduRmfUtils</code> subscribes to status
+      and publishes <code>rmf/goto</code>. In sim, <code>mock_flashbot_mqtt.py</code> is the other end — one
+      process per robot, each with its own <strong>topic prefix</strong> (see <a href="#mqtt">§9.2</a>).
+    </p>
+    <p>
+      <strong>Why two protocols?</strong> Vendor history: MiR integration is HTTP; Flashbot integration is MQTT.
+      RMF only sees fleet state and commands, not the wire format.
+    </p>
+
+    <h3>14.4 MQTT summary</h3>
+    <p>
+      MQTT is pub/sub on port <code>1883</code> (mosquitto). The broker is the post office; a <strong>topic</strong>
+      is a mailbox name. Example:
+      <code>cgh/sim/medication/medi_1/robot/rmf/goto</code>.
+    </p>
+    <table>
+      <thead><tr><th>Direction</th><th>Topic suffix</th><th>Publisher</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Adapter → robot</td><td><code>rmf/goto</code></td><td>Fleet adapter</td><td>Drive to waypoint name</td></tr>
+        <tr><td>Adapter → robot</td><td><code>stop</code></td><td>Fleet adapter</td><td>Cancel motion</td></tr>
+        <tr><td>Robot → adapter</td><td><code>robotStatus</code></td><td>Mock</td><td>Pose + battery</td></tr>
+        <tr><td>Robot → adapter</td><td><code>navigationStatus</code></td><td>Mock</td><td>Idle / Navigating / Arrive</td></tr>
+        <tr><td>Robot → adapter</td><td><code>doorStatus</code></td><td>Mock</td><td>Compartment on the <em>bot</em>, not building door</td></tr>
+      </tbody>
+    </table>
+    <p class="warn">
+      <strong>Prefix must match</strong> in robot YAML (<code>mqtt.topic_prefix</code>) and fleet YAML
+      (<code>mqtt_topic_prefix</code>). Mismatch = adapter and mock listen on different mailboxes → no robots on dashboard.
+    </p>
+
+    <h3>14.5 Building doors — MQTT vs ROS (common confusion)</h3>
+    <ul>
+      <li><strong>ROMI / ED-Sim doors</strong> use topics like <code>cgh/ED-Sim_Door1/door_request_topic</code> (see <a href="#mqtt">§9.3</a>).</li>
+      <li>With <code>door_adapter.mock: True</code> in <code>mc_door_sim.yaml</code>, the adapter often <strong>skips MQTT</strong> and auto-approves on ROS <code>/door_states</code>.</li>
+      <li><strong>Flashbot <code>doorStatus</code></strong> is the robot compartment, not the hospital sliding door.</li>
+      <li><strong>Path blocking</strong> at doors requires <code>door_name</code> on nav-graph lanes (<a href="#doors-fix">§13.3</a>), not just MQTT/ROS door state.</li>
+      <li>Adapter: <code>SNW-CGH/cgh_adapters/cgh_door_adapter/</code> + <code>SNW-CGH/simulation/configs/door_adapters/mc_door_sim.yaml</code></li>
+      <li>Door mock (PLC sim): <code>SNW-CGH/simulation/mock_doors/mock_door_mqtt.py</code> + <code>SNW-CGH/simulation/configs/doors/mc_doors.yaml</code></li>
+    </ul>
+
+    <h3>14.6 Pickup/dropoff — not MQTT, not HTTP</h3>
+    <p>
+      <code>../../mock_handlers.py</code> (workspace root) simulates dispenser/ingestor stations over <strong>ROS</strong> (api-server building map GUIDs).
+      Delivery tasks can stall at pickup if handlers are not running, even when MQTT and adapters are fine.
+    </p>
+    <p><strong>Rule of thumb:</strong> MQTT moves the robot; ROS handlers simulate the pickup/dropoff station.</p>
+
+    <h3>14.7 End-to-end: medication delivery</h3>
+    <ol>
+      <li>User creates a delivery on the <strong>dashboard</strong> → <strong>api-server</strong> (HTTP).</li>
+      <li><strong>rmf_task_dispatcher</strong> (ROS) assigns work to <code>flashbot_medication</code>.</li>
+      <li><strong>fleet_adapter_flashbot_full_control</strong> plans on nav graph 6, MQTT-publishes <code>rmf/goto</code>.</li>
+      <li><strong>mock_flashbot_mqtt</strong> follows graph lanes, publishes <code>navigationStatus</code> until <code>Arrive</code>.</li>
+      <li>At pickup/dropoff, <code>../../mock_handlers.py</code> (ROS) reports station ready.</li>
+      <li>If needed, <strong>door_supervisor</strong> → <strong>cgh_door_adapter</strong> (ROS and/or MQTT per <code>mock</code> flag).</li>
+      <li>Adapter pushes fleet state over <code>ws://localhost:8000/_internal</code> → dashboard updates.</li>
+    </ol>
+    <p>Food MiR delivery is the same flow, but steps 3–4 use <strong>HTTP</strong> to <code>mock_mir_robot.py</code> instead of MQTT.</p>
+
+    <h3>14.8 <code>start_cgh_sim.sh</code> and fleet scope</h3>
+    <ul>
+      <li><code>./start_cgh_sim.sh start</code> (default <code>all</code>) — broker, all mocks, all adapters, RMF, web.</li>
+      <li><code>--fleet mb-b1</code> — ED basement only: HTTP food MiRs + MQTT Flashbots, no LINDI/STERI/OT/Swisslog.</li>
+      <li>Order: MQTT broker before Flashbots; RMF core before adapters; api-server before adapters (<code>server_uri</code>).</li>
+    </ul>
+
+    <h3>14.9 Key concepts (checklist)</h3>
+    <ul>
+      <li>CGH sim = real RMF + real adapters; hardware replaced by mocks</li>
+      <li>One fleet adapter per logical fleet; each fleet uses one robot wire protocol</li>
+      <li>MiR fleets → HTTP mocks; Flashbot fleets → MQTT mocks on a shared broker</li>
+      <li>Building doors: ROMI MQTT in production; sim often uses ROS shortcut (<code>mock: True</code>)</li>
+      <li>Dashboard fleet list ← WebSocket from adapters, not direct MQTT/HTTP to robots</li>
+      <li><code>mb-b1</code> = 2 MiR + 7 Flashbot + handlers (+ shared doors/RMF/web)</li>
+    </ul>
+
+    <h3>14.10 Frequently asked questions</h3>
+    <details>
+      <summary>Why don’t Flashbots appear on the dashboard if MQTT is up?</summary>
+      <p>Usually a <strong>topic prefix mismatch</strong> between       <code>SNW-CGH/simulation/configs/robots/medi_N.yaml</code> / <code>port_N.yaml</code> and
+      <code>SNW-CGH/simulation/configs/fleet/flashbot_*_sim_config.yaml</code>, or adapter
+      <code>SNW-CGH/simulation/configs/fleet/flashbot_*_sim.env</code> credentials
+      not matching <code>SNW-CGH/simulation/configs/mqtt/broker.yaml</code>. Check
+      <code>SNW-CGH/simulation/logs/medication_fleet_adapter.log</code> and <a href="#mqtt">§9.7</a>.</p>
+    </details>
+    <details>
+      <summary>Why do doors toggle on the UI but robots still drive through?</summary>
+      <p>Door <strong>state</strong> can work on ROS/MQTT while <strong>path blocking</strong> requires
+      <code>door_name</code> on nav-graph lanes in Traffic Editor. See <a href="#doors-fix">§13.3</a>.</p>
+    </details>
+    <details>
+      <summary>Is Swisslog on the dashboard <code>/fleets</code> API?</summary>
+      <p>Usually <strong>no</strong>. Read-only fleet state is on ROS <code>/read_only_fleet_states</code>.
+      MiR and Flashbot fleets use the api-server <code>/_internal</code> WebSocket from their adapters.</p>
+    </details>
+    <details>
+      <summary>One broker for everything?</summary>
+      <p>Yes — one mosquitto on <code>1883</code>, but <strong>separate topic trees</strong>: per-robot Flashbot prefixes,
+      per-door <code>cgh/&lt;door_id&gt;/…</code>, and Swisslog read-only topics. They must not collide.</p>
+    </details>
+    <details>
+      <summary>Does the dashboard talk to robots directly?</summary>
+      <p><strong>No.</strong> Dashboard → api-server (HTTP/WS). Adapters → robots (HTTP or MQTT). Adapters → api-server
+      (<code>/_internal</code>) for fleet display.</p>
+    </details>
+    <details>
+      <summary>Why do we need both ROS and MQTT?</summary>
+      <p><strong>ROS</strong> is RMF’s internal nervous system (schedule, tasks, door/lift supervisors, handlers).
+      <strong>MQTT</strong> is how Flashbots (and production door PLCs) speak to their adapters. MiRs skip MQTT and use HTTP instead.</p>
+    </details>
+    <details>
+      <summary>Task stuck at pickup — is MQTT broken?</summary>
+      <p>Often <code>../../mock_handlers.py</code> (workspace root) is not running or GUIDs don’t match the building map. See
+      <a href="#broken">§7.7</a>. MQTT can be healthy while the task waits on a dispenser phase.</p>
+    </details>
+    <details>
+      <summary>What’s the difference between <code>mb-b1</code> and default <code>start</code>?</summary>
+      <p><code>mb-b1</code> starts only ED basement fleets (food MiR + medication + portering Flashbots).
+      Default <code>start</code> (= <code>all</code>) also starts LINDI, STERI, OT, Swisslog, and SCAS. See <a href="#fleets">§5</a>.</p>
     </details>
 
     <hr />
