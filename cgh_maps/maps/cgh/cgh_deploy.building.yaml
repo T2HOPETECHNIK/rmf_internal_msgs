@@ -354,17 +354,17 @@ levels:
       - [350, 375, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 2], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       B1_Overall_Layout:
-        color: [0.14899999999999999, 0, 1, 0.5]
+        color: [0, 0, 0.498, 0.5]
         features:
           - {id: "{b148b8c1-f6d6-4750-8e0b-e18b6d220711}", name: "", x: 12950.812, y: 596.13300000000004}
           - {id: "{037df29c-f0e6-482e-90bd-da7d4c325b00}", name: "", x: 12911.375, y: 3742.5329999999999}
           - {id: "{63a435f7-893e-4a00-8d74-0ef12249332a}", name: "", x: 7557.9210000000003, y: 6269.598}
-        filename: 2026/MB_MC_IB_Basement_1_Layout_800dpi_line_enhanced.png
+        filename: 2026/Full_Basement_1_Layout_800dpi_MC_Adjusted.png
         transform:
-          scale: 0.024486344658627399
-          translation_x: 19.744253606482928
-          translation_y: 9.4249616665999554
-          yaw: 0.00012737913532328974
+          scale: 0.024486299999999999
+          translation_x: 19.744
+          translation_y: 9.4250000000000007
+          yaw: 0.00012217304763960306
         visible: true
       MC_B1_Lift_Lobby:
         color: [0, 1, 0, 0.5]
@@ -1929,9 +1929,18 @@ levels:
       - [343, 270, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [327, 344, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, 3G_B Mutex], orientation: [1, ""], speed_limit: [3, 0]}]
       - [344, 345, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, 3G_B Mutex], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [313, 346, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [346, 347, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [347, 348, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [348, 349, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [349, 350, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [350, 351, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [351, 352, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [352, 353, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [353, 354, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       L3_Overall_Layout:
-        color: [0, 0, 1, 0.5]
+        color: [0, 0, 0.11799999999999999, 0.5]
         features:
           - {id: "{ed4b1860-f7bc-43f7-89b5-ec1755264233}", name: "", x: 12446.741, y: 8292.5319999999992}
           - {id: "{b9ecaccd-5b4c-4ce7-b0d4-064d3411f9e4}", name: "", x: 9966.2369999999992, y: 8308.9490000000005}
@@ -2321,6 +2330,15 @@ levels:
       - [1357.5319999999999, 1313.2439999999999, 0, ""]
       - [1358.9659999999999, 1254.8399999999999, 0, MC_Linen_3G_B_Pickup, {mutex: [1, 3G_B Mutex], pickup_dispenser: [1, MC_Linen_3G_B]}]
       - [1335.076, 1254.8399999999999, 0, MC_Linen_3G_B, {dropoff_ingestor: [1, MC_Linen_3G_B], mutex: [1, 3G_B Mutex]}]
+      - [-73.555999999999997, 1892.116, 0, ""]
+      - [-193.066, 1847.3, 0, ""]
+      - [-280.83100000000002, 1848.2339999999999, 0, ""]
+      - [-297.17000000000002, 1900.0530000000001, 0, ""]
+      - [-474.10000000000002, 2067.8020000000001, 0, ""]
+      - [-1001.3200000000001, 2066.4589999999998, 0, ""]
+      - [-1001.837, 1619.0799999999999, 0, ""]
+      - [-1028.912, 1495.3119999999999, 0, ""]
+      - [-1025.7059999999999, 1303.501, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
