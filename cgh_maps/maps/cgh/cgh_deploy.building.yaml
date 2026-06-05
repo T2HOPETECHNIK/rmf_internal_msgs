@@ -57,6 +57,9 @@ levels:
       - {ids: ["{8db1d786-9b2a-443e-ab7c-19a0cf0f78b0}", "{b148b8c1-f6d6-4750-8e0b-e18b6d220711}"]}
       - {ids: ["{31ab48dc-fc0f-447c-90cd-fef9e30699f3}", "{037df29c-f0e6-482e-90bd-da7d4c325b00}"]}
       - {ids: ["{29f22c93-6da1-4846-96ab-349d639fae3e}", "{63a435f7-893e-4a00-8d74-0ef12249332a}"]}
+      - {ids: ["{0f81bc31-cd03-478d-93ed-4e7c1fc4b3c5}", "{7cdf965b-e435-4359-8878-d5d0f6f66e71}"]}
+      - {ids: ["{365c563c-4fe9-47ed-8161-2dbc9bf95f15}", "{426edf01-17cd-4e25-adc9-71ef8e1d4104}"]}
+      - {ids: ["{5c2d5c50-0f60-487c-90c7-8c2c742fc79d}", "{d59ba666-0c33-4763-9021-3108bb175b93}"]}
     doors:
       - [114, 113, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mb-b1romi-dr006], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [77, 79, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mb-b1romi-dr007], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
@@ -89,6 +92,9 @@ levels:
       - {id: "{29f22c93-6da1-4846-96ab-349d639fae3e}", name: "", x: 7476.1559999999999, y: 5946.5219999999999}
       - {id: "{31ab48dc-fc0f-447c-90cd-fef9e30699f3}", name: "", x: 12260.708000000001, y: 3687.3719999999998}
       - {id: "{8db1d786-9b2a-443e-ab7c-19a0cf0f78b0}", name: "", x: 12295.319, y: 875.38999999999999}
+      - {id: "{7cdf965b-e435-4359-8878-d5d0f6f66e71}", name: "", x: 2597.4630000000002, y: 6464.2879999999996}
+      - {id: "{426edf01-17cd-4e25-adc9-71ef8e1d4104}", name: "", x: 9626.2009999999991, y: 2371.0059999999999}
+      - {id: "{d59ba666-0c33-4763-9021-3108bb175b93}", name: "", x: 10304.941999999999, y: 6798.451}
     fiducials:
       - [10582.597, 7827.116, MC_lift_bottom_left]
       - [10714.489, 7706.3609999999999, MC_lift_top_right]
@@ -361,10 +367,23 @@ levels:
           - {id: "{63a435f7-893e-4a00-8d74-0ef12249332a}", name: "", x: 7557.9210000000003, y: 6269.598}
         filename: 2026/Full_Basement_1_Layout_800dpi_MC_Adjusted.png
         transform:
-          scale: 0.024486299999999999
-          translation_x: 19.744
-          translation_y: 9.4250000000000007
-          yaw: 0.00012217304763960306
+          scale: 0.024486346386407211
+          translation_x: 19.744229513651163
+          translation_y: 9.4249309181232519
+          yaw: 0.0001273199759276371
+        visible: true
+      L2_temp:
+        color: [1, 0.5, 0, 0.5]
+        features:
+          - {id: "{0f81bc31-cd03-478d-93ed-4e7c1fc4b3c5}", name: "", x: 1406.963, y: 4991.9799999999996}
+          - {id: "{365c563c-4fe9-47ed-8161-2dbc9bf95f15}", name: "", x: 6931.5389999999998, y: 1772.924}
+          - {id: "{5c2d5c50-0f60-487c-90c7-8c2c742fc79d}", name: "", x: 7465.5550000000003, y: 5253.7979999999998}
+        filename: 2026/Full_Level_2_Layout_800dpi_Adjusted.png
+        transform:
+          scale: 0.034852300630205675
+          translation_x: 22.16505823035461
+          translation_y: 3.1158270469168134
+          yaw: -0.00017946651481680622
         visible: true
       MC_B1_Lift_Lobby:
         color: [0, 1, 0, 0.5]
@@ -1262,9 +1281,9 @@ levels:
       - {id: "{8ccb6c49-0abc-4710-834d-2eb54f6f9df0}", name: "", x: 855.83100000000002, y: 1767.607}
       - {id: "{269ddbf0-a4fc-4e7a-806c-353d150a4384}", name: "", x: 3129.6149999999998, y: 2401.4200000000001}
       - {id: "{75d22568-5f9a-439d-bd61-18ab53607e07}", name: "", x: 3111.5599999999999, y: 860.40200000000004}
-      - {id: "{b288d8d3-14ec-4847-9bb0-aae30870d0db}", name: "", x: 3121.0050000000001, y: 2468.123}
+      - {id: "{b288d8d3-14ec-4847-9bb0-aae30870d0db}", name: "", x: 2645.8820000000001, y: 2625.5369999999998}
       - {id: "{57fca836-3d0c-414b-8136-cfa49822704a}", name: "", x: 309.50299999999999, y: 2183.7159999999999}
-      - {id: "{f7334595-36d4-42a7-85a9-0d557fc83c84}", name: "", x: 369.755, y: 1539.692}
+      - {id: "{f7334595-36d4-42a7-85a9-0d557fc83c84}", name: "", x: 412.55000000000001, y: 1584.7819999999999}
     fiducials:
       - [2121.1170000000002, 2648.8420000000001, MC_lift_bottom_left]
       - [2232.6309999999999, 2547.527, MC_lift_top_right]
@@ -1373,15 +1392,15 @@ levels:
         color: [0, 0, 1, 0.5]
         features:
           - {id: "{e265ceb3-425d-463f-b166-ae43d5c6d268}", name: "", x: 5904.5330000000004, y: 5608.1109999999999}
-          - {id: "{2cb9bdbf-e457-4ac5-a07b-fad57f1fa072}", name: "", x: 8669.9220000000005, y: 5884.7430000000004}
-          - {id: "{1cb341e1-da73-4323-9a5e-e5f7ef4521ed}", name: "", x: 8656.6149999999998, y: 4306.6040000000003}
-          - {id: "{cdc396b3-2c97-4a70-b760-97256f422b6b}", name: "", x: 5964.7470000000003, y: 4975.7669999999998}
-        filename: 2026/MB_MC_IB_Level_2_Layout_800dpi_line_enhanced.png
+          - {id: "{2cb9bdbf-e457-4ac5-a07b-fad57f1fa072}", name: "", x: 8199.134, y: 6045.067}
+          - {id: "{1cb341e1-da73-4323-9a5e-e5f7ef4521ed}", name: "", x: 8655.9570000000003, y: 4309.3310000000001}
+          - {id: "{cdc396b3-2c97-4a70-b760-97256f422b6b}", name: "", x: 6005.0420000000004, y: 5022.4120000000003}
+        filename: 2026/Full_Level_2_Layout_800dpi_Adjusted.png
         transform:
-          scale: 0.034150071247286459
-          translation_x: -191.09956130382767
-          translation_y: -118.46130962935099
-          yaw: -0.001003286311892953
+          scale: 0.034161580126885131
+          translation_x: -191.32176628735664
+          translation_y: -118.34182979034352
+          yaw: 8.7031681769689586e-05
         visible: true
       MC_L2_full:
         color: [1, 0, 0, 0.5]
@@ -1414,7 +1433,7 @@ levels:
           translation_x: 15.562340996494802
           translation_y: 32.853970895363396
           yaw: -0.0027853194118883555
-        visible: true
+        visible: false
     measurements:
       - [154, 155, {distance: [3, 1.3999999999999999]}]
       - [156, 157, {distance: [3, 1]}]
