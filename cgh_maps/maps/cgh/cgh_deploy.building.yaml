@@ -1957,6 +1957,15 @@ levels:
       - [351, 352, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
       - [352, 353, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
       - [353, 354, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [354, 355, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [355, 356, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [356, 357, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [357, 358, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [358, 359, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [359, 360, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [360, 358, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [360, 361, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [361, 362, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       L3_Overall_Layout:
         color: [0, 0, 0.40000000000000002, 0.5]
@@ -2358,6 +2367,14 @@ levels:
       - [-1001.837, 1619.0799999999999, 0, ""]
       - [-1028.912, 1495.3119999999999, 0, ""]
       - [-1025.7059999999999, 1303.501, 0, ""]
+      - [-1259.4110000000001, 1068.7049999999999, 0, ""]
+      - [-1259.903, 777.87400000000002, 0, ""]
+      - [-1332.7660000000001, 715.57100000000003, 0, ""]
+      - [-1334.8779999999999, 339.64100000000002, 0, ""]
+      - [-1336.7280000000001, 291.81799999999998, 0, ""]
+      - [-1262.116, 290.19600000000003, 0, ""]
+      - [-1262.2360000000001, 167.065, 0, ""]
+      - [-1382.704, 169.62799999999999, 0, ""]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
@@ -2638,6 +2655,9 @@ levels:
       - {ids: ["{7f67a137-a830-49be-9060-f3f6dfecd4b1}", "{1b9c3772-f458-412b-b573-18fdfb47d469}"]}
       - {ids: ["{9274da6e-6883-4f1f-ae7e-415c7336a63a}", "{99adc1b3-6070-4095-a292-b3753bb20a6d}"]}
       - {ids: ["{d0883028-1564-4061-b5b4-103d0339f31f}", "{21ae70d4-f6d1-46e5-b506-d9a7a7244b47}"]}
+      - {ids: ["{dd78d1ed-069f-4c70-baa4-fdc46b7ccb00}", "{6618ed5b-a038-4c7c-b846-849bf7eec16e}"]}
+      - {ids: ["{dca8ad75-3eed-4e75-a076-46f64af56277}", "{e95a5727-3137-4081-bfc3-e5a8c6c6fd7a}"]}
+      - {ids: ["{06d0c38a-e1e7-478e-b736-13a880aecade}", "{a4e3a594-e753-42a9-b42f-80588380e2e6}"]}
     doors:
       - [98, 99, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mc-l4romi-dr030], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [143, 142, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, cgh-mc-l4romi-dr026], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
@@ -2669,6 +2689,9 @@ levels:
       - {id: "{81652044-984c-4386-aca5-cbf3b651660c}", name: "", x: 4071.0529999999999, y: 1776.751}
       - {id: "{9274da6e-6883-4f1f-ae7e-415c7336a63a}", name: "", x: 4071.2890000000002, y: 2584.0999999999999}
       - {id: "{1b9c3772-f458-412b-b573-18fdfb47d469}", name: "", x: 4146.7520000000004, y: 2566.7640000000001}
+      - {id: "{6618ed5b-a038-4c7c-b846-849bf7eec16e}", name: "", x: 3621.1329999999998, y: 1273.2260000000001}
+      - {id: "{e95a5727-3137-4081-bfc3-e5a8c6c6fd7a}", name: "", x: 2672.527, y: 1834.421}
+      - {id: "{a4e3a594-e753-42a9-b42f-80588380e2e6}", name: "", x: 628.38900000000001, y: 1548.8119999999999}
     fiducials:
       - [2702.0619999999999, 2843.4789999999998, MC_lift_bottom_left]
       - [2837.8049999999998, 2719.8380000000002, MC_lift_top_right]
@@ -2821,6 +2844,19 @@ levels:
       - [260, 241, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [213, 260, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 1], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
+      L4_Overall_Layout:
+        color: [0, 0.02, 0.29799999999999999, 0.5]
+        features:
+          - {id: "{06d0c38a-e1e7-478e-b736-13a880aecade}", name: "", x: 8795.2720000000008, y: 6996.0119999999997}
+          - {id: "{dca8ad75-3eed-4e75-a076-46f64af56277}", name: "", x: 11135.194, y: 7322.6239999999998}
+          - {id: "{dd78d1ed-069f-4c70-baa4-fdc46b7ccb00}", name: "", x: 12221.983, y: 6680.1450000000004}
+        filename: Full maps/Full_Level_4_Layout_800dpi.png
+        transform:
+          scale: 0.024086465395914206
+          translation_x: -194.50252321400927
+          translation_y: -125.80867943431801
+          yaw: -7.0877858067074892e-05
+        visible: true
       MC_L4_bottom_left:
         color: [0, 0, 1, 0.5]
         features:
@@ -2864,7 +2900,7 @@ levels:
           translation_x: 13.143602937168303
           translation_y: 11.577455234792266
           yaw: 0.00059102663062141948
-        visible: true
+        visible: false
       MC_L4_top_left:
         color: [0, 1, 0, 0.5]
         features:
