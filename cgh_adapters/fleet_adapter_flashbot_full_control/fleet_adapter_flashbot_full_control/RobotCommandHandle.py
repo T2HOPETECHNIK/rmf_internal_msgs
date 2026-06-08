@@ -190,6 +190,10 @@ class RobotCommandHandle(adpt.RobotCommandHandle):
                     self.node.get_logger().info("Aborting previously followed "
                                                 "path")
                     return
+                if not self.remaining_waypoints and self.state == RobotState.MOVING:
+                    with self._lock:
+                        self.state = RobotState.IDLE
+                    continue
                 # State machine
                 if self.state == RobotState.IDLE:
                     # Assign the next waypoint
@@ -533,7 +537,9 @@ class RobotCommandHandle(adpt.RobotCommandHandle):
             self._follow_path_thread is not None
             and self._follow_path_thread.is_alive()
         )
-        if has_active_path:
+        if self._quit_path_event.is_set():
+            self.update_handle.override_status('idle')
+        elif has_active_path:
             self.update_handle.override_status('working')
         elif state == RobotState.IDLE and self.on_waypoint == self.charger_waypoint_index:
             self.update_handle.override_status('charging')

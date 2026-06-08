@@ -235,10 +235,9 @@ class MockFlashbotMqtt:
 
     def _finish_nav(self, location: str):
         self.navigation_location = location
-        if location == self.charger_location:
-            self.navigation_status = "Idle"
-        else:
-            self.navigation_status = "Arrive"
+        # Arrive/Success are required for fleet adapter navigation_completed().
+        # Charging is detected via RobotState.IDLE + on_waypoint, not navStatus.
+        self.navigation_status = "Arrive"
         self._target = None
         if location in self.name_to_vertex:
             self.current_vertex = self.name_to_vertex[location]

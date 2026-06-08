@@ -119,7 +119,9 @@ class PuduRmfUtils:
         }))
 
     def robotArrived(self):
-        return self.navigation_status == "Arrive" or self.navigation_status == "Success"
+        # Mock robots publish Idle at chargers; treat as arrived so the adapter
+        # does not spin in MOVING (dashboard stuck on "working").
+        return self.navigation_status in ("Arrive", "Success", "Idle")
 
     def stopGoTo(self):
         if self.job_location and self.navigation_location == self.job_location[0]:

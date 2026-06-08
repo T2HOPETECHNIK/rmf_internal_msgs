@@ -255,7 +255,7 @@
         - 1.2
 - operation: Add
   participant_description:
-    name: mir011
+    name: ed_food_2
     group: mir_ed_food
     responsiveness: Responsive
     profile:
@@ -270,7 +270,7 @@
         - 0.25
 - operation: Add
   participant_description:
-    name: mir010
+    name: ed_food_1
     group: mir_ed_food
     responsiveness: Responsive
     profile:
@@ -285,7 +285,7 @@
         - 0.25
 - operation: Add
   participant_description:
-    name: flashbot01
+    name: medi_1
     group: flashbot_medication
     responsiveness: Responsive
     profile:
@@ -300,7 +300,7 @@
         - 0.59999999999999998
 - operation: Add
   participant_description:
-    name: flashbot02
+    name: medi_2
     group: flashbot_medication
     responsiveness: Responsive
     profile:
@@ -330,7 +330,7 @@
         - 0.80000000000000004
 - operation: Add
   participant_description:
-    name: flashbot04
+    name: port_1
     group: flashbot_portering
     responsiveness: Responsive
     profile:
@@ -345,7 +345,7 @@
         - 0.59999999999999998
 - operation: Add
   participant_description:
-    name: flashbot05
+    name: port_2
     group: flashbot_portering
     responsiveness: Responsive
     profile:
@@ -390,7 +390,7 @@
         - 1.2
 - operation: Add
   participant_description:
-    name: flashbot03
+    name: medi_3
     group: flashbot_medication
     responsiveness: Responsive
     profile:
@@ -405,7 +405,7 @@
         - 0.59999999999999998
 - operation: Add
   participant_description:
-    name: flashbot06
+    name: port_3
     group: flashbot_portering
     responsiveness: Responsive
     profile:
@@ -420,7 +420,7 @@
         - 0.59999999999999998
 - operation: Add
   participant_description:
-    name: flashbot07
+    name: port_4
     group: flashbot_portering
     responsiveness: Responsive
     profile:
