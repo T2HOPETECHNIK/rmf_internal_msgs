@@ -609,7 +609,7 @@ _start_mock_handlers() {
     local lf="$LOG_DIR/mock_handlers.log"
     setup_env
     MOCK_HANDLER_GUIDS="$guids" \
-      setsid python3 "$WORKSPACE_ROOT/mock_handlers.py" > "$lf" 2>&1 &
+      setsid python3 "$SCRIPT_DIR/mock_handlers/mock_handlers.py" > "$lf" 2>&1 &
     save_pid "mock_handlers" $!
     log "  mock_handlers PID $! ($guids)"
 }
