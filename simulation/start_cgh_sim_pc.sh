@@ -98,12 +98,16 @@ wait_for_http() {
 
 setup_env() {
     set +u
+    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-30}"
     source /opt/ros/humble/setup.bash
     if [[ -f "$WORKSPACE_ROOT/install/setup.bash" ]]; then
         source "$WORKSPACE_ROOT/install/setup.bash"
     elif [[ -f "$SIM_ROOT/install/setup.bash" ]]; then
         source "$SIM_ROOT/install/setup.bash"
     fi
+    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-30}"
     set -u
 }
 
@@ -658,9 +662,9 @@ start_rmf_core() {
     _launch_ros "rmf_door_supervisor" rmf_fleet_adapter door_supervisor
     _launch_ros "rmf_lift_supervisor" rmf_fleet_adapter lift_supervisor
     _launch_ros "rmf_task_dispatcher" rmf_task_ros2 rmf_task_dispatcher
-    log "  Waiting for RMF schedule + /map (up to 20s)..."
+    log "  Waiting for RMF schedule + /map (up to 40s)..."
     local ok_sched=0 ok_map=0
-    for i in $(seq 1 20); do
+    for i in $(seq 1 40); do
         sleep 1
         local topics
         # ros2 topic list can fail while DDS is still joining; must not abort (set -e).
@@ -669,8 +673,8 @@ start_rmf_core() {
         [[ $ok_map -eq 0 ]] && echo "$topics" | grep -qE '^/map$' && { ok_map=1; log "  OK: /map topic present (${i}s)"; }
         [[ $ok_sched -eq 1 && $ok_map -eq 1 ]] && break
     done
-    [[ $ok_sched -eq 0 ]] && log "  WARN: schedule node not detected after 20s"
-    [[ $ok_map -eq 0 ]] && log "  WARN: /map not seen after 20s"
+    [[ $ok_sched -eq 0 ]] && log "  WARN: schedule node not detected after 40s"
+    [[ $ok_map -eq 0 ]] && log "  WARN: /map not seen after 40s"
     return 0
 }
 
@@ -897,8 +901,9 @@ start_all_door_adapter() {
     if [[ -f "$pf" ]]; then
         local pid; pid=$(cat "$pf")
         if ! kill -0 "$pid" 2>/dev/null; then
-            log "  ERROR: all_door_adapter exited — check logs/all_door_adapter.log"
-            return 1
+            log "  WARNING: all_door_adapter exited — check logs/all_door_adapter.log"
+            log "  Continuing — dashboard and remaining adapters will still start."
+            return 0
         fi
     fi
 }
@@ -1474,6 +1479,7 @@ start_fleet_all() {
     start_rmf_core
     start_trajectory_server
     start_api_server
+    start_dashboard
     start_scas
     start_mc_lift_adapter
     start_ot_lift_adapter
@@ -1490,7 +1496,6 @@ start_fleet_all() {
     start_lane_closure_mc_cssd
     start_lane_closure_ot
     _start_mock_handlers "$MB_B1_HANDLER_GUIDS"
-    start_dashboard
 }
 
 stop_fleet_all() {
@@ -1598,6 +1603,10 @@ cmd_start() {
     log "======================================"
     log "Starting CGH Simulation (fleet=$FLEET)"
     log "======================================"
+    log "Pre-start cleanup (sweep stale processes from prior aborted runs)..."
+    stop_cleanup_stragglers
+    ros2 daemon stop >/dev/null 2>&1 || true
+    rm -f "$PID_DIR"/*.pid 2>/dev/null || true
     check_mqtt
     case "$FLEET" in
         mc-linen)  start_fleet_mc_linen ;;
