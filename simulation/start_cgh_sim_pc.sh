@@ -925,8 +925,9 @@ start_trajectory_server() {
         fi
         sleep 0.5
     done
-    log "  ERROR: rmf_visualization did not bind :8006 within 15s (see $lf)"
-    return 1
+    log "  WARNING: rmf_visualization did not bind :8006 within 15s (see $lf)"
+    log "  Continuing without trajectory WS — api-server and dashboard will still start."
+    return 0
 }
 stop_trajectory_server() { kill_by_pid "rmf_visualization"; }
 
