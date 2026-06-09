@@ -388,7 +388,7 @@ start_mc_cssd_adapter() {
     local cfg="$SCRIPT_DIR/configs/fleet/mir_mc_cssd_sim_config.yaml"
     log "Starting MC-CSSD fleet adapter..."
     if [[ ! -f "$MC_CSSD_NAV" ]]; then
-        log "  ERROR: nav graph missing: $MC_CSSD_NAV"; return 1
+        log "  WARNING: nav graph missing — skipping MC-CSSD adapter: $MC_CSSD_NAV"; return 0
     fi
     _launch_ros "mc_cssd_fleet_adapter" cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
         -c "$cfg" -n "$MC_CSSD_NAV" -r "$MC_CSSD_MISSIONS" \
@@ -433,7 +433,7 @@ stop_ed_food_robots() {
 start_ed_food_adapter() {
     $NO_RMF_CORE && return 0
     if [[ ! -f "$ED_FOOD_NAV" ]]; then
-        log "  ERROR: nav graph missing (rebuild cgh_maps): $ED_FOOD_NAV"; return 1
+        log "  WARNING: nav graph missing — skipping ED food adapter (rebuild cgh_maps): $ED_FOOD_NAV"; return 0
     fi
     log "Starting mir_ed_food fleet adapter (graph 5)..."
     _launch_ros "ed_food_fleet_adapter" cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
@@ -569,7 +569,7 @@ PY
 start_medication_adapter() {
     $NO_RMF_CORE && return 0
     if [[ ! -f "$MEDICATION_NAV" ]]; then
-        log "  ERROR: nav graph missing (rebuild cgh_maps): $MEDICATION_NAV"; return 1
+        log "  WARNING: nav graph missing — skipping medication adapter (rebuild cgh_maps): $MEDICATION_NAV"; return 0
     fi
     if ! nc -z 127.0.0.1 1883 2>/dev/null; then
         log "  ERROR: medication adapter needs MQTT on :1883"
@@ -597,7 +597,7 @@ stop_medication_adapter() { kill_by_pid "medication_fleet_adapter"; }
 start_portering_adapter() {
     $NO_RMF_CORE && return 0
     if [[ ! -f "$PORTERING_NAV" ]]; then
-        log "  ERROR: nav graph missing (rebuild cgh_maps): $PORTERING_NAV"; return 1
+        log "  WARNING: nav graph missing — skipping portering adapter (rebuild cgh_maps): $PORTERING_NAV"; return 0
     fi
     if ! nc -z 127.0.0.1 1883 2>/dev/null; then
         log "  ERROR: portering adapter needs MQTT on :1883"
@@ -711,7 +711,7 @@ start_mc_linen_adapter() {
     local cfg="$SCRIPT_DIR/configs/fleet/mir_mc_linen_sim_config.yaml"
     log "Starting MC-Linen fleet adapter..."
     if [[ ! -f "$MC_LINEN_NAV" ]]; then
-        log "  ERROR: nav graph missing: $MC_LINEN_NAV"; return 1
+        log "  WARNING: nav graph missing — skipping MC-Linen adapter: $MC_LINEN_NAV"; return 0
     fi
     _launch_ros "mc_linen_fleet_adapter" cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
         -c "$cfg" -n "$MC_LINEN_NAV" -r "$MC_LINEN_MISSIONS" \
@@ -854,7 +854,7 @@ start_ot_adapter() {
     $NO_RMF_CORE && return 0
     log "Starting OT fleet adapter..."
     if [[ ! -f "$OT_NAV" ]]; then
-        log "  ERROR: nav graph missing: $OT_NAV"; return 1
+        log "  WARNING: nav graph missing — skipping OT adapter: $OT_NAV"; return 0
     fi
     # NOTE: cgh_fleet_adapter_mir uses -a for missions (not -r like the mc variant)
     _launch_ros "ot_fleet_adapter" cgh_fleet_adapter_mir cgh_fleet_adapter_mir \
