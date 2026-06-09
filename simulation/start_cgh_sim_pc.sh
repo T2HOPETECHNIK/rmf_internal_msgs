@@ -658,11 +658,13 @@ start_rmf_core() {
     _launch_ros "rmf_door_supervisor" rmf_fleet_adapter door_supervisor
     _launch_ros "rmf_lift_supervisor" rmf_fleet_adapter lift_supervisor
     _launch_ros "rmf_task_dispatcher" rmf_task_ros2 rmf_task_dispatcher
+    log "  Waiting for RMF schedule + /map (up to 20s)..."
     local ok_sched=0 ok_map=0
     for i in $(seq 1 20); do
         sleep 1
         local topics
-        topics=$(setup_env; ros2 topic list 2>/dev/null)
+        # ros2 topic list can fail while DDS is still joining; must not abort (set -e).
+        topics=$(setup_env; ros2 topic list 2>/dev/null || true)
         [[ $ok_sched -eq 0 ]] && echo "$topics" | grep -qE '/rmf_traffic/(mirror_update|schedule_inconsistency|registration)' && { ok_sched=1; log "  OK: schedule node ready (${i}s)"; }
         [[ $ok_map -eq 0 ]] && echo "$topics" | grep -qE '^/map$' && { ok_map=1; log "  OK: /map topic present (${i}s)"; }
         [[ $ok_sched -eq 1 && $ok_map -eq 1 ]] && break
