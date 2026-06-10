@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Poll rmf-web api-server task states and append delivery timing rows to CSV files.
+Poll rmf-web api-server task states and append task timing rows to CSV files.
 
-Watches tasks while the sim is running. When a task reaches a terminal status
-(completed, canceled, killed, failed, etc.), rows are appended to:
+Watches all dashboard task types (patrol, delivery, linen, CSSD, OT) while the
+sim is running. When a task reaches a terminal status (completed, canceled,
+killed, failed, etc.), rows are appended to:
 
   <log_dir>/delivery_timing_all.csv   (default: all robots in one file)
 
@@ -62,6 +63,19 @@ FLEET_TO_GROUP = {
     "mir_ot": "ot",
 }
 
+# Dashboard allowedTasks in main.json (task_definition_id -> display_name).
+TASK_DEFINITION_DISPLAY_NAMES = {
+    "patrol": "Patrol Task",
+    "delivery": "Delivery",
+    "double-compose-delivery": "Linen Delivery",
+    "delivery_pickup": "Linen Delivery - 1:1",
+    "single_pickup_multi_dropoff": "CSSD Clean Delivery (Single Pickup Multi Dropoff)",
+    "multi_pickup_single_dropoff": "CSSD Dirty Collection (Multi Pickup Single Dropoff)",
+    "ot_delivery_pickup": "OT Delivery - 1:1",
+    "delivery_area_pickup": "OT Delivery - Area Pickup",
+    "delivery_sequential_lot_pickup": "OT Delivery - Sequential Lot Pickup",
+}
+
 CSV_COLUMNS = [
     "logged_at_iso",
     "task_id",
@@ -71,6 +85,8 @@ CSV_COLUMNS = [
     "status",
     "end_reason",
     "category",
+    "task_definition_id",
+    "task_display_name",
     "duration_sec",
     "task_start_iso",
     "task_finish_iso",
@@ -80,6 +96,9 @@ CSV_COLUMNS = [
     "terminal_at_iso",
     "pickup_label",
     "destination_label",
+    "cart_id",
+    "task_type",
+    "compartments",
     "requester",
     "booking_labels",
 ]
@@ -113,6 +132,67 @@ def _label_lookup(labels: list[str] | None, key: str) -> str:
         if item.startswith(prefix):
             return item[len(prefix):]
     return ""
+
+
+def _stringify_label_value(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (int, float, bool)):
+        return str(value)
+    if isinstance(value, list):
+        return ", ".join(_stringify_label_value(item) for item in value if item is not None)
+    return str(value)
+
+
+def _parse_booking_labels(labels: list[str] | None) -> dict[str, str]:
+    """Extract dashboard task fields from JSON (or legacy pickup=/destination=) labels."""
+    parsed = {
+        "task_definition_id": "",
+        "pickup_label": _label_lookup(labels, "pickup"),
+        "destination_label": _label_lookup(labels, "destination"),
+        "cart_id": "",
+        "task_type": "",
+        "compartments": "",
+    }
+    if not labels:
+        return parsed
+
+    for item in labels:
+        if not isinstance(item, str) or not item.startswith("{"):
+            continue
+        try:
+            data = json.loads(item)
+        except json.JSONDecodeError:
+            continue
+        description = data.get("description")
+        if not isinstance(description, dict):
+            continue
+
+        task_def_id = description.get("task_definition_id")
+        if task_def_id:
+            parsed["task_definition_id"] = str(task_def_id)
+
+        for field in ("cart_id", "task_type", "compartments"):
+            if description.get(field) is not None:
+                parsed[field] = _stringify_label_value(description[field])
+
+        if description.get("pickup") is not None:
+            parsed["pickup_label"] = _stringify_label_value(description["pickup"])
+        if description.get("destination") is not None:
+            parsed["destination_label"] = _stringify_label_value(description["destination"])
+
+        # First valid JSON booking label wins.
+        break
+
+    return parsed
+
+
+def _task_display_name(task_definition_id: str) -> str:
+    if not task_definition_id:
+        return ""
+    return TASK_DEFINITION_DISPLAY_NAMES.get(task_definition_id, task_definition_id)
 
 
 def _duration_sec(task: dict[str, Any], first_seen_mono: float, terminal_mono: float) -> str:
@@ -238,6 +318,8 @@ class DeliveryTaskLogger:
         fleet = self._fleet_name(task)
         booking = task.get("booking") or {}
         labels = booking.get("labels") if isinstance(booking, dict) else None
+        label_fields = _parse_booking_labels(labels)
+        task_definition_id = label_fields["task_definition_id"]
 
         start_ms = task.get("unix_millis_start_time")
         finish_ms = task.get("unix_millis_finish_time")
@@ -250,6 +332,8 @@ class DeliveryTaskLogger:
             "status": status,
             "end_reason": end_reason,
             "category": str((task.get("category") or "")),
+            "task_definition_id": task_definition_id,
+            "task_display_name": _task_display_name(task_definition_id),
             "duration_sec": _duration_sec(
                 task, meta["first_seen_mono"], meta["last_seen_mono"]
             ),
@@ -259,8 +343,11 @@ class DeliveryTaskLogger:
             "unix_millis_finish": str(finish_ms or ""),
             "first_seen_iso": meta.get("first_seen_iso", ""),
             "terminal_at_iso": _iso_now(),
-            "pickup_label": _label_lookup(labels, "pickup"),
-            "destination_label": _label_lookup(labels, "destination"),
+            "pickup_label": label_fields["pickup_label"],
+            "destination_label": label_fields["destination_label"],
+            "cart_id": label_fields["cart_id"],
+            "task_type": label_fields["task_type"],
+            "compartments": label_fields["compartments"],
             "requester": str(booking.get("requester") or "") if isinstance(booking, dict) else "",
             "booking_labels": ";".join(labels) if labels else "",
         }
