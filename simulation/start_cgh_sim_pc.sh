@@ -661,7 +661,12 @@ start_rmf_core() {
     _launch_ros "rmf_mutex_group_supervisor" rmf_fleet_adapter mutex_group_supervisor
     _launch_ros "rmf_door_supervisor" rmf_fleet_adapter door_supervisor
     _launch_ros "rmf_lift_supervisor" rmf_fleet_adapter lift_supervisor
-    _launch_ros "rmf_task_dispatcher" rmf_task_ros2 rmf_task_dispatcher
+    _launch_ros "rmf_task_dispatcher" rmf_task_ros2 rmf_task_dispatcher --ros-args \
+        -p use_sim_time:=false \
+        -p bidding_time_window:=10.0 \
+        -p use_unique_hex_string_with_task_id:=true \
+        -p server_uri:=ws://localhost:8000/_internal
+    
     log "  Waiting for RMF schedule + /map (up to 40s)..."
     local ok_sched=0 ok_map=0
     for i in $(seq 1 40); do
