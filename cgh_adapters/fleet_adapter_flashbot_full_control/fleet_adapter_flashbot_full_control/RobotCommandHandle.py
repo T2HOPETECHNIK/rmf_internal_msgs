@@ -272,28 +272,28 @@ class RobotCommandHandle(adpt.RobotCommandHandle):
                             self.sleep_for(0.1)
 
                 elif self.state == RobotState.WAITING:
-                    #######################################################
-                    # self.sleep_for(0.1)
-                    # time_now = self.adapter.now()
-                    print(" -----> RobotState.WAITING, inside in waiting state machine, changing to IDLE")
-                    # with self._lock:
-                    #     if self.target_waypoint is not None:
-                    #         waypoint_wait_time = self.target_waypoint.time
-                    #         print(f"{waypoint_wait_time} vs {time_now}")
-                    #         if (waypoint_wait_time < time_now): #waiting.....
-                    #             print(f"Setting idle state {self.remaining_waypoints}")
-                    #             self.state = RobotState.IDLE
-                    #         else:
-                    #             if self.path_index is not None:
-                    #                 self.node.get_logger().info(
-                    #                     f"Waiting for "
-                    #                     f"{(waypoint_wait_time - time_now).seconds}s")
-                    #                 self.next_arrival_estimator(
-                    #                     self.path_index, timedelta(seconds=0.0))
-                    #     else:
-                    #         print("no target waypoint")
-                    self.state = RobotState.IDLE
-                    ######################################################
+                    # Honor the RMF traffic-schedule wait at the current named
+                    # waypoint. MQTT can only command "goto waypoint" (no
+                    # mid-lane pause), so deconfliction happens by holding here
+                    # until the scheduled departure time before issuing the next
+                    # goto. While waiting, keep reporting zero remaining arrival
+                    # time so the schedule does not assume we are en route.
+                    self.sleep_for(0.1)
+                    time_now = self.adapter.now()
+                    with self._lock:
+                        if self.target_waypoint is not None:
+                            waypoint_wait_time = self.target_waypoint.time
+                            if (waypoint_wait_time < time_now):
+                                self.state = RobotState.IDLE
+                            else:
+                                if self.path_index is not None:
+                                    self.node.get_logger().info(
+                                        f"Waiting for "
+                                        f"{(waypoint_wait_time - time_now).seconds}s")
+                                    self.next_arrival_estimator(
+                                        self.path_index, timedelta(seconds=0.0))
+                        else:
+                            self.state = RobotState.IDLE
 
                 elif self.state == RobotState.MOVING:
                     self.sleep_for(0.1)
@@ -313,8 +313,9 @@ class RobotCommandHandle(adpt.RobotCommandHandle):
                             self.node.get_logger().info(
                                 f"Robot [{self.name}] has reached its target "
                                 f"waypoint")
-                            # self.state = RobotState.WAITING ############################################
-                            self.state = RobotState.IDLE
+                            # Enter WAITING so the schedule-honoring hold runs
+                            # before the next goto (traffic deconfliction).
+                            self.state = RobotState.WAITING
                             if (self.target_waypoint.graph_index is not None):
                                 print(" -----> self.target_waypoint.graph_index is not None")
                                 self.on_waypoint = \

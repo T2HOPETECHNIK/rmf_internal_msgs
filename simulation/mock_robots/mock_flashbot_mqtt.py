@@ -271,30 +271,46 @@ class MockFlashbotMqtt:
             sim_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             workspace = os.path.abspath(os.path.join(sim_dir, "..", "..", ".."))
 
-            nav_graph = cfg.get(
-                "nav_graph_path",
-                os.path.join(
-                    workspace,
-                    "install",
-                    "cgh_maps",
-                    "share",
-                    "cgh_maps",
-                    "maps",
-                    "cgh_deploy",
-                    "nav_graphs",
-                    "6.yaml",
-                ),
+            # Resolve nav graph + fleet config per-machine. Graph number is
+            # role-based (medication -> 6, portering -> 7). A cfg-provided path
+            # is only honored if it actually exists on this machine; otherwise
+            # fall back to the workspace-relative computed path so the robot
+            # configs stay portable between the dev and sim PCs.
+            graph_by_role = {"medication": "6", "portering": "7"}
+            graph_num = graph_by_role.get(self.role, "6")
+            computed_nav = os.path.join(
+                workspace, "install", "cgh_maps", "share", "cgh_maps",
+                "maps", "cgh_deploy", "nav_graphs", f"{graph_num}.yaml",
             )
-            fleet_cfg = cfg.get(
-                "fleet_config_path",
-                os.path.join(
-                    sim_dir,
-                    "configs",
-                    "fleet",
-                    "flashbot_medication_sim_config.yaml",
-                ),
+            computed_fleet = os.path.join(
+                sim_dir, "configs", "fleet",
+                f"flashbot_{self.role}_sim_config.yaml",
             )
-            if not (os.path.isfile(nav_graph) and os.path.isfile(fleet_cfg) and self.rmf_level):
+
+            cfg_nav = cfg.get("nav_graph_path")
+            nav_graph = cfg_nav if (cfg_nav and os.path.isfile(cfg_nav)) else computed_nav
+            cfg_fleet = cfg.get("fleet_config_path")
+            fleet_cfg = (
+                cfg_fleet if (cfg_fleet and os.path.isfile(cfg_fleet)) else computed_fleet
+            )
+
+            if not self.rmf_level:
+                self.log(
+                    "graph model disabled: rmf_level not set; "
+                    "using straight-line motion (robot may clip walls)"
+                )
+                return
+            if not os.path.isfile(nav_graph):
+                self.log(
+                    f"graph model disabled: nav graph not found ({nav_graph}); "
+                    "using straight-line motion (robot may clip walls)"
+                )
+                return
+            if not os.path.isfile(fleet_cfg):
+                self.log(
+                    f"graph model disabled: fleet config not found ({fleet_cfg}); "
+                    "using straight-line motion (robot may clip walls)"
+                )
                 return
 
             nav = load_yaml(nav_graph)

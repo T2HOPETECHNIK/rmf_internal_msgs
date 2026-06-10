@@ -69,12 +69,22 @@ TASK_DEFINITION_DISPLAY_NAMES = {
     "delivery": "Delivery",
     "double-compose-delivery": "Linen Delivery",
     "delivery_pickup": "Linen Delivery - 1:1",
-    "single_pickup_multi_dropoff": "CSSD Clean Delivery (Single Pickup Multi Dropoff)",
-    "multi_pickup_single_dropoff": "CSSD Dirty Collection (Multi Pickup Single Dropoff)",
+    "single_pickup_multi_dropoff": "CSSD Clean Delivery",
+    "multi_pickup_single_dropoff": "CSSD Dirty Collection",
     "ot_delivery_pickup": "OT Delivery - 1:1",
     "delivery_area_pickup": "OT Delivery - Area Pickup",
     "delivery_sequential_lot_pickup": "OT Delivery - Sequential Lot Pickup",
 }
+
+COMPOSE_TASK_DEFINITION_IDS = frozenset({
+    "double-compose-delivery",
+    "delivery_pickup",
+    "ot_delivery_pickup",
+    "delivery_sequential_lot_pickup",
+    "delivery_area_pickup",
+    "single_pickup_multi_dropoff",
+    "multi_pickup_single_dropoff",
+})
 
 CSV_COLUMNS = [
     "logged_at_iso",
@@ -97,10 +107,7 @@ CSV_COLUMNS = [
     "pickup_label",
     "destination_label",
     "cart_id",
-    "task_type",
-    "compartments",
     "requester",
-    "booking_labels",
 ]
 
 DEFAULT_COMBINED_CSV = "delivery_timing_all.csv"
@@ -142,19 +149,24 @@ def _stringify_label_value(value: Any) -> str:
     if isinstance(value, (int, float, bool)):
         return str(value)
     if isinstance(value, list):
-        return ", ".join(_stringify_label_value(item) for item in value if item is not None)
+        return "; ".join(_stringify_label_value(item) for item in value if item is not None)
     return str(value)
+
+
+def _csv_cell(value: str) -> str:
+    """Keep each value inside a single CSV column (no raw commas/newlines)."""
+    if not value:
+        return ""
+    return value.replace("\r", " ").replace("\n", " ").replace(",", ";").strip()
 
 
 def _parse_booking_labels(labels: list[str] | None) -> dict[str, str]:
     """Extract dashboard task fields from JSON (or legacy pickup=/destination=) labels."""
     parsed = {
         "task_definition_id": "",
-        "pickup_label": _label_lookup(labels, "pickup"),
-        "destination_label": _label_lookup(labels, "destination"),
+        "pickup_label": _csv_cell(_label_lookup(labels, "pickup")),
+        "destination_label": _csv_cell(_label_lookup(labels, "destination")),
         "cart_id": "",
-        "task_type": "",
-        "compartments": "",
     }
     if not labels:
         return parsed
@@ -174,14 +186,15 @@ def _parse_booking_labels(labels: list[str] | None) -> dict[str, str]:
         if task_def_id:
             parsed["task_definition_id"] = str(task_def_id)
 
-        for field in ("cart_id", "task_type", "compartments"):
-            if description.get(field) is not None:
-                parsed[field] = _stringify_label_value(description[field])
+        if description.get("cart_id") is not None:
+            parsed["cart_id"] = _csv_cell(_stringify_label_value(description["cart_id"]))
 
         if description.get("pickup") is not None:
-            parsed["pickup_label"] = _stringify_label_value(description["pickup"])
+            parsed["pickup_label"] = _csv_cell(_stringify_label_value(description["pickup"]))
         if description.get("destination") is not None:
-            parsed["destination_label"] = _stringify_label_value(description["destination"])
+            parsed["destination_label"] = _csv_cell(
+                _stringify_label_value(description["destination"])
+            )
 
         # First valid JSON booking label wins.
         break
@@ -193,6 +206,18 @@ def _task_display_name(task_definition_id: str) -> str:
     if not task_definition_id:
         return ""
     return TASK_DEFINITION_DISPLAY_NAMES.get(task_definition_id, task_definition_id)
+
+
+def _normalize_category(api_category: str, task_definition_id: str) -> str:
+    if task_definition_id in COMPOSE_TASK_DEFINITION_IDS:
+        return "compose"
+    if task_definition_id == "patrol":
+        return "patrol"
+    if task_definition_id == "delivery":
+        return "delivery"
+    if api_category in COMPOSE_TASK_DEFINITION_IDS:
+        return "compose"
+    return api_category or task_definition_id
 
 
 def _duration_sec(task: dict[str, Any], first_seen_mono: float, terminal_mono: float) -> str:
@@ -226,10 +251,28 @@ class DeliveryTaskLogger:
         self._tracked: dict[str, dict[str, Any]] = {}
         self._logged_ids: set[str] = self._load_logged_ids()
         self._headers_written: set[str] = set()
-        self._combined_header_written = (
-            self.combined_csv is not None and self.combined_csv.exists()
-        )
+        self._combined_header_written = self._prepare_combined_csv()
         self._shutting_down = False
+
+    def _prepare_combined_csv(self) -> bool:
+        if self.combined_csv is None or not self.combined_csv.exists():
+            return False
+        try:
+            with self.combined_csv.open(newline="", encoding="utf-8") as fh:
+                header = next(csv.reader(fh), None)
+        except OSError:
+            return False
+        if header == CSV_COLUMNS:
+            return True
+        backup = self.combined_csv.with_name(
+            f"{self.combined_csv.stem}.schema-mismatch{int(time.time())}.csv"
+        )
+        self.combined_csv.rename(backup)
+        print(
+            f"[delivery_task_logger] CSV columns changed; rotated old log to {backup.name}",
+            flush=True,
+        )
+        return False
 
     def _load_logged_ids(self) -> set[str]:
         if not self.dedup_file.is_file():
@@ -323,17 +366,18 @@ class DeliveryTaskLogger:
 
         start_ms = task.get("unix_millis_start_time")
         finish_ms = task.get("unix_millis_finish_time")
+        api_category = str(task.get("category") or "")
         row = {
             "logged_at_iso": _iso_now(),
-            "task_id": task_id,
-            "robot_name": robot,
-            "robot_group": self._robot_group(fleet, robot),
-            "fleet_name": fleet,
-            "status": status,
-            "end_reason": end_reason,
-            "category": str((task.get("category") or "")),
-            "task_definition_id": task_definition_id,
-            "task_display_name": _task_display_name(task_definition_id),
+            "task_id": _csv_cell(task_id),
+            "robot_name": _csv_cell(robot),
+            "robot_group": _csv_cell(self._robot_group(fleet, robot)),
+            "fleet_name": _csv_cell(fleet),
+            "status": _csv_cell(status),
+            "end_reason": _csv_cell(end_reason),
+            "category": _csv_cell(_normalize_category(api_category, task_definition_id)),
+            "task_definition_id": _csv_cell(task_definition_id),
+            "task_display_name": _csv_cell(_task_display_name(task_definition_id)),
             "duration_sec": _duration_sec(
                 task, meta["first_seen_mono"], meta["last_seen_mono"]
             ),
@@ -346,10 +390,9 @@ class DeliveryTaskLogger:
             "pickup_label": label_fields["pickup_label"],
             "destination_label": label_fields["destination_label"],
             "cart_id": label_fields["cart_id"],
-            "task_type": label_fields["task_type"],
-            "compartments": label_fields["compartments"],
-            "requester": str(booking.get("requester") or "") if isinstance(booking, dict) else "",
-            "booking_labels": ";".join(labels) if labels else "",
+            "requester": _csv_cell(
+                str(booking.get("requester") or "") if isinstance(booking, dict) else ""
+            ),
         }
         self._append_row(robot, row)
         self._logged_ids.add(task_id)

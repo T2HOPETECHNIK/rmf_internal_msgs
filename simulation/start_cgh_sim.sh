@@ -10,6 +10,9 @@
 #
 # Default --fleet is all (MC linen, MC CSSD, OT, Swisslog, MB-B1 basement).
 # Pass --fleet <name> to start only that slice (e.g. mb-b1, mc-linen).
+#
+# Optional env overrides (non-standard workspace layout):
+#   SCAS_DIR=~/cgh_ws/src/smart_cart_api_server
 
 set -eo pipefail
 
@@ -648,7 +651,13 @@ start_rmf_core() {
     _launch_ros "rmf_mutex_group_supervisor" rmf_fleet_adapter mutex_group_supervisor
     _launch_ros "rmf_door_supervisor" rmf_fleet_adapter door_supervisor
     _launch_ros "rmf_lift_supervisor" rmf_fleet_adapter lift_supervisor
-    _launch_ros "rmf_task_dispatcher" rmf_task_ros2 rmf_task_dispatcher
+    _launch_ros "rmf_task_dispatcher" rmf_task_ros2 rmf_task_dispatcher --ros-args \
+        -p use_sim_time:=false \
+        -p bidding_time_window:=10.0 \
+        -p use_unique_hex_string_with_task_id:=true \
+        -p server_uri:=ws://localhost:8000/_internal
+    
+    log "  Waiting for RMF schedule + /map (up to 40s)..."    
     local ok_sched=0 ok_map=0
     for i in $(seq 1 20); do
         sleep 1
@@ -1323,7 +1332,7 @@ stop_dashboard() {
     pkill -f "react-scripts/scripts/start" 2>/dev/null || true
 }
 
-SCAS_DIR="$WORKSPACE_ROOT/src/smart_cart_api_server"
+SCAS_DIR="${SCAS_DIR:-$WORKSPACE_ROOT/src/smart_cart_api_server}"
 start_scas() {
     $NO_WEB && { log "Skipping SCAS (--no-web)"; return 0; }
     if [[ ! -d "$SCAS_DIR" ]]; then
@@ -1336,10 +1345,16 @@ start_scas() {
     local lf="$LOG_DIR/scas.log"
     local cwd; cwd="$(pwd)"
     cd "$SCAS_DIR"
-    PATH="$HOME/.local/bin:$PATH" \
-      API_SERVER_URL=http://localhost:8000 \
+    PATH="$HOME/.local/bin:$PATH"
+    if ! poetry run python -c "import api_server" >/dev/null 2>&1; then
+        log "  Installing SCAS dependencies (first run)..."
+        poetry install >> "$lf" 2>&1 || {
+            log "  WARNING: poetry install failed (see $lf)"; cd "$cwd"; return 0
+        }
+    fi
+    API_SERVER_URL=http://localhost:8000 \
       RMF_SCAS_CARD_ID_CSV="$SCAS_DIR/CardId.csv" \
-      setsid poetry run uvicorn smart_cart_api_server.endpoints.endpoints:app \
+      setsid poetry run python -m uvicorn smart_cart_api_server.endpoints.endpoints:app \
         --host 0.0.0.0 --port 9090 > "$lf" 2>&1 &
     save_pid "scas" $!
     cd "$cwd"
