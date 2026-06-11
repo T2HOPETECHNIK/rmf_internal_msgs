@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SNW-CGH — MiR Simulation Architecture</title>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --bg-soft: #e0f2fe;
+      --panel: #f8fcff;
+      --text: #0c4a6e;
+      --muted: #0369a1;
+      --accent: #0284c7;
+      --accent-soft: #0ea5e9;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #dc2626;
+      --border: #7dd3fc;
+      --code-bg: #e0f2fe;
+      --code-text: #075985;
+      --pre-bg: #0f172a;
+      --pre-text: #e2e8f0;
+      --table-head: #bae6fd;
+      --diagram-bg: #f1f5f9;
+      --diagram-text: #334155;
+      --step-bg: #f8fafc;
+      --layer-mock: #dbeafe;
+      --layer-adapter: #dcfce7;
+      --layer-rmf: #fef3c7;
+      --layer-viz: #fce7f3;
+    }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background: linear-gradient(165deg, var(--bg) 0%, var(--bg-soft) 45%, #cffafe 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+    h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.5em; margin-bottom: 0.55em; }
+    h1 { font-size: 2rem; margin-top: 0; }
+    h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.15rem; color: var(--accent-soft); }
+    h4 { font-size: 1rem; color: var(--muted); margin-top: 1em; }
+    p, li { color: var(--text); }
+    .muted { color: var(--muted); }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .err { color: var(--err); }
+    .card, .step, nav.toc, .layer-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .step { background: var(--step-bg); }
+    .layer-card.mock { background: var(--layer-mock); }
+    .layer-card.adapter { background: var(--layer-adapter); }
+    .layer-card.rmf { background: var(--layer-rmf); }
+    .layer-card.viz { background: var(--layer-viz); }
+    .step-num {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #fff;
+      font-weight: bold;
+      width: 1.6em;
+      height: 1.6em;
+      line-height: 1.6em;
+      text-align: center;
+      border-radius: 50%;
+      margin-right: 8px;
+      font-size: 0.9em;
+    }
+    nav.toc ol { margin: 8px 0 0; padding-left: 1.2em; }
+    nav.toc li { margin: 4px 0; }
+    nav.toc a { color: var(--accent-soft); text-decoration: none; }
+    nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      color: var(--code-text);
+      font-size: 0.92em;
+    }
+    pre {
+      background: var(--pre-bg);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow: auto;
+      font-size: 0.88em;
+      margin: 8px 0 14px;
+    }
+    pre code { background: transparent; border: none; padding: 0; color: var(--pre-text); }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 0.93rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: top; }
+    th { background: var(--table-head); text-align: left; }
+    tr:nth-child(even) td { background: rgba(224, 242, 254, 0.35); }
+    .diagram {
+      background: var(--diagram-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82em;
+      line-height: 1.35;
+      white-space: pre;
+      color: var(--diagram-text);
+    }
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+      margin: 16px 0;
+    }
+    .flow-box {
+      flex: 1 1 180px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.9em;
+      background: #fff;
+    }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      font-size: 1.4em;
+      color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75em;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge-current { background: #bbf7d0; color: #166534; }
+    .badge-optional { background: #fde68a; color: #92400e; }
+    .badge-not-built { background: #fecaca; color: #991b1b; }
+    hr { border: none; border-top: 1px solid var(--border); }
+    a { color: var(--accent-soft); }
+    a:hover { color: var(--accent); }
+    details { margin: 10px 0; }
+    summary { cursor: pointer; color: var(--accent-soft); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MiR Simulation Architecture — SNW-CGH</h1>
+    <p>
+      How the MiR fleet adapter, mock robot HTTP servers, fleet/robot configs, and RMF core
+      work together to simulate robots — and where <strong>Gazebo</strong>, <strong>Isaac Sim</strong>,
+      and <strong>RViz</strong> fit (headless and GUI modes).
+    </p>
+    <p class="muted">
+      Repo: <code>src/SNW-CGH</code> · Example fleet: <strong>medic</strong> (nav graph 6) ·
+      Last updated: 2026-06-11
+    </p>
+
+    <div class="card">
+      <strong>Current default:</strong> The <code>start_cgh_sim_mir.sh</code> orchestrator runs a
+      <span class="badge badge-current">headless HTTP sim</span> — no Gazebo, no RViz window.
+      Robot motion is simulated inside <code>mock_mir_robot.py</code>. Visualization goes to the
+      RMF web dashboard via a headless trajectory WebSocket on port <code>8006</code>.
+    </div>
+
+    <nav class="toc">
+      <strong>Contents</strong>
+      <ol>
+        <li><a href="#overview">Architecture overview</a></li>
+        <li><a href="#configs">Three config layers</a></li>
+        <li><a href="#components">Key components</a></li>
+        <li><a href="#data-flow">Data flow (medic example)</a></li>
+        <li><a href="#orchestration">Start-script orchestration</a></li>
+        <li><a href="#viz-current">Visualization today (headless)</a></li>
+        <li><a href="#rviz">Adding RViz (headless vs GUI)</a></li>
+        <li><a href="#gazebo">Adding Gazebo (headless vs GUI)</a></li>
+        <li><a href="#isaac">Adding Isaac Sim (headless vs GUI)</a></li>
+        <li><a href="#integration-matrix">Integration matrix</a></li>
+        <li><a href="#files">File reference</a></li>
+      </ol>
+    </nav>
+
+    <!-- ================================================================ -->
+    <h2 id="overview">1. Architecture overview</h2>
+
+    <p>
+      Production MiR robots expose a <strong>REST API</strong> (<code>/api/v2.0.0/</code>).
+      The CGH fleet adapter talks to that API and bridges it to RMF. In simulation, each robot
+      is replaced by a local FastAPI process that speaks the same protocol.
+    </p>
+
+    <div class="diagram">┌─────────────────────────────────────────────────────────────────────────┐
+│                         RMF Web Dashboard / API Server                  │
+│                    (tasks, fleet view, ws://localhost:8006)               │
+└───────────────────────────────────┬─────────────────────────────────────┘
+                                    │ ROS 2 + WebSocket
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│  RMF CORE                                                                 │
+│  schedule · blockade · building_map_server · door/lift supervisors       │
+│  task_dispatcher                                                          │
+└───────────────────────────────────┬─────────────────────────────────────┘
+                                    │ rmf_adapter (easy_full_control)
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│  cgh_mc_fleet_adapter_mir  (one process per fleet, e.g. "medic")         │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                    │
+│  │RobotAdapterMiR│  │RobotAdapterMiR│  │RobotAdapterMiR│  ...           │
+│  │  + MirAPI    │  │  + MirAPI    │  │  + MirAPI    │                    │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘                    │
+└─────────┼─────────────────┼─────────────────┼──────────────────────────┘
+          │ HTTP GET status │                 │
+          │ HTTP POST mission                 │
+          ▼                 ▼                 ▼
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│mock_mir_robot│  │mock_mir_robot│  │mock_mir_robot│   ← one process per robot
+│  :22018      │  │  :22019      │  │  :22020      │
+│  medic_1     │  │  medic_2     │  │  medic_3     │
+└──────────────┘  └──────────────┘  └──────────────┘
+
+Optional visualization layers (not in default sim):
+  RViz2  ← rmf_visualization markers + fleet_states topics
+  Gazebo ← official cgh_sim.launch.xml + rmf_robot_sim_gz_plugins
+  Isaac  ← custom bridge from mock/ROS pose → USD scene (not in repo today)</div>
+
+    <div class="flow-row">
+      <div class="flow-box layer-card rmf">RMF Core<br><small>planning &amp; tasks</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box layer-card adapter">Fleet Adapter<br><small>HTTP ↔ RMF bridge</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box layer-card mock">Mock MiR Server<br><small>fake REST API</small></div>
+    </div>
+
+    <p class="warn">
+      <strong>Important:</strong> Gazebo and Isaac Sim are <em>visualization/physics layers</em>.
+      They do not replace the MiR HTTP interface. The fleet adapter always expects a MiR API
+      endpoint — either a real robot, or <code>mock_mir_robot.py</code>.
+    </p>
+
+    <!-- ================================================================ -->
+    <h2 id="configs">2. Three config layers</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>File (medic example)</th>
+          <th>Consumed by</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Robot config</strong></td>
+          <td><code>simulation/configs/robots/medic_1.yaml</code></td>
+          <td><code>mock_mir_robot.py</code></td>
+          <td>
+            Per-instance boot parameters: HTTP port, spawn pose (MiR coords),
+            initial map, battery, move speed, fleet name.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Fleet config</strong></td>
+          <td><code>simulation/configs/fleet/mir_medic_sim_config.yaml</code></td>
+          <td><code>cgh_mc_fleet_adapter_mir</code> (<code>-c</code> flag)</td>
+          <td>
+            RMF fleet definition (name <code>medic</code>, limits, battery model, task capabilities),
+            per-robot <code>mir_config.base_url</code> (must match robot port),
+            coordinate transforms (RMF ↔ MiR), mission name mapping, fleet_manager endpoint.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Nav graph</strong></td>
+          <td><code>cgh_maps/.../nav_graphs/6.yaml</code></td>
+          <td><code>cgh_mc_fleet_adapter_mir</code> (<code>-n</code> flag)</td>
+          <td>
+            RMF planning graph for medication portering on <code>CSSD_MC-B1</code>.
+            Charger waypoints (<code>Medi_Temp_Charger_1..3</code>) must align with mock positions.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Critical wiring: port ↔ base_url</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>Robot config — <code>medic_1.yaml</code></h4>
+        <pre><code>name: medic_1
+port: 22018
+fleet: medic
+initial_map: CGH MC Basement 1
+initial_position:
+  x: 121.650
+  y: 153.700
+  orientation: 0.0
+move_speed: 0.5</code></pre>
+      </div>
+      <div class="card">
+        <h4>Fleet config — <code>mir_medic_sim_config.yaml</code></h4>
+        <pre><code>rmf_fleet:
+  name: "medic"
+  robots:
+    medic_1:
+      charger: "Medi_Temp_Charger_1"
+      mir_config:
+        base_url: "http://127.0.0.1:22018/api/v2.0.0/"</code></pre>
+      </div>
+    </div>
+    <p>
+      The fleet config <code>base_url</code> port <strong>must</strong> match the robot config
+      <code>port</code>. Spawn coordinates in the robot yaml must match the charger waypoint
+      registered inside <code>mock_mir_robot.py</code> (<code>Medi_Temp_Charger_1</code> at
+      121.650, 153.700).
+    </p>
+
+    <!-- ================================================================ -->
+    <h2 id="components">3. Key components</h2>
+
+    <div class="layer-card mock">
+      <h3>mock_mir_robot.py <span class="badge badge-current">runs today</span></h3>
+      <p>FastAPI server mimicking MiR250 REST API v2.0.0. One OS process per robot.</p>
+      <ul>
+        <li>Mounts endpoints under <code>/api/v2.0.0/</code> (status, missions, positions, maps, registers)</li>
+        <li>Interpolates movement when missions execute; simulates battery and charging state</li>
+        <li>Pre-registers shared waypoints (chargers, lifts, cart docks) in MiR-frame coordinates</li>
+        <li>Launched by <code>_start_mir_mocks()</code> in <code>start_cgh_sim_mir.sh</code></li>
+      </ul>
+      <pre><code>python3 mock_mir_robot.py \
+  --name medic_1 --port 22018 \
+  --config configs/robots/medic_1.yaml</code></pre>
+    </div>
+
+    <div class="layer-card adapter">
+      <h3>cgh_mc_fleet_adapter_mir <span class="badge badge-current">runs today</span></h3>
+      <p>ROS 2 node — production bridge between RMF and MiR HTTP API.</p>
+      <ul>
+        <li><code>MirAPI</code> — HTTP client polling status, posting missions</li>
+        <li><code>RobotAdapterMiR</code> — one per robot; translates RMF tasks → MiR missions (<code>rmf_move</code>, <code>rmf_dock_and_charge</code>, delivery actions)</li>
+        <li><code>FleetAdapterMiR</code> — registers fleet with RMF schedule; ~1 Hz state update loop</li>
+        <li>Applies coordinate transforms from fleet config <code>conversions</code> section</li>
+      </ul>
+      <pre><code>ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
+  -c mir_medic_sim_config.yaml \
+  -n nav_graphs/6.yaml \
+  -r &lt;missions.yaml&gt; \
+  --ros-args -p server_uri:=ws://localhost:8000/_internal</code></pre>
+      <p class="muted">
+        OT fleets use <code>cgh_fleet_adapter_mir</code> (different mission flag conventions).
+        Medic/porter/MC fleets use <code>cgh_mc_fleet_adapter_mir</code>.
+      </p>
+    </div>
+
+    <div class="layer-card rmf">
+      <h3>mock_handlers.py <span class="badge badge-current">runs today</span></h3>
+      <p>Auto-responds to delivery pickup/dropoff handler GUIDs (e.g. <code>Medi_Pickup</code>, <code>Medi_Dropoff</code>) so delivery tasks complete without real compartment hardware.</p>
+    </div>
+
+    <!-- ================================================================ -->
+    <h2 id="data-flow">4. Data flow — medic delivery example</h2>
+
+    <div class="step">
+      <span class="step-num">1</span>
+      <strong>Start:</strong> <code>./start_cgh_sim_mir.sh start --fleet medication</code>
+    </div>
+    <div class="step">
+      <span class="step-num">2</span>
+      <strong>Mocks boot:</strong> Three <code>mock_mir_robot.py</code> instances on ports 22018–22020 spawn at charger poses.
+    </div>
+    <div class="step">
+      <span class="step-num">3</span>
+      <strong>Adapter registers:</strong> Fleet adapter connects to each <code>base_url</code>, registers <code>medic_1..3</code> with RMF on nav graph 6.
+    </div>
+    <div class="step">
+      <span class="step-num">4</span>
+      <strong>Task submitted:</strong> Dashboard → RMF task dispatcher → adapter receives delivery task.
+    </div>
+    <div class="step">
+      <span class="step-num">5</span>
+      <strong>Plan &amp; dispatch:</strong> Adapter plans on graph 6, transforms RMF waypoint → MiR position, POSTs <code>rmf_move</code> mission to mock.
+    </div>
+    <div class="step">
+      <span class="step-num">6</span>
+      <strong>Mock moves:</strong> HTTP mock interpolates pose; adapter polls status (~1 Hz), feeds RMF schedule.
+    </div>
+    <div class="step">
+      <span class="step-num">7</span>
+      <strong>Handlers:</strong> <code>mock_handlers</code> simulates compartment open/close at pickup/dropoff GUIDs.
+    </div>
+    <div class="step">
+      <span class="step-num">8</span>
+      <strong>Visualize:</strong> Dashboard reads live positions from <code>ws://localhost:8006</code> (headless trajectory server).
+    </div>
+
+    <!-- ================================================================ -->
+    <h2 id="orchestration">5. Start-script orchestration</h2>
+
+    <p><code>start_fleet_medication()</code> in <code>start_cgh_sim_mir.sh</code> launches components in this order:</p>
+
+    <table>
+      <thead>
+        <tr><th>Step</th><th>Function</th><th>What starts</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><code>start_mc_doors</code></td><td>Simulated door hardware</td></tr>
+        <tr><td>2</td><td><code>start_rmf_core</code></td><td>Schedule, blockade, building map, supervisors, dispatcher</td></tr>
+        <tr><td>3</td><td><code>start_trajectory_server</code></td><td><code>rmf_visualization</code> with <code>headless:=true</code></td></tr>
+        <tr><td>4</td><td><code>start_api_server</code> + <code>start_dashboard</code></td><td>RMF API + web UI</td></tr>
+        <tr><td>5</td><td><code>start_mc_door_adapter</code></td><td>Door adapter for MC building</td></tr>
+        <tr><td>6</td><td><code>start_medication_flashbots</code></td><td>3× <code>mock_mir_robot.py</code> (medic_1..3)</td></tr>
+        <tr><td>7</td><td><code>start_medication_adapter</code></td><td><code>cgh_mc_fleet_adapter_mir</code> for medic fleet</td></tr>
+        <tr><td>8</td><td><code>_start_mock_handlers</code></td><td>Delivery handler auto-responder</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Medic robots: <code>MEDIC_ROBOTS=("medic_1:22018" "medic_2:22019" "medic_3:22020")</code><br>
+      Fleet config: <code>MEDICATION_CFG=configs/fleet/mir_medic_sim_config.yaml</code><br>
+      Nav graph: <code>nav_graphs/6.yaml</code>
+    </p>
+
+    <!-- ================================================================ -->
+    <h2 id="viz-current">6. Visualization today (headless)</h2>
+
+    <p>
+      The start script does <strong>not</strong> open an RViz window. It launches:
+    </p>
+    <pre><code>ros2 launch rmf_visualization visualization.launch.xml \
+  headless:=true map_name:=CSSD_MC-B1</code></pre>
+
+    <p>This starts these nodes (always), but skips <code>rviz2</code>:</p>
+    <ul>
+      <li><code>schedule_visualizer_node</code> — publishes schedule markers + WebSocket on <strong>port 8006</strong></li>
+      <li><code>fleetstates_visualizer_node</code> — fleet state markers for RViz/dashboard</li>
+      <li><code>navgraph_visualizer_node</code> — lane/waypoint overlays</li>
+      <li><code>floorplan_visualizer_node</code> — building floorplan image</li>
+      <li><code>rmf_visualization_building_systems</code> — doors/lifts markers</li>
+      <li><code>obstacle_visualizer_node</code> — obstacle layer</li>
+    </ul>
+    <p>
+      The <strong>RMF web dashboard</strong> connects to <code>ws://localhost:8006</code> for live
+      robot positions and schedule paths. This is the primary visualization in the current sim.
+    </p>
+
+    <!-- ================================================================ -->
+    <h2 id="rviz">7. Adding RViz — headless vs GUI</h2>
+
+    <p>
+      RViz is part of <code>rmf_visualization</code>. The <code>headless</code> launch arg controls
+      only whether the <code>rviz2</code> GUI process starts — all marker publishers run either way.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th>Launch arg</th>
+          <th>What you get</th>
+          <th>How to enable in CGH sim</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Headless</strong> <span class="badge badge-current">current</span></td>
+          <td><code>headless:=true</code></td>
+          <td>
+            All RMF visualizer nodes + WebSocket :8006.<br>
+            <strong>No</strong> RViz window. Dashboard still works.
+          </td>
+          <td>Default in <code>start_trajectory_server()</code></td>
+        </tr>
+        <tr>
+          <td><strong>GUI</strong> <span class="badge badge-optional">optional</span></td>
+          <td><code>headless:=false</code></td>
+          <td>
+            Same nodes <strong>plus</strong> <code>rviz2 -d rmf.rviz</code>.<br>
+            Shows floorplan, nav graphs, fleet states, schedule paths in 3D.
+          </td>
+          <td>Change launch arg or run RViz separately (see below)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Option A — flip the start script</h3>
+    <p>In <code>start_cgh_sim_mir.sh</code>, change <code>start_trajectory_server()</code>:</p>
+    <pre><code># headless (current):
+headless:=true map_name:=CSSD_MC-B1
+
+# GUI RViz:
+headless:=false map_name:=CSSD_MC-B1</code></pre>
+
+    <h3>Option B — run RViz alongside existing headless server</h3>
+    <p>If trajectory server is already running headless, launch RViz in a second terminal:</p>
+    <pre><code>source /home/jawad/cgh_ws/install/setup.bash
+rviz2 -d $(ros2 pkg prefix rmf_visualization_schedule)/share/rmf_visualization_schedule/config/rmf.rviz</code></pre>
+    <p class="muted">
+      RViz subscribes to the same ROS marker topics the visualizer nodes already publish.
+      No duplicate trajectory server needed.
+    </p>
+
+    <h3>Option C — official production launch</h3>
+    <p><code>cgh/launch/common.launch.xml</code> includes <code>rmf_visualization</code> with a <code>headless</code> arg that also affects Gazebo when using <code>cgh_sim.launch.xml</code>:</p>
+    <pre><code>ros2 launch cgh cgh.launch.xml \
+  config_file:=&lt;building.yaml&gt; headless:=false initial_map:=CSSD_MC-B1</code></pre>
+
+    <div class="card">
+      <strong>RViz + mock MiR sim:</strong> RViz shows RMF-level fleet state (from the adapter's
+      ROS publications). It does <em>not</em> show a detailed MiR mesh unless you add a custom
+      robot model marker or TF frame. The mock's pose is only exposed via HTTP unless you add
+      a bridge (see Gazebo/Isaac sections).
+    </div>
+
+    <!-- ================================================================ -->
+    <h2 id="gazebo">8. Adding Gazebo — headless vs GUI</h2>
+
+    <p>
+      SNW-CGH ships an official Gazebo path via <code>cgh_sim.launch.xml</code>, but the current
+      colcon build <strong>skips</strong> Gazebo plugins
+      (<code>rmf_robot_sim_gz_plugins</code>, <code>rmf_building_sim_gz_plugins</code>).
+      <span class="badge badge-not-built">plugins not built</span>
+    </p>
+
+    <div class="diagram">Official Gazebo stack (cgh_sim.launch.xml):
+  cgh.launch.xml          → RMF core + rmf_visualization + supervisors
+  simulation_gz.launch.xml → gz sim world + ros_gz_bridge (/clock)
+
+Gazebo plugins (when built):
+  rmf_building_sim_gz_plugins → doors, lifts in physics world
+  rmf_robot_sim_gz_plugins    → slotcar / read_only AGV motion in Gazebo
+
+MiR fleets: still use HTTP API (real robot or mock_mir_robot.py).
+Gazebo does NOT replace the MiR HTTP layer.</div>
+
+    <h3>Gazebo headless vs GUI</h3>
+    <p>Controlled by the <code>headless</code> arg in <code>simulation_gz.launch.xml</code>:</p>
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>gz sim flags</th><th>What you get</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Headless</strong></td>
+          <td><code>gz sim -s -r -v 3 &lt;world&gt;</code></td>
+          <td>Physics runs server-side, no Gazebo GUI. Suitable for CI / remote servers.</td>
+        </tr>
+        <tr>
+          <td><strong>GUI</strong></td>
+          <td><code>gz sim -r -v 3 &lt;world&gt;</code></td>
+          <td>Full Gazebo (gz sim) window with 3D world, models, camera.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>How to add Gazebo to the mock-MiR setup</h3>
+    <p>Three integration strategies, from simplest to fullest:</p>
+
+    <details>
+      <summary><strong>Strategy 1 — Visualization only (recommended first step)</strong></summary>
+      <p>Keep <code>mock_mir_robot.py</code> as the motion source. Add a lightweight ROS bridge node that:</p>
+      <ol>
+        <li>Polls each mock's <code>GET /status</code> (or subscribes if you extend the mock with ROS pubs)</li>
+        <li>Publishes <code>/tf</code> + <code>geometry_msgs/Pose</code> per robot</li>
+        <li>Optionally drives Gazebo model poses via <code>ros_gz_bridge</code> set_pose service</li>
+      </ol>
+      <p>RMF planning and adapter logic stay unchanged. Gazebo/RViz become cosmetic mirrors.</p>
+      <pre><code># Terminal 1: existing mock sim (unchanged)
+./start_cgh_sim_mir.sh start --fleet medication
+
+# Terminal 2: Gazebo world (headless)
+ros2 launch cgh simulation_gz.launch.xml \
+  map_name:=cgh_deploy headless:=true use_sim_time:=true
+
+# Terminal 3: your bridge node (to be implemented)
+# mock_pose_bridge --config configs/fleet/mir_medic_sim_config.yaml</code></pre>
+    </details>
+
+    <details>
+      <summary><strong>Strategy 2 — Official full stack (Swisslog AGVs + building)</strong></summary>
+      <p>Build Gazebo plugins, then launch the official sim:</p>
+      <pre><code>colcon build --packages-select \
+  rmf_robot_sim_gz_plugins rmf_building_sim_gz_plugins rmf_demos_gz
+
+ros2 launch cgh cgh_sim.launch.xml \
+  use_sim_time:=true headless:=false</code></pre>
+      <p>
+        This animates <strong>Swisslog read-only AGVs</strong> via Gazebo model states →
+        <code>read_only_publisher</code> → MQTT. MiR fleets still need HTTP mocks started
+        separately — the official launch has no mock-robot branch.
+      </p>
+    </details>
+
+    <details>
+      <summary><strong>Strategy 3 — Gazebo as motion source (not recommended for MiR)</strong></summary>
+      <p>
+        Replace mock interpolation with <code>rmf_robot_sim_gz_plugins</code> slotcar physics.
+        Would require rewriting the fleet adapter to read Gazebo poses instead of MiR HTTP —
+        a different adapter architecture. Only makes sense for demo robots (tinyRobot, etc.),
+        not production MiR fleets.
+      </p>
+    </details>
+
+    <h3>use_sim_time coordination</h3>
+    <p>When Gazebo is running, all nodes should use sim time:</p>
+    <pre><code># Gazebo publishes /clock via ros_gz_bridge
+# Set on RMF core + adapters:
+--ros-args -p use_sim_time:=true</code></pre>
+    <p class="warn">
+      The current <code>start_cgh_sim_mir.sh</code> sets <code>use_sim_time:=false</code> on the
+      task dispatcher. Mixing real-time mocks with Gazebo sim time requires careful alignment
+      (either make the mock clock-driven, or keep mocks on wall time and use Gazebo view-only).
+    </p>
+
+    <!-- ================================================================ -->
+    <h2 id="isaac">9. Adding Isaac Sim — headless vs GUI</h2>
+
+    <p>
+      <span class="badge badge-not-built">not in repo</span>
+      Isaac Sim is not wired into SNW-CGH today. It can be added as an optional
+      high-fidelity visualization (or digital-twin) layer alongside the existing HTTP mock pipeline.
+    </p>
+
+    <h3>Isaac headless vs GUI</h3>
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>How</th><th>Use case</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Headless</strong></td>
+          <td>
+            <code>isaacsim</code> with <code>--no-window</code> / offscreen rendering;<br>
+            or Isaac Sim Docker + EGL; or Omniverse Farm headless kit
+          </td>
+          <td>Remote rendering, CI, cloud GPU farms, synthetic camera data</td>
+        </tr>
+        <tr>
+          <td><strong>GUI</strong></td>
+          <td>Standard Isaac Sim desktop app with live viewport</td>
+          <td>Interactive debugging, scene authoring, sensor validation</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Proposed integration architecture</h3>
+    <div class="diagram">Existing (unchanged):
+  mock_mir_robot.py ←HTTP→ cgh_mc_fleet_adapter_mir ←ROS2→ RMF
+
+New Isaac layer (parallel, non-blocking):
+  ┌─────────────────────────────────────────────┐
+  │  mock_pose_bridge  (new ROS 2 node)         │
+  │  polls mock HTTP /status per robot          │
+  │  publishes /tf + /fleet_states (optional)   │
+  └──────────────────┬──────────────────────────┘
+                     │ ROS 2 (rclpy or ros2 bridge)
+                     ▼
+  ┌─────────────────────────────────────────────┐
+  │  Isaac Sim                                  │
+  │  - import hospital USD scene (from cgh_maps)  │
+  │  - articulation / XForm per medic_N         │
+  │  - subscribe to /tf or JointState           │
+  │  - update robot XForm each tick             │
+  └─────────────────────────────────────────────┘</div>
+
+    <h3>Implementation steps</h3>
+    <ol>
+      <li>
+        <strong>Scene:</strong> Import or rebuild CGH MC Basement 1 floorplan as an Isaac USD stage
+        (from <code>cgh_maps</code> building YAML / Traffic Editor export, or a simplified mesh).
+      </li>
+      <li>
+        <strong>Robot assets:</strong> Place MiR500/1000 USD primitives (or meshes) at spawn poses
+        matching <code>medic_1.yaml</code> coordinates (after RMF→MiR transform).
+      </li>
+      <li>
+        <strong>ROS 2 bridge:</strong> Use Isaac Sim's built-in ROS 2 bridge extension
+        (<code>isaacsim.ros2.bridge</code>) to subscribe to <code>/tf</code> or custom
+        <code>geometry_msgs/PoseArray</code> from a bridge node.
+      </li>
+      <li>
+        <strong>Bridge node:</strong> Small Python node polling
+        <code>http://127.0.0.1:22018/api/v2.0.0/status</code> (per robot config) at 10–30 Hz,
+        publishing TF frames <code>medic_1/base_link</code> etc.
+      </li>
+      <li>
+        <strong>Headless:</strong> Run Isaac with offscreen viewport; optionally publish synthetic
+        camera feeds back to ROS for perception testing.
+      </li>
+      <li>
+        <strong>GUI:</strong> Same bridge; open Isaac GUI for operator training / demos.
+      </li>
+    </ol>
+
+    <pre><code># Example: bridge node sketch (not yet in repo)
+# ros2 run cgh_sim_tools mock_mir_pose_bridge \
+#   --ros-args -p config:=simulation/configs/fleet/mir_medic_sim_config.yaml
+
+# Isaac Sim (GUI) — inside Isaac Script Editor or standalone extension:
+#   sub = rospy/ rclpy subscriber on /tf
+#   on each update: set_prim_world_pose("medic_1", x, y, yaw)</code></pre>
+
+    <div class="card">
+      <strong>Why not drive Isaac from the fleet adapter directly?</strong>
+      The adapter is built around the MiR REST contract. Keeping Isaac as a downstream
+      consumer of mock/TF state preserves production fidelity — the same adapter binary
+      runs in sim, staging, and hospital without Isaac-specific code paths.
+    </div>
+
+    <h3>Isaac vs Gazebo for CGH MiR sim</h3>
+    <table>
+      <thead>
+        <tr><th></th><th>Gazebo (gz sim)</th><th>Isaac Sim</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RMF integration in repo</td>
+          <td>Official launch files + plugins (need build)</td>
+          <td>None — custom bridge required</td>
+        </tr>
+        <tr>
+          <td>MiR fleet support</td>
+          <td>HTTP mock still required</td>
+          <td>HTTP mock still required</td>
+        </tr>
+        <tr>
+          <td>Best for</td>
+          <td>RMF demo robots, Swisslog AGVs, door/lift physics</td>
+          <td>High-fidelity visuals, cameras, digital twin, ML</td>
+        </tr>
+        <tr>
+          <td>Headless</td>
+          <td><code>gz sim -s</code></td>
+          <td>Offscreen / Docker EGL</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ================================================================ -->
+    <h2 id="integration-matrix">10. Integration matrix</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Headless</th>
+          <th>GUI</th>
+          <th>In repo today?</th>
+          <th>Replaces MiR HTTP?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>mock_mir_robot.py</code></td>
+          <td class="ok">✓ always</td>
+          <td>—</td>
+          <td class="ok">Yes</td>
+          <td class="ok">✓ (simulates API)</td>
+        </tr>
+        <tr>
+          <td><code>cgh_mc_fleet_adapter_mir</code></td>
+          <td class="ok">✓</td>
+          <td>—</td>
+          <td class="ok">Yes</td>
+          <td>— (bridge)</td>
+        </tr>
+        <tr>
+          <td><code>rmf_visualization</code></td>
+          <td class="ok">✓ headless:=true</td>
+          <td>headless:=false → RViz</td>
+          <td class="ok">Yes</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>RMF Dashboard</td>
+          <td class="ok">✓ browser</td>
+          <td class="ok">✓ browser</td>
+          <td class="ok">Yes</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Gazebo (gz sim)</td>
+          <td><code>-s</code> flag</td>
+          <td>Full window</td>
+          <td class="warn">Launch only; plugins skipped</td>
+          <td class="err">No (MiR)</td>
+        </tr>
+        <tr>
+          <td>RViz2</td>
+          <td>Markers only (no window)</td>
+          <td><code>rviz2 -d rmf.rviz</code></td>
+          <td class="ok">Yes (via rmf_visualization)</td>
+          <td class="err">No</td>
+        </tr>
+        <tr>
+          <td>Isaac Sim</td>
+          <td>Offscreen / Docker</td>
+          <td>Desktop app</td>
+          <td class="err">Not integrated</td>
+          <td class="err">No</td>
+        </tr>
+        <tr>
+          <td>mock_pose_bridge (proposed)</td>
+          <td class="ok">✓</td>
+          <td>—</td>
+          <td class="err">Not yet</td>
+          <td class="err">No</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Recommended combined setups</h3>
+    <table>
+      <thead>
+        <tr><th>Goal</th><th>Stack</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Task testing (current default)</td>
+          <td>mock MiR + adapter + RMF + dashboard + trajectory WS (:8006)</td>
+        </tr>
+        <tr>
+          <td>RMF engineer debug</td>
+          <td>Above + RViz GUI (<code>headless:=false</code> or separate <code>rviz2</code>)</td>
+        </tr>
+        <tr>
+          <td>Building physics (doors/lifts/AGV)</td>
+          <td>Build Gazebo plugins + <code>cgh_sim.launch.xml</code> + HTTP mocks for MiR</td>
+        </tr>
+        <tr>
+          <td>Digital twin / demo visuals</td>
+          <td>mock MiR + adapter + mock_pose_bridge + Isaac Sim (GUI or headless)</td>
+        </tr>
+        <tr>
+          <td>Full hospital sim (all fleets)</td>
+          <td><code>start_cgh_sim_mir.sh start --fleet all</code> + optional RViz/Gazebo/Isaac layers</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ================================================================ -->
+    <h2 id="files">11. File reference</h2>
+
+    <table>
+      <thead>
+        <tr><th>Path</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>simulation/start_cgh_sim_mir.sh</code></td><td>Orchestrator (medic MiR path)</td></tr>
+        <tr><td><code>simulation/mock_robots/mock_mir_robot.py</code></td><td>MiR REST API mock server</td></tr>
+        <tr><td><code>simulation/configs/robots/medic_*.yaml</code></td><td>Per-robot mock boot config</td></tr>
+        <tr><td><code>simulation/configs/fleet/mir_medic_sim_config.yaml</code></td><td>Fleet + adapter + HTTP endpoints</td></tr>
+        <tr><td><code>cgh_adapters/cgh_mc_fleet_adapter_mir/</code></td><td>MC MiR fleet adapter package</td></tr>
+        <tr><td><code>cgh_adapters/cgh_fleet_adapter_mir/</code></td><td>OT MiR fleet adapter package</td></tr>
+        <tr><td><code>cgh/launch/cgh_sim.launch.xml</code></td><td>Official: production + Gazebo</td></tr>
+        <tr><td><code>cgh/launch/simulation_gz.launch.xml</code></td><td>Gazebo world launcher</td></tr>
+        <tr><td><code>cgh/launch/common.launch.xml</code></td><td>RMF core + rmf_visualization</td></tr>
+        <tr><td><code>rmf_visualization/launch/visualization.launch.xml</code></td><td>RViz + trajectory server</td></tr>
+        <tr><td><code>simulation/mock_handlers/mock_handlers.py</code></td><td>Delivery handler auto-responder</td></tr>
+        <tr><td><code>simulation/docs/SIMULATION_GUIDE.md</code></td><td>Operational sim guide</td></tr>
+        <tr><td><code>simulation/docs/SIMULATION_GUIDE_EXPANDED.html</code></td><td>Step-by-step HTML guide</td></tr>
+      </tbody>
+    </table>
+
+    <hr />
+    <p class="muted">
+      Open this file in a browser: <code>file:///…/src/SNW-CGH/simulation/docs/MIR_SIM_ARCHITECTURE.html</code>
+      or serve via <code>python3 -m http.server</code> from the <code>simulation/docs</code> directory.
+    </p>
+  </main>
+</body>
+</html>

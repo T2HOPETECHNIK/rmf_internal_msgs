@@ -5,7 +5,7 @@ robot_type: flashbot
 fleet: flashbot_portering
 rmf_level: CSSD_MC-B1
 initial_location: Port_Temp_Charger_2
-initial_position: {x: 72.441, y: 115.547, orientation: 0.0}
+initial_position: {x: 72.414, y: 115.567, orientation: 0.0}
 initial_battery: 95.0
 move_speed: 0.7
 # nav graph + fleet config auto-resolved by mock_flashbot_mqtt.py

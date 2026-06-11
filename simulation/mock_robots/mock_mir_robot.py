@@ -87,6 +87,29 @@ def _add_pos(name, type_id, map_name, x=0.0, y=0.0, orientation=0.0):
     _POSITIONS.append(p)
 
 
+# MiR position type for charging/docking stations.
+_CHARGER_TYPE_IDS = {20}
+
+
+def _robot_at_charger(robot, tol=2.0):
+    """True if the robot is physically parked on a charger waypoint (type 20)
+    on its current map, within `tol` metres. Used to re-report the charging
+    state after a dock-and-charge mission was interrupted by fleet re-planning."""
+    pos = robot.status.get("position") or {}
+    rx, ry = pos.get("x"), pos.get("y")
+    if rx is None or ry is None:
+        return False
+    rmap = robot.status.get("map_id")
+    for p in _POSITIONS:
+        if p["type_id"] not in _CHARGER_TYPE_IDS:
+            continue
+        if rmap and p.get("map_id") and p["map_id"] != rmap:
+            continue
+        if abs(p["pos_x"] - rx) <= tol and abs(p["pos_y"] - ry) <= tol:
+            return True
+    return False
+
+
 # Lift waypoints
 _add_pos("MC_B1_Lift", 25, "CGH MC Basement 1", 144.073,  3.138)
 _add_pos("MC_L1_Lift", 25, "CGH MC Level 1",     23.562,  2.801)
@@ -107,8 +130,24 @@ _add_pos("MC_CSSD_Charger_4",  20, "CGH MC Basement 1", 28.270, 187.334)
 # ED food portering (nav graph 5; MiR coords from 2-pair B1 lstsq fit)
 _add_pos("ED_MB_Food_Charger_1", 20, "CGH MC Basement 1", 26.342, 183.072)
 _add_pos("ED_MB_Food_Charger_2", 20, "CGH MC Basement 1", 26.313, 184.151)
-_add_pos("Kitchen_Trolley_Clean_Pick-up", 11, "CGH MC Basement 1", 59.030, 59.199)
-_add_pos("Kitchen_Trolley_Dirty_Drop-off", 11, "CGH MC Basement 1", 52.222, 90.036)
+_add_pos("Kitchen_Trolley_Clean_Pick-up", 11, "CGH MC Basement 1", 18.420, 115.026)
+_add_pos("Kitchen_Trolley_Dirty_Drop-off", 11, "CGH MC Basement 1", 24.005, 128.826)
+_add_pos("Kitchen_Trolley_Clean_Dropoff", 11, "CGH MC Basement 1", 119.375, 162.595)
+_add_pos("Kitchen_Trolley_Dirty_Pick-up", 11, "CGH MC Basement 1", 117.099, 164.933)
+
+# Medication MiR fleet "medic" (nav graph 6; MiR-frame charger coords, must
+# match medic_1..3 spawns in configs/robots/). Non-charger task waypoints are
+# created at runtime by the adapter via positions_post.
+_add_pos("Medi_Temp_Charger_1", 20, "CGH MC Basement 1", 121.609, 153.699)
+_add_pos("Medi_Temp_Charger_2", 20, "CGH MC Basement 1", 124.115, 153.787)
+_add_pos("Medi_Temp_Charger_3", 20, "CGH MC Basement 1", 126.012, 155.522)
+
+# Portering MiR fleet "porter" (nav graph 7; MiR-frame charger coords, must
+# match porter_1..4 spawns in configs/robots/).
+_add_pos("Port_Temp_Charger_1", 20, "CGH MC Basement 1", 71.637, 116.369)
+_add_pos("Port_Temp_Charger_2", 20, "CGH MC Basement 1", 72.414, 115.567)
+_add_pos("Port_Temp_Charger_3", 20, "CGH MC Basement 1", 73.174, 114.803)
+_add_pos("Port_Temp_Charger_4", 20, "CGH MC Basement 1", 73.882, 114.095)
 
 # OT lift waypoints (cgh-mb-romi-lf001)
 # Coords transformed from nav-graph RMF coords via OT reference_coordinates
@@ -546,10 +585,11 @@ def create_app(robot: MockMirRobot) -> FastAPI:
             await asyncio.sleep(0.2)
 
     async def battery_charger():
-        """Charge battery at 0.5 %/s while docked (state_id 11) or idle.
-        Once battery reaches 100 % and no dock mission is running, transition
-        back to Ready/Idle so the fleet adapter's is_charging() returns False,
-        triggering override_status('idle') and making the robot available."""
+        """Charge battery at 0.5 %/s while docked (state_id 11) or idle, and
+        keep an idle robot that is parked on its charger reporting the MiR
+        charging state (11). Without this, a dock-and-charge mission that gets
+        interrupted by fleet re-planning leaves the robot stuck at Ready/Idle
+        (state 3) on the dashboard even though it is sitting on its charger."""
         while True:
             await asyncio.sleep(1.0)
             docked = robot.status["state_id"] == 11
@@ -557,10 +597,12 @@ def create_app(robot: MockMirRobot) -> FastAPI:
             if (docked or not executing) and robot.status["battery_percentage"] < 100.0:
                 robot.status["battery_percentage"] = min(
                     100.0, robot.status["battery_percentage"] + 0.5)
-            # Stay in charging state while docked so the fleet adapter reports
-            # charging on the dashboard (sim convenience).
-            if docked and not executing and robot.status["battery_percentage"] >= 100.0:
-                robot.status["battery_percentage"] = 100.0
+            # Re-report charging whenever the robot is idle on its charger so the
+            # dashboard label stays correct regardless of mission churn. Never
+            # override an EmergencyStop (12) or an in-flight mission (state 5).
+            if (not executing and not robot._estop_engaged
+                    and robot.status["state_id"] in (3, 11)
+                    and _robot_at_charger(robot)):
                 robot.status["state_id"] = 11
                 robot.status["state_text"] = "Charging"
                 robot.status["mission_text"] = "Charging... Waiting for new mission..."

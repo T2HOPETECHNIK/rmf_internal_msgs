@@ -1,41 +1,35 @@
 # Shared waypoint coordinate table for MQTT Flashbot mocks (mock_flashbot_mqtt.py).
 #
 # When the fleet adapter sends goto with a location name, the mock resolves x/y here.
-# Keys must match RMF nav-graph waypoint names. Food MiRs use HTTP mocks instead.
+# Keys must match RMF nav-graph waypoint names. MiR HTTP mocks use mock_mir_robot.py.
+# Coords: RMF nav graph -> MiR frame via mir_medic/porter/ed_food reference transform.
 waypoints:
   # Food — MB B1 (nav graph 5; shared kitchen routes)
   ED_MB_Food_Charger_1: {x: 26.342, y: 183.072}
   ED_MB_Food_Charger_2: {x: 26.313, y: 184.151}
-  Kitchen_Trolley_Clean_Pick-up: {x: 18.426, y: 114.998}
-  Kitchen_Trolley_Dirty_Drop-off: {x: 16.789, y: 132.273}
-  Kitchen_Trolley_Clean_Dropoff: {x: 118.862, y: 161.750}
-  Kitchen_Trolley_Dirty_Pick-up: {x: 118.225, y: 162.129}
+  Kitchen_Trolley_Clean_Pick-up: {x: 18.420, y: 115.026}
+  Kitchen_Trolley_Dirty_Drop-off: {x: 24.005, y: 128.826}
+  Kitchen_Trolley_Clean_Dropoff: {x: 119.375, y: 162.595}
+  Kitchen_Trolley_Dirty_Pick-up: {x: 117.099, y: 164.933}
   # Medication — medi_1..medi_3 (MED-1..3), graph 6
-  # Chargers
-  Medi_Temp_Charger_1: {x: 126.209, y: 156.522}
-  Medi_Temp_Charger_2: {x: 126.216, y: 155.353}
-  Medi_Temp_Charger_3: {x: 126.213, y: 156.071}
-  # Destinations
-  Medication_Pick-up: {x: 34.451, y: 116.881}
-  Medication_Drop-off: {x: 121.310, y: 160.523}
-  # Intermediate named waypoints along graph-6 path (fleet adapter navigates through these)
-  CSSD_Parking_1_B: {x: 67.740, y: 162.255}
-  CSSD_Parking_2_B: {x: 66.357, y: 162.247}
-  CSSD_Parking_3_B: {x: 64.113, y: 162.233}
-  CSSD_Parking_4_B: {x: 62.788, y: 162.225}
-  CSSD_Parking_5_B: {x: 61.408, y: 162.217}
-  MB_B1_Part_D_Exit: {x: 54.091, y: 162.202}
-  C_Area_Holding_point: {x: 53.804, y: 129.070}
-  MB_B1_Part_A_Door_Exit: {x: 53.866, y: 124.614}
-  K_Holding_point_4: {x: 46.846, y: 115.255}
-  K_Holding_point_3: {x: 44.758, y: 115.222}
-  K_Holding_point_2: {x: 43.312, y: 115.200}
-  K_Holding_point_1: {x: 41.923, y: 115.178}
-  Kitchen_Swisslog_Mutex_Holding: {x: 35.981, y: 115.085}
+  Medi_Temp_Charger_1: {x: 121.609, y: 153.699}
+  Medi_Temp_Charger_2: {x: 124.115, y: 153.787}
+  Medi_Temp_Charger_3: {x: 126.012, y: 155.522}
+  Medication_Pick-up: {x: 50.361, y: 111.568}
+  Medication_Drop-off: {x: 81.089, y: 110.850}
+  # Intermediate named waypoints along graph-6/7 paths
+  MB_B1_Part_D_Exit: {x: 54.077, y: 162.206}
+  C_Area_Holding_point: {x: 53.786, y: 129.087}
+  MB_B1_Part_A_Door_Exit: {x: 53.847, y: 124.634}
+  K_Holding_point_4: {x: 46.829, y: 115.279}
+  K_Holding_point_3: {x: 44.741, y: 115.246}
+  K_Holding_point_2: {x: 43.296, y: 115.224}
+  K_Holding_point_1: {x: 41.908, y: 115.202}
+  Kitchen_Swisslog_Mutex_Holding: {x: 35.968, y: 115.110}
   # Portering — port_1..port_4 (PORT-1..4), nav graph 7
-  Port_Temp_Charger_1: {x: 71.664, y: 116.349}
-  Port_Temp_Charger_2: {x: 72.441, y: 115.547}
-  Port_Temp_Charger_3: {x: 73.202, y: 114.783}
-  Port_Temp_Charger_4: {x: 73.910, y: 114.075}
-  Portering_Pickup: {x: 32.014, y: 116.693}
-  Portering_Dropoff: {x: 70.169, y: 121.719}
+  Port_Temp_Charger_1: {x: 71.637, y: 116.369}
+  Port_Temp_Charger_2: {x: 72.414, y: 115.567}
+  Port_Temp_Charger_3: {x: 73.174, y: 114.803}
+  Port_Temp_Charger_4: {x: 73.882, y: 114.095}
+  Portering_Pickup: {x: 32.002, y: 116.718}
+  Portering_Dropoff: {x: 70.143, y: 121.737}

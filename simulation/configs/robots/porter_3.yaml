@@ -1,0 +1,12 @@
+name: porter_3
+port: 22023
+role: portering
+robot_type: mir
+fleet: porter
+initial_map: CGH MC Basement 1
+initial_position:
+  x: 73.174
+  y: 114.803
+  orientation: 0.0
+initial_battery: 95.0
+move_speed: 0.5

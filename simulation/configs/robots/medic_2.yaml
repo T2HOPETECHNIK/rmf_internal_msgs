@@ -1,0 +1,12 @@
+name: medic_2
+port: 22019
+role: medication
+robot_type: mir
+fleet: medic
+initial_map: CGH MC Basement 1
+initial_position:
+  x: 124.115
+  y: 153.787
+  orientation: 0.0
+initial_battery: 96.0
+move_speed: 0.5
