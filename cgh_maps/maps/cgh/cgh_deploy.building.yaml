@@ -520,6 +520,8 @@ levels:
       - [412, 300, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 6], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [579, 445, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 6], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [579, 449, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 6], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [578, 647, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 7], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [580, 302, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 6], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
     layers:
       MC_B1_Lift_Lobby:
         color: [0, 1, 0, 0.5]
@@ -906,7 +908,7 @@ levels:
       - [7854.4620000000004, 3918.326, 0, DR06_MiR_Wait_Point_queue_1, {is_holding_point: [4, true], mutex: [1, Renal_Mutex]}]
       - [7499.018, 3951.7570000000001, 0, DR06_MiR_Wait_Point, {is_holding_point: [4, true], is_parking_spot: [4, false]}]
       - [7423.5290000000005, 3787.8679999999999, 0, MB_B1_E-1_3, {is_holding_point: [4, false], is_parking_spot: [4, false]}]
-      - [8233.4009999999998, 4241.335, 0, MB_B1_Emergency-2, {is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      - [8233.4009999999998, 4241.335, 0, MB_B1_Emergency-2, {is_holding_point: [4, true], is_parking_spot: [4, false]}]
       - [8756.4689999999991, 5550.8800000000001, 0, MC_B1_E-1, {is_holding_point: [4, true], is_parking_spot: [4, false]}]
       - [10336.377, 7521.6220000000003, 0, MC_B1_Emergency-5, {is_parking_spot: [4, true], mutex: [1, MC_B1_Emergency-3]}]
       - [9049.2810000000009, 6222.1790000000001, 0, MC_Linen_8, {dropoff_ingestor: [1, MC_Linen_8], mutex: [1, MC_B1_linen_store_charger], spawn_robot_name: [1, linen_trolley_8_dispensable], spawn_robot_type: [1, MIRCart]}]
@@ -1251,6 +1253,7 @@ levels:
       - [9405.0540000000001, 2213.4929999999999, 0, ""]
       - [9464.0400000000009, 2216.0799999999999, 0, ""]
       - [9520.9570000000003, 2216.598, 0, ""]
+      - [8347.5480000000007, 3951.8400000000001, 0, "", {is_holding_point: [4, true]}]
     walls:
       - [0, 1, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
       - [1, 2, {alpha: [3, 1], texture_height: [3, 2.5], texture_name: [1, default], texture_scale: [3, 1], texture_width: [3, 1]}]
