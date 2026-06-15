@@ -2,4 +2,4 @@ repositories:
   cgh:
     type: git
     url: git@github.com:T2HOPETECHNIK/SNW-CGH.git
-    version: cgh/deploy
+    version: SC2-926-CSSD-Resume-Task-After-Fire-Reset-Code-Merge-and-Navgraph-Change-for-lots
