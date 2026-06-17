@@ -11,12 +11,6 @@ door_adapter:
     user: "orio"
     password: "oriopw"
   doors:
-  # Unnamed Swisslog auto-doors in kitchen/MB-B1 (Traffic Editor "null" doors)
-    "null":
-      door_close_feature: True
-      door_signal_period: 0.5
-      door_request_topic: "cgh/null/door_request_topic"
-      door_response_topic: "cgh/null/door_response_topic"
   # MB B1
     cgh-mb-b1romi-dr004:
       door_close_feature: True
@@ -199,3 +193,8 @@ door_adapter:
       door_signal_period: 3.0 # seconds
       door_request_topic: "cgh/ED-Sim_Door7/door_request_topic"
       door_response_topic: "cgh/ED-Sim_Door7/door_response_topic"
+    ED-Sim_Door8:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door8/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door8/door_response_topic"

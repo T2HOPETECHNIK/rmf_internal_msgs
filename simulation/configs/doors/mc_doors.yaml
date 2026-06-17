@@ -6,8 +6,6 @@ mqtt:
   password: "oriopw"
 publish_period_seconds: 1.0
 doors:
-  # Unnamed Swisslog auto-doors in kitchen/MB-B1 area (Traffic Editor "null" doors)
-  - {name: "null"}
   # MB B1
   - {name: "cgh-mb-b1romi-dr004"}
   - {name: "cgh-mb-b1romi-dr005"}
@@ -50,6 +48,7 @@ doors:
   - {name: "ED-Sim_Door5"}
   - {name: "ED-Sim_Door6"}
   - {name: "ED-Sim_Door7"}
+  - {name: "ED-Sim_Door8"}
   # (Source yaml lists 28 doors via dr004..dr031; including 29/30/31 above; the
   #  three still needed to reach 31: dr030 and dr031 are present; keep file as
   #  sourced — the config uses dr004..dr031 = 28 entries. Simulation matches.)

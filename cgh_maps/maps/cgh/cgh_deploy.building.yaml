@@ -67,9 +67,8 @@ levels:
       - [419, 418, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, ED-Sim_Door4], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [266, 267, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, ED-Sim_Door5], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [545, 546, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, ED-Sim_Door6], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
-      - [595, 594, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
       - [664, 663, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, ED-Sim_Door7], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
-      - [682, 683, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, "null"], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
+      - [682, 683, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, ED-Sim_Door8], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
     drawing:
       filename: CGH-MC-MB-B1-400dpi-gimp-export.png
     elevation: 30

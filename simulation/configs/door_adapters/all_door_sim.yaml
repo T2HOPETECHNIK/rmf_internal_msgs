@@ -13,11 +13,6 @@ door_adapter:
     user: "orio"
     password: "oriopw"
   doors:
-    "null":
-      door_close_feature: True
-      door_signal_period: 0.5
-      door_request_topic: "cgh/null/door_request_topic"
-      door_response_topic: "cgh/null/door_response_topic"
     # OT MB B1
     cgh-mb-romi-dr001:
       door_close_feature: True
@@ -209,3 +204,8 @@ door_adapter:
       door_signal_period: 3.0
       door_request_topic: "cgh/ED-Sim_Door7/door_request_topic"
       door_response_topic: "cgh/ED-Sim_Door7/door_response_topic"
+    ED-Sim_Door8:
+      door_close_feature: True
+      door_signal_period: 3.0
+      door_request_topic: "cgh/ED-Sim_Door8/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door8/door_response_topic"

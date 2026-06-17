@@ -8,7 +8,6 @@ publish_period_seconds: 1.0
 # Match door_signal_period in all_door_sim.yaml so ED/MiR doors stay open through passage.
 close_delay_seconds: 3.0
 doors:
-- name: null
 - name: cgh-mb-b1romi-dr004
 - name: cgh-mb-b1romi-dr005
 - name: cgh-mb-b1romi-dr006
@@ -48,3 +47,4 @@ doors:
 - name: ED-Sim_Door5
 - name: ED-Sim_Door6
 - name: ED-Sim_Door7
+- name: ED-Sim_Door8
