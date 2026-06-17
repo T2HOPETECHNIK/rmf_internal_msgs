@@ -1,11 +1,14 @@
-# AUTO-GENERATED — MC + OT doors combined to avoid MQTT client-id collision
+# Combined MC + OT + ED sim doors for --fleet all (single MQTT mock process).
 mqtt:
   host: localhost
   port: 1883
   username: orio
   password: oriopw
 publish_period_seconds: 1.0
+# Match door_signal_period in all_door_sim.yaml so ED/MiR doors stay open through passage.
+close_delay_seconds: 3.0
 doors:
+- name: null
 - name: cgh-mb-b1romi-dr004
 - name: cgh-mb-b1romi-dr005
 - name: cgh-mb-b1romi-dr006
@@ -37,3 +40,11 @@ doors:
 - name: cgh-mb-romi-dr001
 - name: cgh-mb-romi-dr002
 - name: cgh-mb-romi-dr003
+# ED basement simulation doors (graphs 5–7; must match all_door_sim.yaml + mc_doors.yaml)
+- name: ED-Sim_Door1
+- name: ED-Sim_Door2
+- name: ED-Sim_Door3
+- name: ED-Sim_Door4
+- name: ED-Sim_Door5
+- name: ED-Sim_Door6
+- name: ED-Sim_Door7

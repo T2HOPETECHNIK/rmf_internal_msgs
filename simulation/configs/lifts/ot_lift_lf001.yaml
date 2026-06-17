@@ -1,0 +1,14 @@
+lift:
+  name: "cgh-mb-romi-lf001"
+  floors: ["CSSD_OT-B1","CSSD_OT-L3"]
+  initial_floor: "CSSD_OT-B1"
+  travel_time_seconds: 10
+mqtt:
+  host: "localhost"
+  port: 1883
+  username: "orio"
+  password: "oriopw"
+  topics:
+    fleet_manager: "orio/cgh-mb-romi-lf001/fleet_manager_topic"
+    sm_response: "orio/cgh-mb-romi-lf001/sm_response_topic"
+    bridge_response: "orio/cgh-mb-romi-lf001/bridge_response_topic"

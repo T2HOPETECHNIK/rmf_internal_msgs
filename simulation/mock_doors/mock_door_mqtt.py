@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -50,10 +51,14 @@ class MockDoorsMqtt:
             if not name:
                 continue
             req, resp = _topics(str(name))
+            close_delay = self.close_delay
+            if isinstance(entry, dict):
+                close_delay = float(entry.get("close_delay_seconds", close_delay))
             self.doors[str(name)] = {
                 "request_topic": req,
                 "response_topic": resp,
                 "open": False,
+                "close_delay": close_delay,
             }
 
         self.client = mqtt.Client(client_id)
@@ -99,10 +104,16 @@ class MockDoorsMqtt:
             door["open"] = True
             print(f"[doors] {door_name} -> OPEN", flush=True)
             self._publish_read(door_name)
-            time.sleep(self.close_delay)
-            door["open"] = False
-            print(f"[doors] {door_name} -> CLOSED", flush=True)
-            self._publish_read(door_name)
+            delay = float(door.get("close_delay", self.close_delay))
+
+            def _auto_close():
+                time.sleep(delay)
+                if door.get("open"):
+                    door["open"] = False
+                    print(f"[doors] {door_name} -> CLOSED", flush=True)
+                    self._publish_read(door_name)
+
+            threading.Thread(target=_auto_close, daemon=True).start()
         elif req == "close":
             door["open"] = False
             print(f"[doors] {door_name} -> CLOSED", flush=True)

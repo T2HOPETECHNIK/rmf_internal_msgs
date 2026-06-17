@@ -1,7 +1,8 @@
 # Combined MC + OT + ED sim door adapter (fleet=all).
 # mock MUST be under door_adapter (not door_publisher) — see cgh_door_adapter.py.
+# mock: False — read door state from mock_door_mqtt and publish /door_states for dashboard.
 door_adapter:
-  mock: True
+  mock: False
   door_subscriber:
     topic_name: "adapter_door_requests"
   door_publisher:
