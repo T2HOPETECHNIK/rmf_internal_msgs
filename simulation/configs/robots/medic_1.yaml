@@ -5,8 +5,8 @@ robot_type: mir
 fleet: medic
 initial_map: CGH MC Basement 1
 initial_position:
-  x: 121.609
-  y: 153.699
+  x: 29.277
+  y: 177.324
   orientation: 0.0
 initial_battery: 95.0
 move_speed: 0.5

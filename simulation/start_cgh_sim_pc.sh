@@ -99,7 +99,7 @@ wait_for_http() {
 setup_env() {
     set +u
     export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-    export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-30}"
+    export ROS_DOMAIN_ID=30
     source /opt/ros/humble/setup.bash
     if [[ -f "$WORKSPACE_ROOT/install/setup.bash" ]]; then
         source "$WORKSPACE_ROOT/install/setup.bash"
@@ -107,7 +107,7 @@ setup_env() {
         source "$SIM_ROOT/install/setup.bash"
     fi
     export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-    export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-30}"
+    export ROS_DOMAIN_ID=30
     set -u
 }
 
@@ -346,7 +346,8 @@ PORTERING_FLASHBOTS=(port_1 port_2 port_3 port_4)
 
 FOOD_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dropoff,ED_Food_Dirty_Pickup"
 MEDICATION_HANDLER_GUIDS="Medi_Pickup,Medi_Dropoff"
-MB_B1_HANDLER_GUIDS="${FOOD_HANDLER_GUIDS},${MEDICATION_HANDLER_GUIDS}"
+PORTERING_HANDLER_GUIDS="Port_Pickup,Xray_Port_Dropoff,Lab_Port_Dropoff"
+MB_B1_HANDLER_GUIDS="${FOOD_HANDLER_GUIDS},${MEDICATION_HANDLER_GUIDS},${PORTERING_HANDLER_GUIDS}"
 
 start_mc_cssd_robots() {
     log "Starting MC-CSSD mock robots..."

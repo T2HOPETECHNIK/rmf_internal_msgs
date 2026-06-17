@@ -138,8 +138,8 @@ _add_pos("Kitchen_Trolley_Dirty_Pick-up", 11, "CGH MC Basement 1", 117.099, 164.
 # Medication MiR fleet "medic" (nav graph 6; MiR-frame charger coords, must
 # match medic_1..3 spawns in configs/robots/). Non-charger task waypoints are
 # created at runtime by the adapter via positions_post.
-_add_pos("Medi_Temp_Charger_1", 20, "CGH MC Basement 1", 121.609, 153.699)
-_add_pos("Medi_Temp_Charger_2", 20, "CGH MC Basement 1", 124.115, 153.787)
+_add_pos("Medi_Temp_Charger_1", 20, "CGH MC Basement 1", 29.277, 177.324)
+_add_pos("Medi_Temp_Charger_2", 20, "CGH MC Basement 1", 30.269, 177.306)
 _add_pos("Medi_Temp_Charger_3", 20, "CGH MC Basement 1", 126.012, 155.522)
 
 # Portering MiR fleet "porter" (nav graph 7; MiR-frame charger coords, must

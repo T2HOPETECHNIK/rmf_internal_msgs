@@ -203,3 +203,8 @@ door_adapter:
       door_signal_period: 3.0
       door_request_topic: "cgh/ED-Sim_Door6/door_request_topic"
       door_response_topic: "cgh/ED-Sim_Door6/door_response_topic"
+    ED-Sim_Door7:
+      door_close_feature: True
+      door_signal_period: 3.0
+      door_request_topic: "cgh/ED-Sim_Door7/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door7/door_response_topic"

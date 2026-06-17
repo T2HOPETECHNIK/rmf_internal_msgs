@@ -336,7 +336,8 @@ PORTERING_FLASHBOTS=(port_1 port_2 port_3 port_4)
 
 FOOD_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dropoff,ED_Food_Dirty_Pickup"
 MEDICATION_HANDLER_GUIDS="Medi_Pickup,Medi_Dropoff"
-MB_B1_HANDLER_GUIDS="${FOOD_HANDLER_GUIDS},${MEDICATION_HANDLER_GUIDS}"
+PORTERING_HANDLER_GUIDS="Port_Pickup,Xray_Port_Dropoff,Lab_Port_Dropoff"
+MB_B1_HANDLER_GUIDS="${FOOD_HANDLER_GUIDS},${MEDICATION_HANDLER_GUIDS},${PORTERING_HANDLER_GUIDS}"
 
 start_mc_cssd_robots() {
     log "Starting MC-CSSD mock robots..."

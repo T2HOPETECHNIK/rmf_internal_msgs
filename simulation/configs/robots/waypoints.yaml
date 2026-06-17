@@ -12,11 +12,11 @@ waypoints:
   Kitchen_Trolley_Clean_Dropoff: {x: 119.375, y: 162.595}
   Kitchen_Trolley_Dirty_Pick-up: {x: 117.099, y: 164.933}
   # Medication — medi_1..medi_3 (MED-1..3), graph 6
-  Medi_Temp_Charger_1: {x: 121.609, y: 153.699}
-  Medi_Temp_Charger_2: {x: 124.115, y: 153.787}
+  Medi_Temp_Charger_1: {x: 29.277, y: 177.324}
+  Medi_Temp_Charger_2: {x: 30.269, y: 177.306}
   Medi_Temp_Charger_3: {x: 126.012, y: 155.522}
-  Medication_Pick-up: {x: 50.361, y: 111.568}
-  Medication_Drop-off: {x: 81.089, y: 110.850}
+  Medication_Pick-up: {x: 121.309, y: 158.952}
+  Medication_Drop-off: {x: 28.892, y: 92.375}
   # Intermediate named waypoints along graph-6/7 paths
   MB_B1_Part_D_Exit: {x: 54.077, y: 162.206}
   C_Area_Holding_point: {x: 53.786, y: 129.087}
@@ -31,5 +31,6 @@ waypoints:
   Port_Temp_Charger_2: {x: 72.414, y: 115.567}
   Port_Temp_Charger_3: {x: 73.174, y: 114.803}
   Port_Temp_Charger_4: {x: 73.882, y: 114.095}
-  Portering_Pickup: {x: 32.002, y: 116.718}
-  Portering_Dropoff: {x: 70.143, y: 121.737}
+  Portering_Pickup: {x: 42.266, y: 111.154}
+  Xray_Portering_Dropoff: {x: 164.202, y: 176.093}
+  Lab_Portering_Dropoff: {x: 50.722, y: 150.706}
