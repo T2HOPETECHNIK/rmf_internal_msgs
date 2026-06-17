@@ -502,7 +502,7 @@ levels:
       - [583, 584, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 6], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [637, 444, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 6], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [577, 643, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 7], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [397, 580, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 7], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [397, 580, {bidirectional: [4, true], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 7], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [580, 300, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 7], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [374, 395, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 6], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
       - [395, 396, {bidirectional: [4, false], demo_mock_floor_name: [1, ""], demo_mock_lift_name: [1, ""], graph_idx: [2, 6], mutex: [1, ""], orientation: [1, ""], speed_limit: [3, 0]}]
