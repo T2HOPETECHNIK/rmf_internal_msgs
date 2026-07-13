@@ -335,8 +335,8 @@ PORTERING_ENV="$SCRIPT_DIR/configs/fleet/flashbot_portering_sim.env"
 PORTERING_FLASHBOTS=(port_1 port_2 port_3 port_4)
 
 FOOD_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dropoff,ED_Food_Dirty_Pickup"
-MEDICATION_HANDLER_GUIDS="Medi_Pickup,Medi_Dropoff"
-PORTERING_HANDLER_GUIDS="Port_Pickup,Xray_Port_Dropoff,Lab_Port_Dropoff"
+MEDICATION_HANDLER_GUIDS="Medi_Pickup,MB_B1_Pharmacy_Dropoff"
+PORTERING_HANDLER_GUIDS="Port_Pickup,Xray_Port_Dropoff,Lab_Port_Dropoff,GS_Lot_1_Pickup,GS_Lot_1_Dropoff,GS_Lot_2_Pickup,GS_Lot_2_Dropoff,MB_B1_RH_Pickup,MB_B1_RH_Dropoff,MB_B1_Pharmacy_Pickup,MB_B1_Pharmacy_Dropoff"
 MB_B1_HANDLER_GUIDS="${FOOD_HANDLER_GUIDS},${MEDICATION_HANDLER_GUIDS},${PORTERING_HANDLER_GUIDS}"
 
 start_mc_cssd_robots() {

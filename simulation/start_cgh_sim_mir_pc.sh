@@ -350,8 +350,8 @@ PORTERING_CFG="$SCRIPT_DIR/configs/fleet/mir_porter_sim_config.yaml"
 PORTER_ROBOTS=("porter_1:22021" "porter_2:22022" "porter_3:22023" "porter_4:22024")
 
 FOOD_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dropoff,ED_Food_Dirty_Pickup"
-MEDICATION_HANDLER_GUIDS="Medi_Pickup,Medi_Dropoff"
-PORTERING_HANDLER_GUIDS="Port_Pickup,Xray_Port_Dropoff,Lab_Port_Dropoff"
+MEDICATION_HANDLER_GUIDS="Medi_Pickup,MB_B1_Pharmacy_Dropoff"
+PORTERING_HANDLER_GUIDS="Port_Pickup,Xray_Port_Dropoff,Lab_Port_Dropoff,GS_Lot_1_Pickup,GS_Lot_1_Dropoff,GS_Lot_2_Pickup,GS_Lot_2_Dropoff,MB_B1_RH_Pickup,MB_B1_RH_Dropoff,MB_B1_Pharmacy_Pickup,MB_B1_Pharmacy_Dropoff"
 MB_B1_HANDLER_GUIDS="${FOOD_HANDLER_GUIDS},${MEDICATION_HANDLER_GUIDS},${PORTERING_HANDLER_GUIDS}"
 
 start_mc_cssd_robots() {
@@ -600,6 +600,7 @@ start_portering_adapter() {
     if [[ ! -f "$PORTERING_NAV" ]]; then
         log "  WARNING: nav graph missing — skipping porter adapter (rebuild cgh_maps): $PORTERING_NAV"; return 0
     fi
+    _patch_portering_nav_charger_shortcut "$PORTERING_NAV"
     _ensure_nav_graph_chargers "$PORTERING_NAV" "CSSD_MC-B1" \
         "Port_Temp_Charger_1" "Port_Temp_Charger_2" \
         "Port_Temp_Charger_3" "Port_Temp_Charger_4"

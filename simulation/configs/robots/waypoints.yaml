@@ -7,7 +7,8 @@ waypoints:
   # Food — MB B1 (nav graph 5; shared kitchen routes)
   ED_MB_Food_Charger_1: {x: 26.342, y: 183.072}
   ED_MB_Food_Charger_2: {x: 26.313, y: 184.151}
-  Kitchen_Trolley_Clean_Pick-up: {x: 18.420, y: 115.026}
+  Kitchen_Trolley_Clean_Pick-up1: {x: 16.526, y: 115.857}
+  Kitchen_Trolley_Clean_Pick-up2: {x: 16.545, y: 114.325}
   Kitchen_Trolley_Dirty_Drop-off: {x: 24.005, y: 128.826}
   Kitchen_Trolley_Clean_Dropoff: {x: 119.375, y: 162.595}
   Kitchen_Trolley_Dirty_Pick-up: {x: 117.099, y: 164.933}
@@ -16,7 +17,7 @@ waypoints:
   Medi_Temp_Charger_2: {x: 30.269, y: 177.306}
   Medi_Temp_Charger_3: {x: 126.012, y: 155.522}
   Medication_Pick-up: {x: 121.309, y: 158.952}
-  Medication_Drop-off: {x: 28.892, y: 92.375}
+  MB_B1_Pharmacy: {x: 28.892, y: 92.375}
   # Intermediate named waypoints along graph-6/7 paths
   MB_B1_Part_D_Exit: {x: 54.077, y: 162.206}
   C_Area_Holding_point: {x: 53.786, y: 129.087}
@@ -34,3 +35,6 @@ waypoints:
   Portering_Pickup: {x: 42.266, y: 111.154}
   Xray_Portering_Dropoff: {x: 164.202, y: 176.093}
   Lab_Portering_Dropoff: {x: 50.722, y: 150.706}
+  GS_Lot_1: {x: 83.703, y: 114.686}
+  GS_Lot_2: {x: 82.882, y: 113.812}
+  MB_B1_Renal_Haemodialysis: {x: 94.861, y: 109.74}

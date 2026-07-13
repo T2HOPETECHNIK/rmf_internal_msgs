@@ -198,3 +198,13 @@ door_adapter:
       door_signal_period: 3.0 # seconds
       door_request_topic: "cgh/ED-Sim_Door8/door_request_topic"
       door_response_topic: "cgh/ED-Sim_Door8/door_response_topic"
+    ED-Sim_Door9:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door9/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door9/door_response_topic"
+    ED-Sim_Door10:
+      door_close_feature: True
+      door_signal_period: 3.0 # seconds
+      door_request_topic: "cgh/ED-Sim_Door10/door_request_topic"
+      door_response_topic: "cgh/ED-Sim_Door10/door_response_topic"
