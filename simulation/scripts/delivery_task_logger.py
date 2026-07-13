@@ -57,11 +57,16 @@ FLEET_TO_GROUP = {
     "mir_ed_food": "ed_food",
     "flashbot_medication": "medication",
     "flashbot_portering": "portering",
+    "medic": "medication",
+    "porter": "portering",
     "mir_mc_linen": "mc_linen",
     "mir_mc_cssd": "mc_cssd",
     "mir": "ot",
     "mir_ot": "ot",
 }
+
+# Ignore API tasks requested before this many ms before logger start (clock skew).
+SESSION_REQUEST_GRACE_MS = 120_000
 
 # Dashboard allowedTasks in main.json (task_definition_id -> display_name).
 TASK_DEFINITION_DISPLAY_NAMES = {
@@ -253,6 +258,10 @@ class DeliveryTaskLogger:
         self._headers_written: set[str] = set()
         self._combined_header_written = self._prepare_combined_csv()
         self._shutting_down = False
+        self._session_start_ms = int(time.time() * 1000)
+        self._session_request_cutoff_ms = (
+            self._session_start_ms - SESSION_REQUEST_GRACE_MS
+        )
 
     def _prepare_combined_csv(self) -> bool:
         if self.combined_csv is None or not self.combined_csv.exists():
@@ -296,6 +305,29 @@ class DeliveryTaskLogger:
             return []
         return [t for t in data if isinstance(t, dict)]
 
+    def _task_request_ms(self, task: dict[str, Any]) -> int | None:
+        booking = task.get("booking") or {}
+        if not isinstance(booking, dict):
+            return None
+        request_ms = booking.get("unix_millis_request_time")
+        return request_ms if isinstance(request_ms, int) else None
+
+    def _is_stale_api_task(self, task: dict[str, Any]) -> bool:
+        """True when api-server still lists a task active but it already finished."""
+        status = task.get("status") or ""
+        finish_ms = task.get("unix_millis_finish_time")
+        return status in ACTIVE_STATUSES and isinstance(finish_ms, int)
+
+    def _should_track_task(self, task: dict[str, Any]) -> bool:
+        request_ms = self._task_request_ms(task)
+        if request_ms is None:
+            return False
+        if request_ms < self._session_request_cutoff_ms:
+            return False
+        if self._is_stale_api_task(task):
+            return False
+        return True
+
     def _robot_name(self, task: dict[str, Any]) -> str:
         assigned = task.get("assigned_to") or {}
         name = assigned.get("name") if isinstance(assigned, dict) else None
@@ -313,9 +345,9 @@ class DeliveryTaskLogger:
             return FLEET_TO_GROUP[fleet_name]
         if robot_name.startswith("ed_food_"):
             return "ed_food"
-        if robot_name.startswith("medi_"):
+        if robot_name.startswith(("medi_", "medic_")):
             return "medication"
-        if robot_name.startswith("port_"):
+        if robot_name.startswith(("port_", "porter_")):
             return "portering"
         if robot_name.startswith("LINDI-"):
             return "mc_linen"
@@ -416,6 +448,8 @@ class DeliveryTaskLogger:
         for task_id, meta in list(self._tracked.items()):
             if task_id in self._logged_ids:
                 continue
+            if not meta.get("saw_active"):
+                continue
             status = meta.get("status") or ""
             if status in TERMINAL_STATUSES:
                 continue
@@ -435,12 +469,14 @@ class DeliveryTaskLogger:
             if not task_id:
                 continue
             task_id = str(task_id)
+            if task_id not in self._tracked and not self._should_track_task(task):
+                continue
             status = task.get("status") or ""
             now_mono = time.monotonic()
             now_iso = _iso_now()
 
             if task_id not in self._tracked:
-                saw_active = status in ACTIVE_STATUSES
+                saw_active = False
                 self._tracked[task_id] = {
                     "task": task,
                     "status": status,
@@ -475,6 +511,12 @@ class DeliveryTaskLogger:
         print(
             f"[delivery_task_logger] polling {self.api_base}/tasks every "
             f"{self.poll_interval}s -> {', '.join(targets)}",
+            flush=True,
+        )
+        print(
+            f"[delivery_task_logger] session start {_ms_to_iso(self._session_start_ms)}; "
+            f"only logging tasks requested after "
+            f"{_ms_to_iso(self._session_request_cutoff_ms)}",
             flush=True,
         )
 

@@ -1280,9 +1280,19 @@ stop_delivery_task_logger() {
     if [[ -f "$pf" ]]; then
         local pid; pid=$(cat "$pf")
         if kill -0 "$pid" 2>/dev/null; then
-            kill -TERM "$pid" 2>/dev/null || true
+            kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
             sleep 2
         fi
+    fi
+    # Orphan loggers survive restarts when the PID file is missing or stale.
+    local stale
+    stale=$(pgrep -f "delivery_task_logger\\.py" 2>/dev/null || true)
+    if [[ -n "$stale" ]]; then
+        log "Stopping delivery_task_logger stragglers: $stale"
+        kill -TERM $stale 2>/dev/null || true
+        sleep 2
+        stale=$(pgrep -f "delivery_task_logger\\.py" 2>/dev/null || true)
+        [[ -n "$stale" ]] && kill -9 $stale 2>/dev/null || true
     fi
     kill_by_pid "delivery_task_logger"
 }
@@ -1610,6 +1620,7 @@ cmd_start() {
     log "Starting CGH Simulation (fleet=$FLEET)"
     log "======================================"
     log "Pre-start cleanup (sweep stale processes from prior aborted runs)..."
+    stop_delivery_task_logger
     stop_cleanup_stragglers
     ros2 daemon stop >/dev/null 2>&1 || true
     rm -f "$PID_DIR"/*.pid 2>/dev/null || true
@@ -1626,6 +1637,9 @@ cmd_start() {
         all)       start_fleet_all ;;
         *)         log "Unknown fleet: $FLEET"; exit 1 ;;
     esac
+    if wait_for_http "http://localhost:8000/tasks?limit=1" 3; then
+        start_delivery_task_logger
+    fi
     log "Start complete. Logs in $LOG_DIR/"
 }
 
@@ -1660,6 +1674,7 @@ stop_cleanup_stragglers() {
         "api_server.app"
         "-m api_server"
         "-m smart_cart_api_server"
+        "delivery_task_logger.py"
     )
     local killed=0
     local self=$$
@@ -1694,6 +1709,7 @@ cmd_stop() {
         swisslog) stop_fleet_swisslog ;;
         all)      stop_fleet_all ;;
     esac
+    stop_delivery_task_logger
     stop_cleanup_stragglers
     log "Stop complete."
 }
