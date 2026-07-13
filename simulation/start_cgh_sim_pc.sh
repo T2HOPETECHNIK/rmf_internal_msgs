@@ -605,7 +605,7 @@ start_portering_adapter() {
         return 1
     fi
     _strip_nav_graph_mutexes "$PORTERING_NAV" "graph 7"
-    _patch_portering_nav_charger_shortcut "$PORTERING_NAV"
+    # _patch_portering_nav_charger_shortcut "$PORTERING_NAV"
     _ensure_nav_graph_chargers "$PORTERING_NAV" "CSSD_MC-B1" \
         "Port_Temp_Charger_1" "Port_Temp_Charger_2" \
         "Port_Temp_Charger_3" "Port_Temp_Charger_4"

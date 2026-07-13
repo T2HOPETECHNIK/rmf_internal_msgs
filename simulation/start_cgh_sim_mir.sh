@@ -591,7 +591,7 @@ start_portering_adapter() {
     if [[ ! -f "$PORTERING_NAV" ]]; then
         log "  ERROR: nav graph missing (rebuild cgh_maps): $PORTERING_NAV"; return 1
     fi
-    _patch_portering_nav_charger_shortcut "$PORTERING_NAV"
+    # _patch_portering_nav_charger_shortcut "$PORTERING_NAV"
     _ensure_nav_graph_chargers "$PORTERING_NAV" "CSSD_MC-B1" \
         "Port_Temp_Charger_1" "Port_Temp_Charger_2" \
         "Port_Temp_Charger_3" "Port_Temp_Charger_4"
