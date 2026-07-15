@@ -264,24 +264,35 @@ class DeliveryTaskLogger:
         )
 
     def _prepare_combined_csv(self) -> bool:
-        if self.combined_csv is None or not self.combined_csv.exists():
+        if self.combined_csv is None:
             return False
+        return not self._csv_needs_header(self.combined_csv)
+
+    def _read_csv_header(self, path: Path) -> list[str] | None:
+        """Return the first CSV row, or None if the file is missing or empty."""
+        if not path.is_file() or path.stat().st_size == 0:
+            return None
         try:
-            with self.combined_csv.open(newline="", encoding="utf-8") as fh:
-                header = next(csv.reader(fh), None)
+            with path.open(newline="", encoding="utf-8") as fh:
+                return next(csv.reader(fh), None)
         except OSError:
-            return False
-        if header == CSV_COLUMNS:
-            return True
-        backup = self.combined_csv.with_name(
-            f"{self.combined_csv.stem}.schema-mismatch{int(time.time())}.csv"
-        )
-        self.combined_csv.rename(backup)
+            return None
+
+    def _csv_needs_header(self, path: Path) -> bool:
+        """True when the file is missing, empty, or its first row is not CSV_COLUMNS."""
+        header = self._read_csv_header(path)
+        return header != CSV_COLUMNS
+
+    def _rotate_bad_csv(self, path: Path, reason: str) -> None:
+        """Move a headerless or schema-mismatched CSV aside before rewriting."""
+        if not path.is_file() or path.stat().st_size == 0:
+            return
+        backup = path.with_name(f"{path.stem}.{reason}{int(time.time())}.csv")
+        path.rename(backup)
         print(
-            f"[delivery_task_logger] CSV columns changed; rotated old log to {backup.name}",
+            f"[delivery_task_logger] rotated {path.name} -> {backup.name}",
             flush=True,
         )
-        return False
 
     def _load_logged_ids(self) -> set[str]:
         if not self.dedup_file.is_file():
@@ -358,13 +369,23 @@ class DeliveryTaskLogger:
         return fleet_name or "unknown"
 
     def _write_csv_row(self, path: Path, row: dict[str, str], header_written: bool) -> bool:
-        write_header = not header_written and not path.exists()
+        del header_written  # header presence is determined from the file each write
+        write_header = self._csv_needs_header(path)
+
+        if write_header and path.is_file() and path.stat().st_size > 0:
+            first_row = self._read_csv_header(path)
+            reason = "schema-mismatch"
+            if first_row and first_row[0] != CSV_COLUMNS[0]:
+                reason = "headerless"
+            self._rotate_bad_csv(path, reason)
+            write_header = True
+
         with path.open("a", newline="", encoding="utf-8") as fh:
             writer = csv.DictWriter(fh, fieldnames=CSV_COLUMNS, extrasaction="ignore")
             if write_header:
                 writer.writeheader()
             writer.writerow(row)
-        return write_header or header_written
+        return True
 
     def _append_row(self, robot: str, row: dict[str, str]) -> None:
         if self.combined_csv is not None:
@@ -374,9 +395,10 @@ class DeliveryTaskLogger:
         if not self.per_robot_csv:
             return
         path = self.log_dir / f"{robot}.csv"
-        has_header = robot in self._headers_written or path.exists()
-        self._write_csv_row(path, row, has_header)
-        self._headers_written.add(robot)
+        has_header = robot in self._headers_written or not self._csv_needs_header(path)
+        wrote_header = self._write_csv_row(path, row, has_header)
+        if wrote_header:
+            self._headers_written.add(robot)
 
     def _write_row(
         self,

@@ -522,6 +522,41 @@ if added:
 PY
 }
 
+_remove_portering_nav_charger_shortcut() {
+    # TE lane 579<->201 becomes nav 6<->10 and lets MiR porters skip ED-Sim_Door6.
+    # Remove it so routes use 6->7->8->47 (door)->...->10 (MC-Renal_Exit).
+    local nav_file="$1"
+    [[ -f "$nav_file" ]] || return 0
+    python3 - "$nav_file" <<'PY'
+import sys
+import yaml
+
+nav_file = sys.argv[1]
+with open(nav_file, "r") as f:
+    doc = yaml.safe_load(f) or {}
+
+level = (doc.get("levels") or {}).get("CSSD_MC-B1", {})
+lanes = level.get("lanes", [])
+removed = []
+kept = []
+for lane in lanes:
+    if not (isinstance(lane, list) and len(lane) >= 2):
+        kept.append(lane)
+        continue
+    a, b = lane[0], lane[1]
+    if {a, b} == {6, 10}:
+        removed.append(f"{a}->{b}")
+        continue
+    kept.append(lane)
+
+if removed:
+    level["lanes"] = kept
+    with open(nav_file, "w") as f:
+        yaml.safe_dump(doc, f, sort_keys=False)
+    print("portering nav shortcut lanes removed: " + ", ".join(removed))
+PY
+}
+
 _strip_nav_graph_mutexes() {
     local nav_file="$1"
     local graph_name="$2"
@@ -600,7 +635,7 @@ start_portering_adapter() {
     if [[ ! -f "$PORTERING_NAV" ]]; then
         log "  WARNING: nav graph missing — skipping porter adapter (rebuild cgh_maps): $PORTERING_NAV"; return 0
     fi
-    _patch_portering_nav_charger_shortcut "$PORTERING_NAV"
+    _remove_portering_nav_charger_shortcut "$PORTERING_NAV"
     _ensure_nav_graph_chargers "$PORTERING_NAV" "CSSD_MC-B1" \
         "Port_Temp_Charger_1" "Port_Temp_Charger_2" \
         "Port_Temp_Charger_3" "Port_Temp_Charger_4"

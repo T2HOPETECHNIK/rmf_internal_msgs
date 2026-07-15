@@ -433,3 +433,108 @@
       shape_context:
         - 0.55000000000000004
         - 0.59999999999999998
+- operation: Add
+  participant_description:
+    name: medic_3
+    group: medic
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: medic_2
+    group: medic
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: medic_1
+    group: medic
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: porter_4
+    group: porter
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: porter_3
+    group: porter
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: porter_2
+    group: porter
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: porter_1
+    group: porter
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
