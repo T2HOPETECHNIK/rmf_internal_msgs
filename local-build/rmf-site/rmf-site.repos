@@ -2,4 +2,4 @@ repositories:
   cgh:
     type: git
     url: git@github.com:T2HOPETECHNIK/SNW-CGH.git
-    version: cgh/deploy
+    version: SC2-930-Add-New-CGH-Maps-for-ED-and-Portering
