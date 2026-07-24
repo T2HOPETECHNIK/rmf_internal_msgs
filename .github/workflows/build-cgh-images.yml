@@ -4,7 +4,7 @@ name: Build cgh site docker images
 on:
     
   pull_request:
-    branches: ['cgh/deploy']
+    branches: ['cgh/deploy','linen-extension/deploy']
   
   push: 
     branches: ['cgh/deploy']
