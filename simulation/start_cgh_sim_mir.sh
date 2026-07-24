@@ -340,9 +340,9 @@ PORTERING_NAV="$WORKSPACE_ROOT/install/cgh_maps/share/cgh_maps/maps/cgh_deploy/n
 PORTERING_CFG="$SCRIPT_DIR/configs/fleet/mir_porter_sim_config.yaml"
 PORTER_ROBOTS=("porter_1:22021" "porter_2:22022" "porter_3:22023" "porter_4:22024")
 
-FOOD_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dropoff,ED_Food_Dirty_Pickup"
-MEDICATION_HANDLER_GUIDS="Medi_Pickup,MB_B1_Pharmacy_Dropoff"
-PORTERING_HANDLER_GUIDS="Port_Pickup,Xray_Port_Dropoff,Lab_Port_Dropoff,GS_Lot_1_Pickup,GS_Lot_1_Dropoff,GS_Lot_2_Pickup,GS_Lot_2_Dropoff,MB_B1_RH_Pickup,MB_B1_RH_Dropoff,MB_B1_Pharmacy_Pickup,MB_B1_Pharmacy_Dropoff"
+FOOD_HANDLER_GUIDS="ED_Food_Clean_Pickup,ED_Food_Dirty_Dropoff,ED_Food_Clean_Dropoff,ED_Food_Dirty_Pickup,Food_Port_Medi_hold_Pickup,Food_Port_Medi_hold_Dropoff"
+MEDICATION_HANDLER_GUIDS="Medi_Pickup,MB_B1_Pharmacy_Dropoff,Food_Port_Medi_hold_Pickup,Food_Port_Medi_hold_Dropoff"
+PORTERING_HANDLER_GUIDS="Port_Pickup,Xray_Port_Dropoff,Lab_Port_Dropoff,GS_Lot_1_Pickup,GS_Lot_1_Dropoff,GS_Lot_2_Pickup,GS_Lot_2_Dropoff,MB_B1_RH_Pickup,MB_B1_RH_Dropoff,MB_B1_Pharmacy_Pickup,MB_B1_Pharmacy_Dropoff,Port_Demo_Pickup,Port_Demo_Dropoff,Port_Demo_2_Pickup,Port_Demo_2_Dropoff,Food_Port_Medi_hold_Pickup,Food_Port_Medi_hold_Dropoff"
 MB_B1_HANDLER_GUIDS="${FOOD_HANDLER_GUIDS},${MEDICATION_HANDLER_GUIDS},${PORTERING_HANDLER_GUIDS}"
 
 start_mc_cssd_robots() {
@@ -1641,6 +1641,11 @@ cmd_start() {
     log "======================================"
     log "Starting CGH Simulation (fleet=$FLEET)"
     log "======================================"
+    log "Pre-start cleanup (sweep stale processes from prior aborted runs)..."
+    stop_delivery_task_logger
+    stop_cleanup_stragglers
+    ( setup_env; timeout 3 ros2 daemon stop ) >/dev/null 2>&1 || true
+    rm -f "$PID_DIR"/*.pid 2>/dev/null || true
     check_mqtt
     case "$FLEET" in
         mc-linen)  start_fleet_mc_linen ;;

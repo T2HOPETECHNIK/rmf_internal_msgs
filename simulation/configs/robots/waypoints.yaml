@@ -16,7 +16,7 @@ waypoints:
   Medi_Temp_Charger_1: {x: 29.277, y: 177.324}
   Medi_Temp_Charger_2: {x: 30.269, y: 177.306}
   Medi_Temp_Charger_3: {x: 126.012, y: 155.522}
-  Medication_Pick-up: {x: 121.309, y: 158.952}
+  Medication_Pickup: {x: 121.309, y: 158.952}
   MB_B1_Pharmacy: {x: 28.892, y: 92.375}
   # Intermediate named waypoints along graph-6/7 paths
   MB_B1_Part_D_Exit: {x: 54.077, y: 162.206}
@@ -35,6 +35,9 @@ waypoints:
   Portering_Pickup: {x: 42.266, y: 111.154}
   Xray_Portering_Dropoff: {x: 164.202, y: 176.093}
   Lab_Portering_Dropoff: {x: 50.722, y: 150.706}
+  Port_Demo: {x: 77.293, y: 164.135}
+  Port_Demo_2: {x: 121.742, y: 154.281}
+  Food_Port_Medi_hold: {x: 75.093, y: 161.447}
   GS_Lot_1: {x: 83.703, y: 114.686}
   GS_Lot_2: {x: 82.882, y: 113.812}
   MB_B1_Renal_Haemodialysis: {x: 94.861, y: 109.74}
