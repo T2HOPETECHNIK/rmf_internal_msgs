@@ -523,7 +523,6 @@ class MirAPI:
         if not self.connected:
             return
         try:
-            print(f"requesting mir api for status")
             response = requests.get(self.prefix + f'status', headers=self.headers, timeout=self.timeout)
             # To prevent adapter crashing in case of error
             if response.json() is None or 'position' not in response.json():
