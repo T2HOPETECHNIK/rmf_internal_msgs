@@ -1,0 +1,86 @@
+# Medication portering (Flashbot) — nav graph 6 on CSSD_MC-B1
+# Simulation: MQTT mocks via start_cgh_sim.sh --fleet medication
+
+rmf_fleet:
+  name: "flashbot_medication"
+  fleet_manager:
+    prefix: "http://127.0.0.1:9050"
+    user: "some_user"
+    password: "some_password"
+  limits:
+    linear: [0.4, 0.2]
+    angular: [0.3, 0.35]
+  profile:
+    footprint: 0.55
+    vicinity: 0.6
+  reversible: False
+  battery_system:
+    voltage: 24.0
+    capacity: 40.0
+    charging_current: 26.4
+  mechanical_system:
+    mass: 60.0
+    moment_of_inertia: 20.0
+    friction_coefficient: 0.20
+  ambient_system:
+    power: 20.0
+  tool_system:
+    power: 20.0
+  recharge_threshold: 0.20
+  recharge_soc: 0.80
+  publish_fleet_state: True
+  account_for_battery_drain: False
+  task_capabilities:
+    loop: True
+    delivery: True
+    clean: False
+    finishing_request: "park"
+
+robots:
+  medi_1:
+    mqtt_topic_prefix: cgh/sim/medication/medi_1/robot
+    robot_config:
+      max_delay: 100.0
+    rmf_config:
+      robot_state_update_frequency: 1
+      start:
+        map_name: "CSSD_MC-B1"
+        waypoint: "Medi_Temp_Charger_1"
+        orientation: 0.0
+      charger:
+        waypoint: "Medi_Temp_Charger_1"
+  medi_2:
+    mqtt_topic_prefix: cgh/sim/medication/medi_2/robot
+    robot_config:
+      max_delay: 100.0
+    rmf_config:
+      robot_state_update_frequency: 1
+      start:
+        map_name: "CSSD_MC-B1"
+        waypoint: "Medi_Temp_Charger_2"
+        orientation: 0.0
+      charger:
+        waypoint: "Medi_Temp_Charger_2"
+  medi_3:
+    mqtt_topic_prefix: cgh/sim/medication/medi_3/robot
+    robot_config:
+      max_delay: 100.0
+    rmf_config:
+      robot_state_update_frequency: 1
+      start:
+        map_name: "CSSD_MC-B1"
+        waypoint: "Medi_Temp_Charger_3"
+        orientation: 0.0
+      charger:
+        waypoint: "Medi_Temp_Charger_3"
+
+reference_coordinates:
+  CSSD_MC-B1:
+    rmf: [[180.5438, -40.5073],
+          [180.5224, -39.4787],
+          [271.2153, -69.0536],
+          [203.0417, -108.8226]]
+    robot: [[26.342, 183.072],
+            [26.313, 184.151],
+            [121.609, 153.699],
+            [50.361, 111.568]]

@@ -1,0 +1,14 @@
+name: medi_1
+label: "CGH ED Medication AMR 1 (MED-1)"
+role: medication
+robot_type: flashbot
+fleet: flashbot_medication
+rmf_level: CSSD_MC-B1
+initial_location: Medi_Temp_Charger_1
+initial_position: {x: 29.277, y: 177.324, orientation: 0.0}
+initial_battery: 96.0
+move_speed: 0.7
+# nav graph + fleet config auto-resolved by mock_flashbot_mqtt.py
+# (role medication -> graph 6) so paths stay portable across machines.
+mqtt:
+  topic_prefix: cgh/sim/medication/medi_1/robot

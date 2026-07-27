@@ -1,0 +1,52 @@
+# Combined MC + OT + ED sim doors for --fleet all (single MQTT mock process).
+mqtt:
+  host: localhost
+  port: 1883
+  username: orio
+  password: oriopw
+publish_period_seconds: 1.0
+# Match door_signal_period in all_door_sim.yaml so ED/MiR doors stay open through passage.
+close_delay_seconds: 3.0
+doors:
+- name: cgh-mb-b1romi-dr004
+- name: cgh-mb-b1romi-dr005
+- name: cgh-mb-b1romi-dr006
+- name: cgh-mb-b1romi-dr007
+- name: cgh-mb-b1romi-dr008
+- name: cgh-mc-b1romi-dr009
+- name: cgh-mc-b1romi-dr010
+- name: cgh-mc-l1romi-dr011
+- name: cgh-mc-l1romi-dr012
+- name: cgh-mc-l2romi-dr013
+- name: cgh-mc-l2romi-dr014
+- name: cgh-mc-l2romi-dr015
+- name: cgh-mc-l2romi-dr016
+- name: cgh-mc-l2romi-dr017
+- name: cgh-mc-l3romi-dr018
+- name: cgh-mc-l3romi-dr019
+- name: cgh-mc-l3romi-dr020
+- name: cgh-mc-l3romi-dr021
+- name: cgh-mc-l3romi-dr022
+- name: cgh-mc-l3romi-dr023
+- name: cgh-mc-l3romi-dr024
+- name: cgh-mc-l3romi-dr025
+- name: cgh-mc-l4romi-dr026
+- name: cgh-mc-l4romi-dr027
+- name: cgh-mc-l4romi-dr028
+- name: cgh-mc-l4romi-dr029
+- name: cgh-mc-l4romi-dr030
+- name: cgh-mc-l4romi-dr031
+- name: cgh-mb-romi-dr001
+- name: cgh-mb-romi-dr002
+- name: cgh-mb-romi-dr003
+# ED basement simulation doors (graphs 5–7; must match all_door_sim.yaml + mc_doors.yaml)
+- name: ED-Sim_Door1
+- name: ED-Sim_Door2
+- name: ED-Sim_Door3
+- name: ED-Sim_Door4
+- name: ED-Sim_Door5
+- name: ED-Sim_Door6
+- name: ED-Sim_Door7
+- name: ED-Sim_Door8
+- name: ED-Sim_Door9
+- name: ED-Sim_Door10

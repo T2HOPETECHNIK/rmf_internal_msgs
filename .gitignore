@@ -5,3 +5,8 @@ __pycache__/
 *.tar.gz
 *.tar.xz
 simulation/mqtt-server/mqt55/data/mosquitto.db
+simulation/logs/
+simulation/pids/
+**/.env
+**/web_server.log
+*.pdf

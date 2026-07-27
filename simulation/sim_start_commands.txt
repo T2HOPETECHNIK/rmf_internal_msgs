@@ -1,0 +1,9 @@
+cd src/SNW-CGH/simulation
+
+./start_cgh_sim.sh start                        # default: all fleets (MC + OT + Swisslog + MB-B1)
+./start_cgh_sim.sh start --fleet mb-b1          # ED basement only (food + medication + portering)
+./start_cgh_sim.sh start --fleet ed-food        # ED food only
+./start_cgh_sim.sh start --fleet medication     # medication only
+./start_cgh_sim.sh stop --fleet medication
+./start_cgh_sim.sh status
+./start_cgh_sim.sh status --fleet mb-b1

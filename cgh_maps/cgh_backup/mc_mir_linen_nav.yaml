@@ -1,0 +1,2535 @@
+building_name: cgh
+doors:
+  cgh-mb-b1romi-dr004:
+    endpoints:
+    - [194.27912238339354, -58.167382224361226]
+    - [195.78754716196002, -58.21277990055289]
+    map: CSSD_MC-B1
+  cgh-mb-b1romi-dr006:
+    endpoints:
+    - [204.98259030785172, -99.39778736023031]
+    - [207.03156798398098, -99.40860937718608]
+    map: CSSD_MC-B1
+  cgh-mb-b1romi-dr007:
+    endpoints:
+    - [225.32406434058353, -117.50302172723111]
+    - [224.292794618477, -118.51935980568985]
+    map: CSSD_MC-B1
+  cgh-mb-b1romi-dr008:
+    endpoints:
+    - [233.4107959626481, -126.31452711270813]
+    - [235.25294982612147, -126.29548584236825]
+    map: CSSD_MC-B1
+  cgh-mb-romi-dr001:
+    endpoints:
+    - [150.83724615175984, -54.24000782716496]
+    - [150.82178218830367, -50.756576983425795]
+    map: CSSD_OT-L3
+  cgh-mb-romi-dr002:
+    endpoints:
+    - [209.52248701991087, -28.90313181716258]
+    - [209.47163129047897, -32.256557504213944]
+    map: CSSD_OT-L3
+  cgh-mb-romi-dr003:
+    endpoints:
+    - [193.93361656752595, -47.19737752145062]
+    - [196.01474384269233, -47.187998088715545]
+    map: CSSD_OT-B1
+  cgh-mc-b1romi-dr009:
+    endpoints:
+    - [244.32604664930395, -169.6735544899987]
+    - [244.33511522553778, -171.7332719905499]
+    map: CSSD_MC-B1
+  cgh-mc-b1romi-dr010:
+    endpoints:
+    - [287.01361582013385, -206.8304154561601]
+    - [289.5861051418095, -206.83929224981495]
+    map: CSSD_MC-B1
+  cgh-mc-l1romi-dr011:
+    endpoints:
+    - [277.95744039452785, -208.11893157337076]
+    - [277.96314672141193, -206.700419613743]
+    map: CSSD_MC-L1
+  cgh-mc-l1romi-dr012:
+    endpoints:
+    - [287.24625068945073, -208.28785504934325]
+    - [288.6398929389031, -208.29346133146225]
+    map: CSSD_MC-L1
+  cgh-mc-l2romi-dr013:
+    endpoints:
+    - [287.26131222729896, -208.36415166071876]
+    - [288.74385285642427, -208.3616029470371]
+    map: CSSD_MC-L2
+  cgh-mc-l2romi-dr014:
+    endpoints:
+    - [318.6284137580931, -211.2196819803569]
+    - [316.7860581164298, -211.22201038579266]
+    map: CSSD_MC-L2
+  cgh-mc-l2romi-dr015:
+    endpoints:
+    - [322.31561206857344, -206.68900042990666]
+    - [322.31781235460045, -207.96886699719872]
+    map: CSSD_MC-L2
+  cgh-mc-l2romi-dr016:
+    endpoints:
+    - [326.198014648186, -207.63076957794897]
+    - [326.19575754076175, -206.3178510320301]
+    map: CSSD_MC-L2
+  cgh-mc-l3romi-dr018:
+    endpoints:
+    - [267.85545218267004, -174.95949838408035]
+    - [266.4093346736781, -174.96341690550986]
+    map: CSSD_MC-L3
+  cgh-mc-l3romi-dr019:
+    endpoints:
+    - [268.1668132392378, -181.09854150705905]
+    - [266.2807040800614, -181.0847989807915]
+    map: CSSD_MC-L3
+  cgh-mc-l3romi-dr020:
+    endpoints:
+    - [267.35092260089004, -196.27484321512495]
+    - [265.66498494566724, -196.27941157335985]
+    map: CSSD_MC-L3
+  cgh-mc-l3romi-dr021:
+    endpoints:
+    - [287.21609543654876, -208.39199355287363]
+    - [288.61389753146494, -208.388205950947]
+    map: CSSD_MC-L3
+  cgh-mc-l3romi-dr022:
+    endpoints:
+    - [314.4487894348655, -206.54687114142519]
+    - [315.6653242594903, -206.5435747165147]
+    map: CSSD_MC-L3
+  cgh-mc-l3romi-dr023:
+    endpoints:
+    - [329.55517202220415, -184.63920047821907]
+    - [328.02313416496406, -184.64335181663876]
+    map: CSSD_MC-L3
+  cgh-mc-l3romi-dr024:
+    endpoints:
+    - [268.8681974368151, -153.37781682740294]
+    - [268.8718061459384, -154.70959911874982]
+    map: CSSD_MC-L3
+  cgh-mc-l3romi-dr025:
+    endpoints:
+    - [236.53332781843764, -182.3194760992588]
+    - [236.52889276006024, -180.6827323201859]
+    map: CSSD_MC-L3
+  cgh-mc-l4romi-dr026:
+    endpoints:
+    - [268.1528903378522, -175.0256001374939]
+    - [266.7174084227182, -175.02776207560643]
+    map: CSSD_MC-L4
+  cgh-mc-l4romi-dr027:
+    endpoints:
+    - [265.851182088139, -186.56093360027248]
+    - [265.845631208615, -182.87526511433526]
+    map: CSSD_MC-L4
+  cgh-mc-l4romi-dr028:
+    endpoints:
+    - [268.0207633817457, -193.244398227779]
+    - [266.14731814772165, -193.2474955489376]
+    map: CSSD_MC-L4
+  cgh-mc-l4romi-dr029:
+    endpoints:
+    - [282.7937530422064, -208.70016614768628]
+    - [284.0699714568461, -208.6972788450454]
+    map: CSSD_MC-L4
+  cgh-mc-l4romi-dr030:
+    endpoints:
+    - [287.16895035170654, -208.69357678859126]
+    - [288.7142472400609, -208.69124946129938]
+    map: CSSD_MC-L4
+  cgh-mc-l4romi-dr031:
+    endpoints:
+    - [329.3681108465464, -184.8341773173505]
+    - [327.9043892195646, -184.83638178648252]
+    map: CSSD_MC-L4
+levels:
+  CGH:
+    lanes: []
+    vertices: []
+  CSSD_MC-B1:
+    lanes:
+    - - 0
+      - 1
+      - {is_bidirectional: false}
+    - - 2
+      - 3
+      - {is_bidirectional: false, mutex: MC_B1_lift_lobby_entrance}
+    - - 3
+      - 4
+      - {is_bidirectional: false}
+    - - 4
+      - 5
+      - {dock_name: '{"description": {"start_waypoint": "MC_B1_Lift_Entry", "end_waypoint":
+          "MC_B1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
+        is_bidirectional: false, mutex: MC_lift_entry_exit}
+    - - 5
+      - 0
+      - {is_bidirectional: false, mutex: MC_lift_entry_exit, undock_name: '{"description":
+          {"start_waypoint": "MC_B1_Lift_Entry", "end_waypoint": "MC_B1_Lift"}, "mission_name":
+          "rmf_follow_line", "dock_name": "enter_lift"}'}
+    - - 6
+      - 7
+      - {is_bidirectional: false}
+    - - 8
+      - 9
+      - {is_bidirectional: false}
+    - - 9
+      - 10
+      - {is_bidirectional: false}
+    - - 10
+      - 11
+      - {is_bidirectional: false}
+    - - 11
+      - 12
+      - {is_bidirectional: false}
+    - - 1
+      - 13
+      - {is_bidirectional: false, mutex: MC_B1_lift_lobby_entrance}
+    - - 13
+      - 6
+      - {door_name: cgh-mc-b1romi-dr010, is_bidirectional: false, mutex: MC_B1_lift_lobby_entrance}
+    - - 12
+      - 6
+      - {}
+    - - 6
+      - 12
+      - {}
+    - - 14
+      - 15
+      - {mutex: MC_B1_linen_store_charger}
+    - - 15
+      - 14
+      - {mutex: MC_B1_linen_store_charger}
+    - - 16
+      - 17
+      - {mutex: MC_B1_linen_store_charger}
+    - - 17
+      - 16
+      - {mutex: MC_B1_linen_store_charger}
+    - - 18
+      - 19
+      - {mutex: MC_B1_linen_store_charger}
+    - - 19
+      - 18
+      - {mutex: MC_B1_linen_store_charger}
+    - - 20
+      - 21
+      - {mutex: MC_B1_linen_store_charger}
+    - - 21
+      - 20
+      - {mutex: MC_B1_linen_store_charger}
+    - - 22
+      - 23
+      - {mutex: MC_B1_linen_store_charger}
+    - - 23
+      - 22
+      - {mutex: MC_B1_linen_store_charger}
+    - - 24
+      - 25
+      - {mutex: MC_B1_linen_store_charger}
+    - - 25
+      - 24
+      - {mutex: MC_B1_linen_store_charger}
+    - - 26
+      - 27
+      - {mutex: MC_B1_linen_store_charger}
+    - - 27
+      - 26
+      - {mutex: MC_B1_linen_store_charger}
+    - - 28
+      - 29
+      - {mutex: MC_B1_linen_store_charger}
+    - - 29
+      - 28
+      - {mutex: MC_B1_linen_store_charger}
+    - - 30
+      - 31
+      - {mutex: MC_B1_linen_store_charger}
+    - - 31
+      - 30
+      - {mutex: MC_B1_linen_store_charger}
+    - - 32
+      - 33
+      - {mutex: MC_B1_linen_store_charger}
+    - - 33
+      - 32
+      - {mutex: MC_B1_linen_store_charger}
+    - - 34
+      - 35
+      - {mutex: MC_B1_linen_store_charger}
+    - - 35
+      - 34
+      - {mutex: MC_B1_linen_store_charger}
+    - - 36
+      - 37
+      - {mutex: MC_B1_outside_linen_store}
+    - - 37
+      - 36
+      - {mutex: MC_B1_outside_linen_store}
+    - - 38
+      - 39
+      - {mutex: MC_B1_outside_linen_store}
+    - - 39
+      - 38
+      - {mutex: MC_B1_outside_linen_store}
+    - - 40
+      - 41
+      - {mutex: MC_B1_outside_linen_store}
+    - - 41
+      - 40
+      - {mutex: MC_B1_outside_linen_store}
+    - - 42
+      - 43
+      - {mutex: MC_B1_outside_linen_store}
+    - - 43
+      - 42
+      - {mutex: MC_B1_outside_linen_store}
+    - - 44
+      - 45
+      - {mutex: MC_B1_outside_linen_store}
+    - - 45
+      - 44
+      - {mutex: MC_B1_outside_linen_store}
+    - - 46
+      - 47
+      - {mutex: MC_B1_outside_linen_store}
+    - - 47
+      - 46
+      - {mutex: MC_B1_outside_linen_store}
+    - - 48
+      - 46
+      - {mutex: MC_B1_outside_linen_store}
+    - - 46
+      - 48
+      - {mutex: MC_B1_outside_linen_store}
+    - - 12
+      - 2
+      - {door_name: cgh-mc-b1romi-dr010, is_bidirectional: false, mutex: MC_B1_lift_lobby_entrance}
+    - - 48
+      - 49
+      - {mutex: MC_B1_outside_linen_store}
+    - - 49
+      - 48
+      - {mutex: MC_B1_outside_linen_store}
+    - - 49
+      - 50
+      - {}
+    - - 50
+      - 49
+      - {}
+    - - 51
+      - 52
+      - {is_bidirectional: false}
+    - - 52
+      - 53
+      - {is_bidirectional: false}
+    - - 54
+      - 55
+      - {is_bidirectional: false}
+    - - 55
+      - 56
+      - {is_bidirectional: false}
+    - - 57
+      - 58
+      - {mutex: MC_B1_linen_store_charger}
+    - - 58
+      - 57
+      - {mutex: MC_B1_linen_store_charger}
+    - - 56
+      - 53
+      - {}
+    - - 53
+      - 56
+      - {}
+    - - 49
+      - 59
+      - {}
+    - - 59
+      - 49
+      - {}
+    - - 59
+      - 60
+      - {mutex: MC_B1_outside_linen_store}
+    - - 60
+      - 59
+      - {mutex: MC_B1_outside_linen_store}
+    - - 8
+      - 7
+      - {}
+    - - 7
+      - 8
+      - {}
+    - - 61
+      - 10
+      - {}
+    - - 10
+      - 61
+      - {}
+    - - 54
+      - 62
+      - {}
+    - - 62
+      - 54
+      - {}
+    - - 48
+      - 44
+      - {mutex: MC_B1_outside_linen_store}
+    - - 44
+      - 48
+      - {mutex: MC_B1_outside_linen_store}
+    - - 63
+      - 64
+      - {mutex: MC_B1_linen_store_charger}
+    - - 64
+      - 63
+      - {mutex: MC_B1_linen_store_charger}
+    - - 64
+      - 65
+      - {mutex: MC_B1_linen_store_charger}
+    - - 65
+      - 64
+      - {mutex: MC_B1_linen_store_charger}
+    - - 14
+      - 63
+      - {mutex: MC_B1_linen_store_charger}
+    - - 63
+      - 14
+      - {mutex: MC_B1_linen_store_charger}
+    - - 51
+      - 53
+      - {is_bidirectional: false}
+    - - 64
+      - 26
+      - {mutex: MC_B1_linen_store_charger}
+    - - 26
+      - 64
+      - {mutex: MC_B1_linen_store_charger}
+    - - 24
+      - 65
+      - {mutex: MC_B1_linen_store_charger}
+    - - 65
+      - 24
+      - {mutex: MC_B1_linen_store_charger}
+    - - 65
+      - 66
+      - {mutex: MC_B1_linen_store_charger}
+    - - 66
+      - 65
+      - {mutex: MC_B1_linen_store_charger}
+    - - 18
+      - 66
+      - {mutex: MC_B1_linen_store_charger}
+    - - 66
+      - 18
+      - {mutex: MC_B1_linen_store_charger}
+    - - 65
+      - 67
+      - {mutex: MC_B1_linen_store_charger}
+    - - 67
+      - 65
+      - {mutex: MC_B1_linen_store_charger}
+    - - 67
+      - 66
+      - {mutex: MC_B1_linen_store_charger}
+    - - 66
+      - 67
+      - {mutex: MC_B1_linen_store_charger}
+    - - 67
+      - 21
+      - {mutex: MC_B1_linen_store_charger}
+    - - 21
+      - 67
+      - {mutex: MC_B1_linen_store_charger}
+    - - 68
+      - 32
+      - {mutex: MC_B1_linen_store_charger}
+    - - 32
+      - 68
+      - {mutex: MC_B1_linen_store_charger}
+    - - 68
+      - 69
+      - {mutex: MC_B1_linen_store_charger}
+    - - 69
+      - 68
+      - {mutex: MC_B1_linen_store_charger}
+    - - 69
+      - 34
+      - {mutex: MC_B1_linen_store_charger}
+    - - 34
+      - 69
+      - {mutex: MC_B1_linen_store_charger}
+    - - 70
+      - 69
+      - {mutex: MC_B1_linen_store_charger}
+    - - 69
+      - 70
+      - {mutex: MC_B1_linen_store_charger}
+    - - 70
+      - 68
+      - {mutex: MC_B1_linen_store_charger}
+    - - 68
+      - 70
+      - {mutex: MC_B1_linen_store_charger}
+    - - 61
+      - 6
+      - {}
+    - - 6
+      - 61
+      - {}
+    - - 62
+      - 8
+      - {is_bidirectional: false}
+    - - 7
+      - 54
+      - {is_bidirectional: false}
+    - - 70
+      - 71
+      - {is_bidirectional: false, mutex: MC_B1_linen_store_charger}
+    - - 68
+      - 30
+      - {mutex: MC_B1_linen_store_charger}
+    - - 30
+      - 68
+      - {mutex: MC_B1_linen_store_charger}
+    - - 66
+      - 17
+      - {mutex: MC_B1_linen_store_charger}
+    - - 17
+      - 66
+      - {mutex: MC_B1_linen_store_charger}
+    - - 67
+      - 22
+      - {mutex: MC_B1_linen_store_charger}
+    - - 22
+      - 67
+      - {mutex: MC_B1_linen_store_charger}
+    - - 69
+      - 29
+      - {mutex: MC_B1_linen_store_charger}
+    - - 29
+      - 69
+      - {mutex: MC_B1_linen_store_charger}
+    - - 49
+      - 72
+      - {}
+    - - 72
+      - 49
+      - {}
+    - - 73
+      - 74
+      - {is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "MC_Linen_Charger_2"},
+          "mission_name": "rmf_dock_and_charge", "dock_name": "charger_2"}'}
+    - - 74
+      - 64
+      - {is_bidirectional: false, mutex: MC_B1_linen_store_charger}
+    - - 75
+      - 76
+      - {is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "MC_Linen_Charger_1"},
+          "mission_name": "rmf_dock_and_charge", "dock_name": "charger_1"}'}
+    - - 76
+      - 63
+      - {is_bidirectional: false, mutex: MC_B1_linen_store_charger}
+    - - 63
+      - 75
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_Charger_1"}, "mission_name":
+          "rmf_dock_and_charge", "dock_name": "charger_1"}', is_bidirectional: false,
+        mutex: MC_B1_linen_store_charger}
+    - - 64
+      - 73
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_Charger_2"}, "mission_name":
+          "rmf_dock_and_charge", "dock_name": "charger_2"}', is_bidirectional: false,
+        mutex: MC_B1_linen_store_charger}
+    - - 1
+      - 3
+      - {}
+    - - 3
+      - 1
+      - {}
+    - - 63
+      - 71
+      - {mutex: MC_B1_linen_store_charger}
+    - - 71
+      - 63
+      - {mutex: MC_B1_linen_store_charger}
+    - - 71
+      - 57
+      - {mutex: MC_B1_linen_store_charger}
+    - - 57
+      - 71
+      - {mutex: MC_B1_linen_store_charger}
+    - - 53
+      - 77
+      - {is_bidirectional: false}
+    - - 77
+      - 78
+      - {is_bidirectional: false}
+    - - 78
+      - 62
+      - {is_bidirectional: false}
+    - - 1
+      - 79
+      - {}
+    - - 79
+      - 1
+      - {}
+    - - 79
+      - 3
+      - {}
+    - - 3
+      - 79
+      - {}
+    - - 56
+      - 80
+      - {is_bidirectional: false}
+    - - 80
+      - 81
+      - {is_bidirectional: false, mutex: MC_B1_outside_linen_store}
+    - - 81
+      - 51
+      - {is_bidirectional: false, mutex: MC_B1_outside_linen_store}
+    - - 51
+      - 49
+      - {mutex: MC_B1_outside_linen_store}
+    - - 49
+      - 51
+      - {mutex: MC_B1_outside_linen_store}
+    - - 82
+      - 83
+      - {mutex: MC_B1_outside_linen_store}
+    - - 83
+      - 82
+      - {mutex: MC_B1_outside_linen_store}
+    - - 83
+      - 38
+      - {mutex: MC_B1_outside_linen_store}
+    - - 38
+      - 83
+      - {mutex: MC_B1_outside_linen_store}
+    - - 82
+      - 40
+      - {mutex: MC_B1_outside_linen_store}
+    - - 40
+      - 82
+      - {mutex: MC_B1_outside_linen_store}
+    - - 36
+      - 83
+      - {mutex: MC_B1_outside_linen_store}
+    - - 83
+      - 36
+      - {mutex: MC_B1_outside_linen_store}
+    - - 84
+      - 82
+      - {mutex: MC_B1_linen_store_charger}
+    - - 82
+      - 84
+      - {mutex: MC_B1_linen_store_charger}
+    - - 84
+      - 42
+      - {mutex: MC_B1_outside_linen_store}
+    - - 42
+      - 84
+      - {mutex: MC_B1_outside_linen_store}
+    - - 71
+      - 84
+      - {door_name: cgh-mc-b1romi-dr009, is_bidirectional: false, mutex: MC_B1_outside_linen_store}
+    - - 84
+      - 70
+      - {door_name: cgh-mc-b1romi-dr009, is_bidirectional: false, mutex: MC_B1_outside_linen_store}
+    - - 84
+      - 48
+      - {mutex: MC_B1_outside_linen_store}
+    - - 48
+      - 84
+      - {mutex: MC_B1_outside_linen_store}
+    - - 84
+      - 44
+      - {mutex: MC_B1_outside_linen_store}
+    - - 44
+      - 84
+      - {mutex: MC_B1_outside_linen_store}
+    - - 71
+      - 68
+      - {is_bidirectional: false, mutex: MC_B1_linen_store_charger}
+    vertices:
+    - - 289.079388170678
+      - -212.9709374669083
+      - {mutex: MC_lift_entry_exit, name: MC_B1_Lift_Exit}
+    - - 289.0658538001055
+      - -210.7726433543007
+      - {name: MC_B1_Lift_PostExit}
+    - - 288.0483102311504
+      - -209.31920538087405
+      - {dock_name: '', mutex: MC_B1_lift_lobby_entrance, name: MC_B1_LiftLobby_Entry_2}
+    - - 288.0022824121993
+      - -210.76253367263823
+      - {mutex: MC_B1_LiftLobby_Queue, name: MC_B1_Lift_Entry_Queue_1}
+    - - 288.01135098843315
+      - -212.97581422391622
+      - {is_charger: true, mutex: '', name: MC_B1_Lift_Entry}
+    - - 291.78349513654484
+      - -212.7416750925137
+      - {dock_name: '{"description": {"start_waypoint": "MC_B1_Lift_Entry", "end_waypoint":
+          "MC_B1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
+        lift: cgh-mc-romi-lf002, lift_cabin: cgh-mc-romi-lf002, mutex: MC_lift_entry_exit,
+        name: MC_B1_Lift}
+    - - 288.0718994883629
+      - -205.13574239590932
+      - {mutex: MC_B1_lift_lobby_entrance, name: MC_B1_LiftLobby_Exit}
+    - - 278.02334167355207
+      - -205.13834515948093
+      - {name: MC_B1_Hallway_5B}
+    - - 279.5043689408381
+      - -203.79353831828118
+      - {name: MC_B1_Hallway_5A}
+    - - 281.3762217065394
+      - -203.79573011918362
+      - {name: MC_B1_Lift_Entry_Queue_5}
+    - - 283.78799722704406
+      - -203.7985794603568
+      - {name: MC_B1_Lift_Entry_Queue_4}
+    - - 286.0949498693899
+      - -203.80129181397356
+      - {mutex: MC_B1_LiftLobby_Queue, name: MC_B1_Lift_Entry_Queue_3}
+    - - 288.038693704691
+      - -203.80356580740983
+      - {is_parking_spot: false, mutex: MC_B1_lift_lobby_entrance, name: MC_B1_LiftLobby_Entry}
+    - - 288.24283256124147
+      - -209.33671239058225
+      - {mutex: MC_B1_lift_lobby_entrance, name: MC_B1_Lift_PostExit_2}
+    - - 247.16692199148272
+      - -169.46344297598912
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_7_Pickup, pickup_dispenser: MC_Linen_7}
+    - - 247.92777827725146
+      - -169.46610053458332
+      - {dropoff_ingestor: MC_Linen_7, mutex: MC_B1_linen_store_charger, name: MC_Linen_7,
+        spawn_robot_name: linen_trolley_7_dispensable, spawn_robot_type: MIRCart}
+    - - 244.80843463041845
+      - -164.76715337487732
+      - {dropoff_ingestor: MC_Linen_1, mutex: MC_B1_linen_store_charger, name: MC_Linen_1,
+        spawn_robot_name: linen_trolley_1_dispensable, spawn_robot_type: MIRCart}
+    - - 244.80564008426785
+      - -165.7241758414139
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_1_Pickup, pickup_dispenser: MC_Linen_1}
+    - - 245.78542988267844
+      - -165.60650353046447
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_2_Pickup, pickup_dispenser: MC_Linen_2}
+    - - 245.7845257648062
+      - -164.75049568801882
+      - {dropoff_ingestor: MC_Linen_2, mutex: MC_B1_linen_store_charger, name: MC_Linen_2,
+        spawn_robot_name: linen_trolley_2_dispensable, spawn_robot_type: MIRCart}
+    - - 246.7648909109537
+      - -164.7537559918612
+      - {dropoff_ingestor: MC_Linen_3, mutex: MC_B1_linen_store_charger, name: MC_Linen_3,
+        spawn_robot_name: linen_trolley_3_dispensable, spawn_robot_type: MIRCart}
+    - - 246.76231554489337
+      - -165.60650353046447
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_3_Pickup, pickup_dispenser: MC_Linen_3}
+    - - 247.739173809597
+      - -165.6888878468847
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_4_Pickup, pickup_dispenser: MC_Linen_4}
+    - - 247.7461327774622
+      - -164.7619752452453
+      - {dropoff_ingestor: MC_Linen_4, mutex: MC_B1_linen_store_charger, name: MC_Linen_4,
+        spawn_robot_name: linen_trolley_4_dispensable, spawn_robot_type: MIRCart}
+    - - 247.20982649414782
+      - -167.44999987199054
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_5_Pickup, pickup_dispenser: MC_Linen_5}
+    - - 247.91254526097953
+      - -167.4499176794567
+      - {dropoff_ingestor: MC_Linen_5, mutex: MC_B1_linen_store_charger, name: MC_Linen_5,
+        spawn_robot_name: linen_trolley_5_dispensable, spawn_robot_type: MIRCart}
+    - - 247.1722371086711
+      - -168.45261179729775
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_6_Pickup, pickup_dispenser: MC_Linen_6}
+    - - 247.9106274351899
+      - -168.45044739390661
+      - {dropoff_ingestor: MC_Linen_6, mutex: MC_B1_linen_store_charger, name: MC_Linen_6,
+        spawn_robot_name: linen_trolley_6_dispensable, spawn_robot_type: MIRCart}
+    - - 247.85646255538848
+      - -174.08803329008
+      - {dropoff_ingestor: MC_Linen_9, mutex: MC_B1_linen_store_charger, name: MC_Linen_9,
+        spawn_robot_name: linen_trolley_9_dispensable, spawn_robot_type: MIRCart}
+    - - 247.85917490900525
+      - -173.35062927396731
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_9_Pickup, pickup_dispenser: MC_Linen_9}
+    - - 244.9010656160576
+      - -173.27569708061537
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_12_Pickup, pickup_dispenser: MC_Linen_12}
+    - - 244.90191493890725
+      - -174.10792388326962
+      - {dropoff_ingestor: MC_Linen_12, mutex: MC_B1_linen_store_charger, name: MC_Linen_12,
+        spawn_robot_name: linen_trolley_11_dispensable, spawn_robot_type: MIRCart}
+    - - 245.9150749060574
+      - -173.39975301169315
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_11_Pickup, pickup_dispenser: MC_Linen_11}
+    - - 245.90575975222208
+      - -174.08803329008
+      - {dropoff_ingestor: MC_Linen_11, mutex: MC_B1_linen_store_charger, name: MC_Linen_11,
+        spawn_robot_name: linen_trolley_11_dispensable, spawn_robot_type: MIRCart}
+    - - 246.85234376696084
+      - -173.3915611558203
+      - {mutex: MC_B1_linen_store_charger, name: MC_Linen_10_Pickup, pickup_dispenser: MC_Linen_10}
+    - - 246.84546699162945
+      - -174.08803329008
+      - {dropoff_ingestor: MC_Linen_10, mutex: MC_B1_linen_store_charger, name: MC_Linen_10,
+        spawn_robot_name: linen_trolley_10_dispensable, spawn_robot_type: MIRCart}
+    - - 241.92621644371758
+      - -167.27013521043455
+      - {mutex: MC_B1_outside_linen_store, name: MC_Linen_13_Pickup, pickup_dispenser: MC_Linen_13}
+    - - 241.24988148024897
+      - -167.26810779459979
+      - {dropoff_ingestor: MC_Linen_13, mutex: MC_B1_outside_linen_store, name: MC_Linen_13,
+        spawn_robot_name: linen_trolley_13_dispensable, spawn_robot_type: MIRCart}
+    - - 241.94501113645595
+      - -168.36093972455348
+      - {name: MC_Linen_14_Pickup, pickup_dispenser: MC_Linen_14}
+    - - 241.21210031219323
+      - -168.36069314695195
+      - {dropoff_ingestor: MC_Linen_14, name: MC_Linen_14, spawn_robot_name: linen_trolley_14_dispensable,
+        spawn_robot_type: MIRCart}
+    - - 242.0226830809359
+      - -169.44503184840866
+      - {mutex: MC_B1_outside_linen_store, name: MC_Linen_15_Pickup, pickup_dispenser: MC_Linen_15}
+    - - 241.18851105498075
+      - -169.44464828325073
+      - {dropoff_ingestor: MC_Linen_15, mutex: MC_B1_outside_linen_store, name: MC_Linen_15,
+        spawn_robot_name: linen_trolley_15_dispensable, spawn_robot_type: MIRCart}
+    - - 241.9902718250912
+      - -170.535781567505
+      - {mutex: MC_B1_outside_linen_store, name: MC_Linen_16_Pickup, pickup_dispenser: MC_Linen_16}
+    - - 241.21070303911796
+      - -170.538904883791
+      - {dropoff_ingestor: MC_Linen_16, mutex: MC_B1_outside_linen_store, name: MC_Linen_16,
+        spawn_robot_name: linen_trolley_16_dispensable, spawn_robot_type: MIRCart}
+    - - 242.052491573209
+      - -171.61727092778858
+      - {mutex: MC_B1_outside_linen_store, name: MC_Linen_17_Pickup, pickup_dispenser: MC_Linen_17}
+    - - 241.2007029475006
+      - -171.61727092778858
+      - {dropoff_ingestor: MC_Linen_17, mutex: MC_B1_outside_linen_store, name: MC_Linen_17,
+        spawn_robot_name: linen_trolley_17_dispensable, spawn_robot_type: MIRCart}
+    - - 241.9873128938729
+      - -172.74917170882813
+      - {mutex: MC_B1_outside_linen_store, name: MC_Linen_18_Pickup, pickup_dispenser: MC_Linen_18}
+    - - 241.2083468531478
+      - -172.75196625497873
+      - {dropoff_ingestor: MC_Linen_18, mutex: MC_B1_outside_linen_store, name: MC_Linen_18,
+        spawn_robot_name: linen_trolley_18_dispensable, spawn_robot_type: MIRCart}
+    - - 243.10921358329512
+      - -172.74681552285801
+      - {mutex: MC_B1_outside_linen_store, name: ''}
+    - - 243.08104894169884
+      - -176.29260143277085
+      - {mutex: MC_B1_outside_linen_store, name: ''}
+    - - 244.58752849696435
+      - -176.2904370293797
+      - {is_holding_point: true, name: MC_B1_Holding_Point_3}
+    - - 243.07847357563844
+      - -177.47003687755844
+      - {mutex: MC_B1_outside_linen_store, name: MC_B1_Hallway_1A}
+    - - 247.39686930365934
+      - -177.4740095166941
+      - {name: ''}
+    - - 264.26677728453694
+      - -177.47250265357368
+      - {name: MC_B1_Hallway_2A}
+    - - 278.01339637695725
+      - -185.2581356266664
+      - {name: MC_B1_Hallway_4B}
+    - - 262.58755642064835
+      - -185.2714508171487
+      - {name: MC_B1_Hallway_3B}
+    - - 262.58457009191875
+      - -178.6463490243836
+      - {name: MC_B1_Hallway_2B}
+    - - 247.1616068742943
+      - -170.47424675716917
+      - {is_holding_point: true, mutex: MC_B1_linen_store_charger, name: MC_Linen_8_Pickup,
+        pickup_dispenser: MC_Linen_8}
+    - - 247.92777827725146
+      - -170.4722193413344
+      - {dropoff_ingestor: MC_Linen_8, mutex: MC_B1_linen_store_charger, name: MC_Linen_8,
+        spawn_robot_name: linen_trolley_8_dispensable, spawn_robot_type: MIRCart}
+    - - 241.98040872103024
+      - -175.57719761821633
+      - {mutex: MC_B1_outside_linen_store, name: MC_Linen_19_Pickup, pickup_dispenser: MC_Linen_19}
+    - - 241.25810073363309
+      - -175.57906064898341
+      - {dropoff_ingestor: MC_Linen_19, mutex: MC_B1_outside_linen_store, name: MC_Linen_19,
+        spawn_robot_name: linen_trolley_19_dispensable, spawn_robot_type: MIRCart}
+    - - 283.1910054562436
+      - -206.073723592106
+      - {is_parking_spot: true, mutex: MC_B1_Emergency-3, name: MC_B1_Emergency-3}
+    - - 279.5043689408381
+      - -183.8907258386603
+      - {name: MC_B1_Hallway_4A}
+    - - 246.41584661724107
+      - -169.44971682283762
+      - {is_holding_point: false, mutex: MC_B1_linen_store_charger, name: ''}
+    - - 246.43181936631757
+      - -168.4514337043127
+      - {mutex: MC_B1_linen_store_charger, name: ''}
+    - - 246.44801129548432
+      - -167.44030115299728
+      - {mutex: MC_B1_linen_store_charger, name: ''}
+    - - 245.78882717407723
+      - -166.55119711692487
+      - {mutex: MC_B1_linen_store_charger, name: ''}
+    - - 246.76442515326195
+      - -166.55401906058674
+      - {mutex: MC_B1_linen_store_charger, name: ''}
+    - - 245.79288200574675
+      - -172.64095153927045
+      - {is_holding_point: true, mutex: MC_B1_linen_store_charger, name: ''}
+    - - 247.07037316173052
+      - -172.6414172969622
+      - {is_holding_point: true, mutex: MC_B1_linen_store_charger, name: ''}
+    - - 246.38116136796006
+      - -171.61543529453277
+      - {mutex: '', name: Linen_Store_Entry_Point}
+    - - 246.3989971478036
+      - -170.50224701369777
+      - {is_holding_point: false, mutex: MC_B1_linen_store_charger, name: Linen_Store_Exit_Point}
+    - - 241.262977490641
+      - -176.27939583233368
+      - {is_holding_point: true, is_parking_spot: true, name: MC_B1_Emergency-2}
+    - - 244.5326238843584
+      - -168.33096684721266
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_Charger_2"}, "mission_name":
+          "rmf_dock_and_charge", "dock_name": "charger_2"}', is_charger: true, is_holding_point: true,
+        is_parking_spot: true, name: MC_Linen_Charger_2, spawn_robot_name: mir005,
+        spawn_robot_type: MIRRobot}
+    - - 245.27611014797532
+      - -168.3335696107843
+      - {name: MC_Linen_Charger_2_Wait_Point}
+    - - 244.51319904886057
+      - -169.35445567611558
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_Charger_1"}, "mission_name":
+          "rmf_dock_and_charge", "dock_name": "charger_1"}', is_charger: true, is_holding_point: true,
+        is_parking_spot: true, name: MC_Linen_Charger_1, spawn_robot_name: mir004,
+        spawn_robot_type: MIRRobot}
+    - - 245.2577812129287
+      - -169.362510544432
+      - {name: MC_Linen_Charger_1_Wait_Point}
+    - - 264.2604484594312
+      - -181.51133417648907
+      - {name: MC_B1_Hallway_3A_1}
+    - - 266.85910240437966
+      - -183.89532862055543
+      - {name: MC_B1_Hallway_3A_2}
+    - - 289.0487303555552
+      - -211.53114345409932
+      - {is_parking_spot: true, name: MC_B1_Emergency-4}
+    - - 247.29032038228974
+      - -178.65308881215856
+      - {name: ''}
+    - - 243.0758982095781
+      - -178.6549518429256
+      - {mutex: MC_B1_outside_linen_store, name: MC_B1_Hallway_1B}
+    - - 243.13546039910173
+      - -169.44549760610042
+      - {mutex: MC_B1_outside_linen_store, name: ''}
+    - - 243.1440632176438
+      - -168.36137808473393
+      - {mutex: MC_B1_outside_linen_store, name: ''}
+    - - 243.12532331992801
+      - -170.71942708561772
+      - {mutex: MC_B1_outside_linen_store, name: ''}
+  CSSD_MC-L1:
+    lanes:
+    - - 0
+      - 1
+      - {door_name: cgh-mc-l1romi-dr012}
+    - - 1
+      - 0
+      - {door_name: cgh-mc-l1romi-dr012}
+    - - 1
+      - 2
+      - {}
+    - - 2
+      - 1
+      - {}
+    - - 2
+      - 3
+      - {door_name: cgh-mc-l1romi-dr011}
+    - - 3
+      - 2
+      - {door_name: cgh-mc-l1romi-dr011}
+    - - 3
+      - 4
+      - {}
+    - - 4
+      - 3
+      - {}
+    - - 4
+      - 5
+      - {speed_limit: 0.01}
+    - - 5
+      - 4
+      - {speed_limit: 0.01}
+    - - 6
+      - 3
+      - {}
+    - - 3
+      - 6
+      - {}
+    - - 0
+      - 7
+      - {is_bidirectional: false}
+    - - 7
+      - 8
+      - {is_bidirectional: false}
+    - - 8
+      - 0
+      - {is_bidirectional: false}
+    - - 7
+      - 9
+      - {dock_name: '{"description": {"start_waypoint": "MC_L1_Lift_Entry", "end_waypoint":
+          "MC_L1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
+        is_bidirectional: false, mutex: MC_lift_entry_exit}
+    - - 9
+      - 8
+      - {is_bidirectional: false, mutex: MC_lift_entry_exit, undock_name: '{"description":
+          {"start_waypoint": "MC_L1_Lift_Entry", "end_waypoint": "MC_L1_Lift"}, "mission_name":
+          "rmf_follow_line", "dock_name": "enter_lift"}'}
+    - - 8
+      - 10
+      - {}
+    - - 10
+      - 8
+      - {}
+    vertices:
+    - - 287.98138975885115
+      - -209.97192469143647
+      - {name: ''}
+    - - 287.9973265766265
+      - -207.4933569562565
+      - {name: ''}
+    - - 279.9975909116648
+      - -207.44481935112606
+      - {name: ''}
+    - - 276.98333919749507
+      - -207.43001233949838
+      - {name: ''}
+    - - 277.1552944788914
+      - -206.36112164206895
+      - {name: MC_Linen_1A_Pickup, pickup_dispenser: MC_Linen_1A}
+    - - 277.1496920278473
+      - -205.51249868484135
+      - {dropoff_ingestor: MC_Linen_1A, name: MC_Linen_1A}
+    - - 274.20912132498347
+      - -207.47010085960704
+      - {is_parking_spot: true, name: MC_L1_Emergency-2}
+    - - 288.15382832219905
+      - -212.4573169133634
+      - {is_charger: true, name: MC_L1_Lift_Entry}
+    - - 289.1416001638244
+      - -212.68911009468792
+      - {mutex: MC_lift_entry_exit, name: MC_L1_Lift_Exit}
+    - - 291.73738520047095
+      - -212.71188680669724
+      - {dock_name: '{"description": {"start_waypoint": "MC_L1_Lift_Entry", "end_waypoint":
+          "MC_L1_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
+        lift: cgh-mc-romi-lf002, lift_cabin: cgh-mc-romi-lf002, mutex: MC_lift_entry_exit,
+        name: MC_L1_Lift}
+    - - 289.1890671875616
+      - -211.39615573912351
+      - {is_holding_point: true, is_parking_spot: true, name: MC_L1_Emergency-1}
+  CSSD_MC-L2:
+    lanes:
+    - - 0
+      - 1
+      - {door_name: cgh-mc-l2romi-dr013, mutex: MC_L2_liftlobby}
+    - - 1
+      - 0
+      - {door_name: cgh-mc-l2romi-dr013, mutex: MC_L2_liftlobby}
+    - - 2
+      - 3
+      - {}
+    - - 3
+      - 2
+      - {}
+    - - 3
+      - 4
+      - {}
+    - - 4
+      - 3
+      - {}
+    - - 5
+      - 6
+      - {}
+    - - 6
+      - 5
+      - {}
+    - - 6
+      - 7
+      - {door_name: cgh-mc-l2romi-dr015}
+    - - 7
+      - 6
+      - {door_name: cgh-mc-l2romi-dr015}
+    - - 7
+      - 8
+      - {}
+    - - 8
+      - 7
+      - {}
+    - - 8
+      - 9
+      - {door_name: cgh-mc-l2romi-dr016}
+    - - 9
+      - 8
+      - {door_name: cgh-mc-l2romi-dr016}
+    - - 10
+      - 11
+      - {}
+    - - 11
+      - 10
+      - {}
+    - - 11
+      - 12
+      - {}
+    - - 12
+      - 11
+      - {}
+    - - 13
+      - 4
+      - {}
+    - - 4
+      - 13
+      - {}
+    - - 9
+      - 14
+      - {}
+    - - 14
+      - 9
+      - {}
+    - - 14
+      - 10
+      - {}
+    - - 10
+      - 14
+      - {}
+    - - 12
+      - 15
+      - {}
+    - - 15
+      - 12
+      - {}
+    - - 2
+      - 16
+      - {}
+    - - 16
+      - 2
+      - {}
+    - - 16
+      - 17
+      - {}
+    - - 17
+      - 16
+      - {}
+    - - 18
+      - 19
+      - {is_bidirectional: false, undock_name: '{"description": {"start_waypoint":
+          "2E_Localise_point_2", "end_waypoint": "MC_Linen_2E_Pickup"}, "mission_name":
+          "rmf_follow_line", "dock_name": "2E_Localise"}'}
+    - - 19
+      - 20
+      - {}
+    - - 20
+      - 19
+      - {}
+    - - 21
+      - 5
+      - {}
+    - - 5
+      - 21
+      - {}
+    - - 22
+      - 2
+      - {mutex: MC_L2_liftlobby_corridor}
+    - - 2
+      - 22
+      - {mutex: MC_L2_liftlobby_corridor}
+    - - 2
+      - 23
+      - {}
+    - - 23
+      - 2
+      - {}
+    - - 23
+      - 24
+      - {mutex: MC_L2_liftlobby}
+    - - 24
+      - 23
+      - {mutex: MC_L2_liftlobby}
+    - - 21
+      - 22
+      - {mutex: MC_L2_liftlobby_corridor}
+    - - 22
+      - 21
+      - {mutex: MC_L2_liftlobby_corridor}
+    - - 1
+      - 21
+      - {is_bidirectional: false}
+    - - 1
+      - 22
+      - {is_bidirectional: false, mutex: MC_L2_liftlobby_corridor}
+    - - 22
+      - 1
+      - {mutex: MC_L2_liftlobby}
+    - - 1
+      - 22
+      - {mutex: MC_L2_liftlobby}
+    - - 21
+      - 1
+      - {mutex: MC_L2_liftlobby}
+    - - 1
+      - 21
+      - {mutex: MC_L2_liftlobby}
+    - - 24
+      - 25
+      - {mutex: MC_L2_liftlobby_corridor}
+    - - 25
+      - 24
+      - {mutex: MC_L2_liftlobby_corridor}
+    - - 25
+      - 1
+      - {mutex: MC_L2_liftlobby_corridor, speed_limit: 0.8}
+    - - 1
+      - 25
+      - {mutex: MC_L2_liftlobby_corridor, speed_limit: 0.8}
+    - - 26
+      - 27
+      - {}
+    - - 27
+      - 26
+      - {}
+    - - 27
+      - 13
+      - {}
+    - - 13
+      - 27
+      - {}
+    - - 28
+      - 2
+      - {}
+    - - 2
+      - 28
+      - {}
+    - - 8
+      - 29
+      - {}
+    - - 29
+      - 8
+      - {}
+    - - 29
+      - 7
+      - {}
+    - - 7
+      - 29
+      - {}
+    - - 10
+      - 30
+      - {}
+    - - 30
+      - 10
+      - {}
+    - - 30
+      - 31
+      - {}
+    - - 31
+      - 30
+      - {}
+    - - 30
+      - 14
+      - {}
+    - - 14
+      - 30
+      - {}
+    - - 4
+      - 27
+      - {}
+    - - 27
+      - 4
+      - {}
+    - - 32
+      - 11
+      - {}
+    - - 11
+      - 32
+      - {}
+    - - 33
+      - 34
+      - {dock_name: '{"description": {"start_waypoint": "MC_L2_Lift_Entry", "end_waypoint":
+          "MC_L2_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
+        is_bidirectional: false, mutex: MC_lift_entry_exit}
+    - - 34
+      - 35
+      - {is_bidirectional: false, mutex: MC_lift_entry_exit, undock_name: '{"description":
+          {"start_waypoint": "MC_L2_Lift_Entry", "end_waypoint": "MC_L2_Lift"}, "mission_name":
+          "rmf_follow_line", "dock_name": "enter_lift"}'}
+    - - 19
+      - 36
+      - {is_bidirectional: false}
+    - - 36
+      - 13
+      - {is_bidirectional: false}
+    - - 37
+      - 38
+      - {}
+    - - 38
+      - 37
+      - {}
+    - - 5
+      - 37
+      - {}
+    - - 37
+      - 5
+      - {}
+    - - 13
+      - 18
+      - {dock_name: '{"description": {"start_waypoint": "2E_Localise_point_2", "end_waypoint":
+          "MC_Linen_2E_Pickup"}, "mission_name": "rmf_follow_line", "dock_name": "2E_Localise"}',
+        is_bidirectional: false}
+    - - 25
+      - 2
+      - {}
+    - - 2
+      - 25
+      - {}
+    - - 39
+      - 5
+      - {}
+    - - 5
+      - 39
+      - {}
+    - - 35
+      - 0
+      - {is_bidirectional: false}
+    - - 0
+      - 33
+      - {is_bidirectional: false, mutex: MC_L2_liftlobby}
+    - - 35
+      - 40
+      - {}
+    - - 40
+      - 35
+      - {}
+    - - 33
+      - 35
+      - {mutex: MC_lift_entry_exit}
+    - - 35
+      - 33
+      - {mutex: MC_lift_entry_exit}
+    vertices:
+    - - 288.0388148795569
+      - -211.59859650814394
+      - {mutex: MC_L2_liftlobby, name: MC_L2_LiftLobby}
+    - - 288.0311739905287
+      - -207.52488251665096
+      - {mutex: MC_L2_liftlobby, name: MC_L2_LiftLobby_Outside}
+    - - 278.94077208149804
+      - -207.5402418621091
+      - {mutex: MC_L2_liftlobby_corridor, name: MC_L2_Corridor}
+    - - 267.6560542293582
+      - -207.5593064608658
+      - {name: ''}
+    - - 267.3958740106396
+      - -195.0137560244879
+      - {name: ''}
+    - - 317.35720370611773
+      - -207.47386259701764
+      - {name: ''}
+    - - 321.0776485083963
+      - -207.46746658440048
+      - {name: ''}
+    - - 323.6369136569525
+      - -207.46410703451602
+      - {name: ''}
+    - - 325.0427674823779
+      - -207.08331938305852
+      - {name: ''}
+    - - 327.83412598741177
+      - -207.0744939627396
+      - {name: ''}
+    - - 328.3496377567061
+      - -184.19875225756604
+      - {name: ''}
+    - - 323.37724666656675
+      - -183.91583828811298
+      - {name: ''}
+    - - 323.76469855796466
+      - -179.30224322993482
+      - {name: MC_Linen_2A_Pickup, pickup_dispenser: MC_Linen_2A}
+    - - 250.9497782945901
+      - -194.94351069766356
+      - {name: 2E_Localise}
+    - - 328.4060786507015
+      - -203.8348434305667
+      - {name: ''}
+    - - 322.9654877443584
+      - -179.30915383756405
+      - {dropoff_ingestor: MC_Linen_2A, name: MC_Linen_2A}
+    - - 278.98741573122317
+      - -202.3687700595924
+      - {name: MC_Linen_2D_Pickup, pickup_dispenser: MC_Linen_2D}
+    - - 279.60912848248915
+      - -202.3677012404558
+      - {dropoff_ingestor: MC_Linen_2D, name: MC_Linen_2D}
+    - - 246.90693464915745
+      - -194.93126727006705
+      - {dock_name: '{"description": {"start_waypoint": "2E_Localise_point_2", "end_waypoint":
+          "MC_Linen_2E_Pickup"}, "mission_name": "rmf_follow_line", "dock_name": "2E_Localise"}',
+        name: 2E_Localise_point_2}
+    - - 246.9026077562021
+      - -192.12161333433244
+      - {name: MC_Linen_2E_Pickup, pickup_dispenser: MC_Linen_2E}
+    - - 246.03254738057797
+      - -192.12032400213457
+      - {dropoff_ingestor: MC_Linen_2E, name: MC_Linen_2E}
+    - - 289.9303372115193
+      - -207.52155045431311
+      - {name: MC_L2_LiftLobby_Outside_Right}
+    - - 285.54066534149206
+      - -207.52909697043094
+      - {mutex: MC_L2_liftlobby_corridor, name: MC_L2_LiftLobby_Outside_Left}
+    - - 279.43879544391564
+      - -205.48730474297554
+      - {name: MC_L2_LiftLobby_Queue}
+    - - 279.1776792418222
+      - -206.43116392128312
+      - {mutex: MC_L2_liftlobby, name: MC_L2_LiftLobby_Queue_1}
+    - - 280.07524355582717
+      - -207.53832508785186
+      - {mutex: MC_L2_liftlobby, name: MC_L2_Queue_Corridor}
+    - - 257.52224822825406
+      - -193.346383063625
+      - {is_parking_spot: true, name: MC_L2_Emergency-2}
+    - - 257.5182724154422
+      - -195.0350322217982
+      - {name: ''}
+    - - 279.6560459765716
+      - -206.1974334529121
+      - {is_parking_spot: true, name: MC_L2_Emergency-3}
+    - - 324.1470969310219
+      - -206.55072420212292
+      - {is_parking_spot: true, name: MC_L2_Emergency-4}
+    - - 328.3826640478304
+      - -188.829173927636
+      - {name: ''}
+    - - 329.0677627763817
+      - -188.82799613832725
+      - {is_parking_spot: false, name: MC_L2_Emergency-5}
+    - - 321.2620577328202
+      - -183.14075428075654
+      - {is_parking_spot: true, name: MC_L2_Emergency-6}
+    - - 288.30632880168406
+      - -212.75613372103047
+      - {is_charger: true, mutex: MC_L2_liftlobby, name: MC_L2_Lift_Entry}
+    - - 291.80323540892147
+      - -212.75434998603353
+      - {dock_name: '{"description": {"start_waypoint": "MC_L2_Lift_Entry", "end_waypoint":
+          "MC_L2_Lift"}, "mission_name": "rmf_follow_line", "dock_name": "enter_lift"}',
+        lift: cgh-mc-romi-lf002, lift_cabin: cgh-mc-romi-lf002, mutex: MC_lift_entry_exit,
+        name: MC_L2_Lift}
+    - - 289.1651942800527
+      - -212.764757377784
+      - {mutex: '', name: MC_L2_Lift_Exit}
+    - - 246.8900593288157
+      - -194.93304116250508
+      - {name: 2E_Exit_Point}
+    - - 317.21861085022476
+      - -201.30074477869005
+      - {name: MC_Linen_2B_Pickup, pickup_dispenser: MC_Linen_2B}
+    - - 317.9510561187176
+      - -201.29948559345075
+      - {dropoff_ingestor: MC_Linen_2B, name: MC_Linen_2B}
+    - - 317.5220012984953
+      - -205.48703205455323
+      - {is_holding_point: true, name: ''}
+    - - 289.19200886547173
+      - -211.69345489744563
+      - {is_holding_point: true, is_parking_spot: true, name: MC_L2_Emergency-1}
+  CSSD_MC-L3:
+    lanes:
+    - - 0
+      - 1
+      - {}
+    - - 1
+      - 0
+      - {}
+    - - 1
+      - 2
+      - {}
+    - - 2
+      - 1
+      - {}
+    - - 2
+      - 3
+      - {}
+    - - 3
+      - 2
+      - {}
+    - - 4
+      - 5
+      - {speed_limit: 0.01}
+    - - 5
+      - 4
+      - {speed_limit: 0.01}
+    - - 6
+      - 7
+      - {}
+    - - 7
+      - 6
+      - {}
+    - - 7
+      - 8
+      - {}
+    - - 8
+      - 7
+      - {}
+    - - 8
+      - 9
+      - {speed_limit: 0.01}
+    - - 9
+      - 8
+      - {speed_limit: 0.01}
+    - - 10
+      - 0
+      - {door_name: cgh-mc-l3romi-dr022}
+    - - 0
+      - 10
+      - {door_name: cgh-mc-l3romi-dr022}
+    - - 3
+      - 11
+      - {speed_limit: 0.01}
+    - - 11
+      - 3
+      - {speed_limit: 0.01}
+    - - 12
+      - 13
+      - {}
+    - - 13
+      - 12
+      - {}
+    - - 13
+      - 14
+      - {}
+    - - 14
+      - 13
+      - {}
+    - - 14
+      - 15
+      - {}
+    - - 15
+      - 14
+      - {}
+    - - 16
+      - 17
+      - {}
+    - - 17
+      - 16
+      - {}
+    - - 15
+      - 18
+      - {}
+    - - 18
+      - 15
+      - {}
+    - - 12
+      - 19
+      - {is_bidirectional: false}
+    - - 19
+      - 20
+      - {door_name: cgh-mc-l3romi-dr019, is_bidirectional: false}
+    - - 21
+      - 22
+      - {is_bidirectional: false}
+    - - 22
+      - 23
+      - {door_name: cgh-mc-l3romi-dr020, is_bidirectional: false}
+    - - 23
+      - 24
+      - {is_bidirectional: false}
+    - - 25
+      - 26
+      - {}
+    - - 26
+      - 25
+      - {}
+    - - 26
+      - 27
+      - {}
+    - - 27
+      - 26
+      - {}
+    - - 27
+      - 28
+      - {is_bidirectional: false}
+    - - 28
+      - 6
+      - {is_bidirectional: false}
+    - - 6
+      - 10
+      - {is_bidirectional: false}
+    - - 10
+      - 29
+      - {is_bidirectional: false}
+    - - 25
+      - 30
+      - {}
+    - - 30
+      - 25
+      - {}
+    - - 29
+      - 31
+      - {is_bidirectional: false}
+    - - 31
+      - 32
+      - {is_bidirectional: false}
+    - - 32
+      - 33
+      - {is_bidirectional: false}
+    - - 33
+      - 34
+      - {door_name: cgh-mc-l3romi-dr023, is_bidirectional: false}
+    - - 34
+      - 35
+      - {is_bidirectional: false}
+    - - 35
+      - 4
+      - {is_bidirectional: false}
+    - - 36
+      - 37
+      - {is_bidirectional: false}
+    - - 37
+      - 38
+      - {is_bidirectional: false}
+    - - 38
+      - 39
+      - {is_bidirectional: false}
+    - - 39
+      - 40
+      - {is_bidirectional: false}
+    - - 41
+      - 42
+      - {door_name: cgh-mc-l3romi-dr024, is_bidirectional: false}
+    - - 42
+      - 43
+      - {}
+    - - 43
+      - 42
+      - {}
+    - - 44
+      - 45
+      - {}
+    - - 45
+      - 44
+      - {}
+    - - 43
+      - 46
+      - {}
+    - - 46
+      - 43
+      - {}
+    - - 42
+      - 47
+      - {is_bidirectional: false}
+    - - 47
+      - 48
+      - {is_bidirectional: false}
+    - - 48
+      - 49
+      - {is_bidirectional: false}
+    - - 49
+      - 12
+      - {door_name: cgh-mc-l3romi-dr018, is_bidirectional: false}
+    - - 50
+      - 51
+      - {is_bidirectional: false, mutex: MC_lift_entry_exit}
+    - - 20
+      - 21
+      - {is_bidirectional: false}
+    - - 42
+      - 44
+      - {}
+    - - 44
+      - 42
+      - {}
+    - - 52
+      - 27
+      - {door_name: cgh-mc-l3romi-dr021, is_bidirectional: false, mutex: MC_L3_lift_lobby_entrance}
+    - - 27
+      - 53
+      - {door_name: cgh-mc-l3romi-dr021, is_bidirectional: false, mutex: MC_L3_lift_lobby_entrance}
+    - - 54
+      - 55
+      - {}
+    - - 55
+      - 54
+      - {}
+    - - 55
+      - 14
+      - {}
+    - - 14
+      - 55
+      - {}
+    - - 55
+      - 13
+      - {}
+    - - 13
+      - 55
+      - {}
+    - - 20
+      - 56
+      - {is_bidirectional: false}
+    - - 56
+      - 21
+      - {is_bidirectional: false}
+    - - 31
+      - 57
+      - {is_bidirectional: false}
+    - - 57
+      - 58
+      - {}
+    - - 58
+      - 57
+      - {}
+    - - 57
+      - 32
+      - {is_bidirectional: false}
+    - - 59
+      - 60
+      - {}
+    - - 60
+      - 59
+      - {}
+    - - 60
+      - 36
+      - {is_bidirectional: false}
+    - - 39
+      - 61
+      - {is_bidirectional: false}
+    - - 61
+      - 40
+      - {is_bidirectional: false}
+    - - 53
+      - 62
+      - {is_bidirectional: false, mutex: MC_L3_lift_lobby_entrance}
+    - - 40
+      - 41
+      - {is_bidirectional: false}
+    - - 63
+      - 62
+      - {is_bidirectional: false}
+    - - 62
+      - 64
+      - {is_bidirectional: false}
+    - - 65
+      - 26
+      - {is_bidirectional: false}
+    - - 24
+      - 65
+      - {is_bidirectional: false}
+    - - 16
+      - 14
+      - {}
+    - - 14
+      - 16
+      - {}
+    - - 16
+      - 15
+      - {}
+    - - 15
+      - 16
+      - {}
+    - - 53
+      - 52
+      - {mutex: MC_L3_lift_lobby_entrance}
+    - - 52
+      - 53
+      - {mutex: MC_L3_lift_lobby_entrance}
+    - - 51
+      - 63
+      - {is_bidirectional: false}
+    - - 63
+      - 52
+      - {is_bidirectional: false}
+    - - 64
+      - 50
+      - {is_bidirectional: false, mutex: MC_lift_entry_exit}
+    - - 63
+      - 66
+      - {}
+    - - 66
+      - 63
+      - {}
+    - - 4
+      - 60
+      - {}
+    - - 60
+      - 4
+      - {}
+    - - 65
+      - 25
+      - {}
+    - - 25
+      - 65
+      - {}
+    - - 44
+      - 43
+      - {}
+    - - 43
+      - 44
+      - {}
+    vertices:
+    - - 315.01443238517356
+      - -205.22905470615882
+      - {name: ''}
+    - - 315.3031086230503
+      - -202.31054064369255
+      - {name: ''}
+    - - 320.07105544132287
+      - -202.39462421205292
+      - {name: ''}
+    - - 325.8085061072509
+      - -202.4957786986714
+      - {name: MC_Linen_3B_Pickup, pickup_dispenser: MC_Linen_3B}
+    - - 328.4086070239284
+      - -165.26423770807853
+      - {name: MC_Linen_3A_Pickup, pickup_dispenser: MC_Linen_3A}
+    - - 329.171357768482
+      - -165.2655496197074
+      - {dropoff_ingestor: MC_Linen_3A, name: MC_Linen_3A}
+    - - 309.33093670760536
+      - -207.84495852541158
+      - {name: ''}
+    - - 309.30355395536077
+      - -196.6047576599671
+      - {name: ''}
+    - - 304.39954012143016
+      - -196.1943538609999
+      - {name: MC_Linen_3C_Pickup, pickup_dispenser: MC_Linen_3C}
+    - - 305.3772282493322
+      - -195.55342967788346
+      - {dropoff_ingestor: MC_Linen_3C, name: MC_Linen_3C}
+    - - 315.04572352723676
+      - -207.94884361671427
+      - {name: ''}
+    - - 327.11626583957127
+      - -202.4922350830911
+      - {dropoff_ingestor: MC_Linen_3B, name: MC_Linen_3B}
+    - - 267.0833297057613
+      - -176.5744925895018
+      - {name: MC_L3_Door_3_Exit}
+    - - 264.4221360571868
+      - -175.56139617975856
+      - {name: ''}
+    - - 249.4270237308312
+      - -175.4519452266035
+      - {name: ''}
+    - - 237.46669960403932
+      - -175.4611082965004
+      - {name: MC_Linen_3E_B_Pickup, pickup_dispenser: MC_Linen_3E_B}
+    - - 236.29391803258457
+      - -175.46394829141295
+      - {name: MC_Linen_3E_A_Pickup, pickup_dispenser: MC_Linen_3E_A}
+    - - 236.285563835901
+      - -174.71257625526974
+      - {dropoff_ingestor: MC_Linen_3E_A, name: MC_Linen_3E_A}
+    - - 237.4591283677557
+      - -174.71189652284133
+      - {dropoff_ingestor: MC_Linen_3E_B, name: MC_Linen_3E_B}
+    - - 267.0838233889429
+      - -179.3253140732874
+      - {name: MC_L3_Door_2_Entry}
+    - - 267.1812171242076
+      - -182.79868364764675
+      - {name: MC_L3_Door_2_Exit}
+    - - 266.45010634813923
+      - -192.2794414637408
+      - {name: ''}
+    - - 266.3602709283966
+      - -194.3885161559755
+      - {name: MC_L3_Door_1_Entry}
+    - - 266.8796392148879
+      - -197.4025871900821
+      - {name: MC_L3_Door_1_Exit}
+    - - 267.03636851278907
+      - -208.3468329089011
+      - {name: ''}
+    - - 282.3567274887626
+      - -208.31055660169807
+      - {name: MC_Linen_3D_Pickup, pickup_dispenser: MC_Linen_3D}
+    - - 285.53460601205154
+      - -207.66904277083876
+      - {name: ''}
+    - - 287.9209407290871
+      - -207.65980600333836
+      - {mutex: MC_L3_lift_lobby_entrance, name: ''}
+    - - 296.470503835036
+      - -207.6111638020599
+      - {name: ''}
+    - - 328.6145987503804
+      - -207.78040733619787
+      - {name: ''}
+    - - 282.3468538224176
+      - -207.47225408620102
+      - {dropoff_ingestor: MC_Linen_3D, name: MC_Linen_3D}
+    - - 328.7227705206055
+      - -201.70242974080193
+      - {name: ''}
+    - - 328.6750838708151
+      - -191.57280325598725
+      - {name: ''}
+    - - 328.69313942243366
+      - -186.19101964166816
+      - {name: MC_L3_Door_5_Entry}
+    - - 328.49263299775896
+      - -183.18122025482762
+      - {name: MC_L3_Door_5_Exit}
+    - - 328.4610085717759
+      - -176.43561372485624
+      - {name: ''}
+    - - 328.3739976538201
+      - -157.89087214413
+      - {name: ''}
+    - - 327.6274334573088
+      - -154.12480572472887
+      - {name: ''}
+    - - 320.93974070117173
+      - -154.11991814068955
+      - {name: ''}
+    - - 305.6127730437402
+      - -154.09887539050686
+      - {name: ''}
+    - - 300.476661039962
+      - -154.09495296237017
+      - {name: ''}
+    - - 270.0459864691852
+      - -154.10074720102688
+      - {name: MC_L3_Door_4_Entry}
+    - - 267.0293221636708
+      - -154.09949476492272
+      - {name: MC_L3_Door_4_Exit}
+    - - 266.5772552390291
+      - -152.05696270206897
+      - {name: MC_Linen_3G_A_Pickup, pickup_dispenser: MC_Linen_3G_A}
+    - - 266.1982885211941
+      - -151.18083876078052
+      - {name: MC_Linen_3G_B_Pickup, pickup_dispenser: MC_Linen_3G_B}
+    - - 265.284598847144
+      - -151.52449823090734
+      - {dropoff_ingestor: MC_Linen_3G_B, name: MC_Linen_3G_B}
+    - - 265.75982108684923
+      - -152.3616073733376
+      - {dropoff_ingestor: MC_Linen_3G_A, name: MC_Linen_3G_A}
+    - - 267.0445526794648
+      - -159.7202667720814
+      - {name: ''}
+    - - 267.0949908248777
+      - -165.82781766355544
+      - {name: ''}
+    - - 267.12564663735077
+      - -172.72719259713423
+      - {name: MC_L3_Door_3_Entry}
+    - - 291.8146226801769
+      - -212.7616380808667
+      - {lift: cgh-mc-romi-lf002, lift_cabin: cgh-mc-romi-lf002, mutex: MC_lift_entry_exit,
+        name: MC_L3_Lift}
+    - - 289.1035909290105
+      - -212.77030182292495
+      - {mutex: MC_lift_entry_exit, name: MC_L3_Lift_Exit}
+    - - 288.13780478191933
+      - -210.25982307417866
+      - {mutex: MC_L3_lift_lobby_entrance, name: MC_L3_LiftLobby_Exit}
+    - - 287.7274782751105
+      - -210.5912728816536
+      - {mutex: MC_L3_lift_lobby_entrance, name: MC_L3_Lift_Entry_Queue_2}
+    - - 252.01811271963845
+      - -174.64599085888065
+      - {is_parking_spot: true, name: MC_L3_Emergency-5}
+    - - 252.0255668393964
+      - -175.41432653391345
+      - {name: ''}
+    - - 267.2226861508393
+      - -187.03015416034845
+      - {is_parking_spot: true, name: MC_L3_Emergency-6}
+    - - 328.6850951605425
+      - -195.60410197296716
+      - {name: ''}
+    - - 329.3668964576636
+      - -195.60718744555862
+      - {is_parking_spot: true, name: MC_L3_Emergency-2}
+    - - 329.0847753564598
+      - -160.63233578749148
+      - {is_parking_spot: true, name: MC_L3_Emergency-3}
+    - - 328.3868714833462
+      - -160.6343958226821
+      - {name: ''}
+    - - 303.57948851983923
+      - -154.09830324381613
+      - {is_parking_spot: true, name: MC_L3_Emergency-4}
+    - - 287.7676963483623
+      - -211.91714456603387
+      - {name: MC_L3_Lift_Entry_Queue}
+    - - 288.1377116392274
+      - -211.65939262173458
+      - {name: MC_L3_Lift_PostExit}
+    - - 287.7832442076354
+      - -213.3157932628934
+      - {is_charger: true, name: MC_L3_Lift_Entry}
+    - - 279.96447629002887
+      - -208.59274281398615
+      - {name: ''}
+    - - 289.0759535414186
+      - -211.66076960380195
+      - {is_parking_spot: true, name: MC_L3_Emergency-1}
+  CSSD_MC-L4:
+    lanes:
+    - - 0
+      - 1
+      - {speed_limit: 0.01}
+    - - 1
+      - 0
+      - {speed_limit: 0.01}
+    - - 2
+      - 3
+      - {speed_limit: 0.01}
+    - - 3
+      - 2
+      - {speed_limit: 0.01}
+    - - 4
+      - 5
+      - {door_name: cgh-mc-l4romi-dr027}
+    - - 5
+      - 4
+      - {door_name: cgh-mc-l4romi-dr027}
+    - - 5
+      - 6
+      - {}
+    - - 6
+      - 5
+      - {}
+    - - 6
+      - 7
+      - {}
+    - - 7
+      - 6
+      - {}
+    - - 7
+      - 8
+      - {}
+    - - 8
+      - 7
+      - {}
+    - - 8
+      - 9
+      - {speed_limit: 0.01}
+    - - 9
+      - 8
+      - {speed_limit: 0.01}
+    - - 0
+      - 10
+      - {}
+    - - 10
+      - 0
+      - {}
+    - - 11
+      - 12
+      - {is_bidirectional: false}
+    - - 12
+      - 13
+      - {is_bidirectional: false}
+    - - 13
+      - 14
+      - {is_bidirectional: false}
+    - - 14
+      - 15
+      - {is_bidirectional: false}
+    - - 15
+      - 16
+      - {is_bidirectional: false}
+    - - 16
+      - 17
+      - {is_bidirectional: false}
+    - - 17
+      - 18
+      - {is_bidirectional: false}
+    - - 19
+      - 20
+      - {is_bidirectional: false}
+    - - 20
+      - 21
+      - {is_bidirectional: false}
+    - - 21
+      - 22
+      - {is_bidirectional: false}
+    - - 22
+      - 23
+      - {door_name: cgh-mc-l4romi-dr031, is_bidirectional: false}
+    - - 23
+      - 24
+      - {is_bidirectional: false}
+    - - 24
+      - 25
+      - {is_bidirectional: false}
+    - - 25
+      - 26
+      - {is_bidirectional: false}
+    - - 26
+      - 27
+      - {is_bidirectional: false}
+    - - 27
+      - 28
+      - {is_bidirectional: false}
+    - - 28
+      - 29
+      - {is_bidirectional: false}
+    - - 29
+      - 30
+      - {is_bidirectional: false}
+    - - 30
+      - 31
+      - {is_bidirectional: false}
+    - - 31
+      - 32
+      - {is_bidirectional: false}
+    - - 32
+      - 33
+      - {is_bidirectional: false}
+    - - 33
+      - 10
+      - {is_bidirectional: false}
+    - - 10
+      - 34
+      - {is_bidirectional: false}
+    - - 34
+      - 35
+      - {is_bidirectional: false}
+    - - 35
+      - 36
+      - {door_name: cgh-mc-l4romi-dr026, is_bidirectional: false}
+    - - 36
+      - 4
+      - {is_bidirectional: false}
+    - - 37
+      - 38
+      - {door_name: cgh-mc-l4romi-dr028, is_bidirectional: false}
+    - - 38
+      - 39
+      - {is_bidirectional: false}
+    - - 39
+      - 40
+      - {is_bidirectional: false}
+    - - 41
+      - 42
+      - {is_bidirectional: false, mutex: MC_lift_entry_exit}
+    - - 42
+      - 43
+      - {is_bidirectional: false, mutex: MC_lift_entry_exit}
+    - - 44
+      - 45
+      - {is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "MC_Linen_4C_A_Pickup"},
+          "mission_name": "rmf_update_footprint_4C_A_cart", "dock_name": "4C_A_FP_Update_1"}'}
+    - - 19
+      - 46
+      - {}
+    - - 46
+      - 19
+      - {}
+    - - 18
+      - 47
+      - {is_bidirectional: false}
+    - - 10
+      - 2
+      - {}
+    - - 2
+      - 10
+      - {}
+    - - 24
+      - 48
+      - {}
+    - - 48
+      - 24
+      - {}
+    - - 47
+      - 19
+      - {is_bidirectional: false}
+    - - 49
+      - 50
+      - {}
+    - - 50
+      - 49
+      - {}
+    - - 51
+      - 11
+      - {door_name: cgh-mc-l4romi-dr030, is_bidirectional: false, mutex: MC_L4_lift_lobby_entrance}
+    - - 11
+      - 52
+      - {door_name: cgh-mc-l4romi-dr030, is_bidirectional: false, mutex: MC_L4_lift_lobby_entrance}
+    - - 21
+      - 53
+      - {}
+    - - 53
+      - 21
+      - {}
+    - - 30
+      - 54
+      - {is_bidirectional: false}
+    - - 54
+      - 31
+      - {is_bidirectional: false}
+    - - 55
+      - 56
+      - {}
+    - - 56
+      - 55
+      - {}
+    - - 55
+      - 34
+      - {is_bidirectional: false}
+    - - 10
+      - 55
+      - {is_bidirectional: false}
+    - - 4
+      - 57
+      - {is_bidirectional: false}
+    - - 57
+      - 58
+      - {}
+    - - 58
+      - 57
+      - {}
+    - - 57
+      - 59
+      - {is_bidirectional: false}
+    - - 59
+      - 37
+      - {is_bidirectional: false}
+    - - 60
+      - 50
+      - {}
+    - - 50
+      - 60
+      - {}
+    - - 49
+      - 60
+      - {}
+    - - 60
+      - 49
+      - {}
+    - - 52
+      - 61
+      - {is_bidirectional: false}
+    - - 61
+      - 41
+      - {is_bidirectional: false}
+    - - 43
+      - 62
+      - {is_bidirectional: false}
+    - - 62
+      - 61
+      - {is_bidirectional: false}
+    - - 62
+      - 51
+      - {is_bidirectional: false}
+    - - 2
+      - 0
+      - {}
+    - - 0
+      - 2
+      - {}
+    - - 62
+      - 63
+      - {}
+    - - 63
+      - 62
+      - {}
+    - - 40
+      - 49
+      - {is_bidirectional: false}
+    - - 26
+      - 64
+      - {}
+    - - 64
+      - 26
+      - {}
+    - - 50
+      - 65
+      - {is_bidirectional: false}
+    - - 50
+      - 11
+      - {}
+    - - 11
+      - 50
+      - {}
+    - - 47
+      - 20
+      - {is_bidirectional: false}
+    - - 20
+      - 22
+      - {is_bidirectional: false}
+    - - 23
+      - 25
+      - {is_bidirectional: false}
+    - - 25
+      - 27
+      - {is_bidirectional: false}
+    - - 65
+      - 44
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_4C_A_Pickup"}, "mission_name":
+          "rmf_update_footprint_4C_A_cart", "dock_name": "4C_A_FP_Update_1"}', door_name: cgh-mc-l4romi-dr029,
+        is_bidirectional: false}
+    - - 66
+      - 67
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_ChangeFootprint_4C_A"},
+          "mission_name": "rmf_revert_footprint_after_4C_A", "dock_name": "4C_A_FP_Revert"}',
+        is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "MC_Linen_4C_A_room_exit"},
+          "mission_name": "rmf_update_footprint_4C_A_cart", "dock_name": "4C_A_FP_Update_exit"}'}
+    - - 67
+      - 11
+      - {is_bidirectional: false, undock_name: '{"description": {"end_waypoint": "MC_Linen_ChangeFootprint_4C_A"},
+          "mission_name": "rmf_revert_footprint_after_4C_A", "dock_name": "4C_A_FP_Revert"}'}
+    - - 45
+      - 68
+      - {is_bidirectional: false}
+    - - 68
+      - 66
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_4C_A_room_exit"},
+          "mission_name": "rmf_update_footprint_4C_A_cart", "dock_name": "4C_A_FP_Update_exit"}',
+        door_name: cgh-mc-l4romi-dr029, is_bidirectional: false}
+    - - 11
+      - 65
+      - {is_bidirectional: false}
+    vertices:
+    - - 266.64897030801575
+      - -152.16393322628758
+      - {name: MC_Linen_4G_A_Pickup, pickup_dispenser: MC_Linen_4G_A}
+    - - 265.7316628878836
+      - -152.61433822467694
+      - {dropoff_ingestor: MC_Linen_4G_A, name: MC_Linen_4G_A}
+    - - 266.13345426230967
+      - -151.08208376829117
+      - {name: MC_Linen_4G_B_Pickup, pickup_dispenser: MC_Linen_4G_B}
+    - - 265.3112549851671
+      - -151.7468740590139
+      - {dropoff_ingestor: MC_Linen_4G_B, name: MC_Linen_4G_B}
+    - - 267.3908861248653
+      - -184.12685008730048
+      - {name: ''}
+    - - 262.96050858231547
+      - -184.13553573891005
+      - {name: ''}
+    - - 262.1718319348572
+      - -178.10871723696175
+      - {name: ''}
+    - - 249.11063427116582
+      - -178.12838833189272
+      - {name: ''}
+    - - 249.11073643432803
+      - -172.6845646588926
+      - {name: MC_Linen_4E_Pickup, pickup_dispenser: MC_Linen_4E}
+    - - 249.8166189191465
+      - -172.6835015495418
+      - {dropoff_ingestor: MC_Linen_4E, name: MC_Linen_4E}
+    - - 267.41786395395127
+      - -154.44887332623955
+      - {name: ''}
+    - - 287.92821901628315
+      - -207.84711529639202
+      - {dock_name: '', mutex: MC_L4_lift_lobby_entrance, name: ''}
+    - - 294.42381773480895
+      - -207.6516779973589
+      - {name: ''}
+    - - 303.5226088582767
+      - -207.623385856837
+      - {name: ''}
+    - - 307.42578579120317
+      - -207.63714286326584
+      - {is_passthrough_point: true, name: ''}
+    - - 310.08497007494805
+      - -208.01150681458066
+      - {is_passthrough_point: true, name: ''}
+    - - 319.53053368537024
+      - -208.006767922042
+      - {name: ''}
+    - - 322.7345599923123
+      - -208.0051690450002
+      - {name: ''}
+    - - 327.9245773360282
+      - -208.00071701338874
+      - {name: ''}
+    - - 328.4984555018849
+      - -199.62052655008287
+      - {name: MC_Linen_4B_Pickup, pickup_dispenser: MC_Linen_4B}
+    - - 328.50115464527755
+      - -197.05464651843647
+      - {is_passthrough_point: true, name: ''}
+    - - 328.49313854492186
+      - -191.73212270338863
+      - {name: ''}
+    - - 328.52459406325613
+      - -186.39635720212678
+      - {name: MC_L4_Door_2_Entry}
+    - - 328.4096609726156
+      - -183.36442225155972
+      - {name: MC_L4_Door_2_Exit}
+    - - 328.40756454721486
+      - -176.0945584116602
+      - {name: MC_Linen_4C_B_Pickup, pickup_dispenser: MC_Linen_4C_B}
+    - - 328.4057197697
+      - -169.70591860602985
+      - {is_passthrough_point: true, name: ''}
+    - - 328.4045076410103
+      - -165.4952154082504
+      - {name: MC_Linen_4A_Pickup, pickup_dispenser: MC_Linen_4A}
+    - - 328.44727977274965
+      - -157.07128651005928
+      - {name: ''}
+    - - 327.50820580659763
+      - -154.3122075721292
+      - {name: ''}
+    - - 316.3209299256324
+      - -154.33391011873002
+      - {name: '', pickup_dispenser: ''}
+    - - 306.76444120983064
+      - -154.3524671359328
+      - {name: ''}
+    - - 293.9682020815958
+      - -154.3838183073139
+      - {name: ''}
+    - - 288.98326575241924
+      - -154.39604179879873
+      - {name: ''}
+    - - 279.8456912094611
+      - -154.41843552218617
+      - {name: ''}
+    - - 267.43589627908443
+      - -164.73733561742438
+      - {name: ''}
+    - - 267.45035356361996
+      - -172.98164615496677
+      - {name: MC_L4_Door_1_Entry}
+    - - 267.44081351933744
+      - -176.93812482944472
+      - {name: MC_L4_Door_1_Exit}
+    - - 267.33674877710905
+      - -191.92612895000605
+      - {name: MC_L4_Door_3_Entry}
+    - - 267.43430442306965
+      - -195.01076387299935
+      - {name: MC_L4_Door_3_Exit}
+    - - 267.428286923795
+      - -197.5340410373172
+      - {name: ''}
+    - - 267.557727537245
+      - -207.58017394573167
+      - {name: ''}
+    - - 287.982631909063
+      - -212.70068967411936
+      - {is_charger: true, name: MC_L4_Lift_Entry}
+    - - 291.8007887193447
+      - -212.7527701269391
+      - {lift: cgh-mc-romi-lf002, lift_cabin: cgh-mc-romi-lf002, mutex: MC_lift_entry_exit,
+        name: MC_L4_Lift}
+    - - 289.157072007079
+      - -212.68728300719815
+      - {mutex: MC_lift_entry_exit, name: MC_L4_Lift_Exit}
+    - - 284.0345454256516
+      - -212.95315467697503
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_4C_A_Pickup"}, "mission_name":
+          "rmf_update_footprint_4C_A_cart", "dock_name": "4C_A_FP_Update_1"}', name: MC_Linen_4C_A_Pickup,
+        pickup_dispenser: MC_Linen_4C_A}
+    - - 284.0358607306571
+      - -213.82648982814052
+      - {dropoff_ingestor: MC_Linen_4C_A, name: MC_Linen_4C_A}
+    - - 329.26550605915304
+      - -199.61964709631528
+      - {dropoff_ingestor: MC_Linen_4B, name: MC_Linen_4B}
+    - - 328.51528609393404
+      - -206.84047976704295
+      - {name: ''}
+    - - 329.2009593797437
+      - -176.09857572673744
+      - {dropoff_ingestor: MC_Linen_4C_B, name: MC_Linen_4C_B}
+    - - 271.5742445314037
+      - -208.12154622193685
+      - {name: ''}
+    - - 279.0390134799976
+      - -207.83446953031043
+      - {name: ''}
+    - - 287.96850370057837
+      - -209.96680280346382
+      - {mutex: MC_L4_lift_lobby_entrance, name: MC_L4_LiftLobby_Exit}
+    - - 287.8397821673067
+      - -210.92703873632973
+      - {mutex: MC_L4_lift_lobby_entrance, name: MC_L4_Lift_Entry_Queue_2}
+    - - 329.3285351808711
+      - -191.73657316306603
+      - {is_parking_spot: true, name: MC_L4_Emergency-2}
+    - - 303.02992214978445
+      - -154.44286607142416
+      - {is_parking_spot: true, name: MC_L4_Emergency-3}
+    - - 267.41140461650855
+      - -155.85477713232524
+      - {name: ''}
+    - - 266.6010745374907
+      - -155.84915822647352
+      - {is_parking_spot: true, name: MC_L4_Emergency-4}
+    - - 266.93758477697895
+      - -185.6078596380249
+      - {name: ''}
+    - - 267.3932281102719
+      - -185.60863503570428
+      - {is_parking_spot: false, name: MC_L4_Emergency-5}
+    - - 267.1090883454252
+      - -190.69608353975397
+      - {name: ''}
+    - - 274.15888273087234
+      - -208.14600366005362
+      - {dropoff_ingestor: '', name: MC_Linen_4D}
+    - - 287.7990459083287
+      - -211.71196729720435
+      - {name: MC_L4_Lift_Entry_Queue}
+    - - 288.7775884561231
+      - -211.70911464705063
+      - {name: MC_L4_Lift_PostExit}
+    - - 289.25132064572676
+      - -211.5435956054157
+      - {is_parking_spot: true, name: MC_L4_Emergency-1}
+    - - 329.1178541270448
+      - -165.48777056125985
+      - {dropoff_ingestor: MC_Linen_4A, name: MC_Linen_4A}
+    - - 283.259965631041
+      - -207.93646606870357
+      - {name: MC_Linen_4C_A_room_entry}
+    - - 283.2770724916529
+      - -207.94214893112584
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_4C_A_room_exit"},
+          "mission_name": "rmf_update_footprint_4C_A_cart", "dock_name": "4C_A_FP_Update_exit"}',
+        name: MC_Linen_4C_A_room_exit}
+    - - 285.6666021366851
+      - -207.8784578715983
+      - {dock_name: '{"description": {"end_waypoint": "MC_Linen_ChangeFootprint_4C_A"},
+          "mission_name": "rmf_revert_footprint_after_4C_A", "dock_name": "4C_A_FP_Revert"}',
+        name: MC_Linen_ChangeFootprint_4C_A}
+    - - 284.2082746122763
+      - -212.65245931878349
+      - {name: MC_Linen_4C_A_Pickup_out}
+  CSSD_OT-B1:
+    lanes: []
+    vertices: []
+  CSSD_OT-L3:
+    lanes: []
+    vertices: []
+lifts:
+  cgh-mb-romi-lf001:
+    dims: [1.536, 2.346]
+    position: [184.23396400324074, -55.88653229710967, 0.0]
+  cgh-mc-romi-lf002:
+    dims: [3.4, 2.8]
+    position: [291.78349513654484, -212.7416750925137, 0.0]

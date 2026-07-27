@@ -1,0 +1,12 @@
+name: mir002
+port: 22002
+role: ot
+robot_type: mir
+fleet: mir
+initial_map: CGH MOT Level 3
+initial_position:
+  x: 34.747
+  y: -7.366
+  orientation: 0.0
+initial_battery: 95.0
+move_speed: 0.5

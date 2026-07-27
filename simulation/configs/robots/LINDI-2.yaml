@@ -1,0 +1,12 @@
+name: LINDI-2
+port: 22005
+role: mc_linen
+robot_type: mir
+fleet: mir_mc_linen
+initial_map: CGH MC Basement 1
+initial_position:
+  x: 94.243
+  y: 49.418
+  orientation: 0.0
+initial_battery: 95.0
+move_speed: 0.5

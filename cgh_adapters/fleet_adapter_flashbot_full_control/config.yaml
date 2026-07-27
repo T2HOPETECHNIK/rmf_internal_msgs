@@ -1,0 +1,132 @@
+# FLEET CONFIG =================================================================
+# RMF Fleet parameters
+
+rmf_fleet:
+  name: "flashbot"
+  fleet_manager:
+    prefix: "http://127.0.0.1:9050"
+    user: "some_user"
+    password: "some_password"
+  limits:
+    linear: [0.4, 0.2] # velocity, acceleration
+    angular: [0.3, 0.35] # velocity, acceleration
+  profile: # Robot profile is modelled as a circle
+    footprint: 0.55 # radius in m
+    vicinity: 0.6 # radius in m
+  reversible: False # whether robots in this fleet can reverse
+  battery_system:
+    voltage: 24.0 # V
+    capacity: 40.0 # Ahr
+    charging_current: 26.4 # A
+  mechanical_system:
+    mass: 60.0 # kg
+    moment_of_inertia: 20.0 #kgm^2
+    friction_coefficient: 0.20
+  ambient_system:
+    power: 20.0 # W
+  tool_system:
+    power: 20.0 # W
+  recharge_threshold: 0.20 # Battery level below which robots in this fleet will not operate
+  recharge_soc: 1.0 # Battery level to which robots in this fleet should be charged up to during recharging tasks
+  publish_fleet_state: True
+  account_for_battery_drain: False
+  task_capabilities: # Specify the types of RMF Tasks that robots in this fleet are capable of performing
+    loop: True
+    delivery: False
+    clean: False
+    finishing_request: "nothing" # [park, charge, nothing]
+
+# DeliveryBot CONFIG =================================================================
+
+robots:
+  # Here the user is expected to append the configuration for each robot in the
+  # fleet.
+  # Configuration for first robot in this fleet
+  flashbot:
+    robot_config:
+      max_delay: 100.0 # allowed seconds of delay of the current itinerary before it gets interrupted and replanned
+    rmf_config:
+      robot_state_update_frequency: 1
+      start:
+        map_name: "L2"
+        waypoint: "flashbot_charger" 
+        orientation: 0.0
+      charger:
+        waypoint: "flashbot_charger"
+
+# TRANSFORM CONFIG =============================================================
+# For computing transforms between Robot and RMF coordinate systems
+
+reference_coordinates:
+  L2:
+    rmf: [[47.6018, -45.2217], # outside_door
+          [62.5123, -45.2917], # point_1
+          [62.5823, -27.9310], # point_2
+          [43.7516, -27.8610]] # point_3
+
+    robot: [[1.22, 26.30],
+          [-14.31, 26.33],
+          [-14.37, 7.33],
+          [3.58, 7.37]]
+
+# NCID
+  # L14:
+  #   rmf: [[78.93, -31.33],
+  #         [75.11, -31.40],
+  #         [75.11, -38.41],  
+  #         [78.96, -38.31]]
+  #   robot: [[-2.50, -2.18],
+  #         [-0.08, 0.77],
+  #         [-5.49, 5.17],
+  #         [-7.91, 2.21]]
+  # L1:
+  #   rmf: [[78.77, -31.60],
+  #         [75.01, -31.67],
+  #         [74.97, -38.48],  
+  #         [78.69, -38.40]]
+  #   robot: [[-13.81, 13.05],
+  #         [-10.95, 11.00],
+  #         [-6.63, 16.46],
+  #         [-9.53, 18.70]]
+
+
+  # current working version 11-08-223
+  # L14:
+  #   rmf: [[68.54, -95.42],
+  #         [72.76, -90.84],
+  #         [63.69, -83.92],  
+  #         [59.73, -88.50]]
+  #   robot: [[-2.50, -2.18],
+  #         [-0.08, 0.77],
+  #         [-5.49, 5.17],
+  #         [-7.91, 2.21]]
+  # L1:
+  #   rmf: [[68.67, -95.54],
+  #         [72.50, -91.06],
+  #         [63.82, -83.69],  
+  #         [59.71, -88.45]]
+  #   robot: [[-13.81, 13.05],
+  #         [-10.95, 11.00],
+  #         [-6.63, 16.46],
+  #         [-9.53, 18.70]]
+
+# re-do trandsformation
+# reference_coordinates:
+#   L14:
+#     rmf: [[69.98, -96.5],
+#           [42.13, -93.26],
+#           [111.3, -9.71],  
+#           [119.48, -34.33]]
+#     robot: [[-1.67, -2.85],
+#           [-16.46, -0.76],
+#           [23.19, 51.81],
+#           [94.42, -75.2]]
+#   L1:
+#     rmf: [[73.52, -100.11],
+#           [57.47, -86.40],
+#           [90.13, -71.56],  
+#           [59.71, -88.45]]
+#     robot: [[-16.49, 10.26],
+#           [-8.37, 20.28],
+#           [0.77, 0.14],
+#           [-1.3, -2.47]]

@@ -1,0 +1,21 @@
+# Simulation overlay of src/SNW-CGH/cgh/config/building/mc_lift_adapter_config.yaml
+# Change: mqtt.connect.server_url cghromivsapp01 -> localhost
+lift:
+  name: "cgh-mc-romi-lf002"
+  timeout: 10
+  update_gap: 0.5
+  door_close: 30
+fleet:
+  name: "mir"
+  retries: 3
+  start_gap: 2
+mqtt:
+  connect:
+    username: "orio"
+    password: "oriopw"
+    server_url: "localhost"
+  topic:
+    state_machine_request: "orio/cgh-mc-romi-lf002/sm_request_topic"
+    state_machine_response: "orio/cgh-mc-romi-lf002/sm_response_topic"
+    bridge_response: "orio/cgh-mc-romi-lf002/bridge_response_topic"
+    fleet_manager: "orio/cgh-mc-romi-lf002/fleet_manager_topic"

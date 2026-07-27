@@ -1,0 +1,14 @@
+name: port_3
+label: "CGH ED Portering AMR 3 (PORT-3)"
+role: portering
+robot_type: flashbot
+fleet: flashbot_portering
+rmf_level: CSSD_MC-B1
+initial_location: Port_Temp_Charger_3
+initial_position: {x: 73.174, y: 114.803, orientation: 0.0}
+initial_battery: 95.0
+move_speed: 0.7
+# nav graph + fleet config auto-resolved by mock_flashbot_mqtt.py
+# (role portering -> graph 7) so paths stay portable across machines.
+mqtt:
+  topic_prefix: cgh/sim/portering/port_3/robot

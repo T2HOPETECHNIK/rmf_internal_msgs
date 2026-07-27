@@ -34,6 +34,7 @@ class DoorAdapter(Node):
         door_pub = config_yaml['door_publisher']
         door_sub = config_yaml['door_subscriber']
         self.mock_adapter = config_yaml.get('mock', False)
+        self._door_cfg = config_yaml.get('doors', {})
 
         if not self.mock_adapter:
             self.api = DoorClientAPI(self, config_yaml)
@@ -81,14 +82,34 @@ class DoorAdapter(Node):
             state_msg.current_mode.value = door_data.door_mode
             self.door_states_pub.publish(state_msg)
 
+    def _publish_mock_door_state(self, door_name: str, mode_value: int):
+        state_msg = DoorState()
+        state_msg.door_time = self.get_clock().now().to_msg()
+        state_msg.door_name = door_name
+        state_msg.current_mode.value = mode_value
+        self.door_states_pub.publish(state_msg)
+
+    def _mock_auto_close_door(self, door_name: str, delay_sec: float):
+        time.sleep(max(0.5, delay_sec))
+        self._publish_mock_door_state(door_name, DoorMode.MODE_CLOSED)
+
     def door_request_cb(self, msg: DoorRequest):
         # Agree to every request automatically if this is a mock adapter
         if self.mock_adapter:
-            state_msg = DoorState()
-            state_msg.door_time = self.get_clock().now().to_msg()
-            state_msg.door_name = msg.door_name
-            state_msg.current_mode.value = msg.requested_mode.value
-            self.door_states_pub.publish(state_msg)
+            self.get_logger().info(
+                f"[{msg.door_name}] mock door mode [{msg.requested_mode.value}] "
+                f"for {msg.requester_id}")
+            self._publish_mock_door_state(msg.door_name, msg.requested_mode.value)
+            if msg.requested_mode.value == DoorMode.MODE_OPEN:
+                period = 1.0
+                door_cfg = self._door_cfg.get(msg.door_name, {})
+                if isinstance(door_cfg, dict):
+                    period = float(door_cfg.get('door_signal_period', period))
+                threading.Thread(
+                    target=self._mock_auto_close_door,
+                    args=(msg.door_name, period),
+                    daemon=True,
+                ).start()
             return
 
         door_data = self.doors.get(msg.door_name)

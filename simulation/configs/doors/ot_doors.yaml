@@ -1,0 +1,11 @@
+# OT fleet doors (cgh-mb-romi-dr001..dr003) for --fleet ot.
+mqtt:
+  host: localhost
+  port: 1883
+  username: orio
+  password: oriopw
+publish_period_seconds: 1.0
+doors:
+  - {name: "cgh-mb-romi-dr001"}
+  - {name: "cgh-mb-romi-dr002"}
+  - {name: "cgh-mb-romi-dr003"}

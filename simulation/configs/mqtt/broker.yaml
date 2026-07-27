@@ -1,0 +1,6 @@
+# Shared MQTT broker settings for CGH simulation mocks.
+host: localhost
+port: 1883
+username: orio
+password: oriopw
+publish_period_seconds: 1.0

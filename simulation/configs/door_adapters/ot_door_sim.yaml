@@ -1,0 +1,29 @@
+# Simulation overlay of src/SNW-CGH/cgh/config/building/ot_door_adapter_config.yaml
+# Change: mqtt.server_url cghromivpapp01 -> localhost; mock: True for instant sim approval.
+door_adapter:
+  mock: True
+  door_subscriber:
+    topic_name: "adapter_door_requests"
+  door_publisher:
+    topic_name: "door_states"
+    door_state_publish_period: 1.0
+  mqtt:
+    server_url: "localhost"
+    user: "orio"
+    password: "oriopw"
+  doors:
+    cgh-mb-romi-dr001:
+      door_close_feature: True
+      door_signal_period: 3.0
+      door_request_topic: "cgh/cgh-mb-romi-dr001/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-romi-dr001/door_response_topic"
+    cgh-mb-romi-dr002:
+      door_close_feature: True
+      door_signal_period: 3.0
+      door_request_topic: "cgh/cgh-mb-romi-dr002/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-romi-dr002/door_response_topic"
+    cgh-mb-romi-dr003:
+      door_close_feature: True
+      door_signal_period: 3.0
+      door_request_topic: "cgh/cgh-mb-romi-dr003/door_request_topic"
+      door_response_topic: "cgh/cgh-mb-romi-dr003/door_response_topic"
