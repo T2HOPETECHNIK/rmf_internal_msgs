@@ -72,7 +72,7 @@ levels:
       - [832, 808, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, ED-Sim_Door10], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, hinged]}]
       - [556, 555, {motion_axis: [1, start], motion_degrees: [3, 90], motion_direction: [2, 1], name: [1, ED-Sim_Door9], plugin: [1, normal], right_left_ratio: [3, 1], type: [1, double_hinged]}]
     drawing:
-      filename: CGH-MC-MB-B1-400dpi-gimp-export.png
+      filename: B1_Global_v1.png
     elevation: 30
     features:
       - {id: "{c292313e-e9dc-4618-9962-eb6e4a046eb6}", name: "", x: 10473.875, y: 7549.6779999999999}
@@ -703,6 +703,15 @@ levels:
           translation_y: 92.5
           yaw: 0
         visible: false
+      global:
+        color: [1, 0, 0, 0.5]
+        filename: B1_Global.png
+        transform:
+          scale: 1
+          translation_x: 0
+          translation_y: 0
+          yaw: 0
+        visible: true
     measurements:
       - [157, 158, {distance: [3, 0.81499999999999995]}]
       - [159, 160, {distance: [3, 2.0899999999999999]}]
