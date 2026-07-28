@@ -13,7 +13,21 @@ crowd_sim:
   transitions: []
   update_time_step: 0.10000000000000001
 graphs:
-  {}
+  2:
+    default_lane_width: 1
+    name: CSSD
+  4:
+    default_lane_width: 1
+    name: Swisslog
+  5:
+    default_lane_width: 1
+    name: ED-Food
+  6:
+    default_lane_width: 1
+    name: Medication
+  7:
+    default_lane_width: 1
+    name: Portering
 levels:
   CGH:
     drawing:
