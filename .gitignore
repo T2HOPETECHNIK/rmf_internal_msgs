@@ -14,3 +14,5 @@ simulation/build/*
 **/web_server.log
 *.pdf
 
+simulation/mqtt-server/mqt55/data/mosquitto.db
+simulation/logs/
