@@ -1,0 +1,3 @@
+#!/bin/bash
+pkill -9 -f 'rmf_traffic_schedule|rmf_traffic_blockade|rmf_fleet_adapter|rmf_task_dispatcher|rmf_door_supervisor|rmf_lift_supervisor|rmf_mutex_group_supervisor|rmf_building_map_server|rmf_visualization|cgh_mc_fleet_adapter_mir|cgh_fleet_adapter_mir|cgh_blanki_placeholder_adapter|lane_closure|cgh_lift_adapter|cgh_door_adapter|read_only_fleet_driver|fleet_adapter_flashbot_full_control|mock_mir_robot|mock_flashbot_mqtt.py|mock_lift|mock_doors|mock_swisslog|mock_handlers' 2>/dev/null
+echo "Stopped."
