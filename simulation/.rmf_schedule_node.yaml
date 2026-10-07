@@ -538,3 +538,63 @@
       shape_context:
         - 0.25
         - 0.25
+- operation: Add
+  participant_description:
+    name: mir_porter_4
+    group: mir_porter
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: mir_porter_3
+    group: mir_porter
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: mir_porter_2
+    group: mir_porter
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: mir_porter_1
+    group: mir_porter
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25

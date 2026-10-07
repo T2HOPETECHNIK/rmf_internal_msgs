@@ -1,6 +1,8 @@
 # ED basement portering (MiR) — nav graph 7 on CSSD_MC-B1
-# Simulation overlay: HTTP mocks on :22021-:22024, fleet_manager :22028
-# MiR-adapter twin of flashbot_portering; dashboard fleet name "porter".
+# New fleet alongside the existing flashbot_portering fleet (port_1..4), not a
+# replacement. Modeled on mir_mc_cssd_sim_config.yaml to get rmf_milkrun_delivery
+# (single pickup, multiple dropoff) support via the same cgh_mc_fleet_adapter_mir
+# + cgh_fleet_adapter_mir_actions plugin mechanism CSSD already uses.
 
 node_names:
   robot_command_handle: "rmf_porter_fleet_command_handler"
@@ -27,7 +29,7 @@ conversions:
     "charger": "Narrow asymmetric MiR500/1000 shelf"
 
 rmf_fleet:
-  name: "porter"
+  name: "mir_porter"
   limits:
     linear: [0.5, 0.3]
     angular: [1.0, 0.45]
@@ -48,7 +50,7 @@ rmf_fleet:
   tool_system:
     power: 0.001
   recharge_threshold: 0.1
-  recharge_soc: 0.5
+  recharge_soc: 1.0
   account_for_battery_drain: False
   max_delay: 300.0
   publish_fleet_state: 1.0
@@ -56,37 +58,37 @@ rmf_fleet:
     loop: True
     delivery: True
     clean: False
-  finishing_request: "park"
-  actions: ["delivery_pickup", "delivery_dropoff"]
+  finishing_request: "charge"
+  actions: ["rmf_milkrun_delivery", "wait_until"]
   robots:
-    porter_1:
+    mir_porter_1:
       charger: "Port_Temp_Charger_1"
       max_merge_waypoint_distance: 0.5
-      max_merge_lane_distance: 0.5
+      max_merge_lane_distance: 2.0
       mir_config:
         base_url: "http://127.0.0.1:22021/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    porter_2:
+    mir_porter_2:
       charger: "Port_Temp_Charger_2"
       max_merge_waypoint_distance: 0.5
-      max_merge_lane_distance: 0.5
+      max_merge_lane_distance: 2.0
       mir_config:
         base_url: "http://127.0.0.1:22022/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    porter_3:
+    mir_porter_3:
       charger: "Port_Temp_Charger_3"
       max_merge_waypoint_distance: 0.5
-      max_merge_lane_distance: 0.5
+      max_merge_lane_distance: 2.0
       mir_config:
         base_url: "http://127.0.0.1:22023/api/v2.0.0/"
         user: "application/json"
         password: "Basic ZGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA=="
-    porter_4:
+    mir_porter_4:
       charger: "Port_Temp_Charger_4"
       max_merge_waypoint_distance: 0.5
-      max_merge_lane_distance: 0.5
+      max_merge_lane_distance: 2.0
       mir_config:
         base_url: "http://127.0.0.1:22024/api/v2.0.0/"
         user: "application/json"
@@ -94,6 +96,13 @@ rmf_fleet:
 
   robot_state_update_frequency: 1
   debug: False
+
+plugins:
+  rmf_milkrun_delivery:
+    module: "cgh_fleet_adapter_mir_actions.rmf_milkrun_delivery"
+    class: "MilkrunDelivery"
+    actions: ["rmf_milkrun_delivery", "wait_until"]
+    timeout: 1800
 
 fleet_manager:
   ip: "127.0.0.1"
