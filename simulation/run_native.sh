@@ -58,7 +58,7 @@ sleep 3
 # --- RMF core + trajectory server (single launch) ---
 ros2 launch cgh common.launch.xml \
   config_file:="$BUILDING_YAML" \
-  server_uri:="ws://localhost:8001/_internal" \
+  server_uri:="ws://localhost:8000/_internal" \
   initial_map:=CSSD_MC-B1 \
   headless:=true \
   bidding_time_window:=10.0 \
@@ -114,30 +114,30 @@ ros2 launch cgh cgh_fleet_adapter_mir.launch.xml \
   config_file:="$SIM/configs/fleet/ot_mir_sim_config.yaml" \
   nav_graph_file:="$NAV/0.yaml" \
   missions_file:="$MISSIONS" \
-  server_uri:="ws://localhost:8001/_internal" \
+  server_uri:="ws://localhost:8000/_internal" \
   > "$SIM/logs/ot_fleet_adapter.log" 2>&1 &
 
 # MC-Linen (graph 1)
 ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
   -c "$SIM/configs/fleet/mir_mc_linen_sim_config.yaml" -n "$NAV/1.yaml" -r "$MISSIONS" \
-  --ros-args -p server_uri:=ws://localhost:8001/_internal > "$SIM/logs/mc_linen_fleet_adapter.log" 2>&1 &
+  --ros-args -p server_uri:=ws://localhost:8000/_internal > "$SIM/logs/mc_linen_fleet_adapter.log" 2>&1 &
 
 # MC-CSSD (graph 2)
 ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
   -c "$SIM/configs/fleet/mir_mc_cssd_sim_config.yaml" -n "$NAV/2.yaml" -r "$MISSIONS" \
-  --ros-args -p server_uri:=ws://localhost:8001/_internal > "$SIM/logs/mc_cssd_fleet_adapter.log" 2>&1 &
+  --ros-args -p server_uri:=ws://localhost:8000/_internal > "$SIM/logs/mc_cssd_fleet_adapter.log" 2>&1 &
 
 # ED food (graph 5)
 ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
   -c "$SIM/configs/fleet/mir_ed_food_sim_config.yaml" -n "$NAV/5.yaml" -r "$MISSIONS" \
-  --ros-args -p server_uri:=ws://localhost:8001/_internal > "$SIM/logs/ed_food_fleet_adapter.log" 2>&1 &
+  --ros-args -p server_uri:=ws://localhost:8000/_internal > "$SIM/logs/ed_food_fleet_adapter.log" 2>&1 &
 
 # mir_porter (graph 7) — new MiR-based portering fleet alongside flashbot_portering,
 # supports rmf_milkrun_delivery (single pickup, multiple dropoff) via the same
 # cgh_mc_fleet_adapter_mir + cgh_fleet_adapter_mir_actions plugin mechanism as CSSD.
 ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
   -c "$SIM/configs/fleet/mir_porter_sim_config.yaml" -n "$NAV/7.yaml" -r "$MISSIONS" \
-  --ros-args -p server_uri:=ws://localhost:8001/_internal > "$SIM/logs/mir_porter_fleet_adapter.log" 2>&1 &
+  --ros-args -p server_uri:=ws://localhost:8000/_internal > "$SIM/logs/mir_porter_fleet_adapter.log" 2>&1 &
 
 sleep 8   # let flashbot mocks be ready before their adapters connect
 
@@ -145,13 +145,13 @@ sleep 8   # let flashbot mocks be ready before their adapters connect
 ros2 run fleet_adapter_flashbot_full_control fleet_adapter \
   -c "$SIM/configs/fleet/flashbot_medication_sim_config.yaml" -n "$MEDICATION_NAV" \
   -e "$SIM/configs/fleet/flashbot_medication_sim.env" \
-  --server_uri ws://localhost:8001/_internal > "$SIM/logs/medication_fleet_adapter.log" 2>&1 &
+  --server_uri ws://localhost:8000/_internal > "$SIM/logs/medication_fleet_adapter.log" 2>&1 &
 
 # Portering (graph 7)
 ros2 run fleet_adapter_flashbot_full_control fleet_adapter \
   -c "$SIM/configs/fleet/flashbot_portering_sim_config.yaml" -n "$PORTERING_NAV" \
   -e "$SIM/configs/fleet/flashbot_portering_sim.env" \
-  --server_uri ws://localhost:8001/_internal > "$SIM/logs/portering_fleet_adapter.log" 2>&1 &
+  --server_uri ws://localhost:8000/_internal > "$SIM/logs/portering_fleet_adapter.log" 2>&1 &
 
 # Swisslog (read-only, only if used)
 ros2 run cgh_mc_fleet_adapter_mir read_only_fleet_driver \

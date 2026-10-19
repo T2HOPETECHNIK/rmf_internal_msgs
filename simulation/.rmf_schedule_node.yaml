@@ -598,3 +598,33 @@
       shape_context:
         - 0.25
         - 0.25
+- operation: Add
+  participant_description:
+    name: BLANKi002
+    group: blanki
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
+- operation: Add
+  participant_description:
+    name: BLANKi001
+    group: blanki
+    responsiveness: Responsive
+    profile:
+      footprint:
+        type: Circle
+        index: 0
+      vicinity:
+        type: Circle
+        index: 1
+      shape_context:
+        - 0.25
+        - 0.25
