@@ -2,12 +2,12 @@
 set -e
 
 source /opt/ros/humble/setup.bash
-source /root/cgh/cgh_ws/install/setup.bash
+source /home/wailinn/project/cgh/cgh_ws/install/setup.bash
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=14
 
-SIM=/root/cgh/cgh_ws/src/SNW-CGH/simulation
-WS=/root/cgh/cgh_ws
+SIM=/home/wailinn/project/cgh/cgh_ws/src/SNW-CGH/simulation
+WS=/home/wailinn/project/cgh/cgh_ws
 NAV="$WS/install/cgh_maps/share/cgh_maps/maps/updated_cgh_deploy/nav_graphs"
 MISSIONS="$WS/src/SNW-CGH/cgh_adapters/missions/rmf_missions.json"
 BUILDING_YAML="$WS/install/cgh_maps/share/cgh_maps/cgh/updated_cgh_deploy.building.yaml"
@@ -58,7 +58,7 @@ sleep 3
 # --- RMF core + trajectory server (single launch) ---
 ros2 launch cgh common.launch.xml \
   config_file:="$BUILDING_YAML" \
-  server_uri:="ws://localhost:8000/_internal" \
+  server_uri:="ws://localhost:8001/_internal" \
   initial_map:=CSSD_MC-B1 \
   headless:=true \
   bidding_time_window:=10.0 \
@@ -74,8 +74,8 @@ ros2 run cgh_lift_adapter cgh_lift_adapter -n cgh-mb-romi-lf001 -c "$SIM/configs
 ros2 run cgh_door_adapter cgh_door_adapter -c "$SIM/configs/door_adapters/all_door_sim.yaml" > "$SIM/logs/all_door_adapter.log" 2>&1 &
 
 # --- nav-graph patches (medication/portering only) ---
-MEDICATION_NAV="$NAV/6.yaml"
-PORTERING_NAV="$NAV/7.yaml"
+MEDICATION_NAV="$NAV/Medication.yaml"
+PORTERING_NAV="$NAV/Portering.yaml"
 sed -i -E 's/, ?mutex: [^,}]+//g; s/mutex: [^,}]+, ?//g; s/\{ ?mutex: [^,}]+ ?\}//g' "$MEDICATION_NAV"
 sed -i -E 's/, ?mutex: [^,}]+//g; s/mutex: [^,}]+, ?//g; s/\{ ?mutex: [^,}]+ ?\}//g' "$PORTERING_NAV"
 python3 - "$MEDICATION_NAV" <<'PY'
@@ -114,30 +114,30 @@ ros2 launch cgh cgh_fleet_adapter_mir.launch.xml \
   config_file:="$SIM/configs/fleet/ot_mir_sim_config.yaml" \
   nav_graph_file:="$NAV/0.yaml" \
   missions_file:="$MISSIONS" \
-  server_uri:="ws://localhost:8000/_internal" \
+  server_uri:="ws://localhost:8001/_internal" \
   > "$SIM/logs/ot_fleet_adapter.log" 2>&1 &
 
 # MC-Linen (graph 1)
 ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
   -c "$SIM/configs/fleet/mir_mc_linen_sim_config.yaml" -n "$NAV/1.yaml" -r "$MISSIONS" \
-  --ros-args -p server_uri:=ws://localhost:8000/_internal > "$SIM/logs/mc_linen_fleet_adapter.log" 2>&1 &
+  --ros-args -p server_uri:=ws://localhost:8001/_internal > "$SIM/logs/mc_linen_fleet_adapter.log" 2>&1 &
 
 # MC-CSSD (graph 2)
 ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
-  -c "$SIM/configs/fleet/mir_mc_cssd_sim_config.yaml" -n "$NAV/2.yaml" -r "$MISSIONS" \
-  --ros-args -p server_uri:=ws://localhost:8000/_internal > "$SIM/logs/mc_cssd_fleet_adapter.log" 2>&1 &
+  -c "$SIM/configs/fleet/mir_mc_cssd_sim_config.yaml" -n "$NAV/CSSD.yaml" -r "$MISSIONS" \
+  --ros-args -p server_uri:=ws://localhost:8001/_internal > "$SIM/logs/mc_cssd_fleet_adapter.log" 2>&1 &
 
 # ED food (graph 5)
 ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
-  -c "$SIM/configs/fleet/mir_ed_food_sim_config.yaml" -n "$NAV/5.yaml" -r "$MISSIONS" \
-  --ros-args -p server_uri:=ws://localhost:8000/_internal > "$SIM/logs/ed_food_fleet_adapter.log" 2>&1 &
+  -c "$SIM/configs/fleet/mir_ed_food_sim_config.yaml" -n "$NAV/ED-Food.yaml" -r "$MISSIONS" \
+  --ros-args -p server_uri:=ws://localhost:8001/_internal > "$SIM/logs/ed_food_fleet_adapter.log" 2>&1 &
 
 # mir_porter (graph 7) — new MiR-based portering fleet alongside flashbot_portering,
 # supports rmf_milkrun_delivery (single pickup, multiple dropoff) via the same
 # cgh_mc_fleet_adapter_mir + cgh_fleet_adapter_mir_actions plugin mechanism as CSSD.
 ros2 run cgh_mc_fleet_adapter_mir cgh_mc_fleet_adapter_mir \
-  -c "$SIM/configs/fleet/mir_porter_sim_config.yaml" -n "$NAV/7.yaml" -r "$MISSIONS" \
-  --ros-args -p server_uri:=ws://localhost:8000/_internal > "$SIM/logs/mir_porter_fleet_adapter.log" 2>&1 &
+  -c "$SIM/configs/fleet/mir_porter_sim_config.yaml" -n "$NAV/Portering.yaml" -r "$MISSIONS" \
+  --ros-args -p server_uri:=ws://localhost:8001/_internal > "$SIM/logs/mir_porter_fleet_adapter.log" 2>&1 &
 
 sleep 8   # let flashbot mocks be ready before their adapters connect
 
@@ -145,17 +145,17 @@ sleep 8   # let flashbot mocks be ready before their adapters connect
 ros2 run fleet_adapter_flashbot_full_control fleet_adapter \
   -c "$SIM/configs/fleet/flashbot_medication_sim_config.yaml" -n "$MEDICATION_NAV" \
   -e "$SIM/configs/fleet/flashbot_medication_sim.env" \
-  --server_uri ws://localhost:8000/_internal > "$SIM/logs/medication_fleet_adapter.log" 2>&1 &
+  --server_uri ws://localhost:8001/_internal > "$SIM/logs/medication_fleet_adapter.log" 2>&1 &
 
 # Portering (graph 7)
 ros2 run fleet_adapter_flashbot_full_control fleet_adapter \
   -c "$SIM/configs/fleet/flashbot_portering_sim_config.yaml" -n "$PORTERING_NAV" \
   -e "$SIM/configs/fleet/flashbot_portering_sim.env" \
-  --server_uri ws://localhost:8000/_internal > "$SIM/logs/portering_fleet_adapter.log" 2>&1 &
+  --server_uri ws://localhost:8001/_internal > "$SIM/logs/portering_fleet_adapter.log" 2>&1 &
 
 # Swisslog (read-only, only if used)
 ros2 run cgh_mc_fleet_adapter_mir read_only_fleet_driver \
-  -c "$SIM/configs/swisslog/read_only_sim.yaml" -n "$NAV/4.yaml" \
+  -c "$SIM/configs/swisslog/read_only_sim.yaml" -n "$NAV/Swisslog.yaml" \
   --ros-args -r /fleet_states:=/read_only_fleet_states > "$SIM/logs/swisslog_driver.log" 2>&1 &
 ros2 run rmf_fleet_adapter read_only --ros-args \
   -r __node:=read_only_bots_fleet_adapter -r /fleet_states:=/read_only_fleet_states \
@@ -168,7 +168,7 @@ ros2 run rmf_fleet_adapter read_only --ros-args \
 
 # --- lane closure supervisors ---
 ros2 run cgh_mc_fleet_adapter_mir lane_closure --config_file "$SIM/configs/fleet/mir_mc_linen_sim_config.yaml" --nav_graph "$NAV/1.yaml" > "$SIM/logs/lane_closure_mc_linen.log" 2>&1 &
-ros2 run cgh_mc_fleet_adapter_mir lane_closure --config_file "$SIM/configs/fleet/mir_mc_cssd_sim_config.yaml" --nav_graph "$NAV/2.yaml" > "$SIM/logs/lane_closure_mc_cssd.log" 2>&1 &
+ros2 run cgh_mc_fleet_adapter_mir lane_closure --config_file "$SIM/configs/fleet/mir_mc_cssd_sim_config.yaml" --nav_graph "$NAV/CSSD.yaml" > "$SIM/logs/lane_closure_mc_cssd.log" 2>&1 &
 ros2 run cgh_mc_fleet_adapter_mir lane_closure --config_file "$SIM/configs/fleet/ot_mir_sim_config.yaml" --nav_graph "$NAV/0.yaml" > "$SIM/logs/lane_closure_ot.log" 2>&1 &
 
 # --- mock task handlers ---

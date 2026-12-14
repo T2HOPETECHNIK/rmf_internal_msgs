@@ -332,12 +332,12 @@ spec:
           ports:
             - containerPort: 80
           env:
-            - name: REACT_APP_TRAJECTORY_SERVER
-              value: {{ .Values.global.REACT_APP_TRAJECTORY_SERVER | quote }}
-            - name: REACT_APP_RMF_SERVER
-              value: {{ .Values.global.REACT_APP_RMF_SERVER | quote }}
-            - name: REACT_APP_KEYCLOAK_CONFIG
-              value: {{ .Values.global.REACT_APP_KEYCLOAK_CONFIG | quote }}
+            - name: VITE_TRAJECTORY_SERVER
+              value: {{ .Values.global.VITE_TRAJECTORY_SERVER | quote }}
+            - name: VITE_RMF_SERVER
+              value: {{ .Values.global.VITE_RMF_SERVER | quote }}
+            - name: VITE_KEYCLOAK_CONFIG
+              value: {{ .Values.global.VITE_KEYCLOAK_CONFIG | quote }}
 
 ---
 apiVersion: networking.k8s.io/v1

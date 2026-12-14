@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "/home/jeremiah/cgh_ws/SNW-CGH/cgh"
+    "cmake.sourceDirectory": "/home/jeremiah/cgh_ws/SNW-CGH/cgh",
+    "python.terminal.useEnvFile": true
 }

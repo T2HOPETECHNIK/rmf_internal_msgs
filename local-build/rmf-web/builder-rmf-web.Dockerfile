@@ -34,7 +34,7 @@ RUN pip3 install pipenv
 
 RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.37.2/install.sh | bash && \
   . $HOME/.nvm/nvm.sh && \
-  nvm install 16
+  nvm install 24.14.0
 
 ENV NVM_DIR $HOME/.nvm
 
@@ -43,8 +43,8 @@ ENV PATH "$PNPM_HOME:$PATH"
 
 #RUN curl -fsSL https://get.pnpm.io/install.sh | env PNPM_VERSION=8.6.12 bash - && \
 ## Switch to raw github version of script as above is misbehaving
-RUN curl -fsSL https://raw.githubusercontent.com/pnpm/get.pnpm.io/main/install.sh | env PNPM_VERSION=8.6.12 bash - && \
-    pnpm env use --global 16
+RUN curl -fsSL https://raw.githubusercontent.com/pnpm/get.pnpm.io/main/install.sh | env PNPM_VERSION=10.33.0 bash - && \
+    pnpm env use --global 24.14.0
 
 RUN cd /opt/rmf/src/rmf-web &&  \
   pnpm config set unsafe-perm && \
